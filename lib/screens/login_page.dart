@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:studyfuel/screens/home_page.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({Key? key}) : super(key: key);
@@ -10,38 +11,61 @@ class LoginPage extends StatelessWidget {
         title: const Text('Login'),
       ),
       body: Padding(
-        padding: EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 0.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Image widget above the login form
-            Image.asset(
-              'assets/login_image.png', // Replace with your image path
-              height: 150.0, // Set the desired height
-              width: 150.0, // Set the desired width
-              fit: BoxFit.contain,
-            ),
-            TextField(
-              decoration: InputDecoration(
-                labelText: 'Username',
+        padding: EdgeInsets.symmetric(horizontal: 16.0),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height,
+          child: Center(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Image widget above the login form
+                  Image.asset(
+                    'assets/login_image.png', // Replace with your image path
+                    height: 150.0, // Set the desired height
+                    width: 150.0, // Set the desired width
+                    fit: BoxFit.contain,
+                  ),
+                  const TextField(
+                    decoration: InputDecoration(
+                      labelText: 'Username',
+                    ),
+                  ),
+                  const SizedBox(height: 16.0),
+                  const TextField(
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                    ),
+                  ),
+                  const SizedBox(height: 24.0),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // Perform login logic here
+                        //for navigation
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //       builder: (context) => const HomePage()),
+                        // );
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const HomePage()),
+                          (route) => false,
+                        );
+                      },
+                      child: const Text('Login'),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16.0),
-            TextField(
-              obscureText: true,
-              decoration: InputDecoration(
-                labelText: 'Password',
-              ),
-            ),
-            const SizedBox(height: 24.0),
-            ElevatedButton(
-              onPressed: () {
-                // Perform login logic here
-              },
-              child: const Text('Login'),
-            ),
-          ],
+          ),
         ),
       ),
     );
