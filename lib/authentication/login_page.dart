@@ -1,5 +1,5 @@
 // ignore_for_file: prefer_const_literals_to_create_immutables, prefer_const_constructors
-
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/components/custom_button.dart';
@@ -9,7 +9,8 @@ import 'package:studyfuel/components/square_tile.dart';
 class LoginPage extends StatefulWidget {
   final Function()? onTap;
 
-  const LoginPage({Key? key, required this.onTap}) : super(key: key);
+  //const LoginPage({super.key, this.onTap});
+  const LoginPage({Key? key, this.onTap}) : super(key: key);
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -17,11 +18,16 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   //text editing controllers
-  final usernameController = TextEditingController();
+  final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
   //sign user in function
-  void signUserIn() {}
+  void signUserIn() async {
+    await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: emailController.text,
+      password: passwordController.text,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +44,7 @@ class _LoginPageState extends State<LoginPage> {
                         Image.asset('assets/logo.png', width: 128, height: 128),
                   ),
                   const SizedBox(height: 5),
+
                   // Greetings
                   Text(
                     'Welcome Back!',
@@ -53,14 +60,17 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 25),
+
                   // Input email
                   CustomTextField(
-                    controller: usernameController,
+                    controller: emailController,
                     hintText: 'Email Address',
                     obscureText: false,
                   ),
+
                   // Input Password
                   const SizedBox(height: 10),
+
                   // Input email
                   CustomTextField(
                     controller: passwordController,
@@ -68,18 +78,21 @@ class _LoginPageState extends State<LoginPage> {
                     obscureText: true,
                   ),
                   SizedBox(height: 10),
+
                   // Login button
                   CustomButton(
                     onTap: signUserIn,
                     label: "login",
                   ),
                   SizedBox(height: 10),
+
                   // Forgot Password?
                   Text(
                     "Forgot password?",
                     style: TextStyle(color: Colors.grey[600]),
                   ),
                   SizedBox(height: 10),
+
                   // Register
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -96,6 +109,8 @@ class _LoginPageState extends State<LoginPage> {
                       )
                     ],
                   ),
+
+                  // or continue with
                   SizedBox(height: 25),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 25.0),
@@ -103,34 +118,35 @@ class _LoginPageState extends State<LoginPage> {
                       children: [
                         Expanded(
                             child: Divider(
-                              thickness: 0.5, 
-                              color: Colors.grey[400]
-                              )
-                            ),
-                  
+                                thickness: 0.5, color: Colors.grey[400])),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                          child: Text('Or continue with...',
-                          style: TextStyle(color: Colors.grey[700])),
+                          child: Text('Or continue with',
+                              style: TextStyle(color: Colors.grey[700])),
                         ),
-                  
                         Expanded(
                             child: Divider(
-                              thickness: 0.5, 
-                              color: Colors.grey[400]
-                              )
-                            ),
+                                thickness: 0.5, color: Colors.grey[400])),
                       ],
                     ),
                   ),
+
                   // Login using GOOGLE
-                  SizedBox(height: 25),
+                  const SizedBox(height: 25),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: const [
-                    //google button
-                    SquareTile(imagePath: 'assets/google.png'),
-                  ],),
+                      //google button
+                      SquareTile(imagePath: 'assets/google.png'),
+
+                      SizedBox(width: 25),
+
+                      //apple button
+                      SquareTile(imagePath: 'assets/apple.png'),
+                    ],
+                  ),
+
+                  const SizedBox(height: 25),
                 ],
               ),
             ),
