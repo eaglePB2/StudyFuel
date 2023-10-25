@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:studyfuel/authentication/login_or_register_page.dart';
-//import 'package:studyfuel/authentication/login_page.dart';
+import 'package:studyfuel/authentication/login_page.dart';
 import 'package:studyfuel/authentication/home_page.dart';
 
 class Authpage extends StatelessWidget {
@@ -20,7 +20,7 @@ class Authpage extends StatelessWidget {
 
           //user is NOT logged in
           else {
-            return LoginOrRegisterPage();
+            return const LoginOrRegisterPage();
           }
         },
       ),

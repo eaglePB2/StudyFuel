@@ -7,8 +7,8 @@ import 'package:studyfuel/components/square_tile.dart';
 
 class LoginPage extends StatefulWidget {
   final Function()? onTap;
-  //const LoginPage({super.key, this.onTap});
-  const LoginPage({Key? key, this.onTap}) : super(key: key);
+  const LoginPage({super.key, this.onTap});
+  //const LoginPage({Key? key, required this.onTap}) : super(key: key);
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -42,39 +42,36 @@ class _LoginPageState extends State<LoginPage> {
     } on FirebaseAuthException catch (e) {
       //pop the loading circle
       Navigator.pop(context);
-      //Wrong Email
-      if (e.code == 'user-not-found') {
-        //show error to user
-        wrongEmailMessage();
-      }
 
-      //Wrong Password
-      else if (e.code == 'wrong-password') {
-        //show error to user
-        wrongPasswordMessage();
-      }
+      //show error message
+      showErrorMessage(e.code);
     }
   }
 
-  //Wrong email Notification
-  void wrongEmailMessage() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return const AlertDialog(
-          title: Text('Incorrect Email'),
-        );
-      },
-    );
-  }
+  //Error Notification
+  void showErrorMessage(String errorCode) {
+    String errorMessage;
 
-  //Wrong Password Notification
-  void wrongPasswordMessage() {
+    switch (errorCode) {
+      case 'user-not-found':
+        errorMessage = 'Invalid Email';
+        break;
+      case 'wrong-password':
+        errorMessage = 'Invalid Password';
+        break;
+      default:
+        errorMessage = 'An Error occurred';
+    }
+
     showDialog(
       context: context,
       builder: (context) {
-        return const AlertDialog(
-          title: Text('Incorrect Password'),
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 240, 237, 243),
+          title: Center(
+            child:
+                Text(errorMessage, style: const TextStyle(color: Colors.black)),
+          ),
         );
       },
     );
@@ -118,11 +115,9 @@ class _LoginPageState extends State<LoginPage> {
                   hintText: 'Email Address',
                   obscureText: false,
                 ),
-
-                // Input Password
                 const SizedBox(height: 10),
 
-                // Input email
+                // Input Password
                 CustomTextField(
                   controller: passwordController,
                   hintText: 'Password',
