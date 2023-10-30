@@ -16,6 +16,8 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <x-text-input id="roleID" class="block mt-1 w-full" type="hidden" name="roleID" :value="1" required />
+
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />

@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\Admin;
+use App\Models\user;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class AdminsTableSeeder extends Seeder
+class UsersTableSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -15,20 +15,18 @@ class AdminsTableSeeder extends Seeder
      */
     public function run()
     {
-        //
-        DB::table("admins")->truncate();
-
-        // Admins data
-        $admins = [
+        // users data
+        $users = [
             [
                 'id'         => 1,
-                'name'       => 'Admin',
+                'name'       => 'admin',
                 'email'      => 'admin@admin.com',
+                'role_id'    => 1, //for admin role
                 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
             ]
         ];
 
-        // Insert admin data into the 'admins' table
-        Admin::insert($admins);
+        // Insert user data into the 'users' table
+        DB::table('users')->insert($users);
     }
 }
