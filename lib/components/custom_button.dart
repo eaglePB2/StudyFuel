@@ -5,10 +5,10 @@ class CustomButton extends StatelessWidget {
   final String label;
 
   const CustomButton({
-    Key? key,
+    super.key,
     required this.label,
-    this.onTap,
-  }) : super(key: key);
+    required this.onTap,
+  });
 
   final Function()? onTap;
 
