@@ -21,7 +21,7 @@ class CartPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<Shop>(
       builder: (context, value, child) => Scaffold(
-          backgroundColor: primaryColor,
+          backgroundColor: Colors.grey[300],
           appBar: AppBar(
             title: const Text("My Cart"),
             elevation: 0,

@@ -107,31 +107,53 @@ class _MenuPageState extends State<MenuPage> {
             // search bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 25.0),
-              child: TextField(
-                decoration: InputDecoration(
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                    ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(20),
+                  GestureDetector(
+                    onTap: () {
+                      // Add your onTap function here
+                      // This function will be executed when the icon is tapped
+                    },
+                    child: const Padding(
+                      padding: EdgeInsets.all(8.0), // Adjust the padding as needed
+                      child: Icon(Icons.search), // You can change the icon to your desired search icon
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
+
 
             const SizedBox(height: 20),
 
             // menu list
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25.0),
-              child: Text("Food Menu",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey[800],
-                    fontSize: 18,
-                  )),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                  child: Text("Food Menu",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey[800],
+                        fontSize: 18,
+                      )),
+                ),
+              ],
             ),
 
             const SizedBox(height: 10),

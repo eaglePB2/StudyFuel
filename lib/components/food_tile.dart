@@ -9,7 +9,7 @@ class FoodTile extends StatelessWidget {
     super.key,
     required this.food,
     required this.onTap,
-    });
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,31 +26,34 @@ class FoodTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             //image
-            Image.asset(food.imagePath, height: 140,),
+            Center(
+                child: Image.asset(food.imagePath,
+                    height: MediaQuery.of(context).size.height * 0.17)),
             //text
-            Text(food.name, 
-              style: GoogleFonts.notoSansMono(
-                fontSize: 20
-              ),
+            Text(
+              food.name,
+              style: GoogleFonts.notoSansMono(fontSize: 20),
             ),
             //price
             SizedBox(
               width: 160,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                //price
-                Text('RM${food.price}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-    
-                Row(children: [
-                    Icon(Icons.star, color: Colors.yellow[700]),
-                    Text(food.rating), 
-                ],)
-                //rating
-                
-              ]),
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    //price
+                    Text(
+                      'RM${food.price}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+
+                    Row(
+                      children: [
+                        Icon(Icons.star, color: Colors.yellow[700]),
+                        Text(food.rating),
+                      ],
+                    )
+                    //rating
+                  ]),
             )
           ],
         ),
