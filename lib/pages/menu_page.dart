@@ -1,8 +1,10 @@
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:provider/provider.dart";
 import "package:studyfuel/components/custom_button.dart";
 import "package:studyfuel/components/food_tile.dart";
 import "package:studyfuel/models/food.dart";
+import "package:studyfuel/models/shop.dart";
 import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
 
@@ -14,55 +16,35 @@ class MenuPage extends StatefulWidget {
 }
 
 class _MenuPageState extends State<MenuPage> {
-  //init food menu
-  List foodMenu = [
-    //alpha food
-    Food(
-        name: "Alpha",
-        price: "7.80",
-        imagePath: "assets/products/alpha.png",
-        rating: "4.5",
-        description: "lorem ipsum"
-        ),
-
-    //beta food
-    Food(
-        name: "Beta",
-        price: "8.00",
-        imagePath: "assets/products/beta.png",
-        rating: "4.33",
-        description: "lorem ipsum2"
-        ),
-    
-    //gamma food 
-    Food(
-        name: "Gamma",
-        price: "7.20",
-        imagePath: "assets/products/beta.png",
-        rating: "4.00",
-        description: "lorem ipsum3"
-        ),
-  ];
-
   //navigation
-  void navigateToFoodDetails(int index){
-    Navigator.push(context, MaterialPageRoute(builder: (context) => FoodDetailsPage(
-      food: foodMenu[index],
+  void navigateToFoodDetails(int index) {
+    // get menu from the shop
+    final shop = context.read<Shop>();
+    final foodMenu = shop.foodMenu;
 
-    ),
-    ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => FoodDetailsPage(
+          food: foodMenu[index],
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    // get menu from the shop
+    final shop = context.read<Shop>();
+    final foodMenu = shop.foodMenu;
     return Scaffold(
         backgroundColor: Colors.grey[300],
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
+          foregroundColor: Colors.grey[900],
           elevation: 0,
-          leading: Icon(color: Colors.grey[900], Icons.menu),
+          leading: const Icon(Icons.dark_mode),
           title: RichText(
             text: TextSpan(
               children: [
@@ -79,6 +61,12 @@ class _MenuPageState extends State<MenuPage> {
               ],
             ),
           ),
+          actions: [
+            // cart button
+            IconButton(onPressed: (){
+              Navigator.pushNamed(context, '/cartpage');
+            }, icon: const Icon(Icons.shopping_cart)),
+          ],
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +127,7 @@ class _MenuPageState extends State<MenuPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 25.0),
               child: Text("Food Menu",
-                  style: TextStyle( 
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.grey[800],
                     fontSize: 18,
@@ -196,16 +184,15 @@ class _MenuPageState extends State<MenuPage> {
                     ],
                   ),
                   //heart
-                      Icon(
-                        Icons.favorite_outline,
-                        color: Colors.red[300],
-                        size: 28,
-                      ),
+                  Icon(
+                    Icons.favorite_outline,
+                    color: Colors.red[300],
+                    size: 28,
+                  ),
                 ],
               ),
             )
           ],
-        )
-      );
+        ));
   }
 }

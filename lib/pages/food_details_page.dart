@@ -1,7 +1,9 @@
+import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/models/food.dart';
+import 'package:studyfuel/models/shop.dart';
 import 'package:studyfuel/theme/colors.dart';
 
 class FoodDetailsPage extends StatefulWidget {
@@ -14,7 +16,7 @@ class FoodDetailsPage extends StatefulWidget {
 
 class _FoodDetailsPageState extends State<FoodDetailsPage> {
   //init quantity
-  int quantityCount = 0;
+  int quantityCount = 1;
 
   //decrement
   void decrementQuantity() {
@@ -35,8 +37,35 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
   }
 
   //Add to Cart
-  void addToCart(){
+  void addToCart() {
+    //add to cart validation
 
+    //get access to shop
+    final shop = context.read<Shop>();
+
+    //add to cart
+    shop.addToCart(widget.food, quantityCount);
+
+    // notify user it is success!
+    showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+              backgroundColor: primaryColorAlt,
+              content: const Text("Your item is added successfully!", style: TextStyle(color: Colors.white),textAlign: TextAlign.center,),
+              actions: [
+                //ok button
+                IconButton(
+                    onPressed: () {
+                      //first ok is to remove dialog box
+                      Navigator.pop(context);
+
+                      //then, go to previous screen.
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.done, color: Colors.white))
+              ],
+            ));
   }
 
   @override
@@ -134,7 +163,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
 
                           // count
                           SizedBox(
-                            width: 40,
+                              width: 40,
                               child: Center(
                                 child: Text(quantityCount.toString(),
                                     style: const TextStyle(
