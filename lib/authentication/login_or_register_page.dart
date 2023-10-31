@@ -10,7 +10,6 @@ class LoginOrRegisterPage extends StatefulWidget {
 }
 
 class _LoginOrRegisterPageState extends State<LoginOrRegisterPage> {
-
   //initially login page
   bool showLoginPage = true;
 
@@ -23,12 +22,11 @@ class _LoginOrRegisterPageState extends State<LoginOrRegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (showLoginPage){
+    if (showLoginPage) {
       return LoginPage(
         onTap: togglePages,
       );
-    }
-    else {
+    } else {
       return RegisterPage(
         onTap: togglePages,
       );
