@@ -1,3 +1,5 @@
+{{-- This the base page of dashboard page after login --}}
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>

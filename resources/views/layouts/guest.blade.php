@@ -1,3 +1,5 @@
+{{-- This is the base pages of login and register view. --}}
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
