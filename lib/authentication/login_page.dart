@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_textfield.dart';
 import 'package:studyfuel/components/square_tile.dart';
+import 'forgot_password_page.dart';
 
 class LoginPage extends StatefulWidget {
   final Function()? onTap;
@@ -77,6 +78,13 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  void navigateToForgotPassword() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ForgotPasswordPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,10 +140,18 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 10),
 
-                // Forgot Password?
+                /* Forgot Password?
                 Text(
                   "Forgot password?",
                   style: TextStyle(color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 10),
+                */
+
+                // Forgot Password?
+                TextButton(
+                  onPressed: navigateToForgotPassword,
+                  child: const Text("Forgot password?"),
                 ),
                 const SizedBox(height: 10),
 
@@ -177,7 +193,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
 
-                // Login using GOOGLE
+                // Login using GOOGLE or APPLE
                 const SizedBox(height: 25),
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
