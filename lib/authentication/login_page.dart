@@ -61,7 +61,7 @@ class _LoginPageState extends State<LoginPage> {
         errorMessage = 'Invalid Password';
         break;
       default:
-        errorMessage = 'An Error occurred';
+        errorMessage = 'Invalid Email or Password. Please try again.';
     }
 
     showDialog(
