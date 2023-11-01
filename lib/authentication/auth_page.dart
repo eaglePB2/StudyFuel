@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:studyfuel/authentication/login_or_register_page.dart';
 import 'package:studyfuel/pages/intro_page.dart';
 
-class Authpage extends StatelessWidget {
-  const Authpage({super.key});
+class AuthPage extends StatelessWidget {
+  const AuthPage({super.key});
 
   @override
   Widget build(BuildContext context) {

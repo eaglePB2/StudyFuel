@@ -21,8 +21,9 @@ void main() async {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(fontFamily: 'Poppins'),
-        home: const Authpage(),
+        home: const AuthPage(),
         routes: {
+          '/authpage': (context) => const AuthPage(),
           '/intropage': (context) => const IntroPage(),
           '/menupage': (context) => const MenuPage(),
           '/cartpage': (context) => const CartPage(),
