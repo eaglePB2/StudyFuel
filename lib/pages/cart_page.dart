@@ -6,9 +6,14 @@ import 'package:studyfuel/models/food.dart';
 import 'package:studyfuel/models/shop.dart';
 import 'package:studyfuel/theme/colors.dart';
 
-class CartPage extends StatelessWidget {
+class CartPage extends StatefulWidget {
   const CartPage({super.key});
 
+  @override
+  State<CartPage> createState() => _CartPageState();
+}
+
+class _CartPageState extends State<CartPage> {
   //remove from cart
   void removeFromCart(Food food, BuildContext context) {
     //access to shop
@@ -16,6 +21,28 @@ class CartPage extends StatelessWidget {
 
     //remove
     shop.removeFromCart(food);
+  }
+
+  //init quantity
+  int quantityCount = 1;
+
+  //init quantity map
+  Map<String, int> quantityMap = {};
+
+  //decrement
+  void decrementQuantity(String foodName) {
+    setState(() {
+      if (quantityMap.containsKey(foodName) && quantityMap[foodName]! > 1) {
+        quantityMap[foodName] = (quantityMap[foodName] ?? 0) - 1;
+      }
+    });
+  }
+
+  //increment
+  void incrementQuantity(String foodName) {
+    setState(() {
+      quantityMap[foodName] = (quantityMap[foodName] ?? 0) + 1;
+    });
   }
 
   @override
@@ -34,43 +61,77 @@ class CartPage extends StatelessWidget {
             //Customer Cart
             Expanded(
               child: ListView.builder(
-                  itemCount: value.cart.length,
-                  itemBuilder: (context, index) {
-                    // get food from cart
-                    final Food food = value.cart[index];
+                itemCount: value.cart.length,
+                itemBuilder: (context, index) {
+                  // get food from cart
+                  final Food food = value.cart[index];
 
-                    // get food name
-                    final String foodName = food.name;
+                  // get food name
+                  final String foodName = food.name;
 
-                    // get food price
-                    final String foodPrice = food.price;
+                  // get food price
+                  final String foodPrice = food.price;
 
-                    // return table
-                    return Container(
-                      decoration: BoxDecoration(
-                          color: primaryColorAlt,
-                          borderRadius: BorderRadius.circular(5)),
-                      margin:
-                          const EdgeInsets.only(left: 20, top: 20, right: 20),
-                      child: ListTile(
-                        title: Text(
-                          foodName,
-                          style: const TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(
-                          foodPrice,
-                          style: TextStyle(
-                              color: Colors.grey[200],
-                              fontWeight: FontWeight.bold),
-                        ),
-                        trailing: IconButton(
-                          icon: Icon(Icons.delete, color: Colors.grey[200]),
-                          onPressed: () => removeFromCart(food, context),
+                  // get quantity for the specific item
+                  final int quantityCount = quantityMap[foodName] ?? 1;
+
+                  // return table
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: primaryColorAlt,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    margin: const EdgeInsets.only(left: 20, top: 20, right: 20),
+                    child: ListTile(
+                      title: Row(
+                        children: [
+                          Text(
+                            foodName,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(
+                              width:
+                                  10), // Add spacing between quantity and name
+                          Row(
+                            children: [
+                              IconButton(
+                                icon:
+                                    Icon(Icons.remove, color: Colors.grey[200]),
+                                onPressed: () => decrementQuantity(foodName),
+                              ),
+                              Text(
+                                quantityCount.toString(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              IconButton(
+                                icon: Icon(Icons.add, color: Colors.grey[200]),
+                                onPressed: () => incrementQuantity(foodName),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      subtitle: Text(
+                        "RM ${(double.parse(foodPrice) * quantityCount).toStringAsFixed(2)}", // Adjust price based on quantity
+                        style: TextStyle(
+                          color: Colors.grey[200],
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    );
-                  }),
+                      trailing: IconButton(
+                        icon: Icon(Icons.delete, color: Colors.grey[200]),
+                        onPressed: () => removeFromCart(food, context),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
 
             // Pay

@@ -18,4 +18,6 @@ class Food {
   String get _imagePath => imagePath;
   String get _rating => rating;
   String get _description => description;
+
+  int get quantity => 1;
 }

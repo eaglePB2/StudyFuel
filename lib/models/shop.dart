@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:studyfuel/models/cart_item.dart';
 import 'package:studyfuel/models/food.dart';
 
 class Shop extends ChangeNotifier {
@@ -10,8 +11,7 @@ class Shop extends ChangeNotifier {
         price: "7.80",
         imagePath: "assets/products/alpha.png",
         rating: "4.5",
-        description: "lorem ipsum"
-        ),
+        description: "lorem ipsum"),
 
     //beta food
     Food(
@@ -19,36 +19,47 @@ class Shop extends ChangeNotifier {
         price: "8.00",
         imagePath: "assets/products/beta.png",
         rating: "4.33",
-        description: "lorem ipsum2"
-        ),
-    
-    //gamma food 
+        description: "lorem ipsum2"),
+
+    //gamma food
     Food(
         name: "Gamma",
         price: "7.20",
         imagePath: "assets/products/beta.png",
         rating: "4.00",
-        description: "lorem ipsum3"
-        ),
+        description: "lorem ipsum3"),
   ];
 
   //init customer cart
-  final List<Food> _cart = [];
+  //final List<Food> _cart = [];
 
   //getter
   List<Food> get foodMenu => _foodMenu;
-  List<Food> get cart => _cart;
+  //List<Food> get cart => _cart;
 
-  //add to cart
-  void addToCart(Food foodItem, int quantity){
-    for (int i = 0; i < quantity; i++){
-      _cart.add(foodItem);
+  final List<CartItem> _cart = [];
+  List<CartItem> get cart => _cart;
+
+  // Add to cart
+  void addToCart(Food foodItem, int quantity) {
+    for (int i = 0; i < quantity; i++) {
+      try {
+        CartItem existingItem =
+            _cart.firstWhere((item) => item.name == foodItem.name);
+        existingItem.quantity += 1;
+      } catch (e) {
+        _cart.add(CartItem(
+          name: foodItem.name,
+          price: double.parse(foodItem.price),
+          quantity: 1,
+        ));
+      }
     }
     notifyListeners();
   }
 
   //remove from cart
-  void removeFromCart(Food food){
+  void removeFromCart(Food food) {
     _cart.remove(food);
     notifyListeners();
   }
