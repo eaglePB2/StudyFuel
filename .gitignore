@@ -42,3 +42,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Please don't touch it okay?s
+android/gradle/wrapper/gradle-wrapper.properties
