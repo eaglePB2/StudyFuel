@@ -64,7 +64,7 @@ class _CartPageState extends State<CartPage> {
                 itemCount: value.cart.length,
                 itemBuilder: (context, index) {
                   // get food from cart
-                  final Food food = value.cart[index];
+                  final Food food = value.cart[index] as Food;
 
                   // get food name
                   final String foodName = food.name;
