@@ -1,8 +1,4 @@
 gradle-wrapper.jar
-
-# Please don't touch it okay?
-gradle-wrapper.properties 
-
 /.gradle
 /captures/
 /gradlew
