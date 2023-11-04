@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:studyfuel/models/shop.dart';
 import 'package:studyfuel/pages/cart_page.dart';
 import 'package:studyfuel/pages/menu_page.dart';
+import 'package:studyfuel/pages/profile_page.dart';
 import 'pages/intro_page.dart';
 import 'package:studyfuel/authentication/auth_page.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -27,6 +28,7 @@ void main() async {
           '/intropage': (context) => const IntroPage(),
           '/menupage': (context) => const MenuPage(),
           '/cartpage': (context) => const CartPage(),
+          '/profilepage': (context) => const ProfilePage(),
         },
       ),
     ),

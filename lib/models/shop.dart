@@ -41,8 +41,9 @@ class Shop extends ChangeNotifier {
   List<CartItem> get cart => _cart;
 
   // Add to cart
-  void addToCart(Food foodItem, int quantity) {
-    for (int i = 0; i < quantity; i++) {
+  void addToCart(Food foodItem, int qty) {
+    print(qty);
+    for (int i = 0; i < qty; i++) {
       try {
         CartItem existingItem =
             _cart.firstWhere((item) => item.name == foodItem.name);
@@ -51,7 +52,7 @@ class Shop extends ChangeNotifier {
         _cart.add(CartItem(
           name: foodItem.name,
           price: double.parse(foodItem.price),
-          quantity: 1,
+          quantity: qty,
         ));
       }
     }
@@ -59,7 +60,7 @@ class Shop extends ChangeNotifier {
   }
 
   //remove from cart
-  void removeFromCart(Food food) {
+  void removeFromCart(CartItem food) {
     _cart.remove(food);
     notifyListeners();
   }

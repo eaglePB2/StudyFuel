@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_footer.dart';
+import 'package:studyfuel/models/cart_item.dart';
 import 'package:studyfuel/models/food.dart';
 import 'package:studyfuel/models/shop.dart';
 import 'package:studyfuel/theme/colors.dart';
@@ -15,7 +16,7 @@ class CartPage extends StatefulWidget {
 
 class _CartPageState extends State<CartPage> {
   //remove from cart
-  void removeFromCart(Food food, BuildContext context) {
+  void removeFromCart(CartItem food, BuildContext context) {
     //access to shop
     final shop = context.read<Shop>();
 
@@ -64,13 +65,13 @@ class _CartPageState extends State<CartPage> {
                 itemCount: value.cart.length,
                 itemBuilder: (context, index) {
                   // get food from cart
-                  final Food food = value.cart[index] as Food;
+                  final CartItem food = value.cart[index];
 
                   // get food name
                   final String foodName = food.name;
 
                   // get food price
-                  final String foodPrice = food.price;
+                  final String foodPrice = food.price.toString();
 
                   // get quantity for the specific item
                   final int quantityCount = quantityMap[foodName] ?? 1;
@@ -147,8 +148,10 @@ class _CartPageState extends State<CartPage> {
             print(index);
             switch (index) {
               case 0:
-                Navigator.pop(context);
-                Navigator.pushNamed(context, '/menupage');
+                Navigator.pushReplacementNamed(context, '/menupage');
+                break;
+              case 3:
+                Navigator.pushReplacementNamed(context, '/profilepage');
                 break;
             }
           },

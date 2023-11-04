@@ -234,8 +234,10 @@ class _MenuPageState extends State<MenuPage> {
           print(index);
           switch (index) {
             case 2:
-              Navigator.pop(context);
-              Navigator.pushNamed(context, '/cartpage');
+              Navigator.pushReplacementNamed(context, '/cartpage');
+              break;
+            case 3:
+              Navigator.pushReplacementNamed(context, '/profilepage');
               break;
           }
         },

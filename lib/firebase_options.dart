@@ -66,6 +66,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '342439608860',
     projectId: 'studyfuel-9080e',
     storageBucket: 'studyfuel-9080e.appspot.com',
+    iosClientId: '342439608860-vhtsnp0f3ra7sbh845la36tj1f99a0fu.apps.googleusercontent.com',
     iosBundleId: 'com.example.studyfuel',
   );
 
@@ -75,6 +76,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '342439608860',
     projectId: 'studyfuel-9080e',
     storageBucket: 'studyfuel-9080e.appspot.com',
+    iosClientId: '342439608860-km2va37ka7hvqubk2j5ek9la4somful9.apps.googleusercontent.com',
     iosBundleId: 'com.example.studyfuel.RunnerTests',
   );
 }

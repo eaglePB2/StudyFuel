@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,7 +8,7 @@ import 'package:studyfuel/components/square_tile.dart';
 
 class RegisterPage extends StatefulWidget {
   final Function()? onTap;
-  const RegisterPage({Key? key, required this.onTap}) : super(key: key);
+  const RegisterPage({super.key, required this.onTap});
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -45,19 +46,30 @@ class _RegisterPageState extends State<RegisterPage> {
 
     // try to sign up
     try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text,
-        password: passwordController.text,
-      );
+      UserCredential userCredential =
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: emailController.text,
+          password: passwordController.text,
+        );
 
-      // pop the loading circle
-      Navigator.pop(context);
+      if (userCredential.user != null) {
+        await FirebaseFirestore.instance
+            .collection("Users")
+            .doc(userCredential.user!.email)
+            .set({
+          'username': emailController.text.split('@')[0],
+          'bio':
+              "This user is lazy, didn't leave any bio...", // Initialize empty bio
+          // TODO: Add more fields as needed
+        }).catchError((error) {
+          print("Firestore Error: $error");
+        });
+      }
     } on FirebaseAuthException catch (e) {
-      // pop the loading circle
-      Navigator.pop(context);
-
-      // show error message
+      // Show error message
       showErrorMessage(e.code);
+    } finally {
+      Navigator.pop(context);
     }
   }
 
