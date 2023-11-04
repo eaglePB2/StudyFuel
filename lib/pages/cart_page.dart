@@ -142,20 +142,7 @@ class _CartPageState extends State<CartPage> {
             ),
           ],
         ),
-        bottomNavigationBar: CustomBottomNavigationBar(
-          selectedIndex: 2, // Set the default selected index
-          onTabChange: (index) {
-            print(index);
-            switch (index) {
-              case 0:
-                Navigator.pushReplacementNamed(context, '/menupage');
-                break;
-              case 3:
-                Navigator.pushReplacementNamed(context, '/profilepage');
-                break;
-            }
-          },
-        ),
+        
       ),
     );
   }

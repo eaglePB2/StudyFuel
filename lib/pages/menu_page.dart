@@ -81,13 +81,16 @@ class _MenuPageState extends State<MenuPage> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // banner
-          Container(
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // banner
+            Container(
               decoration: BoxDecoration(
-                  color: primaryColor, borderRadius: BorderRadius.circular(20)),
+                color: primaryColor,
+                borderRadius: BorderRadius.circular(20),
+              ),
               margin: const EdgeInsets.symmetric(horizontal: 25),
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
               child: Row(
@@ -111,136 +114,123 @@ class _MenuPageState extends State<MenuPage> {
                     ],
                   ),
                 ],
-              )),
+              ),
+            ),
 
-          const SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-          // search bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    decoration: InputDecoration(
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: const BorderSide(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: const BorderSide(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(20),
+            // search bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 25.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    // Add your onTap function here
-                    // This function will be executed when the icon is tapped
-                  },
-                  child: const Padding(
-                    padding:
-                        EdgeInsets.all(8.0), // Adjust the padding as needed
-                    child: Icon(Icons
-                        .search), // You can change the icon to your desired search icon
+                  GestureDetector(
+                    onTap: () {
+                      // Add your onTap function here
+                      // This function will be executed when the icon is tapped
+                    }, 
+                    child: const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(Icons.search),
+                    ),
                   ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // menu list
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                  child: Text("Food Menu",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey[800],
+                        fontSize: 18,
+                      )),
                 ),
               ],
             ),
-          ),
 
-          const SizedBox(height: 20),
+            const SizedBox(height: 10),
 
-          // menu list
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                child: Text("Food Menu",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey[800],
-                      fontSize: 18,
-                    )),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          Expanded(
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: foodMenu.length,
-              itemBuilder: (context, index) => FoodTile(
-                food: foodMenu[index],
-                onTap: () => navigateToFoodDetails(index),
+            SizedBox(
+              height: 250,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: foodMenu.length,
+                itemBuilder: (context, index) => FoodTile(
+                  food: foodMenu[index],
+                  onTap: () => navigateToFoodDetails(index),
+                ),
               ),
             ),
-          ),
 
-          const SizedBox(height: 25),
+            const SizedBox(height: 25),
 
-          // popular food
-          // Container(
-          //   decoration: BoxDecoration(
-          //     color: Colors.grey[100],
-          //     borderRadius: BorderRadius.circular(20),
-          //   ),
-          //   margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
-          //   padding: const EdgeInsets.all(20),
-          //   child: Row(
-          //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //     children: [
-          //       Row(
-          //         children: [
-          //           //image
-          //           Image.asset('assets/favors/alfa.png', height: 60),
+            // popular food
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(20),
+              ),
+              margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      //image
+                      Image.asset('assets/favors/alfa.png', height: 60),
 
-          //           const SizedBox(width: 20),
+                      const SizedBox(width: 20),
 
-          //           //name, price
-          //           Column(
-          //               crossAxisAlignment: CrossAxisAlignment.start,
-          //               children: [
-          //                 //name
-          //                 Text(
-          //                   "Alfa Dish",
-          //                   style: GoogleFonts.notoSansMono(fontSize: 18),
-          //                 ),
-          //                 const SizedBox(height: 10),
+                      //name, price
+                      Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            //name
+                            Text(
+                              "Alfa Dish",
+                              style: GoogleFonts.notoSansMono(fontSize: 18),
+                            ),
+                            const SizedBox(height: 10),
 
-          //                 //price
-          //                 const Text('RM XX.XX'),
-          //               ]),
-          //         ],
-          //       ),
-          //       //heart
-          //       Icon(
-          //         Icons.favorite_outline,
-          //         color: Colors.red[300],
-          //         size: 28,
-          //       ),
-          //     ],
-          //   ),
-          // )
-        ],
-      ),
-      bottomNavigationBar: CustomBottomNavigationBar(
-        selectedIndex: 0, // Set the default selected index
-        onTabChange: (index) {
-          print(index);
-          switch (index) {
-            case 2:
-              Navigator.pushReplacementNamed(context, '/cartpage');
-              break;
-            case 3:
-              Navigator.pushReplacementNamed(context, '/profilepage');
-              break;
-          }
-        },
+                            //price
+                            const Text('RM XX.XX'),
+                          ]),
+                    ],
+                  ),
+                  //heart
+                  Icon(
+                    Icons.favorite_outline,
+                    color: Colors.red[300],
+                    size: 28,
+                  ),
+                ],
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

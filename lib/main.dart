@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:studyfuel/models/shop.dart';
+import 'package:studyfuel/pages/base_page.dart';
 import 'package:studyfuel/pages/cart_page.dart';
 import 'package:studyfuel/pages/menu_page.dart';
 import 'package:studyfuel/pages/profile_page.dart';
@@ -29,11 +30,13 @@ void main() async {
           '/menupage': (context) => const MenuPage(),
           '/cartpage': (context) => const CartPage(),
           '/profilepage': (context) => const ProfilePage(),
+          '/basepage': (context) => const BasePage(),
         },
       ),
     ),
   );
 
+  //Only for Debugging Status
   FirebaseAuth.instance.authStateChanges().listen((User? user) {
     if (user == null) {
       print('User is currently signed out!');

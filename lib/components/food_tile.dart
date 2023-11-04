@@ -27,33 +27,31 @@ class FoodTile extends StatelessWidget {
           children: [
             //image
             Center(
-                child: Image.asset(food.imagePath,
-                    height: MediaQuery.of(context).size.height * 0.17)),
+              child: Image.asset(food.imagePath,
+                  height: MediaQuery.of(context).size.height * 0.17),
+            ),
             //text
             Text(
               food.name,
               style: GoogleFonts.notoSansMono(fontSize: 20),
             ),
             //price
-            SizedBox(
-              width: 160,
-              child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                //price
+                Text(
+                  'RM${food.price}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Row(
                   children: [
-                    //price
-                    Text(
-                      'RM${food.price}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-
-                    Row(
-                      children: [
-                        Icon(Icons.star, color: Colors.yellow[700]),
-                        Text(food.rating),
-                      ],
-                    )
                     //rating
-                  ]),
+                    Icon(Icons.star, color: Colors.yellow[700]),
+                    Text(food.rating),
+                  ],
+                ),
+              ],
             )
           ],
         ),

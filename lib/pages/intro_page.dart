@@ -72,7 +72,7 @@ class IntroPage extends StatelessWidget {
             label: "Get Started   >",
             onTap: () {
               // navigate to menu page
-              Navigator.pushNamed(context, '/menupage');
+              Navigator.pushNamed(context, '/basepage');
             },
           ),
 

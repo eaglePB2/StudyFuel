@@ -27,7 +27,7 @@ class _ProfilePageState extends State<ProfilePage> {
     await showDialog(
         context: context,
         builder: (context) => AlertDialog(
-                backgroundColor: Colors.grey[700],
+          backgroundColor: Colors.grey[900],
                 title: Text(
                   "Edit $field",
                   style: const TextStyle(color: Colors.white),
@@ -78,8 +78,11 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[300],
       appBar: AppBar(
-          title: const Text("Profile Page"), backgroundColor: primaryColorAlt),
+        automaticallyImplyLeading: false,
+        title: const Text("Profile Page"), backgroundColor: primaryColorAlt
+        ),
       body: StreamBuilder<DocumentSnapshot>(
           stream: FirebaseFirestore.instance
               .collection("Users")
@@ -175,20 +178,6 @@ class _ProfilePageState extends State<ProfilePage> {
               child: CircularProgressIndicator(),
             );
           }),
-      bottomNavigationBar: CustomBottomNavigationBar(
-        selectedIndex: 3, // Set the default selected index
-        onTabChange: (index) {
-          print(index);
-          switch (index) {
-            case 0:
-              Navigator.pushReplacementNamed(context, '/menupage');
-              break;
-            case 2:
-              Navigator.pushReplacementNamed(context, '/cartpage');
-              break;
-          }
-        },
-      ),
     );
   }
 }
