@@ -175,6 +175,7 @@ class _MenuPageState extends State<MenuPage> {
             SizedBox(
               height: 250,
               child: ListView.builder(
+                padding: const EdgeInsets.only(right: 25),
                 scrollDirection: Axis.horizontal,
                 itemCount: foodMenu.length,
                 itemBuilder: (context, index) => FoodTile(
