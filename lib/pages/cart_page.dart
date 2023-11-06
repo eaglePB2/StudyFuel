@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/components/custom_footer.dart';
 import 'package:studyfuel/models/cart_item.dart';
-import 'package:studyfuel/models/food.dart';
 import 'package:studyfuel/models/shop.dart';
 import 'package:studyfuel/theme/colors.dart';
 
@@ -93,9 +91,7 @@ class _CartPageState extends State<CartPage> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(
-                              width:
-                                  10), // Add spacing between quantity and name
+                          const SizedBox(width: 10), // Add spacing between quantity and name
                           Row(
                             children: [
                               IconButton(
@@ -138,7 +134,9 @@ class _CartPageState extends State<CartPage> {
             // Pay
             Padding(
               padding: const EdgeInsets.all(25.0),
-              child: CustomButton(label: "Pay Now   >", onTap: () {}),
+              child: CustomButton(label: "Pay Now   >", onTap: () {
+                Navigator.pushNamed(context, '/checkoutpage');
+              }),
             ),
           ],
         ),

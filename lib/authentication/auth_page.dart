@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:studyfuel/authentication/login_or_register_page.dart';
-import 'package:studyfuel/pages/base_page.dart';
 import 'package:studyfuel/pages/intro_page.dart';
 
 class AuthPage extends StatelessWidget {

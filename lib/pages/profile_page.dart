@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/components/custom_footer.dart';
 import 'package:studyfuel/components/custom_textbox.dart';
 import 'package:studyfuel/theme/colors.dart';
 
@@ -27,7 +26,7 @@ class _ProfilePageState extends State<ProfilePage> {
     await showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: Colors.grey[900],
+                backgroundColor: Colors.grey[900],
                 title: Text(
                   "Edit $field",
                   style: const TextStyle(color: Colors.white),
@@ -67,12 +66,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ]));
 
-                //Update firestore time!
-                if (newValue.trim().isNotEmpty) {
-                  // update if changed value
-                  await usersCollection.doc(currentUser.email).update({field: newValue});
-                }
-
+    //Update firestore time!
+    if (newValue.trim().isNotEmpty) {
+      // update if changed value
+      await usersCollection.doc(currentUser.email).update({field: newValue});
+    }
   }
 
   @override
@@ -80,9 +78,9 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       backgroundColor: Colors.grey[300],
       appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text("Profile Page"), backgroundColor: primaryColorAlt
-        ),
+          automaticallyImplyLeading: false,
+          title: const Text("Profile Page"),
+          backgroundColor: primaryColorAlt),
       body: StreamBuilder<DocumentSnapshot>(
           stream: FirebaseFirestore.instance
               .collection("Users")

@@ -1,12 +1,9 @@
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
-import "package:google_nav_bar/google_nav_bar.dart";
 import "package:provider/provider.dart";
 import "package:studyfuel/components/custom_button.dart";
-import "package:studyfuel/components/custom_footer.dart";
 import "package:studyfuel/components/food_tile.dart";
-import "package:studyfuel/models/food.dart";
 import "package:studyfuel/models/shop.dart";
 import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
