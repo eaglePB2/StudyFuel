@@ -128,7 +128,7 @@ class CheckoutPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const ListTile(
-                  leading: Icon(FontAwesomeIcons.paypal, color: Colors.black),
+                  leading: Icon(FontAwesomeIcons.landmark, color: Colors.black),
                   title: Text("Banking"),
                   trailing: Icon(Icons.arrow_forward_ios),
                 ),
@@ -144,8 +144,9 @@ class CheckoutPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const ListTile(
-                  leading: Icon(FontAwesomeIcons.paypal, color: Colors.black),
-                  title: Text("Wallet (Coming Soon)"),
+                  leading:
+                      Icon(FontAwesomeIcons.moneyBill, color: Colors.black),
+                  title: Text("Cash"),
                   trailing: Icon(Icons.arrow_forward_ios),
                 ),
               ),
