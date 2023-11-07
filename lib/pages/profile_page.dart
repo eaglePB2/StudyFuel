@@ -157,6 +157,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       try {
                         await FirebaseAuth.instance.signOut();
                         // Navigate to the cart page after successful logout
+                        Navigator.pushNamed(context, '/authpage');
                       } catch (e) {
                         print("Error logging out: $e");
                         // Handle error, if any
