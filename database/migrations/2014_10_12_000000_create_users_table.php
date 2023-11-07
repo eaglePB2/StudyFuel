@@ -18,7 +18,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->unsignedBigInteger('role_id');
-            $table->string('firebase_token')->nullable()->unique()->default(null)->comment('when the user is come from app then we will store the firebase token here');
+            // $table->string('firebase_token')->nullable()->unique()->default(null)->comment('when the user is come from app then we will store the firebase token here');
             $table->rememberToken(); // Remember token for "remember me" functionality
             $table->softDeletes();// Soft delete column
             $table->timestamps();

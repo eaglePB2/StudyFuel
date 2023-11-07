@@ -21,7 +21,7 @@ class UsersTableSeeder extends Seeder
                 'id'         => 1,
                 'name'       => 'admin',
                 'email'      => 'admin@admin.com',
-                'role_id'    => 1, //for admin role
+                'role_id'    => 1, //for administrator role
                 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
             ]
         ];
