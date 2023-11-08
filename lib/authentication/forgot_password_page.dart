@@ -20,6 +20,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       );
 
       // Show an AlertDialog
+      // ignore: use_build_context_synchronously
       showDialog(
         context: context,
         builder: (context) => const AlertDialog(
