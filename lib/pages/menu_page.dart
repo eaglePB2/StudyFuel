@@ -4,9 +4,12 @@ import "package:google_fonts/google_fonts.dart";
 import "package:provider/provider.dart";
 import "package:studyfuel/components/custom_button.dart";
 import "package:studyfuel/components/food_tile.dart";
+import "package:studyfuel/models/food.dart";
 import "package:studyfuel/models/shop.dart";
 import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
+import 'dart:convert';
+import 'package:flutter/services.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -17,20 +20,24 @@ class MenuPage extends StatefulWidget {
 
 class _MenuPageState extends State<MenuPage> {
   //navigation
-  void navigateToFoodDetails(int index) {
-    // get menu from the shop
-    final shop = context.read<Shop>();
-    final foodMenu = shop.foodMenu;
+  void navigateToFoodDetails(int index) async {
+  // Load the list of foods from JSON
+  List<Food> foods = await loadFoodsFromJson();
 
+  // Check if the index is valid
+  if (index >= 0 && index < foods.length) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => FoodDetailsPage(
-          food: foodMenu[index],
+          food: foods[index],
         ),
       ),
     );
+  } else {
+    print("Invalid index: $index");
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +146,7 @@ class _MenuPageState extends State<MenuPage> {
                     onTap: () {
                       // Add your onTap function here
                       // This function will be executed when the icon is tapped
-                    }, 
+                    },
                     child: const Padding(
                       padding: EdgeInsets.all(8.0),
                       child: Icon(Icons.search),
@@ -169,16 +176,49 @@ class _MenuPageState extends State<MenuPage> {
 
             const SizedBox(height: 10),
 
+            // SizedBox(
+            //   height: 250,
+            //   child: ListView.builder(
+            //     padding: const EdgeInsets.only(right: 25),
+            //     scrollDirection: Axis.horizontal,
+            //     itemCount: foodMenu.length,
+            //     itemBuilder: (context, index) => FoodTile(
+            //       food: foodMenu[index],
+            //       onTap: () => navigateToFoodDetails(index),
+            //     ),
+            //   ),
+            // ),
+
+            // const SizedBox(height: 25),
+
             SizedBox(
               height: 250,
-              child: ListView.builder(
-                padding: const EdgeInsets.only(right: 25),
-                scrollDirection: Axis.horizontal,
-                itemCount: foodMenu.length,
-                itemBuilder: (context, index) => FoodTile(
-                  food: foodMenu[index],
-                  onTap: () => navigateToFoodDetails(index),
-                ),
+              child: FutureBuilder<List<Food>>(
+                future: loadFoodsFromJson(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.done) {
+                    List<Food>? foods = snapshot.data;
+
+                    if (foods != null && foods.isNotEmpty) {
+                      return ListView.builder(
+                        padding: const EdgeInsets.only(right: 25),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: foods.length,
+                        itemBuilder: (context, index) => FoodTile(
+                          food: foods[index],
+                          onTap: () => navigateToFoodDetails(index),
+                        ),
+                      );
+                    } else {
+                      return const Center(child: Text('No data available.'));
+                    }
+                  } else if (snapshot.hasError) {
+                    return Center(
+                        child: Text('Error loading data: ${snapshot.error}'));
+                  } else {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                },
               ),
             ),
 
@@ -231,5 +271,21 @@ class _MenuPageState extends State<MenuPage> {
         ),
       ),
     );
+  }
+
+  Future<List<Food>> loadFoodsFromJson() async {
+    // Load the JSON file
+    String jsonString = await rootBundle.loadString('assets/json/item.json');
+
+    // Parse the JSON
+    final jsonData = json.decode(jsonString);
+
+    // Extract the list of foods from the JSON
+    List<dynamic> jsonFoods = jsonData['foods'];
+
+    // Convert the JSON data to a list of Food objects
+    List<Food> foods = jsonFoods.map((json) => Food.fromJson(json)).toList();
+
+    return foods;
   }
 }

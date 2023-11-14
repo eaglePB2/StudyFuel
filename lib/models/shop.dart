@@ -1,41 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:studyfuel/models/cart_item.dart';
 import 'package:studyfuel/models/food.dart';
 
 class Shop extends ChangeNotifier {
-  //init food menu
-  final List<Food> _foodMenu = [
-    //alpha food
-    Food(
-        name: "Alpha",
-        price: "7.80",
-        imagePath: "assets/products/alpha.png",
-        rating: "4.5",
-        description: "lorem ipsum"),
-
-    //beta food
-    Food(
-        name: "Beta",
-        price: "8.00",
-        imagePath: "assets/products/beta.png",
-        rating: "4.33",
-        description: "lorem ipsum2"),
-
-    //gamma food
-    Food(
-        name: "Gamma",
-        price: "7.20",
-        imagePath: "assets/products/beta.png",
-        rating: "4.00",
-        description: "lorem ipsum3"),
-  ];
-
-  //init customer cart
-  //final List<Food> _cart = [];
-
-  //getter
+  List<Food> _foodMenu = [];
   List<Food> get foodMenu => _foodMenu;
-  //List<Food> get cart => _cart;
 
   final List<CartItem> _cart = [];
   List<CartItem> get cart => _cart;
@@ -52,16 +22,38 @@ class Shop extends ChangeNotifier {
         _cart.add(CartItem(
           name: foodItem.name,
           price: double.parse(foodItem.price),
+<<<<<<< Updated upstream
           quantity: qty,
+=======
+          quantity: 1, // set initial quantity to 1 when adding a new item
+>>>>>>> Stashed changes
         ));
       }
     }
-    notifyListeners();
+    notifyListeners(); // Notify listeners after updating the cart
   }
 
   //remove from cart
   void removeFromCart(CartItem food) {
     _cart.remove(food);
     notifyListeners();
+  }
+
+  // Load food menu from JSON
+  void loadFoodMenuFromJson(String jsonStr) {
+    print("JSON String: $jsonStr");
+    try {
+      List<dynamic> jsonData = json.decode(jsonStr);
+      print("JSON Data: $jsonData");
+      if (jsonData.isNotEmpty) {
+        _foodMenu = jsonData.map((data) => Food.fromJson(data)).toList();
+        print("FoodMenu loaded successfully");
+        notifyListeners();
+      } else {
+        print("JSON data is empty");
+      }
+    } catch (e) {
+      print("Error parsing JSON: $e");
+    }
   }
 }
