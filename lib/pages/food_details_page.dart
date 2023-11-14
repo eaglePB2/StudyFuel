@@ -15,6 +15,14 @@ class FoodDetailsPage extends StatefulWidget {
 }
 
 class _FoodDetailsPageState extends State<FoodDetailsPage> {
+  late Food food;
+
+  @override
+  void initState() {
+    super.initState();
+    food = widget.food;
+  }
+
   //init quantity
   int quantityCount = 1;
 
@@ -44,7 +52,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
     final shop = context.read<Shop>();
 
     //add to cart
-    shop.addToCart(widget.food, quantityCount);
+    shop.addToCart(food, quantityCount);
 
     // notify user it is success!
     showDialog(
@@ -85,7 +93,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
               children: [
                 // image
                 Image.asset(
-                  widget.food.imagePath,
+                  food.imagePath,
                   height: 200,
                 ),
 
@@ -100,14 +108,14 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                     ),
                     const SizedBox(width: 10),
                     //rating
-                    Text(widget.food.rating,
+                    Text(food.rating,
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                   ],
                 ),
                 const SizedBox(height: 25),
                 // name
                 Text(
-                  widget.food.name,
+                  food.name,
                   style: GoogleFonts.notoSansMono(fontSize: 28),
                 ),
 
@@ -122,7 +130,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
 
                 const SizedBox(height: 10),
 
-                Text(widget.food.description,
+                Text(food.description,
                     style: TextStyle(
                       color: Colors.grey[600],
                       fontSize: 14,
@@ -143,7 +151,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                          "RM ${(double.parse(widget.food.price) * quantityCount).toStringAsFixed(2)}",
+                          "RM ${(double.parse(food.price) * quantityCount).toStringAsFixed(2)}",
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,

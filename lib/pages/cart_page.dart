@@ -13,6 +13,18 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Initialize quantityMap with quantities from the cart
+    final shop = context.read<Shop>();
+    for (final CartItem food in shop.cart) {
+      quantityMap[food.name] = food.quantity;
+    }
+  }
+
   //remove from cart
   void removeFromCart(CartItem food, BuildContext context) {
     //access to shop
@@ -131,6 +143,35 @@ class _CartPageState extends State<CartPage> {
               ),
             ),
 
+            // Horizontal Line
+            Divider(color: Colors.grey[800], thickness: 1),
+
+            // Total Price
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Total",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Colors.grey[800],
+                    ),
+                  ),
+                  Text(
+                    "RM ${calculateTotalPrice(value.cart).toStringAsFixed(2)}",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: primaryColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
             // Pay
             Padding(
               padding: const EdgeInsets.all(25.0),
@@ -144,4 +185,15 @@ class _CartPageState extends State<CartPage> {
       ),
     );
   }
+
+  // Helper method to calculate the total price
+  double calculateTotalPrice(List<CartItem> cart) {
+    double total = 0;
+    for (final CartItem food in cart) {
+      total += food.price * (quantityMap[food.name] ?? 1);
+    }
+    return total;
+  }
 }
+
+

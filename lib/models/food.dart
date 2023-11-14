@@ -13,11 +13,24 @@ class Food {
     required this.description,
   });
 
-  String get _name => name;
-  String get _price => price;
-  String get _imagePath => imagePath;
-  String get _rating => rating;
-  String get _description => description;
+  int quantity = 1;
 
-  int get quantity => 1;
+  // Named constructor to create a Food object from a JSON map
+  Food.fromJson(Map<String, dynamic> json)
+      : name = json['name'],
+        price = json['price'].toString(),
+        imagePath = json['imagePath'],
+        rating = json['rating'].toString(),
+        description = json['description'];
+        
+  // Convert Food object to JSON-serializable map
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'price': double.parse(price),
+      'imagePath': imagePath,
+      'rating': double.parse(rating),
+      'description': description,
+    };
+  }
 }

@@ -57,6 +57,24 @@ dev_dependencies:
   flutter_lints: ^3.0.0
   flutter_native_splash: ^2.3.4
   flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icon/android/play_store_512.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  web:
+    generate: true
+    image_path: "assets/icon/web/icon-512.png"
+    background_color: "#hexcode"
+    theme_color: "#hexcode"
+  windows:
+    generate: true
+    image_path: "assets/icon/web/icon-512.png"
+    icon_size: 48 # min:48, max:256, default: 48
+  macos:
+    generate: true
+    image_path: "assets/icon/web/icon-512.png"
   
 flutter_native_splash:
   color: "#fafafa"
@@ -73,11 +91,6 @@ flutter_native_splash:
     icon_background_color_dark: "#121212"
 
   web: false
-
-flutter_icons:
-  android: "launcher_icon"
-  ios: true
-  image_path: "assets/icon/logo.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -96,6 +109,7 @@ flutter:
     - assets/products/alpha.png
     - assets/products/beta.png
     - assets/favors/alfa.png
+    - assets/json/item.json
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
