@@ -32,20 +32,14 @@ class _LoginPageState extends State<LoginPage> {
       },
     );
 
-    // Delay for a short time to ensure the loading circle is displayed
-    await Future.delayed(const Duration(milliseconds: 200));
-
     //try to sign in
     try {
-      await FirebaseAuth.instance
-          .signInWithEmailAndPassword(
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text,
         password: passwordController.text,
-      )
-          .then((_) {
-        //pop the loading circle
-        Navigator.pop(context);
-      });
+      );
+      //pop the loading circle
+      Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       //pop the loading circle
       Navigator.pop(context);
@@ -59,10 +53,15 @@ class _LoginPageState extends State<LoginPage> {
   void showErrorMessage(String errorCode) {
     String errorMessage;
 
-    if (errorCode == "user-disabled") {
-      errorMessage = 'Your Account is disabled, Contact support.';
-    } else {
-      errorMessage = 'Invalid Email or Password. Please try again.';
+    switch (errorCode) {
+      case 'user-not-found':
+        errorMessage = 'Invalid Email';
+        break;
+      case 'wrong-password':
+        errorMessage = 'Invalid Password';
+        break;
+      default:
+        errorMessage = 'Invalid Email or Password. Please try again.';
     }
 
     showDialog(

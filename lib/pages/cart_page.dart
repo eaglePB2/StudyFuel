@@ -13,7 +13,6 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-
   @override
   void initState() {
     super.initState();
@@ -103,7 +102,9 @@ class _CartPageState extends State<CartPage> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(width: 10), // Add spacing between quantity and name
+                          const SizedBox(
+                              width:
+                                  10), // Add spacing between quantity and name
                           Row(
                             children: [
                               IconButton(
@@ -175,13 +176,17 @@ class _CartPageState extends State<CartPage> {
             // Pay
             Padding(
               padding: const EdgeInsets.all(25.0),
-              child: CustomButton(label: "Pay Now   >", onTap: () {
-                Navigator.pushNamed(context, '/checkoutpage');
-              }),
+              child: CustomButton(
+                label: "Pay Now   >",
+                onTap: () {
+                  Navigator.pushNamed(context, '/checkoutpage');
+                },
+                // Disable the button if the total price is 0
+                disabled: calculateTotalPrice(value.cart) == 0,
+              ),
             ),
           ],
         ),
-        
       ),
     );
   }
@@ -195,5 +200,3 @@ class _CartPageState extends State<CartPage> {
     return total;
   }
 }
-
-

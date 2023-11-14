@@ -1,11 +1,9 @@
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
-import "package:provider/provider.dart";
 import "package:studyfuel/components/custom_button.dart";
 import "package:studyfuel/components/food_tile.dart";
 import "package:studyfuel/models/food.dart";
-import "package:studyfuel/models/shop.dart";
 import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
 import 'dart:convert';
@@ -41,9 +39,6 @@ class _MenuPageState extends State<MenuPage> {
 
   @override
   Widget build(BuildContext context) {
-    // get menu from the shop
-    final shop = context.read<Shop>();
-    final foodMenu = shop.foodMenu;
     return Scaffold(
       backgroundColor: Colors.grey[300],
       resizeToAvoidBottomInset: true,

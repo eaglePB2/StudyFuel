@@ -22,11 +22,7 @@ class Shop extends ChangeNotifier {
         _cart.add(CartItem(
           name: foodItem.name,
           price: double.parse(foodItem.price),
-<<<<<<< Updated upstream
-          quantity: qty,
-=======
           quantity: 1, // set initial quantity to 1 when adding a new item
->>>>>>> Stashed changes
         ));
       }
     }

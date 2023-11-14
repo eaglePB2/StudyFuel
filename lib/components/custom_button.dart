@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:studyfuel/theme/colors.dart';
 
 class CustomButton extends StatelessWidget {
   //final controller;
   final String label;
+  final bool disabled;
 
   const CustomButton({
     super.key,
     required this.label,
     required this.onTap,
+    this.disabled = false,
   });
 
   final Function()? onTap;
@@ -15,18 +18,18 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: disabled ? null : onTap,
       child: Container(
         padding: const EdgeInsets.all(25),
         margin: const EdgeInsets.symmetric(horizontal: 25),
         decoration: BoxDecoration(
-            color: const Color.fromARGB(255, 8, 93, 177),
+            color: disabled ? Colors.grey : primaryColorAlt,
             borderRadius: BorderRadius.circular(12)),
         child: Center(
           child: Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: disabled ? Colors.white54 : Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 18,
             ),

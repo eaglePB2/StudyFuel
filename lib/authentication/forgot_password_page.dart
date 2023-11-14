@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
-  const ForgotPasswordPage({super.key});
+  const ForgotPasswordPage({Key? key}) : super(key: key);
 
   @override
   _ForgotPasswordPageState createState() => _ForgotPasswordPageState();
@@ -18,22 +18,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       await FirebaseAuth.instance.sendPasswordResetEmail(
         email: emailController.text,
       );
-
-      // Show an AlertDialog
-      // ignore: use_build_context_synchronously
-      showDialog(
-        context: context,
-        builder: (context) => const AlertDialog(
-          backgroundColor: Color.fromARGB(255, 240, 237, 243),
-          title: Center(
-            child: Text(
-              "The Password Reset Link Has been sent to the email you had requested!",
-              style: TextStyle(color: Colors.black),
-            ),
-          ),
-        ),
-      );
-
       // Show a success message or navigate to a success page
       print('Password reset email sent successfully');
     } catch (e) {
