@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:studyfuel/models/food.dart';
+import 'package:merchantfuel/models/food.dart';
 
 class FoodTile extends StatelessWidget {
   final Food food;

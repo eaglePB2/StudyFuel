@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/components/custom_textfield.dart';
-import 'package:studyfuel/components/square_tile.dart';
+import 'package:merchantfuel/components/custom_button.dart';
+import 'package:merchantfuel/components/custom_textfield.dart';
+import 'package:merchantfuel/components/square_tile.dart';
 
 class RegisterPage extends StatefulWidget {
   final Function()? onTap;
@@ -47,10 +47,10 @@ class _RegisterPageState extends State<RegisterPage> {
     // try to sign up
     try {
       UserCredential userCredential =
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: emailController.text,
-          password: passwordController.text,
-        );
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text,
+        password: passwordController.text,
+      );
 
       if (userCredential.user != null) {
         await FirebaseFirestore.instance

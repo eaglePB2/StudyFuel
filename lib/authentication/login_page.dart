@@ -1,10 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/components/custom_textfield.dart';
-import 'package:studyfuel/components/square_tile.dart';
+import 'package:merchantfuel/components/custom_button.dart';
+import 'package:merchantfuel/components/custom_textfield.dart';
+import 'package:merchantfuel/components/square_tile.dart';
 import 'forgot_password_page.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class LoginPage extends StatefulWidget {
   final Function()? onTap;
@@ -110,7 +111,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Please log in before using StudyFuel.',
+                  'Please log in before using merchantfuel.',
                   style: TextStyle(
                     fontSize: 15,
                   ),
@@ -140,14 +141,6 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 10),
 
-                /* Forgot Password?
-                Text(
-                  "Forgot password?",
-                  style: TextStyle(color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 10),
-                */
-
                 // Forgot Password?
                 TextButton(
                   onPressed: navigateToForgotPassword,
@@ -163,9 +156,9 @@ class _LoginPageState extends State<LoginPage> {
                         style: TextStyle(fontWeight: FontWeight.bold)),
                     GestureDetector(
                       onTap: widget.onTap,
-                      child: const Text("Register Now",
+                      child: Text("Register Now",
                           style: TextStyle(
-                            color: Color.fromARGB(255, 139, 195, 74),
+                            color: primaryColor,
                             fontWeight: FontWeight.bold,
                           )),
                     )
@@ -180,7 +173,7 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       Expanded(
                           child:
-                              Divider(thickness: 0.5, color: Colors.grey[400])),
+                              Divider(thickness: 2.5, color: Colors.grey[400])),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10.0),
                         child: Text('Or continue with',
@@ -188,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       Expanded(
                           child:
-                              Divider(thickness: 0.5, color: Colors.grey[400])),
+                              Divider(thickness: 2.5, color: Colors.grey[400])),
                     ],
                   ),
                 ),

@@ -1,6 +1,6 @@
 {
-    "name": "studyfuel",
-    "short_name": "studyfuel",
+    "name": "merchantfuel",
+    "short_name": "merchantfuel",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

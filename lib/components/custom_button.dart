@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:studyfuel/theme/colors.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class CustomButton extends StatelessWidget {
   //final controller;

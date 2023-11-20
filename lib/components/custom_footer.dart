@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
-import 'package:studyfuel/theme/colors.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class CustomBottomNavigationBar extends StatelessWidget {
   final int selectedIndex;
@@ -28,15 +28,15 @@ class CustomBottomNavigationBar extends StatelessWidget {
           tabs: const [
             GButton(
               icon: Icons.home,
-              text: 'Home',
+              text: 'Dashboard',
             ),
             GButton(
               icon: Icons.timer,
-              text: 'History',
+              text: 'Orders',
             ),
             GButton(
               icon: Icons.shopping_cart,
-              text: 'Shopping Cart',
+              text: 'Products',
             ),
             GButton(
               icon: Icons.settings,

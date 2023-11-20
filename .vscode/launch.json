@@ -5,18 +5,18 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "studyfuel",
+            "name": "merchantfuel",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "studyfuel (profile mode)",
+            "name": "merchantfuel (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "studyfuel (release mode)",
+            "name": "merchantfuel (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

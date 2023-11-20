@@ -45,38 +45,36 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'REDACTED_FIREBASE_API_KEY',
-    appId: '1:342439608860:web:7c2b2f78f4f450769715d9',
-    messagingSenderId: '342439608860',
-    projectId: 'studyfuel-9080e',
-    authDomain: 'studyfuel-9080e.firebaseapp.com',
-    storageBucket: 'studyfuel-9080e.appspot.com',
+    appId: '1:74759521094:web:7264fcc392a7e007939b47',
+    messagingSenderId: '74759521094',
+    projectId: 'merchantfuel',
+    authDomain: 'merchantfuel.firebaseapp.com',
+    storageBucket: 'merchantfuel.appspot.com',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'REDACTED_FIREBASE_API_KEY',
-    appId: '1:342439608860:android:e46116195269570b9715d9',
-    messagingSenderId: '342439608860',
-    projectId: 'studyfuel-9080e',
-    storageBucket: 'studyfuel-9080e.appspot.com',
+    appId: '1:74759521094:android:c8e86d9e67a241ff939b47',
+    messagingSenderId: '74759521094',
+    projectId: 'merchantfuel',
+    storageBucket: 'merchantfuel.appspot.com',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'REDACTED_FIREBASE_API_KEY',
-    appId: '1:342439608860:ios:a0c70c4d614845409715d9',
-    messagingSenderId: '342439608860',
-    projectId: 'studyfuel-9080e',
-    storageBucket: 'studyfuel-9080e.appspot.com',
-    iosClientId: '342439608860-vhtsnp0f3ra7sbh845la36tj1f99a0fu.apps.googleusercontent.com',
-    iosBundleId: 'com.example.studyfuel',
+    appId: '1:74759521094:ios:72d49ac213fd79e1939b47',
+    messagingSenderId: '74759521094',
+    projectId: 'merchantfuel',
+    storageBucket: 'merchantfuel.appspot.com',
+    iosBundleId: 'com.example.merchantfuel',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'REDACTED_FIREBASE_API_KEY',
-    appId: '1:342439608860:ios:54f4577e73fbc2739715d9',
-    messagingSenderId: '342439608860',
-    projectId: 'studyfuel-9080e',
-    storageBucket: 'studyfuel-9080e.appspot.com',
-    iosClientId: '342439608860-km2va37ka7hvqubk2j5ek9la4somful9.apps.googleusercontent.com',
-    iosBundleId: 'com.example.studyfuel.RunnerTests',
+    appId: '1:74759521094:ios:37722ffa6b0c844e939b47',
+    messagingSenderId: '74759521094',
+    projectId: 'merchantfuel',
+    storageBucket: 'merchantfuel.appspot.com',
+    iosBundleId: 'com.example.merchantfuel.RunnerTests',
   );
 }

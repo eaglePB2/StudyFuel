@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:studyfuel/models/cart_item.dart';
-import 'package:studyfuel/models/food.dart';
+import 'package:merchantfuel/models/cart_item.dart';
+import 'package:merchantfuel/models/food.dart';
 
 class Shop extends ChangeNotifier {
   List<Food> _foodMenu = [];

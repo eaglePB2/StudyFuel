@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:studyfuel/components/custom_footer.dart';
-import 'package:studyfuel/pages/cart_page.dart';
-import 'package:studyfuel/pages/menu_page.dart';
-import 'package:studyfuel/pages/profile_page.dart';
+import 'package:merchantfuel/components/custom_footer.dart';
+import 'package:merchantfuel/pages/cart_page.dart';
+import 'package:merchantfuel/pages/menu_page.dart';
+import 'package:merchantfuel/pages/profile_page.dart';
 
 class BasePage extends StatefulWidget {
   const BasePage({super.key});

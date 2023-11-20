@@ -1,10 +1,10 @@
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/models/food.dart';
-import 'package:studyfuel/models/shop.dart';
-import 'package:studyfuel/theme/colors.dart';
+import 'package:merchantfuel/components/custom_button.dart';
+import 'package:merchantfuel/models/food.dart';
+import 'package:merchantfuel/models/shop.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class FoodDetailsPage extends StatefulWidget {
   final Food food;
@@ -60,7 +60,11 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
         barrierDismissible: false,
         builder: (context) => AlertDialog(
               backgroundColor: primaryColorAlt,
-              content: const Text("Your item is added successfully!", style: TextStyle(color: Colors.white),textAlign: TextAlign.center,),
+              content: const Text(
+                "Your item is added successfully!",
+                style: TextStyle(color: Colors.white),
+                textAlign: TextAlign.center,
+              ),
               actions: [
                 //ok button
                 IconButton(

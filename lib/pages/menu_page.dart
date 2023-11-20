@@ -1,11 +1,11 @@
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
-import "package:studyfuel/components/custom_button.dart";
-import "package:studyfuel/components/food_tile.dart";
-import "package:studyfuel/models/food.dart";
-import "package:studyfuel/pages/food_details_page.dart";
-import "package:studyfuel/theme/colors.dart";
+import "package:merchantfuel/components/custom_button.dart";
+import "package:merchantfuel/components/food_tile.dart";
+import "package:merchantfuel/models/food.dart";
+import "package:merchantfuel/pages/food_details_page.dart";
+import "package:merchantfuel/theme/colors.dart";
 import 'dart:convert';
 import 'package:flutter/services.dart';
 
@@ -19,23 +19,23 @@ class MenuPage extends StatefulWidget {
 class _MenuPageState extends State<MenuPage> {
   //navigation
   void navigateToFoodDetails(int index) async {
-  // Load the list of foods from JSON
-  List<Food> foods = await loadFoodsFromJson();
+    // Load the list of foods from JSON
+    List<Food> foods = await loadFoodsFromJson();
 
-  // Check if the index is valid
-  if (index >= 0 && index < foods.length) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => FoodDetailsPage(
-          food: foods[index],
+    // Check if the index is valid
+    if (index >= 0 && index < foods.length) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => FoodDetailsPage(
+            food: foods[index],
+          ),
         ),
-      ),
-    );
-  } else {
-    print("Invalid index: $index");
+      );
+    } else {
+      print("Invalid index: $index");
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +99,7 @@ class _MenuPageState extends State<MenuPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // message
-                      Text('First Launch on StudyFuel!',
+                      Text('First Launch on merchantfuel!',
                           style: GoogleFonts.bebasNeue(fontSize: 20)),
 
                       const SizedBox(height: 20),

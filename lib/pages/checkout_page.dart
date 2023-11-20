@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/theme/colors.dart';
+import 'package:merchantfuel/components/custom_button.dart';
+import 'package:merchantfuel/theme/colors.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class CheckoutPage extends StatelessWidget {
@@ -11,8 +11,7 @@ class CheckoutPage extends StatelessWidget {
     return Scaffold(
         backgroundColor: Colors.grey[300],
         appBar: AppBar(
-            title: const Text("Checkout"),
-            backgroundColor: primaryColorAlt),
+            title: const Text("Checkout"), backgroundColor: primaryColorAlt),
         body: SingleChildScrollView(
           child: Column(
             children: <Widget>[

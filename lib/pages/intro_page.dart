@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/theme/colors.dart';
+import 'package:merchantfuel/components/custom_button.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class IntroPage extends StatelessWidget {
   const IntroPage({super.key});
@@ -9,13 +9,12 @@ class IntroPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(25.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-
+        body: Padding(
+      padding: const EdgeInsets.all(25.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
           const SizedBox(height: 25),
 
           RichText(
@@ -24,22 +23,18 @@ class IntroPage extends StatelessWidget {
                 TextSpan(
                   text: 'Study',
                   style: GoogleFonts.bebasNeue(
-                    fontSize: 32,
-                    color: primaryColorAlt
-                  ),
+                      fontSize: 32, color: primaryColorAlt),
                 ),
                 TextSpan(
                   text: 'Fuel',
-                  style: GoogleFonts.bebasNeue(
-                    fontSize: 32,
-                    color: primaryColor
-                  ),
+                  style:
+                      GoogleFonts.bebasNeue(fontSize: 32, color: primaryColor),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 25), 
+          const SizedBox(height: 25),
 
           //icon
           Padding(
@@ -47,25 +42,24 @@ class IntroPage extends StatelessWidget {
             child: Image.asset('assets/rice.png'),
           ),
 
-          const SizedBox(height: 25), 
+          const SizedBox(height: 25),
 
           //title
-          Text("Welcome to StudyFuel!", 
-            style: GoogleFonts.bebasNeue(
-              fontSize: 44,
-            )
-          ),
+          Text("Welcome to merchantfuel!",
+              style: GoogleFonts.bebasNeue(
+                fontSize: 44,
+              )),
 
-          const SizedBox(height: 10), 
+          const SizedBox(height: 10),
 
           //subtitle
-          const Text("Feel the taste of ordering first, receive better from anywhere and anytime!",
-            style: TextStyle(
-              height: 2,
-            )
-          ),
+          const Text(
+              "Feel the taste of ordering first, receive better from anywhere and anytime!",
+              style: TextStyle(
+                height: 2,
+              )),
 
-          const SizedBox(height: 25), 
+          const SizedBox(height: 25),
 
           //get started button
           CustomButton(
@@ -75,11 +69,8 @@ class IntroPage extends StatelessWidget {
               Navigator.pushNamed(context, '/basepage');
             },
           ),
-
-
-
-        ],),
-      )
-    );
+        ],
+      ),
+    ));
   }
 }

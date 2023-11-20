@@ -1,4 +1,4 @@
-# studyfuel
+# merchantfuel
 
 A new Flutter project.
 

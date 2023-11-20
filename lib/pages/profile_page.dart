@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/components/custom_textbox.dart';
-import 'package:studyfuel/theme/colors.dart';
+import 'package:merchantfuel/components/custom_button.dart';
+import 'package:merchantfuel/components/custom_textbox.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -157,7 +157,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       try {
                         await FirebaseAuth.instance.signOut();
 
-                        Navigator.pushNamedAndRemoveUntil(context, '/authpage', (route) => false);
+                        Navigator.pushNamedAndRemoveUntil(
+                            context, '/authpage', (route) => false);
                       } catch (e) {
                         print("Error logging out: $e");
                         // Handle error, if any

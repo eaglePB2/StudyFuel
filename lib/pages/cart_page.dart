@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:studyfuel/components/custom_button.dart';
-import 'package:studyfuel/models/cart_item.dart';
-import 'package:studyfuel/models/shop.dart';
-import 'package:studyfuel/theme/colors.dart';
+import 'package:merchantfuel/components/custom_button.dart';
+import 'package:merchantfuel/models/cart_item.dart';
+import 'package:merchantfuel/models/shop.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
