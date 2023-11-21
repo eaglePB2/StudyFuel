@@ -25,6 +25,11 @@ Route::get('/dashboard', function () {
     return view('index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/olddashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified']);
+
+
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -41,3 +46,8 @@ Route::group(['prefix' => 'home', 'middleware'=>'auth','verified'], function () 
 });
 
 require __DIR__.'/auth.php';
+
+Route::view('/indexs', 'indexs');
+Route::view('/create', 'create');
+Route::view('/edit', 'edit');
+Route::view('/view', 'view');
