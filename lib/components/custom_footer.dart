@@ -27,15 +27,15 @@ class CustomBottomNavigationBar extends StatelessWidget {
           padding: const EdgeInsets.all(15),
           tabs: const [
             GButton(
-              icon: Icons.home,
+              icon: Icons.mobile_friendly,
               text: 'Dashboard',
             ),
             GButton(
-              icon: Icons.timer,
+              icon: Icons.shopping_basket,
               text: 'Orders',
             ),
             GButton(
-              icon: Icons.shopping_cart,
+              icon: Icons.add_box,
               text: 'Products',
             ),
             GButton(

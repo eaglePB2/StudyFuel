@@ -21,7 +21,7 @@ class IntroPage extends StatelessWidget {
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: 'Study',
+                  text: 'Merchant',
                   style: GoogleFonts.bebasNeue(
                       fontSize: 32, color: primaryColorAlt),
                 ),
@@ -45,7 +45,7 @@ class IntroPage extends StatelessWidget {
           const SizedBox(height: 25),
 
           //title
-          Text("Welcome to merchantfuel!",
+          Text("Welcome back, merchant!",
               style: GoogleFonts.bebasNeue(
                 fontSize: 44,
               )),
@@ -54,7 +54,7 @@ class IntroPage extends StatelessWidget {
 
           //subtitle
           const Text(
-              "Feel the taste of ordering first, receive better from anywhere and anytime!",
+              "Hopefully you will be happy using this application!",
               style: TextStyle(
                 height: 2,
               )),

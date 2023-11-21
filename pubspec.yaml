@@ -43,6 +43,7 @@ dependencies:
   cloud_firestore: ^4.12.2
   google_sign_in: ^6.1.5
   font_awesome_flutter: ^9.0.0
+  image_picker: ^1.0.4
 
 
 dev_dependencies:
@@ -106,6 +107,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/
+    - assets/products/
     - assets/products/alpha.png
     - assets/products/beta.png
     - assets/favors/alfa.png

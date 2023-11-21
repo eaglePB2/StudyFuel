@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:merchantfuel/models/shop.dart';
 import 'package:merchantfuel/pages/base_page.dart';
-import 'package:merchantfuel/pages/cart_page.dart';
 import 'package:merchantfuel/pages/checkout_page.dart';
 import 'package:merchantfuel/pages/menu_page.dart';
 import 'package:merchantfuel/pages/profile_page.dart';
@@ -29,7 +28,6 @@ void main() async {
           '/authpage': (context) => const AuthPage(),
           '/intropage': (context) => const IntroPage(),
           '/menupage': (context) => const MenuPage(),
-          '/cartpage': (context) => const CartPage(),
           '/profilepage': (context) => const ProfilePage(),
           '/basepage': (context) => const BasePage(),
           '/checkoutpage': (context) => const CheckoutPage(),
