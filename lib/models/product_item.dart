@@ -11,7 +11,8 @@ class ContainerBuilder {
               MaterialPageRoute(builder: (context) => const AddProductPage(isEditMode: false, defaultPrice: 0.00,)));
         },
         child: Container(
-          width: 200,
+          margin: const EdgeInsets.symmetric(horizontal: 25),
+          width: double.infinity,
           height: 100,
           decoration: BoxDecoration(
             color: Colors.grey,
@@ -46,7 +47,8 @@ class ImageContainerBuilder {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
-        width: 200,
+        margin: const EdgeInsets.symmetric(horizontal: 25),
+        width: double.infinity,
         height: 100,
         decoration: BoxDecoration(
           color: Colors.white,
@@ -80,6 +82,7 @@ class ImageContainerBuilder {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
+                      overflow: TextOverflow.ellipsis
                     ),
                   ),
                   Text(

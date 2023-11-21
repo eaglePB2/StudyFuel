@@ -43,10 +43,6 @@ class ProductListPage extends StatelessWidget {
             child: Center(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  bool hasData =
-                      true; // Your condition to check if data is available
-                  bool isWideScreen = constraints.maxWidth > 400;
-
                   Widget defaultContainer = ContainerBuilder.buildContainer(context);
                   Widget customContainer1 =
                       ImageContainerBuilder.buildContainerWithImage(
@@ -56,7 +52,7 @@ class ProductListPage extends StatelessWidget {
                           "assets/products/alpha.png");
                   Widget customContainer2 =
                       ImageContainerBuilder.buildContainerWithImage(
-                          context, "Food Name 2", 8.50, "assets/products/beta.png");
+                          context, "Food Name 2 which is a very long long food name which is goign to be overflow as well as how long am I still want to type this long long message", 8.50, "assets/products/beta.png");
                   Widget customContainer3 =
                       ImageContainerBuilder.buildContainerWithImage(
                           context, "Food Name 3",

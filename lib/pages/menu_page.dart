@@ -1,13 +1,16 @@
 import "package:firebase_auth/firebase_auth.dart";
+import "package:fl_chart/fl_chart.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
-import "package:merchantfuel/components/custom_button.dart";
 import "package:merchantfuel/components/food_tile.dart";
+import "package:merchantfuel/graphs/bar_chart.dart";
+import "package:merchantfuel/graphs/pie_chart.dart";
 import "package:merchantfuel/models/food.dart";
 import "package:merchantfuel/pages/food_details_page.dart";
 import "package:merchantfuel/theme/colors.dart";
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import "package:merchantfuel/graphs/line_chart.dart";
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -51,7 +54,7 @@ class _MenuPageState extends State<MenuPage> {
           text: TextSpan(
             children: [
               TextSpan(
-                text: 'Study',
+                text: 'Merchant',
                 style:
                     GoogleFonts.bebasNeue(fontSize: 32, color: primaryColorAlt),
               ),
@@ -99,17 +102,10 @@ class _MenuPageState extends State<MenuPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // message
-                      Text('First Launch on merchantfuel!',
+                      Text('Welcome back, Merchant Name!',
                           style: GoogleFonts.bebasNeue(fontSize: 20)),
-
-                      const SizedBox(height: 20),
-
-                      // redeem button
-                      CustomButton(label: "More Details", onTap: () {}),
-                      // image
-                      // Image.asset('assets/launcher.png',
-                      //   height: 1,
-                      // ),
+                      Text('Your current earnings: RM XX.XX',
+                          style: GoogleFonts.bebasNeue(fontSize: 15)),
                     ],
                   ),
                 ],
@@ -118,150 +114,48 @@ class _MenuPageState extends State<MenuPage> {
 
             const SizedBox(height: 20),
 
-            // search bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      // Add your onTap function here
-                      // This function will be executed when the icon is tapped
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.search),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // menu list
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Text("Food Menu",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey[800],
-                        fontSize: 18,
-                      )),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            // SizedBox(
-            //   height: 250,
-            //   child: ListView.builder(
-            //     padding: const EdgeInsets.only(right: 25),
-            //     scrollDirection: Axis.horizontal,
-            //     itemCount: foodMenu.length,
-            //     itemBuilder: (context, index) => FoodTile(
-            //       food: foodMenu[index],
-            //       onTap: () => navigateToFoodDetails(index),
-            //     ),
-            //   ),
-            // ),
-
-            // const SizedBox(height: 25),
-
-            SizedBox(
-              height: 250,
-              child: FutureBuilder<List<Food>>(
-                future: loadFoodsFromJson(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done) {
-                    List<Food>? foods = snapshot.data;
-
-                    if (foods != null && foods.isNotEmpty) {
-                      return ListView.builder(
-                        padding: const EdgeInsets.only(right: 25),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: foods.length,
-                        itemBuilder: (context, index) => FoodTile(
-                          food: foods[index],
-                          onTap: () => navigateToFoodDetails(index),
-                        ),
-                      );
-                    } else {
-                      return const Center(child: Text('No data available.'));
-                    }
-                  } else if (snapshot.hasError) {
-                    return Center(
-                        child: Text('Error loading data: ${snapshot.error}'));
-                  } else {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                },
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // popular food
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 25),
+                width: double.infinity,
+                height: 300,
+                decoration: BoxDecoration(
+                color: Colors.grey[200],
                 borderRadius: BorderRadius.circular(20),
               ),
-              margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      //image
-                      Image.asset('assets/favors/alfa.png', height: 60),
-
-                      const SizedBox(width: 20),
-
-                      //name, price
-                      Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            //name
-                            Text(
-                              "Alfa Dish",
-                              style: GoogleFonts.notoSansMono(fontSize: 18),
-                            ),
-                            const SizedBox(height: 10),
-
-                            //price
-                            const Text('RM XX.XX'),
-                          ]),
-                    ],
-                  ),
-                  //heart
-                  Icon(
-                    Icons.favorite_outline,
-                    color: Colors.red[300],
-                    size: 28,
-                  ),
-                ],
+                child: const LineChartSS(),
               ),
-            )
+            ),
+
+            const SizedBox(height: 20),
+
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 25),
+                width: double.infinity,
+                height: 300,
+                decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(20),
+              ),
+                child: const PieChartSS(),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 25),
+                width: double.infinity,
+                height: 300,
+                decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(20),
+              ),
+                child: const BarChartSS(),
+              ),
+            ),
           ],
         ),
       ),
