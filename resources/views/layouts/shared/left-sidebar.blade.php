@@ -3,22 +3,31 @@
 
     <!-- Brand Logo Light -->
     <a href="{{ route('any', 'index') }}" class="logo logo-light">
+
+        <!--This is the image logo part start -->
+
         {{-- <span class="logo-lg">
             <img src="/images/logo.png" alt="logo">
         </span>
         <span class="logo-sm">
             <img src="/images/logo-sm.png" alt="small logo">
         </span> --}}
+
+        <!--This is the image logo part ended -->
     </a>
 
     <!-- Brand Logo Dark -->
     <a href="{{ route('any', 'index') }}" class="logo logo-dark">
+        <!--This is the image logo part start -->
+
         {{-- <span class="logo-lg">
             <img src="/images/logo-dark.png" alt="dark logo">
         </span>
         <span class="logo-sm">
             <img src="/images/logo-sm.png" alt="small logo">
         </span> --}}
+
+        <!--This is the image logo part ended -->
     </a>
 
     <!-- Sidebar -left -->
@@ -33,6 +42,13 @@
                     <i class="ri-dashboard-3-line"></i>
                     <span class="badge bg-success float-end">9+</span>
                     <span> Dashboard </span>
+                </a>
+            </li>
+
+            <li class="side-nav-item">
+                <a href="{{{ route('third', ['admin','merchants', 'index']) }}}" class="side-nav-link">
+                    <i class="bi bi-shop pb-1"></i>
+                    <span> Merchant </span>
                 </a>
             </li>
 

@@ -74,11 +74,11 @@
                 </div> <!-- end card body-->
             </div> <!-- end card -->
         </div> <!-- end row -->
-    @endsection
 
-    <!-- Our Modal Contents-->
-    @include('admin.merchants.create')
-    @include('admin.merchants.edit')
+        <!-- Our Modal Contents-->
+        @include('admin.merchants.create')
+        @include('admin.merchants.edit')
+    @endsection
 
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])
