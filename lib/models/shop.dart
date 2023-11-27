@@ -22,7 +22,7 @@ class Shop extends ChangeNotifier {
         _cart.add(CartItem(
           name: foodItem.name,
           price: double.parse(foodItem.price),
-          quantity: 1, // set initial quantity to 1 when adding a new item
+          quantity: qty, // set initial quantity to 1 when adding a new item
         ));
       }
     }

@@ -11,7 +11,7 @@ class FoodTile extends StatelessWidget {
     required this.onTap,
   });
 
-  @override
+@override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
@@ -20,39 +20,38 @@ class FoodTile extends StatelessWidget {
           color: Colors.grey[100],
           borderRadius: BorderRadius.circular(20),
         ),
-        margin: const EdgeInsets.only(left: 25),
-        padding: const EdgeInsets.all(25),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            //image
-            Center(
-              child: Image.asset(food.imagePath,
-                  height: MediaQuery.of(context).size.height * 0.17),
-            ),
-            //text
-            Text(
-              food.name,
-              style: GoogleFonts.notoSansMono(fontSize: 20),
-            ),
-            //price
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                //price
-                Text(
-                  'RM${food.price}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Row(
+                // image
+                Image.asset(food.imagePath, height: 60),
+                const SizedBox(width: 20),
+                // name, price
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    //rating
-                    Icon(Icons.star, color: Colors.yellow[700]),
-                    Text(food.rating),
+                    // name
+                    Text(
+                      food.name,
+                      style: GoogleFonts.notoSansMono(fontSize: 18),
+                    ),
+                    const SizedBox(height: 10),
+                    // price
+                    Text('RM ${food.price}'),
                   ],
                 ),
               ],
-            )
+            ),
+            // heart
+            Icon(
+              Icons.favorite_outline,
+              color: Colors.red[300],
+              size: 28,
+            ),
           ],
         ),
       ),

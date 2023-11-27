@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import "package:studyfuel/components/custom_button.dart";
 import "package:studyfuel/components/food_tile.dart";
+import "package:studyfuel/components/partner_tile.dart";
 import "package:studyfuel/models/food.dart";
 import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
@@ -19,23 +20,42 @@ class MenuPage extends StatefulWidget {
 class _MenuPageState extends State<MenuPage> {
   //navigation
   void navigateToFoodDetails(int index) async {
-  // Load the list of foods from JSON
-  List<Food> foods = await loadFoodsFromJson();
+    // Load the list of foods from JSON
+    List<Food> foods = await loadFoodsFromJson();
 
-  // Check if the index is valid
-  if (index >= 0 && index < foods.length) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => FoodDetailsPage(
-          food: foods[index],
+    // Check if the index is valid
+    if (index >= 0 && index < foods.length) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => FoodDetailsPage(
+            food: foods[index],
+          ),
         ),
-      ),
-    );
-  } else {
-    print("Invalid index: $index");
+      );
+    } else {
+      print("Invalid index: $index");
+    }
   }
-}
+
+   void navigateToPartnerDetails(int index) async {
+    // Load the list of foods from JSON
+    List<Food> foods = await loadFoodsFromJson();
+
+    // Check if the index is valid
+    if (index >= 0 && index < foods.length) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => FoodDetailsPage(
+            food: foods[index],
+          ),
+        ),
+      );
+    } else {
+      print("Invalid index: $index");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +179,7 @@ class _MenuPageState extends State<MenuPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Text("Food Menu",
+                  child: Text("Our Partner",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey[800],
@@ -170,21 +190,6 @@ class _MenuPageState extends State<MenuPage> {
             ),
 
             const SizedBox(height: 10),
-
-            // SizedBox(
-            //   height: 250,
-            //   child: ListView.builder(
-            //     padding: const EdgeInsets.only(right: 25),
-            //     scrollDirection: Axis.horizontal,
-            //     itemCount: foodMenu.length,
-            //     itemBuilder: (context, index) => FoodTile(
-            //       food: foodMenu[index],
-            //       onTap: () => navigateToFoodDetails(index),
-            //     ),
-            //   ),
-            // ),
-
-            // const SizedBox(height: 25),
 
             SizedBox(
               height: 250,
@@ -199,9 +204,9 @@ class _MenuPageState extends State<MenuPage> {
                         padding: const EdgeInsets.only(right: 25),
                         scrollDirection: Axis.horizontal,
                         itemCount: foods.length,
-                        itemBuilder: (context, index) => FoodTile(
+                        itemBuilder: (context, index) => PartnerTile(
                           food: foods[index],
-                          onTap: () => navigateToFoodDetails(index),
+                          onTap: () => navigateToPartnerDetails(index),
                         ),
                       );
                     } else {
@@ -219,49 +224,57 @@ class _MenuPageState extends State<MenuPage> {
 
             const SizedBox(height: 25),
 
+            // menu list
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                  child: Text("Popular Foods",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey[800],
+                        fontSize: 18,
+                      )),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+
             // popular food
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(20),
-              ),
-              margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      //image
-                      Image.asset('assets/favors/alfa.png', height: 60),
 
-                      const SizedBox(width: 20),
+            //
+            FutureBuilder<List<Food>>(
+              future: loadFoodsFromJson(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.done) {
+                  List<Food>? foods = snapshot.data;
 
-                      //name, price
-                      Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            //name
-                            Text(
-                              "Alfa Dish",
-                              style: GoogleFonts.notoSansMono(fontSize: 18),
-                            ),
-                            const SizedBox(height: 10),
-
-                            //price
-                            const Text('RM XX.XX'),
-                          ]),
-                    ],
-                  ),
-                  //heart
-                  Icon(
-                    Icons.favorite_outline,
-                    color: Colors.red[300],
-                    size: 28,
-                  ),
-                ],
-              ),
-            )
+                  if (foods != null && foods.isNotEmpty) {
+                    return SizedBox(
+                      height: 125.00 * snapshot.data!.length.toDouble(),
+                      child: ListView.builder(
+                        physics: const FixedExtentScrollPhysics(),
+                        scrollDirection: Axis.vertical,
+                        itemCount: foods.length,
+                        itemBuilder: (context, index) => FoodTile(
+                          food: foods[index],
+                          onTap: () => navigateToFoodDetails(index),
+                        ),
+                      ),
+                    );
+                  } else {
+                    return const Center(child: Text('No data available.'));
+                  }
+                } else if (snapshot.hasError) {
+                  return Center(
+                      child: Text('Error loading data: ${snapshot.error}'));
+                } else {
+                  return const Center(child: CircularProgressIndicator());
+                }
+              },
+            ),
           ],
         ),
       ),
