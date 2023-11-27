@@ -25,6 +25,7 @@ class _MenuPageState extends State<MenuPage> {
 
     // Check if the index is valid
     if (index >= 0 && index < foods.length) {
+      if (!context.mounted) return;
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -40,15 +41,16 @@ class _MenuPageState extends State<MenuPage> {
 
    void navigateToPartnerDetails(int index) async {
     // Load the list of foods from JSON
-    List<Food> foods = await loadFoodsFromJson();
+    List<Food> partners = await loadPartnersFromJson();
 
     // Check if the index is valid
-    if (index >= 0 && index < foods.length) {
+    if (index >= 0 && index < partners.length) {
+      if (!context.mounted) return;
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => FoodDetailsPage(
-            food: foods[index],
+            food: partners[index],
           ),
         ),
       );
@@ -91,6 +93,7 @@ class _MenuPageState extends State<MenuPage> {
               try {
                 await FirebaseAuth.instance.signOut();
                 // Navigate to the cart page after successful logout
+                if (!context.mounted) return;
                 Navigator.pushNamed(context, '/authpage');
               } catch (e) {
                 print("Error logging out: $e");
@@ -179,7 +182,7 @@ class _MenuPageState extends State<MenuPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Text("Our Partner",
+                  child: Text("Our Partners",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey[800],
@@ -191,21 +194,22 @@ class _MenuPageState extends State<MenuPage> {
 
             const SizedBox(height: 10),
 
+            //Partner List
             SizedBox(
               height: 250,
               child: FutureBuilder<List<Food>>(
-                future: loadFoodsFromJson(),
+                future: loadPartnersFromJson(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.done) {
-                    List<Food>? foods = snapshot.data;
+                    List<Food>? partners = snapshot.data;
 
-                    if (foods != null && foods.isNotEmpty) {
+                    if (partners != null && partners.isNotEmpty) {
                       return ListView.builder(
                         padding: const EdgeInsets.only(right: 25),
                         scrollDirection: Axis.horizontal,
-                        itemCount: foods.length,
+                        itemCount: partners.length,
                         itemBuilder: (context, index) => PartnerTile(
-                          food: foods[index],
+                          food: partners[index],
                           onTap: () => navigateToPartnerDetails(index),
                         ),
                       );
@@ -295,5 +299,21 @@ class _MenuPageState extends State<MenuPage> {
     List<Food> foods = jsonFoods.map((json) => Food.fromJson(json)).toList();
 
     return foods;
+  }
+
+  Future<List<Food>> loadPartnersFromJson() async {
+    // Load the JSON file
+    String jsonString = await rootBundle.loadString('assets/json/partner.json');
+
+    // Parse the JSON
+    final jsonData = json.decode(jsonString);
+
+    // Extract the list of partners from the JSON
+    List<dynamic> jsonPartners = jsonData['partners'];
+
+    // Convert the JSON data to a list of Food objects
+    List<Food> partners = jsonPartners.map((json) => Food.fromJson(json)).toList();
+
+    return partners;
   }
 }

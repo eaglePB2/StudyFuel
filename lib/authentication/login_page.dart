@@ -40,6 +40,7 @@ class _LoginPageState extends State<LoginPage> {
         password: passwordController.text,
       );
       //pop the loading circle
+      if (!context.mounted) return;
       Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       //pop the loading circle

@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatelessWidget {
-  HomePage({Key? key}) : super(key: key);
+  HomePage({super.key});
 
   final user = FirebaseAuth.instance.currentUser!;
 
@@ -24,7 +24,7 @@ class HomePage extends StatelessWidget {
       ),
       body: Center(
           child: Text(
-        "LOGGED IN as :" + user.email!,
+        "LOGGED IN as :${user.email!}",
         style: const TextStyle(fontSize: 20),
       )),
     );
