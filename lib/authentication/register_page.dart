@@ -19,6 +19,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
+  String errorMessage = "";
 
   //user sign up
   void signUserUp() async {
@@ -32,13 +33,46 @@ class _RegisterPageState extends State<RegisterPage> {
       },
     );
 
+    RegExp emailRegex = RegExp(
+      r'^[\w-]+(\.[\w-]+)*@[\w-]+(\.[\w-]+)+$',
+    );
+
+    if (!emailRegex.hasMatch(emailController.text)) {
+      // pop the loading circle
+      Navigator.pop(context);
+
+      // show error notification
+      errorMessage = "Email is not correct";
+      //showErrorMessage(errorMessage);
+
+      setState(() {});
+
+      // Early return to stop the rest of the code
+      return;
+    }
+
     // Check if passwords match
     if (passwordController.text != confirmPasswordController.text) {
       // pop the loading circle
       Navigator.pop(context);
 
       // show error notification
-      showErrorMessage("Passwords do not match");
+      errorMessage = "Passwords do not match.";
+      //showErrorMessage(errorMessage);
+      setState(() {});
+
+      // Early return to stop the rest of the code
+      return;
+    }
+
+    if (passwordController.text.isEmpty) {
+      // pop the loading circle
+      Navigator.pop(context);
+
+      // show error notification
+      errorMessage = "Please type the password.";
+      //showErrorMessage(errorMessage);
+      setState(() {});
 
       // Early return to stop the rest of the code
       return;
@@ -47,10 +81,10 @@ class _RegisterPageState extends State<RegisterPage> {
     // try to sign up
     try {
       UserCredential userCredential =
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: emailController.text,
-          password: passwordController.text,
-        );
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text,
+        password: passwordController.text,
+      );
 
       if (userCredential.user != null) {
         await FirebaseFirestore.instance
@@ -69,6 +103,7 @@ class _RegisterPageState extends State<RegisterPage> {
       // Show error message
       showErrorMessage(e.code);
     } finally {
+      // Pop the loading circle
       Navigator.pop(context);
     }
   }
@@ -76,16 +111,23 @@ class _RegisterPageState extends State<RegisterPage> {
   //Error Notification
   void showErrorMessage(String message) {
     showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 249, 248, 250),
-          title: Center(
-            child: Text(message, style: const TextStyle(color: Colors.black)),
-          ),
-        );
-      },
-    );
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            backgroundColor: const Color.fromARGB(255, 249, 248, 250),
+            title: Center(
+              child: Text(message, style: const TextStyle(color: Colors.black)),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text('OK'),
+              ),
+            ],
+          );
+        });
   }
 
   @override
@@ -143,6 +185,11 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscureText: true,
                 ),
                 const SizedBox(height: 10),
+
+                Text(
+                  errorMessage,
+                  style: const TextStyle(color: Colors.red),
+                ),
 
                 // Register button
                 CustomButton(
