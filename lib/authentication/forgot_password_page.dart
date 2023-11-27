@@ -1,10 +1,9 @@
-// forgot_password_page.dart
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:studyfuel/authentication/login_or_register_page.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
-  const ForgotPasswordPage({Key? key}) : super(key: key);
+  const ForgotPasswordPage({super.key});
 
   @override
   _ForgotPasswordPageState createState() => _ForgotPasswordPageState();
@@ -13,13 +12,40 @@ class ForgotPasswordPage extends StatefulWidget {
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final TextEditingController emailController = TextEditingController();
 
-  void resetPassword() async {
+  Future<void> resetPassword() async {
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(
         email: emailController.text,
       );
       // Show a success message or navigate to a success page
       print('Password reset email sent successfully');
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            backgroundColor: const Color.fromARGB(255, 240, 237, 243),
+            title: const Center(
+              child: Text(
+                'Success!',
+                style: TextStyle(color: Colors.black),
+              ),
+            ),
+            content: const Text(
+              'Password reset email sent successfully.',
+              style: TextStyle(color: Colors.black),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  Navigator.popAndPushNamed(context, '/authpage');
+                },
+                child: const Text('OK'),
+              ),
+            ],
+          );
+        },
+      );
     } catch (e) {
       // Show an error message
       print('Error sending password reset email: $e');
