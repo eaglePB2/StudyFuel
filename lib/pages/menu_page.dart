@@ -41,7 +41,7 @@ class _MenuPageState extends State<MenuPage> {
     }
   }
 
-   void navigateToPartnerDetails(int index) async {
+  void navigateToPartnerDetails(int index) async {
     // Load the list of foods from JSON
     List<Partner> partners = await loadPartnersFromJson();
 
@@ -198,7 +198,7 @@ class _MenuPageState extends State<MenuPage> {
 
             //Partner List
             SizedBox(
-              height: 250,
+              height: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.height * 0.3 : MediaQuery.of(context).size.height * 0.45,
               child: FutureBuilder<List<Partner>>(
                 future: loadPartnersFromJson(),
                 builder: (context, snapshot) {
@@ -250,7 +250,6 @@ class _MenuPageState extends State<MenuPage> {
 
             // popular food
 
-            //
             FutureBuilder<List<Food>>(
               future: loadFoodsFromJson(),
               builder: (context, snapshot) {
@@ -314,7 +313,8 @@ class _MenuPageState extends State<MenuPage> {
     List<dynamic> jsonPartners = jsonData['partners'];
 
     // Convert the JSON data to a list of Food objects
-    List<Partner> partners = jsonPartners.map((json) => Partner.fromJson(json)).toList();
+    List<Partner> partners =
+        jsonPartners.map((json) => Partner.fromJson(json)).toList();
 
     return partners;
   }

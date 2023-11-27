@@ -16,6 +16,7 @@ class PartnerTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        width: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.width * 0.5 : MediaQuery.of(context).size.width * 0.2,
         decoration: BoxDecoration(
           color: Colors.grey[100],
           borderRadius: BorderRadius.circular(20),
@@ -35,19 +36,13 @@ class PartnerTile extends StatelessWidget {
               partner.name,
               style: GoogleFonts.notoSansMono(fontSize: 20),
             ),
-            //price
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    //rating
-                    Icon(Icons.star, color: Colors.yellow[700]),
-                    Text(partner.rating.toString()),
-                  ],
-                ),
-              ],
-            )
+            Text(
+              partner.description.length > 15
+      ? '${partner.description.substring(0, 15)}...'  // Display first 100 characters followed by ellipsis
+      : partner.description,
+              style: GoogleFonts.notoSansMono(fontSize: 12),
+              overflow: TextOverflow.ellipsis,
+            ),
           ],
         ),
       ),

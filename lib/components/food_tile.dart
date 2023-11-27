@@ -41,16 +41,21 @@ class FoodTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     // price
-                    Text('RM ${food.price}'),
+                    Text('RM ${double.parse(food.price).toStringAsFixed(2)}'),
                   ],
                 ),
               ],
             ),
             // heart
-            Icon(
-              Icons.favorite_outline,
-              color: Colors.red[300],
-              size: 28,
+            Column(
+              children: [
+                Text(food.rating),
+                Icon(
+                  Icons.star,
+                  color: Colors.yellow[800],
+                  size: 28,
+                ),
+              ],
             ),
           ],
         ),
