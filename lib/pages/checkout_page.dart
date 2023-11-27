@@ -3,16 +3,22 @@ import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/theme/colors.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-class CheckoutPage extends StatelessWidget {
+class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  var isExpanded = [false, false, false];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.grey[300],
         appBar: AppBar(
-            title: const Text("Checkout"),
-            backgroundColor: primaryColorAlt),
+            title: const Text("Checkout"), backgroundColor: primaryColorAlt),
         body: SingleChildScrollView(
           child: Column(
             children: <Widget>[
@@ -100,53 +106,182 @@ class CheckoutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Container(
-                margin: const EdgeInsets.all(8),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.black, // Color of the border
-                    width: 1.0, // Width of the border
+
+              InkWell(
+                onTap: () {
+                  setState(() {
+                    isExpanded[0] = !isExpanded[0];
+                  });
+                },
+                child: Container(
+                  margin: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Colors.black, // Color of the border
+                      width: 1.0, // Width of the border
+                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const ListTile(
-                  leading: Icon(FontAwesomeIcons.paypal, color: Colors.black),
-                  title: Text("Paypal"),
-                  trailing: Icon(Icons.arrow_forward_ios),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(FontAwesomeIcons.paypal,
+                            color: Colors.black),
+                        title: const Text("Paypal"),
+                        trailing: RotatedBox(
+                          quarterTurns: isExpanded[0] ? 1 : 0,
+                          child: const IconButton(
+                            icon: Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.black,
+                            ),
+                            onPressed: null,
+                          ),
+                        ),
+                      ),
+                      if (isExpanded[0]) // Additional content when expanded
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            children: [
+                              Text(
+                                "Press The logo below to pay with Paypal.",
+                                style: TextStyle(color: Colors.grey[900]),
+                              ),
+                              const SizedBox(height: 8),
+                              GestureDetector(
+                                onTap: () async {
+                                  print("User clicked the button!");
+                                  const url = 'https://www.youtube.com/';
+                                  // if (await canLaunch(url)) {
+                                  //   await launch(url);
+                                  // } else {
+                                  //   throw 'Could not launch $url';
+                                  // }
+                                },
+                                child: const Icon(FontAwesomeIcons.paypal,
+                                    color: Colors.black),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              Container(
-                margin: const EdgeInsets.all(8),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.black, // Color of the border
-                    width: 1.0, // Width of the border
+
+              InkWell(
+                onTap: () {
+                  setState(() {
+                    isExpanded[1] = !isExpanded[1];
+                  });
+                },
+                child: Container(
+                  margin: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Colors.black, // Color of the border
+                      width: 1.0, // Width of the border
+                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const ListTile(
-                  leading: Icon(FontAwesomeIcons.landmark, color: Colors.black),
-                  title: Text("Banking"),
-                  trailing: Icon(Icons.arrow_forward_ios),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(FontAwesomeIcons.landmark,
+                            color: Colors.black),
+                        title: const Text("Banking"),
+                        trailing: RotatedBox(
+                          quarterTurns: isExpanded[1] ? 1 : 0,
+                          child: const IconButton(
+                            icon: Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.black,
+                            ),
+                            onPressed: null,
+                          ),
+                        ),
+                      ),
+                      if (isExpanded[1]) // Additional content when expanded
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            children: [
+                              const Text(
+                                "Press The logo below to pay with Billplz.",
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                              const SizedBox(height: 8),
+                              GestureDetector(
+                                onTap: () async {
+                                  print("User clicked the button!");
+                                  const url = 'https://www.youtube.com/';
+                                  // if (await canLaunch(url)) {
+                                  //   await launch(url);
+                                  // } else {
+                                  //   throw 'Could not launch $url';
+                                  // }
+                                },
+                                child: const Icon(FontAwesomeIcons.landmark,
+                                    color: Colors.black),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              Container(
-                margin: const EdgeInsets.all(8),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.black, // Color of the border
-                    width: 1.0, // Width of the border
+
+              InkWell(
+                onTap: () {
+                  setState(() {
+                    isExpanded[2] = !isExpanded[2];
+                  });
+                },
+                child: Container(
+                  margin: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Colors.black, // Color of the border
+                      width: 1.0, // Width of the border
+                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const ListTile(
-                  leading:
-                      Icon(FontAwesomeIcons.moneyBill, color: Colors.black),
-                  title: Text("Cash"),
-                  trailing: Icon(Icons.arrow_forward_ios),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(FontAwesomeIcons.moneyBill,
+                            color: Colors.black),
+                        title: const Text("Cash"),
+                        trailing: RotatedBox(
+                          quarterTurns: isExpanded[2] ? 1 : 0,
+                          child: const IconButton(
+                            icon: Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.black,
+                            ),
+                            onPressed: null,
+                          ),
+                        ),
+                      ),
+                      if (isExpanded[2]) // Additional content when expanded
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            children: [
+                              Text(
+                                "Please prepare the charge when you pay at counter.",
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
 
