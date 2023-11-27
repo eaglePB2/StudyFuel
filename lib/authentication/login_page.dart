@@ -19,6 +19,7 @@ class _LoginPageState extends State<LoginPage> {
   //text editing controllers
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  String errorMessage = "";
 
   //user sign in
   void signUserIn() async {
@@ -46,13 +47,12 @@ class _LoginPageState extends State<LoginPage> {
 
       //show error message
       showErrorMessage(e.code);
+      setState(() {});
     }
   }
 
   //Error Notification
   void showErrorMessage(String errorCode) {
-    String errorMessage;
-
     switch (errorCode) {
       case 'user-not-found':
         errorMessage = 'Invalid Email';
@@ -64,18 +64,18 @@ class _LoginPageState extends State<LoginPage> {
         errorMessage = 'Invalid Email or Password. Please try again.';
     }
 
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 240, 237, 243),
-          title: Center(
-            child:
-                Text(errorMessage, style: const TextStyle(color: Colors.black)),
-          ),
-        );
-      },
-    );
+    // showDialog(
+    //   context: context,
+    //   builder: (context) {
+    //     return AlertDialog(
+    //       backgroundColor: const Color.fromARGB(255, 240, 237, 243),
+    //       title: Center(
+    //         child:
+    //             Text(errorMessage, style: const TextStyle(color: Colors.black)),
+    //       ),
+    //     );
+    //   },
+    // );
   }
 
   void navigateToForgotPassword() {
@@ -117,6 +117,8 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 25),
 
+                //Text(function(), TextStyle...)
+
                 // Input email
                 CustomTextField(
                   controller: emailController,
@@ -131,6 +133,13 @@ class _LoginPageState extends State<LoginPage> {
                   hintText: 'Password',
                   obscureText: true,
                 ),
+                const SizedBox(height: 10),
+
+                Text(
+                  errorMessage,
+                  style: const TextStyle(color: Colors.red),
+                ),
+
                 const SizedBox(height: 10),
 
                 // Login button
