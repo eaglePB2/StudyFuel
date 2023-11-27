@@ -147,7 +147,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             children: [
                               Text(
                                 "Press The logo below to pay with Paypal.",
-                                style: TextStyle(color: Colors.grey[900]),
+                                style: TextStyle(color: Colors.grey[800]),
                               ),
                               const SizedBox(height: 8),
                               GestureDetector(
@@ -209,9 +209,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Column(
                             children: [
-                              const Text(
+                              Text(
                                 "Press The logo below to pay with Billplz.",
-                                style: TextStyle(color: Colors.grey),
+                                style: TextStyle(color: Colors.grey[800]),
                               ),
                               const SizedBox(height: 8),
                               GestureDetector(
@@ -269,13 +269,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         ),
                       ),
                       if (isExpanded[2]) // Additional content when expanded
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Column(
                             children: [
                               Text(
-                                "Please prepare the charge when you pay at counter.",
-                                style: TextStyle(color: Colors.grey),
+                                "Please prepare the change when you pay at counter.",
+                                style: TextStyle(color: Colors.grey[800]), 
+                                textAlign: TextAlign.center,
                               ),
                             ],
                           ),

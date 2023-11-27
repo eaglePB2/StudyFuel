@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_typing_uninitialized_variables
 
-class Merchant {
+class Partner {
   String name;
   String headerImage;
   var operatingTimeStart;
@@ -10,7 +10,7 @@ class Merchant {
   double rating;
   String description;
 
-  Merchant({
+  Partner({
     required this.name,
     required this.headerImage,
     required this.operatingTimeStart,
@@ -23,8 +23,8 @@ class Merchant {
 
   int quantity = 1;
 
-  // Named constructor to create a Merchant object from a JSON map
-  Merchant.fromJson(Map<String, dynamic> json)
+  // Named constructor to create a Partner object from a JSON map
+  Partner.fromJson(Map<String, dynamic> json)
       : name = json['name'],
         headerImage = json['header_image'],
         operatingTimeStart = json['operating_time_start'],
@@ -34,7 +34,7 @@ class Merchant {
         rating = json['rating'].toDouble(),
         description = json['description'];
         
-  // Convert Merchant object to JSON-serializable map
+  // Convert Partner object to JSON-serializable map
   Map<String, dynamic> toJson() {
     return {
       'name' : name,

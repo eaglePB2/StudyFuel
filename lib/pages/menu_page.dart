@@ -5,7 +5,9 @@ import "package:studyfuel/components/custom_button.dart";
 import "package:studyfuel/components/food_tile.dart";
 import "package:studyfuel/components/partner_tile.dart";
 import "package:studyfuel/models/food.dart";
+import "package:studyfuel/models/partners.dart";
 import "package:studyfuel/pages/food_details_page.dart";
+import "package:studyfuel/pages/partner_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
 import 'dart:convert';
 import 'package:flutter/services.dart';
@@ -41,7 +43,7 @@ class _MenuPageState extends State<MenuPage> {
 
    void navigateToPartnerDetails(int index) async {
     // Load the list of foods from JSON
-    List<Food> partners = await loadPartnersFromJson();
+    List<Partner> partners = await loadPartnersFromJson();
 
     // Check if the index is valid
     if (index >= 0 && index < partners.length) {
@@ -49,8 +51,8 @@ class _MenuPageState extends State<MenuPage> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => FoodDetailsPage(
-            food: partners[index],
+          builder: (context) => PartnerDetailsPage(
+            partner: partners[index],
           ),
         ),
       );
@@ -197,11 +199,11 @@ class _MenuPageState extends State<MenuPage> {
             //Partner List
             SizedBox(
               height: 250,
-              child: FutureBuilder<List<Food>>(
+              child: FutureBuilder<List<Partner>>(
                 future: loadPartnersFromJson(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.done) {
-                    List<Food>? partners = snapshot.data;
+                    List<Partner>? partners = snapshot.data;
 
                     if (partners != null && partners.isNotEmpty) {
                       return ListView.builder(
@@ -209,7 +211,7 @@ class _MenuPageState extends State<MenuPage> {
                         scrollDirection: Axis.horizontal,
                         itemCount: partners.length,
                         itemBuilder: (context, index) => PartnerTile(
-                          food: partners[index],
+                          partner: partners[index],
                           onTap: () => navigateToPartnerDetails(index),
                         ),
                       );
@@ -301,7 +303,7 @@ class _MenuPageState extends State<MenuPage> {
     return foods;
   }
 
-  Future<List<Food>> loadPartnersFromJson() async {
+  Future<List<Partner>> loadPartnersFromJson() async {
     // Load the JSON file
     String jsonString = await rootBundle.loadString('assets/json/partner.json');
 
@@ -312,7 +314,7 @@ class _MenuPageState extends State<MenuPage> {
     List<dynamic> jsonPartners = jsonData['partners'];
 
     // Convert the JSON data to a list of Food objects
-    List<Food> partners = jsonPartners.map((json) => Food.fromJson(json)).toList();
+    List<Partner> partners = jsonPartners.map((json) => Partner.fromJson(json)).toList();
 
     return partners;
   }

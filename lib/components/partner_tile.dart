@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:studyfuel/models/food.dart';
+import 'package:studyfuel/models/partners.dart';
 
 class PartnerTile extends StatelessWidget {
-  final Food food;
+  final Partner partner;
   final void Function()? onTap;
   const PartnerTile({
     super.key,
-    required this.food,
+    required this.partner,
     required this.onTap,
   });
 
@@ -27,12 +27,12 @@ class PartnerTile extends StatelessWidget {
           children: [
             //image
             Center(
-              child: Image.asset(food.imagePath,
+              child: Image.asset(partner.headerImage,
                   height: MediaQuery.of(context).size.height * 0.17),
             ),
             //text
             Text(
-              food.name,
+              partner.name,
               style: GoogleFonts.notoSansMono(fontSize: 20),
             ),
             //price
@@ -43,7 +43,7 @@ class PartnerTile extends StatelessWidget {
                   children: [
                     //rating
                     Icon(Icons.star, color: Colors.yellow[700]),
-                    Text(food.rating),
+                    Text(partner.rating.toString()),
                   ],
                 ),
               ],
