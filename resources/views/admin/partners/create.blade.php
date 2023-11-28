@@ -11,13 +11,13 @@
 
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="id" class="form-label">ID:</label>
+                        <label for="id" class="form-label">Partner ID:</label>
                         <input type="text" id="id" name="id" class="form-control" disabled>
                     </div>
 
                     <!-- Name -->
                     <div class="mb-3">
-                        <label for="name" class="form-label">Name:</label>
+                        <label for="name" class="form-label">Partner Name:</label>
                         <input class="form-control" type="text" id="name" name="name" required
                             placeholder="Michael Zenaty">
                     </div>
@@ -36,7 +36,7 @@
 
                     <!-- Owner ID (select box) -->
                     <div class="mb-3">
-                        <label for="owner_id" class="form-label">Owner ID:</label>
+                        <label for="owner_id" class="form-label">Busniess Name:</label>
                         <select class="form-control" id="owner_id" name="owner_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="101">Owner 1</option>
@@ -45,7 +45,7 @@
                         </select>
                     </div>
 
-                    <!-- Business Hour ID (select box) -->
+                    {{-- <!-- Business Hour ID (select box) -->
                     <div class="mb-3">
                         <label for="business_hour_id" class="form-label">Business Hour ID:</label>
                         <select class="form-control" id="business_hour_id" name="business_hour_id" required>
@@ -54,11 +54,11 @@
                             <option value="202">Business Hour 2</option>
                             <!-- Add more options as needed -->
                         </select>
-                    </div>
+                    </div> --}}
 
                     <!-- Location ID (select box) -->
                     <div class="mb-3">
-                        <label for="location_id" class="form-label">Location ID:</label>
+                        <label for="location_id" class="form-label">Location:</label>
                         <select class="form-control" id="location_id" name="location_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="301">Location 1</option>
@@ -69,7 +69,7 @@
 
                     <!-- Rating ID (select box) -->
                     <div class="mb-3">
-                        <label for="rating_id" class="form-label">Rating ID:</label>
+                        <label for="rating_id" class="form-label">Rating:</label>
                         <select class="form-control" id="rating_id" name="rating_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="401">Rating 1</option>

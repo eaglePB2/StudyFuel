@@ -1,5 +1,5 @@
-<!-- Signup modal content -->
-<div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+<!-- Edit Order modal content -->
+<div id="edit-order-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-body">
@@ -9,71 +9,49 @@
 
                 <form class="ps-3 pe-3" action="/edit" method="post" enctype="multipart/form-data">
 
-                    <!-- ID (disabled, cannot edit) -->
+                    <!-- Order ID (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_id" class="form-label">ID:</label>
-                        <input type="text" id="edit_id" name="edit_id" class="form-control" disabled>
+                        <label for="edit_order_id" class="form-label">Order ID:</label>
+                        <input type="text" id="edit_order_id" name="edit_order_id" class="form-control" disabled>
                     </div>
 
-                    <!-- Name -->
+                    <!-- Member ID -->
                     <div class="mb-3">
-                        <label for="edit_name" class="form-label">Name:</label>
-                        <input class="form-control" type="text" id="edit_name" name="edit_name" required
-                            placeholder="Michael Zenaty">
+                        <label for="edit_member_id" class="form-label">Member ID:</label>
+                        <input class="form-control" type="text" id="edit_member_id" name="edit_member_id" required>
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Amount -->
                     <div class="mb-3">
-                        <label for="edit_header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="edit_header_image" name="edit_header_image" accept="image/*">
+                        <label for="edit_amount" class="form-label">Amount:</label>
+                        <input class="form-control" type="text" id="edit_amount" name="edit_amount" required>
                     </div>
 
-                    <!-- Tags -->
+                    <!-- Total Price -->
                     <div class="mb-3">
-                        <label for="edit_tags" class="form-label">Tags:</label>
-                        <input class="form-control" type="text" id="edit_tags" name="edit_tags">
+                        <label for="edit_total_price" class="form-label">Total Price:</label>
+                        <input class="form-control" type="text" id="edit_total_price" name="edit_total_price"
+                            required>
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Method ID (select box) -->
                     <div class="mb-3">
-                        <label for="edit_owner_id" class="form-label">Owner ID:</label>
-                        <select class="form-control" id="edit_owner_id" name="edit_owner_id" required>
+                        <label for="edit_method_id" class="form-label">Method ID:</label>
+                        <select class="form-control" id="edit_method_id" name="edit_method_id" required>
                             <!-- Add options dynamically based on your data -->
-                            <option value="101">Owner 1</option>
-                            <option value="102">Owner 2</option>
+                            <option value="1">Method 1</option>
+                            <option value="2">Method 2</option>
                             <!-- Add more options as needed -->
                         </select>
                     </div>
 
-                    <!-- Business Hour ID (select box) -->
+                    <!-- Status ID (select box) -->
                     <div class="mb-3">
-                        <label for="edit_business_hour_id" class="form-label">Business Hour ID:</label>
-                        <select class="form-control" id="edit_business_hour_id" name="edit_business_hour_id" required>
+                        <label for="edit_status_id" class="form-label">Status ID:</label>
+                        <select class="form-control" id="edit_status_id" name="edit_status_id" required>
                             <!-- Add options dynamically based on your data -->
-                            <option value="201">Business Hour 1</option>
-                            <option value="202">Business Hour 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Location ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_location_id" class="form-label">Location ID:</label>
-                        <select class="form-control" id="edit_location_id" name="edit_location_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="301">Location 1</option>
-                            <option value="302">Location 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Rating ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_rating_id" class="form-label">Rating ID:</label>
-                        <select class="form-control" id="edit_rating_id" name="edit_rating_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="401">Rating 1</option>
-                            <option value="402">Rating 2</option>
+                            <option value="1">Status 1</option>
+                            <option value="2">Status 2</option>
                             <!-- Add more options as needed -->
                         </select>
                     </div>
@@ -95,7 +73,6 @@
                     </div>
 
                 </form>
-
 
             </div>
         </div><!-- /.modal-content -->

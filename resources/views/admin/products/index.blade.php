@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Merchant', 'page_title' => 'Index'])
+    @include('layouts.shared/page-title', ['sub_title' => 'Products', 'page_title' => 'Index'])
 
     <div class="row">
         <div class="col-12 float-right p-3">
@@ -14,12 +14,11 @@
                 <div class="col-3">
                     <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
                         data-bs-target="#create-modal">
-                        Create Merchant
+                        Create Product
                     </button>
                 </div>
-
             </div>
-            {{-- <button type="button" class="btn btn-primary mb-1" data-bs-toggle="modal" data-bs-target="#signup-modal">Sign Up Modal</button> --}}
+
             <div class="card">
                 <div class="card-body">
                     <div class="responsive-table-plugin">
@@ -28,57 +27,64 @@
                                 <table id="tech-companies-1" class="table table-striped">
                                     <thead>
                                         <tr>
-                                            <th>ID</th>
-                                            <th>Name</th>
+                                            <th>Product ID</th>
+                                            <th>Partner ID</th>
+                                            <th>Partner Name</th>
                                             <th>Tags</th>
-                                            <th>Owner ID</th>
-                                            <th>Location ID</th>
-                                            <th>Rating ID</th>
+                                            <th>Description</th>
+                                            <th>Quantity</th>
+                                            <th>Price</th>
+                                            <th>Offer ID</th>
+                                            <th>Capsule Image</th>
+                                            <th>Duration</th>
+                                            <th>Status</th>
                                             <th>Created</th>
                                             <th>Modified</th>
                                             <th style="width: 10rem">Action</th>
                                         </tr>
                                     </thead>
 
-
                                     <tbody>
-
                                         <tr>
                                             <td style="vertical-align: middle">1</td>
+                                            <td style="vertical-align: middle">101</td>
                                             <td style="vertical-align: middle">John Doe</td>
                                             <td style="vertical-align: middle">Tag1, Tag2</td>
+                                            <td style="vertical-align: middle">Product Description</td>
+                                            <td style="vertical-align: middle">50</td>
+                                            <td style="vertical-align: middle">$49.99</td>
                                             <td style="vertical-align: middle">201</td>
-                                            <td style="vertical-align: middle">201</td>
-                                            <td style="vertical-align: middle">401</td>
+                                            <td style="vertical-align: middle"><img src="capsule.jpg" alt="Capsule Image"
+                                                    height="50"></td>
+                                            <td style="vertical-align: middle">30 days</td>
+                                            <td style="vertical-align: middle">Active</td>
                                             <td style="vertical-align: middle">2023-01-01</td>
                                             <td style="vertical-align: middle">2023-11-21</td>
                                             <td style="vertical-align: middle; width: 10rem; display: block">
                                                 <div class="d-flex flex-wrap gap-2">
                                                     <button type="button" class="btn btn-light p-1"><i
-                                                            class=" ri-delete-bin-line" ></i> </button>
+                                                            class="ri-delete-bin-line"></i></button>
                                                     <button type="button" class="btn btn-light p-1" data-bs-toggle="modal"
-                                                    data-bs-target="#edit-modal"><i
-                                                            class=" ri-edit-2-line"></i> </button>
+                                                        data-bs-target="#edit-modal"><i class="ri-edit-2-line"></i></button>
                                                     <button type="button" class="btn btn-light p-1"><i
-                                                            class=" ri-eye-line"></i> </button>
+                                                            class="ri-eye-line"></i></button>
                                                 </div>
                                             </td>
                                         </tr>
+                                        <!-- Add more rows as needed -->
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
-
-
                 </div> <!-- end card body-->
             </div> <!-- end card -->
         </div> <!-- end row -->
-    @endsection
 
-    <!-- Our Modal Contents-->
-    @include('admin.merchants.create')
-    @include('admin.merchants.edit')
+        <!-- Our Modal Contents-->
+        @include('admin.products.create')
+        @include('admin.products.edit')
+    @endsection
 
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])

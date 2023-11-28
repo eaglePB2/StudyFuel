@@ -1,4 +1,4 @@
-<!-- Signup modal content -->
+<!-- Edit modal content -->
 <div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -9,73 +9,40 @@
 
                 <form class="ps-3 pe-3" action="/edit" method="post" enctype="multipart/form-data">
 
-                    <!-- ID (disabled, cannot edit) -->
+                    <!-- Payment Details -->
+                    <div class="mb-3">
+                        <label for="edit_payment_details" class="form-label">Payment Details:</label>
+                        <input type="text" id="edit_payment_details" name="edit_payment_details" class="form-control" disabled>
+                    </div>
+
+                    <!-- ID -->
                     <div class="mb-3">
                         <label for="edit_id" class="form-label">ID:</label>
                         <input type="text" id="edit_id" name="edit_id" class="form-control" disabled>
                     </div>
 
-                    <!-- Name -->
+                    <!-- Bank ID -->
                     <div class="mb-3">
-                        <label for="edit_name" class="form-label">Name:</label>
-                        <input class="form-control" type="text" id="edit_name" name="edit_name" required
-                            placeholder="Michael Zenaty">
+                        <label for="edit_bank_id" class="form-label">Bank ID:</label>
+                        <input type="text" id="edit_bank_id" name="edit_bank_id" class="form-control">
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Account Name -->
                     <div class="mb-3">
-                        <label for="edit_header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="edit_header_image" name="edit_header_image" accept="image/*">
+                        <label for="edit_account_name" class="form-label">Account Name:</label>
+                        <input class="form-control" type="text" id="edit_account_name" name="edit_account_name" required>
                     </div>
 
-                    <!-- Tags -->
+                    <!-- Account No -->
                     <div class="mb-3">
-                        <label for="edit_tags" class="form-label">Tags:</label>
-                        <input class="form-control" type="text" id="edit_tags" name="edit_tags">
+                        <label for="edit_account_no" class="form-label">Account No:</label>
+                        <input class="form-control" type="text" id="edit_account_no" name="edit_account_no" required>
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- User ID -->
                     <div class="mb-3">
-                        <label for="edit_owner_id" class="form-label">Owner ID:</label>
-                        <select class="form-control" id="edit_owner_id" name="edit_owner_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="101">Owner 1</option>
-                            <option value="102">Owner 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Business Hour ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_business_hour_id" class="form-label">Business Hour ID:</label>
-                        <select class="form-control" id="edit_business_hour_id" name="edit_business_hour_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="201">Business Hour 1</option>
-                            <option value="202">Business Hour 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Location ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_location_id" class="form-label">Location ID:</label>
-                        <select class="form-control" id="edit_location_id" name="edit_location_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="301">Location 1</option>
-                            <option value="302">Location 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Rating ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_rating_id" class="form-label">Rating ID:</label>
-                        <select class="form-control" id="edit_rating_id" name="edit_rating_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="401">Rating 1</option>
-                            <option value="402">Rating 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
+                        <label for="edit_user_id" class="form-label">User ID:</label>
+                        <input class="form-control" type="text" id="edit_user_id" name="edit_user_id" required>
                     </div>
 
                     <!-- Created (disabled, cannot edit) -->
@@ -95,7 +62,6 @@
                     </div>
 
                 </form>
-
 
             </div>
         </div><!-- /.modal-content -->

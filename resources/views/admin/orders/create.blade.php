@@ -1,6 +1,6 @@
-<!-- Signup modal content -->
-<div id="create-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
+<!-- Create Order modal content -->
+<div id="create-order-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body">
                 <div class="auth-brand text-center mt-2 mb-4 position-relative top-0">
@@ -9,71 +9,48 @@
 
                 <form class="ps-3 pe-3" action="/create" method="post" enctype="multipart/form-data">
 
-                    <!-- ID (disabled, cannot edit) -->
+                    <!-- Order ID (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="id" class="form-label">ID:</label>
-                        <input type="text" id="id" name="id" class="form-control" disabled>
+                        <label for="order_id" class="form-label">Order ID:</label>
+                        <input type="text" id="order_id" name="order_id" class="form-control" disabled>
                     </div>
 
-                    <!-- Name -->
+                    <!-- Member ID -->
                     <div class="mb-3">
-                        <label for="name" class="form-label">Name:</label>
-                        <input class="form-control" type="text" id="name" name="name" required
-                            placeholder="Michael Zenaty">
+                        <label for="member_id" class="form-label">Member ID:</label>
+                        <input class="form-control" type="text" id="member_id" name="member_id" required>
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Amount -->
                     <div class="mb-3">
-                        <label for="header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="header_image" name="header_image" accept="image/*" required>
+                        <label for="amount" class="form-label">Amount:</label>
+                        <input class="form-control" type="text" id="amount" name="amount" required>
                     </div>
 
-                    <!-- Tags -->
+                    <!-- Total Price -->
                     <div class="mb-3">
-                        <label for="tags" class="form-label">Tags:</label>
-                        <input class="form-control" type="text" id="tags" name="tags">
+                        <label for="total_price" class="form-label">Total Price:</label>
+                        <input class="form-control" type="text" id="total_price" name="total_price" required>
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Method ID (select box) -->
                     <div class="mb-3">
-                        <label for="owner_id" class="form-label">Owner ID:</label>
-                        <select class="form-control" id="owner_id" name="owner_id" required>
+                        <label for="method_id" class="form-label">Method ID:</label>
+                        <select class="form-control" id="method_id" name="method_id" required>
                             <!-- Add options dynamically based on your data -->
-                            <option value="101">Owner 1</option>
-                            <option value="102">Owner 2</option>
+                            <option value="1">Method 1</option>
+                            <option value="2">Method 2</option>
                             <!-- Add more options as needed -->
                         </select>
                     </div>
 
-                    <!-- Business Hour ID (select box) -->
+                    <!-- Status ID (select box) -->
                     <div class="mb-3">
-                        <label for="business_hour_id" class="form-label">Business Hour ID:</label>
-                        <select class="form-control" id="business_hour_id" name="business_hour_id" required>
+                        <label for="status_id" class="form-label">Status ID:</label>
+                        <select class="form-control" id="status_id" name="status_id" required>
                             <!-- Add options dynamically based on your data -->
-                            <option value="201">Business Hour 1</option>
-                            <option value="202">Business Hour 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Location ID (select box) -->
-                    <div class="mb-3">
-                        <label for="location_id" class="form-label">Location ID:</label>
-                        <select class="form-control" id="location_id" name="location_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="301">Location 1</option>
-                            <option value="302">Location 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Rating ID (select box) -->
-                    <div class="mb-3">
-                        <label for="rating_id" class="form-label">Rating ID:</label>
-                        <select class="form-control" id="rating_id" name="rating_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="401">Rating 1</option>
-                            <option value="402">Rating 2</option>
+                            <option value="1">Status 1</option>
+                            <option value="2">Status 2</option>
                             <!-- Add more options as needed -->
                         </select>
                     </div>
@@ -100,82 +77,3 @@
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-
-
-{{-- @extends('layouts.vertical', ['title' => 'Form Validation', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
-
-@section('css')
-@endsection
-
-@section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Merchant', 'page_title' => 'Create'])
-
-    <div class="row">
-        <div class="card">
-            <div class="card-body">
-                <form class="needs-validation" novalidate>
-                    <div class="mb-3">
-                        <label class="form-label" for="validationCustom01">First name</label>
-                        <input type="text" class="form-control" id="validationCustom01" placeholder="First name"
-                            value="Mark" required>
-                        <div class="valid-feedback">
-                            Looks good!
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="validationCustom02">Last name</label>
-                        <input type="text" class="form-control" id="validationCustom02" placeholder="Last name"
-                            value="Otto" required>
-                        <div class="valid-feedback">
-                            Looks good!
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="validationCustomUsername">Username</label>
-                        <div class="input-group">
-                            <span class="input-group-text" id="inputGroupPrepend">@</span>
-                            <input type="text" class="form-control" id="validationCustomUsername" placeholder="Username"
-                                aria-describedby="inputGroupPrepend" required>
-                            <div class="invalid-feedback">
-                                Please choose a username.
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="validationCustom03">City</label>
-                        <input type="text" class="form-control" id="validationCustom03" placeholder="City" required>
-                        <div class="invalid-feedback">
-                            Please provide a valid city.
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="validationCustom04">State</label>
-                        <input type="text" class="form-control" id="validationCustom04" placeholder="State" required>
-                        <div class="invalid-feedback">
-                            Please provide a valid state.
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="validationCustom05">Zip</label>
-                        <input type="text" class="form-control" id="validationCustom05" placeholder="Zip" required>
-                        <div class="invalid-feedback">
-                            Please provide a valid zip.
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="invalidCheck" required>
-                            <label class="form-check-label form-label" for="invalidCheck">Agree to
-                                terms
-                                and conditions</label>
-                            <div class="invalid-feedback">
-                                You must agree before submitting.
-                            </div>
-                        </div>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Submit form</button>
-                </form>
-            </div> <!-- end card body-->
-        </div> <!-- end card -->
-    </div> <!-- end row -->
-@endsection --}}
