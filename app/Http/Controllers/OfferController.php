@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Merchant;
+use App\Models\Offer;
 use Illuminate\Http\Request;
 
-class MerchantController extends Controller
+class OfferController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -34,7 +34,7 @@ class MerchantController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Merchant $merchant)
+    public function show(Offer $offer)
     {
         //
     }
@@ -42,7 +42,7 @@ class MerchantController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Merchant $merchant)
+    public function edit(Offer $offer)
     {
         //
     }
@@ -50,7 +50,7 @@ class MerchantController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Merchant $merchant)
+    public function update(Request $request, Offer $offer)
     {
         //
     }
@@ -58,7 +58,7 @@ class MerchantController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Merchant $merchant)
+    public function destroy(Offer $offer)
     {
         //
     }
