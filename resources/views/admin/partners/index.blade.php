@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Merchant', 'page_title' => 'Index'])
+    @include('layouts.shared/page-title', ['sub_title' => 'Partner', 'page_title' => 'Index'])
 
     <div class="row">
         <div class="col-12 float-right p-3">
@@ -76,8 +76,8 @@
         </div> <!-- end row -->
 
         <!-- Our Modal Contents-->
-        @include('admin.merchants.create')
-        @include('admin.merchants.edit')
+        @include('admin.partners.create')
+        @include('admin.partners.edit')
     @endsection
 
     @section('script')

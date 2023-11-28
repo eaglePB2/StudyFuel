@@ -46,7 +46,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a href="{{{ route('third', ['admin','merchants', 'index']) }}}" class="side-nav-link">
+                <a href="{{{ route('third', ['admin','partners', 'index']) }}}" class="side-nav-link">
                     <i class="bi bi-shop pb-1"></i>
                     <span> Merchant </span>
                 </a>

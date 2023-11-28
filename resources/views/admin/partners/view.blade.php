@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Merchant', 'page_title' => 'View'])
+    @include('layouts.shared/page-title', ['sub_title' => 'Partner', 'page_title' => 'View'])
 
     <div class="row">
         <div class="card">
