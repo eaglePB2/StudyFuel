@@ -4,7 +4,11 @@
 <head>
     @include('layouts.shared/title-meta', ['title' => $title ?? 'studyfuel'])
     @yield('css')
+    @stack('css')
     @include('layouts.shared/head-css', ['mode' => $mode ?? '', 'demo' => $demo ?? ''])
+
+    <!-- Include SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10">
 </head>
 
 <body>
@@ -33,10 +37,14 @@
     <!-- END wrapper -->
 
     @yield('modal')
+    @stack('script')
 
     @include('layouts.shared/right-sidebar')
 
     @include('layouts.shared/footer-scripts')
+
+    <!-- Include SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
     @vite(['resources/js/layout.js', 'resources/js/main.js'])
 

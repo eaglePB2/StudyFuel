@@ -55,7 +55,7 @@
             <li class="side-nav-item">
                 <a href="{{{ route('third', ['admin','orders', 'index']) }}}" class="side-nav-link">
                     <i class=" ri-restaurant-2-line"></i>
-                    <span> Oder </span>
+                    <span> Order </span>
                 </a>
             </li>
 

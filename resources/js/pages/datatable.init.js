@@ -36,6 +36,11 @@ $(document).ready(function() {
 
     // Default Datatable
     $('#basic-datatable').DataTable({
+
+        columnDefs: [
+            { orderable: false, targets: -1 } // Disable sorting for the last column
+        ],
+
         keys: true,
         "language": {
             "paginate": {
