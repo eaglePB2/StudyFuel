@@ -156,7 +156,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       // Sign out the user
                       try {
                         await FirebaseAuth.instance.signOut();
-
+                        if (!context.mounted) return;
                         Navigator.pushNamedAndRemoveUntil(
                             context, '/authpage', (route) => false);
                       } catch (e) {

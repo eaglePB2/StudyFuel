@@ -1,8 +1,6 @@
 import "package:firebase_auth/firebase_auth.dart";
-import "package:fl_chart/fl_chart.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
-import "package:merchantfuel/components/food_tile.dart";
 import "package:merchantfuel/graphs/bar_chart.dart";
 import "package:merchantfuel/graphs/pie_chart.dart";
 import "package:merchantfuel/models/food.dart";
@@ -27,6 +25,7 @@ class _MenuPageState extends State<MenuPage> {
 
     // Check if the index is valid
     if (index >= 0 && index < foods.length) {
+      if (!context.mounted) return;
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -74,6 +73,7 @@ class _MenuPageState extends State<MenuPage> {
               try {
                 await FirebaseAuth.instance.signOut();
                 // Navigate to the cart page after successful logout
+                if (!context.mounted) return;
                 Navigator.pushNamed(context, '/authpage');
               } catch (e) {
                 print("Error logging out: $e");

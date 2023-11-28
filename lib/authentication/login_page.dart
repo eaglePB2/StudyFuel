@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:merchantfuel/components/custom_button.dart';
 import 'package:merchantfuel/components/custom_textfield.dart';
-import 'package:merchantfuel/components/square_tile.dart';
 import 'forgot_password_page.dart';
-import 'package:merchantfuel/theme/colors.dart';
 
 class LoginPage extends StatefulWidget {
   final Function()? onTap;
@@ -40,6 +38,7 @@ class _LoginPageState extends State<LoginPage> {
         password: passwordController.text,
       );
       //pop the loading circle
+      if (!context.mounted) return;
       Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       //pop the loading circle
@@ -69,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 240, 237, 243),
+          backgroundColor: Colors.grey[100],
           title: Center(
             child:
                 Text(errorMessage, style: const TextStyle(color: Colors.black)),
@@ -147,61 +146,6 @@ class _LoginPageState extends State<LoginPage> {
                   child: const Text("Forgot password?"),
                 ),
                 const SizedBox(height: 10),
-
-                // Register
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text("Not a member? ",
-                        style: TextStyle(fontWeight: FontWeight.bold)),
-                    GestureDetector(
-                      onTap: widget.onTap,
-                      child: Text("Register Now",
-                          style: TextStyle(
-                            color: primaryColor,
-                            fontWeight: FontWeight.bold,
-                          )),
-                    )
-                  ],
-                ),
-
-                // or continue with
-                const SizedBox(height: 25),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                          child:
-                              Divider(thickness: 2.5, color: Colors.grey[400])),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                        child: Text('Or continue with',
-                            style: TextStyle(color: Colors.grey[700])),
-                      ),
-                      Expanded(
-                          child:
-                              Divider(thickness: 2.5, color: Colors.grey[400])),
-                    ],
-                  ),
-                ),
-
-                // Login using GOOGLE or APPLE
-                const SizedBox(height: 25),
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    //google button
-                    SquareTile(imagePath: 'assets/google.png'),
-
-                    SizedBox(width: 25),
-
-                    //apple button
-                    SquareTile(imagePath: 'assets/apple.png'),
-                  ],
-                ),
-
-                const SizedBox(height: 25),
               ],
             ),
           ),
