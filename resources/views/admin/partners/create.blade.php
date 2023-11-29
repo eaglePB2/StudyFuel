@@ -1,3 +1,6 @@
+@push('css')
+    <link rel="stylesheet" href="use-bootstrap-tag.min.css" />
+@endpush
 <!-- Signup modal content -->
 <div id="create-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -31,7 +34,8 @@
                     <!-- Tags -->
                     <div class="mb-3">
                         <label for="tags" class="form-label">Tags:</label>
-                        <input class="form-control" type="text" id="tags" name="tags">
+                        <input type="text" class="form-control" placeholder="Type Something And Press SPACE"
+                            data-ub-tag-separator="," id="tags">
                     </div>
 
                     <!-- Owner ID (select box) -->
@@ -100,6 +104,23 @@
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
+
+@push('script')
+    <script src="use-bootstrap-tag.min.js"></script>
+    <script>
+        const tags = UseBootstrapTag(document.getElementById('tags'))
+
+        // add value(s)
+        tags.addValue('jquery')
+        tags.addValue(['jquery', 'script'])
+        // remove value(s)
+        tags.removeValue('jquery')
+        tags.removeValue(['jquery', 'script'])
+        // get value(s)
+        tags.getValue()
+        tags.getValues()
+    </script>
+@endpush
 
 
 {{-- @extends('layouts.vertical', ['title' => 'Form Validation', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])

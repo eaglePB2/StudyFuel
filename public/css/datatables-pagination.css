@@ -1,4 +1,8 @@
             /* Custom CSS for DataTables pagination controls */
+            .dataTables_wrapper .dataTables_paginate{
+                padding-bottom: 2%;
+            }
+
             .dataTables_wrapper .dataTables_paginate .paginate_button {
                 font-size: 14px; /* Adjust the font size as needed */
                 padding: 5px 7px; /* Adjust the padding as needed */
@@ -13,4 +17,6 @@
             /* Styling for the active page button */
             .dataTables_wrapper .dataTables_paginate .paginate_button.current {
                 color: #fff; /* Change text color for the active page */
+                background-color:#3bc0c3;
+                border-radius: 3rem;
             }

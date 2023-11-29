@@ -1,5 +1,5 @@
 <!-- Edit Order modal content -->
-<div id="edit-order-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+<div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-body">
