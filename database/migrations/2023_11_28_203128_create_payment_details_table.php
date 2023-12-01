@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('payment_details', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('bank_ID');
+            $table->unsignedBigInteger('bank_id');
             $table->string('account_name');
             $table->string('account_no');
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('member_id');
             $table->timestamps(); // 'created' and 'modified' timestamps
         });
     }

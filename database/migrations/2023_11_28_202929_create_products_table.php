@@ -13,16 +13,14 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('partner_ID');
-            $table->string('partner_name');
+            $table->unsignedBigInteger('partner_id');
+            $table->string('name');
             $table->text('tags');
             $table->text('description');
             $table->integer('quantity');
             $table->decimal('price', 8, 2);
-            $table->unsignedBigInteger('offer_ID')->nullable();
             $table->text('capsule_image');
-            $table->integer('duration');
-            $table->string('status');
+            $table->unsignedBigInteger('status_id');
             $table->timestamps(); // 'created' and 'modified' timestamps
         });
     }

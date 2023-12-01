@@ -11,13 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('offers', function (Blueprint $table) {
+        Schema::create('rest_hours', function (Blueprint $table) {
             $table->id();
-            $table->datetime('active_start')->nullable();
-            $table->datetime('active_end')->nullable();
-            $table->text('description');
-            $table->decimal('discount', 8, 2);
-            $table->timestamps(); // 'created' and 'modified' timestamps
+            $table->unsignedBigInteger('partner_id');
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->timestamps();
         });
     }
 
@@ -26,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('offers');
+        Schema::dropIfExists('rest_hours');
     }
 };

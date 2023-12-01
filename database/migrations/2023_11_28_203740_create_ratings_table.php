@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('ratings', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('partner_id');
+            $table->unsignedBigInteger('member_id');
+            $table->unsignedBigInteger('product_id');
             $table->text('comment');
             $table->integer('value');
             $table->timestamps(); // 'created' and 'modified' timestamps

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->decimal('amount', 8, 2);
             $table->decimal('total_price', 8, 2);
             $table->unsignedBigInteger('method_ID');
-            $table->unsignedBigInteger('status_ID');
+            $table->boolean('status')->default(false);//processing and completed
             $table->timestamps(); // 'created' and 'modified' timestamps
             $table->softDeletes();// Soft delete column
         });

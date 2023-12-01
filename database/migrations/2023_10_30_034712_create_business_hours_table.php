@@ -14,11 +14,9 @@ return new class extends Migration
         Schema::create('business_hours', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('partner_id');
-            $table->time('start_1');
-            $table->time('end_1');
+            $table->time('start_time');
+            $table->time('end_time');
             $table->boolean('is_break')->default(false);
-            $table->time('start_2')->nullable();
-            $table->time('end_2')->nullable();
             $table->timestamps(); // 'created' and 'modified' timestamps
         });
     }
