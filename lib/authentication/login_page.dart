@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_textfield.dart';
 import 'package:studyfuel/components/square_tile.dart';
+import 'package:studyfuel/theme/colors.dart';
 import 'forgot_password_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -173,9 +174,9 @@ class _LoginPageState extends State<LoginPage> {
                         style: TextStyle(fontWeight: FontWeight.bold)),
                     GestureDetector(
                       onTap: widget.onTap,
-                      child: const Text("Register Now",
+                      child: Text("Register Now",
                           style: TextStyle(
-                            color: Color.fromARGB(255, 139, 195, 74),
+                            color: primaryColorAlt,
                             fontWeight: FontWeight.bold,
                           )),
                     )

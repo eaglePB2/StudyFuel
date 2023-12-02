@@ -4,12 +4,14 @@ class CustomTextField extends StatelessWidget {
   final controller;
   final String hintText;
   final bool obscureText;
+  final void Function(String)? onChanged;
 
   const CustomTextField({
     super.key,
     required this.controller,
     required this.hintText,
-    required this.obscureText,
+    required this.obscureText, 
+    this.onChanged, // Default to an empty function
   });
 
   @override
@@ -30,6 +32,7 @@ class CustomTextField extends StatelessWidget {
             filled: true,
             hintText: hintText,
             hintStyle: TextStyle(color: Colors.grey[500])),
+            onChanged: onChanged,
       ),
     );
   }
