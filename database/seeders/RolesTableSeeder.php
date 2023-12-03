@@ -27,21 +27,21 @@ class RolesTableSeeder extends Seeder
                 'role_type' => 'admin',
                 'role_name' => 'staff',
             ],
-            [
-                'id'    => 3,
-                'role_type' => 'customers',
-                'role_name' => 'client',
-            ],
-            [
-                'id'    => 4,
-                'role_type' => 'merchant',
-                'role_name' => 'merchant',
-            ],
-            [
-                'id'    => 5,
-                'role_type' => 'merchant',
-                'role_name' => 'staff',
-            ],
+            // [
+            //     'id'    => 3,
+            //     'role_type' => 'customers',
+            //     'role_name' => 'client',
+            // ],
+            // [
+            //     'id'    => 4,
+            //     'role_type' => 'merchant',
+            //     'role_name' => 'merchant',
+            // ],
+            // [
+            //     'id'    => 5,
+            //     'role_type' => 'merchant',
+            //     'role_name' => 'staff',
+            // ],
             // [
             //     'id'    => 6,
             //     'role_type' => 'rider',

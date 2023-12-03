@@ -20,8 +20,9 @@ class UsersTableSeeder extends Seeder
             [
                 'id'         => 1,
                 'name'       => 'admin',
+                'phone'      => '0123456789',
                 'email'      => 'admin@admin.com',
-                'role_id'    => 1, //for administrator role
+                'role_id'    => 1, //for administrator role (superadmin)
                 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
             ]
         ];

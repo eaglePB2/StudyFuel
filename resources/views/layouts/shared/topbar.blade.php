@@ -7,22 +7,22 @@
             <div class="logo-topbar">
                 <!-- Logo light -->
                 <a href="{{route('any', 'index')}}" class="logo-light">
-                    {{-- <span class="logo-lg">
-                        <img src="/images/logo.png" alt="logo">
+                    <span class="logo-lg">
+                        <img src="{{ asset('images/logo.png') }}" alt="logo">
                     </span>
                     <span class="logo-sm">
-                        <img src="/images/logo-sm.png" alt="small logo">
-                    </span> --}}
+                        <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
+                    </span>
                 </a>
 
                 <!-- Logo Dark -->
                 <a href="{{route('any', 'index')}}" class="logo-dark">
-                    {{-- <span class="logo-lg">
-                        <img src="/images/logo-dark.png" alt="dark logo">
+                    <span class="logo-lg">
+                        <img src="{{ asset('images/logo-dark.png') }}" alt="dark logo">
                     </span>
                     <span class="logo-sm">
-                        <img src="/images/logo-sm.png" alt="small logo">
-                    </span> --}}
+                        <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
+                    </span>
                 </a>
             </div>
 
@@ -356,28 +356,28 @@
                     </div>
 
                     <!-- item-->
-                    <a href="resources/views/pages/profile.blade.php" class="dropdown-item">
+                    <a href="{{ route('second', ['pages', 'profile']) }}" class="dropdown-item">
                         <i class="ri-account-circle-line fs-18 align-middle me-1"></i>
                         <span>My Account</span>
                     </a>
 
                     <!-- item-->
-                    <a href="pages-profile.html" class="dropdown-item">
+                    {{-- <a href="pages-profile.html" class="dropdown-item">
                         <i class="ri-settings-4-line fs-18 align-middle me-1"></i>
                         <span>Settings</span>
-                    </a>
+                    </a> --}}
 
                     <!-- item-->
-                    <a href="pages-faq.html" class="dropdown-item">
+                    <a href="{{ route('second', ['pages', 'faq']) }}" class="dropdown-item">
                         <i class="ri-customer-service-2-line fs-18 align-middle me-1"></i>
                         <span>Support</span>
                     </a>
 
                     <!-- item-->
-                    <a href="auth-lock-screen.html" class="dropdown-item">
+                    {{-- <a href="auth-lock-screen.html" class="dropdown-item">
                         <i class="ri-lock-password-line fs-18 align-middle me-1"></i>
                         <span>Lock Screen</span>
-                    </a>
+                    </a> --}}
 
                     <form method="POST" action="{{ route('logout') }}">
                     @csrf

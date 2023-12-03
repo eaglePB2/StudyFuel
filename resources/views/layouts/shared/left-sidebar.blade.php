@@ -6,12 +6,12 @@
 
         <!--This is the image logo part start -->
 
-        {{-- <span class="logo-lg">
-            <img src="/images/logo.png" alt="logo">
+        <span class="logo-lg">
+            <img src="{{ asset('images/logo.png') }}" alt="logo">
         </span>
         <span class="logo-sm">
-            <img src="/images/logo-sm.png" alt="small logo">
-        </span> --}}
+            <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
+        </span>
 
         <!--This is the image logo part ended -->
     </a>
@@ -20,12 +20,12 @@
     <a href="{{ route('any', 'index') }}" class="logo logo-dark">
         <!--This is the image logo part start -->
 
-        {{-- <span class="logo-lg">
-            <img src="/images/logo-dark.png" alt="dark logo">
+        <span class="logo-lg">
+            <img src="{{ asset('images/logo-dark.png') }}" alt="dark logo">
         </span>
         <span class="logo-sm">
-            <img src="/images/logo-sm.png" alt="small logo">
-        </span> --}}
+            <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
+        </span>
 
         <!--This is the image logo part ended -->
     </a>

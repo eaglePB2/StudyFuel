@@ -69,6 +69,18 @@
             </div> <!-- end card -->
         </div> <!-- end row -->
 
+        <!--Checking the firebase link or not -->
+        <?php
+        $auth = Firebase::project('studyfuel')->auth();
+        $users = $auth->listUsers($defaultMaxResults = 1000, $defaultBatchSize = 1000);
+        ?>
+
+        @foreach ($users as $user)
+           {{ $user->uid }}  {{ $user->email }} <br>
+        @endforeach
+        <!--Checking the firebase link or not -->
+
+
         <!-- Our Modal Contents-->
         @include('admin.payment_details.create')
         @include('admin.payment_details.edit')

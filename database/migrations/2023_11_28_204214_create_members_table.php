@@ -13,15 +13,14 @@ return new class extends Migration
     {
         Schema::create('members', function (Blueprint $table) {
             $table->id(); // Auto-incrementing primary key
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->unsignedBigInteger('role_id');
-            // $table->string('firebase_token')->nullable()->unique()->default(null)->comment('when the user is come from app then we will store the firebase token here');
-            $table->rememberToken(); // Remember token for "remember me" functionality
-            $table->softDeletes();// Soft delete column
+            $table->string('username')->nullable()->comment('Firebase User ID');
+            $table->string('phone')->nullable()->comment('Firebase User Phone');
+            $table->string('email')->nullable()->comment('Firebase User Email');
+            $table->text("bio")->nullable()->comment('Firebase User bio');
+            $table->string('firebase_token')->nullable()->unique()->default(null)->comment('when the user is come from app then we will store the firebase token here');
             $table->timestamps();
+            // $table->timestamp('email_verified_at')->nullable();
+            // $table->string('password');
         });
     }
 

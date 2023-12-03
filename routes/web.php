@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
+use App\Http\Controllers\FirebaseController;
 
 /*
 |--------------------------------------------------------------------------
@@ -72,3 +73,5 @@ Route::view('/indexs', 'indexs');
 Route::view('/create', 'create');
 Route::view('/edit', 'edit');
 Route::view('/view', 'view');
+
+// Route::post('/firebase/authenticate-and-insert', [FirebaseController::class, 'authenticateAndInsert']);
