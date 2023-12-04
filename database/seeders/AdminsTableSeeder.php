@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Admin;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
@@ -37,6 +37,6 @@ class AdminsTableSeeder extends Seeder
                 ];
 
                 // Insert admin data into the 'admin' table
-                DB::table('admins')->insert($admin);
+                Admin::insert($admin);
     }
 }

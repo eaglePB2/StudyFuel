@@ -74,7 +74,7 @@
         $auth = Firebase::project('studyfuel')->auth();
         $users = $auth->listUsers($defaultMaxResults = 1000, $defaultBatchSize = 1000);
         ?>
-
+        {{-- {{dd($auth)}} --}}
         @foreach ($users as $user)
            {{ $user->uid }}  {{ $user->email }} <br>
         @endforeach

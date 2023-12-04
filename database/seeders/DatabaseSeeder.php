@@ -18,10 +18,18 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
+
+        // \App\Models\Partner::factory(10)->create();
+
+        \App\Models\Product::factory(10)->create();
+
         $this->call([
             // UsersTableSeeder::class,
             AdminsTableSeeder::class,
             RolesTableSeeder::class,
+            PartnerTableSeeder::class,
+            MemberTableSeeder::class,
+            ProductStatusTableSeeder::class,
          ]);
     }
 }
