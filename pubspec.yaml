@@ -41,9 +41,9 @@ dependencies:
   firebase_core: ^2.23.0
   firebase_auth: ^4.14.1
   cloud_firestore: ^4.12.2
-  google_sign_in: ^6.1.5
   font_awesome_flutter: ^9.0.0
   http: ^1.1.0
+  google_sign_in: ^6.1.6
 
 
 dev_dependencies:

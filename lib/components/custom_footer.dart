@@ -36,7 +36,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
             ),
             GButton(
               icon: Icons.shopping_cart,
-              text: 'Shopping Cart',
+              text: 'Cart',
             ),
             GButton(
               icon: Icons.settings,

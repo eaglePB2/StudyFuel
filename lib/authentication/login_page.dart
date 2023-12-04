@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:studyfuel/Services/auth_service.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_textfield.dart';
 import 'package:studyfuel/components/square_tile.dart';
@@ -206,16 +207,22 @@ class _LoginPageState extends State<LoginPage> {
 
                 // Login using GOOGLE or APPLE
                 const SizedBox(height: 25),
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     //google button
-                    SquareTile(imagePath: 'assets/google.png'),
+                    SquareTile(
+                      onTap: () => AuthService().signInWithGoogle(),
+                      imagePath: 'assets/google.png'
+                      ),
 
-                    SizedBox(width: 25),
+                    const SizedBox(width: 25),
 
                     //apple button
-                    SquareTile(imagePath: 'assets/apple.png'),
+                    SquareTile(
+                      onTap: (){},
+                      imagePath: 'assets/apple.png'
+                      ),
                   ],
                 ),
 

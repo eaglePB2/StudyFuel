@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:studyfuel/Services/auth_service.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_textfield.dart';
 import 'package:studyfuel/components/square_tile.dart';
@@ -90,8 +91,8 @@ class _RegisterPageState extends State<RegisterPage> {
             .doc(userCredential.user!.email)
             .set({
           'username': emailController.text.split('@')[0],
-          'bio':
-              "This user is lazy, didn't leave any bio...", // Initialize empty bio
+          'mobile_number':
+              "000-0000000", // Initialize empty bio
           // TODO: Add more fields as needed
         }).catchError((error) {
           print("Firestore Error: $error");
@@ -287,16 +288,22 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 // Login using GOOGLE
                 const SizedBox(height: 25),
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     //google button
-                    SquareTile(imagePath: 'assets/google.png'),
+                    SquareTile(
+                      onTap: () => AuthService().signInWithGoogle(),
+                      imagePath: 'assets/google.png'
+                      ),
 
-                    SizedBox(width: 25),
+                    const SizedBox(width: 25),
 
                     //apple button
-                    SquareTile(imagePath: 'assets/apple.png'),
+                    SquareTile(
+                      onTap: (){},
+                      imagePath: 'assets/apple.png'
+                      ),
                   ],
                 ),
 

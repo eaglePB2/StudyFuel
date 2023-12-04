@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_textbox.dart';
@@ -21,8 +22,10 @@ class _ProfilePageState extends State<ProfilePage> {
   final usersCollection = FirebaseFirestore.instance.collection("Users");
 
   //edit field
-  Future<void> editField(String field) async {
+  Future<void> editField(String field, {bool onlyNumbers = false}) async {
     String newValue = "";
+    bool savePressed = false;
+
     await showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -34,6 +37,11 @@ class _ProfilePageState extends State<ProfilePage> {
                 content: TextField(
                   autofocus: true,
                   style: const TextStyle(color: Colors.white),
+                  keyboardType:
+                      onlyNumbers ? TextInputType.number : TextInputType.text,
+                  inputFormatters: onlyNumbers
+                      ? [FilteringTextInputFormatter.digitsOnly]
+                      : null,
                   decoration: InputDecoration(
                     hintText: "Enter new $field",
                     hintStyle: const TextStyle(color: Colors.grey),
@@ -45,7 +53,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 actions: [
                   //cancel
                   TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () =>
+                        {savePressed = false, Navigator.pop(context)},
                     child: const Text(
                       "Cancel",
                       style: TextStyle(
@@ -56,7 +65,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   //save
                   TextButton(
-                    onPressed: () => Navigator.of(context).pop(newValue),
+                    onPressed: () => {
+                      savePressed = true,
+                      Navigator.of(context).pop(newValue)
+                    },
                     child: const Text(
                       "Save",
                       style: TextStyle(
@@ -67,10 +79,54 @@ class _ProfilePageState extends State<ProfilePage> {
                 ]));
 
     //Update firestore time!
-    if (newValue.trim().isNotEmpty) {
+    if (savePressed && validateInput(newValue, onlyNumbers)) {
       // update if changed value
       await usersCollection.doc(currentUser.email).update({field: newValue});
     }
+  }
+
+  bool validateInput(String value, bool onlyNumbers) {
+    if (onlyNumbers) {
+      // Validation for mobile number using the provided regex
+      RegExp mobileNumberRegex = RegExp(r'0(1[0-9]{1,2})?[0-9]{9,10}$');
+      if (!mobileNumberRegex.hasMatch(value)) {
+        // Show error message
+        showErrorMessage("Mobile number is incorrect");
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<void> showErrorMessage(String message) async {
+    await showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+              backgroundColor: Colors.grey[900],
+              title: const Text(
+                "Error",
+                style: TextStyle(color: Colors.white),
+              ),
+              content: Text(
+                message,
+                style: const TextStyle(color: Colors.red),
+              ),
+              actions: [
+                // OK button
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context); // Close the error dialog
+                    editField('phone_number', onlyNumbers: true);
+                  },
+                  child: const Text(
+                    "OK",
+                    style: TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ));
   }
 
   @override
@@ -130,14 +186,15 @@ class _ProfilePageState extends State<ProfilePage> {
                     onPressed: () => editField('username'),
                   ),
 
-                  // bio
+                  // phone number
                   CustomTextBox(
-                    text: userData['bio'],
-                    sectionName: "Your Bio",
-                    onPressed: () => editField('bio'),
+                    text: userData['phone_number'],
+                    sectionName: "Your Phone Number",
+                    onPressed: () =>
+                        editField('phone_number', onlyNumbers: true),
                   ),
 
-                  const SizedBox(height: 50),
+                  const SizedBox(height: 30),
 
                   // user details
                   Padding(
@@ -151,13 +208,21 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                   CustomButton(
+                    label: "Common Q&A",
+                    onTap: () {},
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  CustomButton(
                     label: "Logout your Account",
                     onTap: () async {
                       // Sign out the user
                       try {
                         await FirebaseAuth.instance.signOut();
-
-                        Navigator.pushNamedAndRemoveUntil(context, '/authpage', (route) => false);
+                        if (!context.mounted) return;
+                        Navigator.pushNamedAndRemoveUntil(
+                            context, '/authpage', (route) => false);
                       } catch (e) {
                         print("Error logging out: $e");
                         // Handle error, if any

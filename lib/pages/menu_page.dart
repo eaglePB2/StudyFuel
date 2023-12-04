@@ -86,24 +86,6 @@ class _MenuPageState extends State<MenuPage> {
             ],
           ),
         ),
-        actions: [
-          // cart button
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              // Sign out the user
-              try {
-                await FirebaseAuth.instance.signOut();
-                // Navigate to the cart page after successful logout
-                if (!context.mounted) return;
-                Navigator.pushNamed(context, '/authpage');
-              } catch (e) {
-                print("Error logging out: $e");
-                // Handle error, if any
-              }
-            },
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         child: Column(
