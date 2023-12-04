@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('partner_image');
             $table->text('tags');
             $table->string('business_name');
-            $table->string('location'); //change to address location like unit, name (eg:G1 ,Plaza Siswa)
+            $table->string('address'); //change to address location like unit, name (eg:G1 ,Plaza Siswa)
             $table->decimal('rating', 3, 2);
             $table->timestamps(); // 'created' and 'modified' timestamps
         });

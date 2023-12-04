@@ -38,8 +38,8 @@
                                             <th>Capsule Image</th>
                                             <th>Duration</th>
                                             <th>Status</th>
-                                            <th>Created</th>
-                                            <th>Modified</th>
+                                            <th>Created Date</th>
+                                            <th>Last Modified</th>
                                             <th style="width: 10rem">Action</th>
                                         </tr>
                                     </thead>

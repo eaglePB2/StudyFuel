@@ -1,6 +1,27 @@
 @push('css')
     <link rel="stylesheet" href="use-bootstrap-tag.min.css" />
+    <style>
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            margin: 5px;
+            padding: 5px 10px;
+            border-radius: 50px;
+            background-color: #f1f1f1;
+        }
+
+        .chip span {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+    </style>
 @endpush
+
 <!-- Signup modal content -->
 <div id="create-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -18,9 +39,9 @@
                         <input type="text" id="id" name="id" class="form-control" disabled>
                     </div>
 
-                    <!-- Name -->
+                    <!-- Name (Owner Name) -->
                     <div class="mb-3">
-                        <label for="name" class="form-label">Partner Name:</label>
+                        <label for="name" class="form-label">Partner Name (Owner Name):</label>
                         <input class="form-control" type="text" id="name" name="name" required
                             placeholder="Michael Zenaty">
                     </div>
@@ -34,13 +55,16 @@
                     <!-- Tags -->
                     <div class="mb-3">
                         <label for="tags" class="form-label">Tags:</label>
-                        <input type="text" class="form-control" placeholder="Type Something And Press SPACE"
-                            data-ub-tag-separator="," id="tags">
+                        <div id="tagsContainer" class="chip-container">
+                            <!-- Tags will be dynamically added here -->
+                        </div>
+                        <input type="text" id="tagsInput" class="form-control" placeholder="Type and press Enter">
+                        <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 
                     <!-- Owner ID (select box) -->
                     <div class="mb-3">
-                        <label for="owner_id" class="form-label">Busniess Name:</label>
+                        <label for="owner_id" class="form-label">Shop Name:</label>
                         <select class="form-control" id="owner_id" name="owner_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="101">Owner 1</option>
@@ -60,18 +84,26 @@
                         </select>
                     </div> --}}
 
-                    <!-- Location ID (select box) -->
+                    <!-- Address (Example: G1 ,Plaza Siswa) -->
                     <div class="mb-3">
-                        <label for="location_id" class="form-label">Location:</label>
+                        <label for="address" class="form-label">Address:</label>
+                        <input class="form-control" type="text" id="address" name="address" required
+                            placeholder="G1 ,Plaza Siswa, MMU">
+                        <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
+                    </div>
+
+                    {{-- <!-- Address (select box) -->
+                    <div class="mb-3">
+                        <label for="location_id" class="form-label">Address:</label>
                         <select class="form-control" id="location_id" name="location_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="301">Location 1</option>
                             <option value="302">Location 2</option>
                             <!-- Add more options as needed -->
                         </select>
-                    </div>
+                    </div> --}}
 
-                    <!-- Rating ID (select box) -->
+                    {{-- <!-- Rating ID (select box) -->
                     <div class="mb-3">
                         <label for="rating_id" class="form-label">Rating:</label>
                         <select class="form-control" id="rating_id" name="rating_id" required>
@@ -80,17 +112,17 @@
                             <option value="402">Rating 2</option>
                             <!-- Add more options as needed -->
                         </select>
-                    </div>
+                    </div> --}}
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="created" class="form-label">Created:</label>
+                        <label for="created" class="form-label">Created Date:</label>
                         <input type="text" id="created" name="created" class="form-control" disabled>
                     </div>
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="modified" class="form-label">Modified:</label>
+                        <label for="modified" class="form-label">Last Modified:</label>
                         <input type="text" id="modified" name="modified" class="form-control" disabled>
                     </div>
 
@@ -105,7 +137,7 @@
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 
-@push('script')
+{{-- @push('script')
     <script src="use-bootstrap-tag.min.js"></script>
     <script>
         const tags = UseBootstrapTag(document.getElementById('tags'))
@@ -119,9 +151,40 @@
         // get value(s)
         tags.getValue()
         tags.getValues()
+        tags.addValues(['Malay food', 'Western food'])
+    </script>
+@endpush --}}
+
+@push('script')
+    <script src="use-bootstrap-tag.min.js"></script>
+    <script>
+        const tagsInput = document.getElementById('tagsInput');
+        const tagsContainer = document.getElementById('tagsContainer');
+
+        tagsInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                const tag = this.value.trim();
+                createTag(tag);
+                this.value = '';
+            }
+        });
+
+        function createTag(tag) {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.innerHTML = `
+                <span>${tag}</span>
+                <span class="closebtn" onclick="removeTag(this)">&times;</span>
+            `;
+
+            tagsContainer.appendChild(chip);
+        }
+
+        function removeTag(element) {
+            tagsContainer.removeChild(element.parentNode);
+        }
     </script>
 @endpush
-
 
 {{-- @extends('layouts.vertical', ['title' => 'Form Validation', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
