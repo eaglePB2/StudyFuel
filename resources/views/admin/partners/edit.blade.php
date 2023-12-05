@@ -131,12 +131,16 @@
 
 @push('script')
     <script>
+        var arrEdit = [];
+        var counterEdit = 0;
         const tagsInputEdit = document.getElementById('tagsInputEdit');
         const tagsContainerEdit = document.getElementById('tagsContainerEdit');
 
         tagsInputEdit.addEventListener('keydown', function(e) {
             if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();
+                arrEdit.push(tag);
+                console.log(arrEdit);
                 createTag(tag);
                 this.value = ""; // Clear the input field after adding the tag
                 e.preventDefault(); // Prevent the comma from being added to the input field
@@ -152,10 +156,12 @@
             `;
 
             tagsContainerEdit.appendChild(chip);
+            counterEdit++;
         }
 
         function removeTag(element) {
             tagsContainerEdit.removeChild(element.parentNode);
+            arrEdit.splice(counterCreate,1);
         }
     </script>
 @endpush

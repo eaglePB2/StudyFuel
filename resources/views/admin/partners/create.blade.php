@@ -162,11 +162,15 @@
 @push('script')
     <script src="use-bootstrap-tag.min.js"></script>
     <script>
+        var arrCreate = [];
+        var counterCreate = 0;
         const tagsInput = document.getElementById('tagsInput');
         const tagsContainer = document.getElementById('tagsContainer');
         tagsInput.addEventListener('keydown', function(e) {
             if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();
+                arrCreate.push(tag);
+                console.log(arrCreate);
                 createTagC(tag);
                 this.value = ""; // Clear the input field after adding the tag
                 e.preventDefault();
@@ -178,13 +182,15 @@
             chipC.className = 'chip';
             chipC.innerHTML = `
                 <span>${tag}</span>
-                <span class="closebtn" onclick="removeTagC(this)">&times;</span>
+                <span class="closebtn" onclick="removeTagC(this, ${counterCreate})">&times;</span>
             `;
             tagsContainer.appendChild(chipC);
+            counterCreate++;
         }
 
-        function removeTagC(element) {
+        function removeTagC(element, counterCreate) {
             tagsContainer.removeChild(element.parentNode);
+            arrCreate.splice(counterCreate,1);
         }
     </script>
 @endpush
