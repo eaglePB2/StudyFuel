@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_typing_uninitialized_variables
 
 class Partner {
+  int id;
   String name;
   String headerImage;
   var operatingTimeStart;
@@ -10,6 +11,7 @@ class Partner {
   String description;
 
   Partner({
+    required this.id,
     required this.name,
     required this.headerImage,
     required this.operatingTimeStart,
@@ -23,7 +25,8 @@ class Partner {
 
   // Named constructor to create a Partner object from a JSON map
   Partner.fromJson(Map<String, dynamic> json)
-      : name = json['created_at'],
+      : id = json['id'],
+        name = json['created_at'],
         headerImage = "assets/partners/alfa.png",
         operatingTimeStart = "08:00 am",
         operatingTimeEnd = "3:00 pm",
