@@ -15,12 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('firebase_token')->nullable()->unique()->default(null)->comment('when the user is come from app then we will store the firebase token here');
             $table->string('email')->unique(); //for partner login
-            $table->string('business_email')->unique();//for display the business_email to member
+            $table->string('shop_email')->unique();//for display the business_email to member
             //$table->string('password');
             $table->string('partner_name'); //owner name
             $table->string('partner_image');
             $table->text('tags');
-            $table->string('business_name');
+            $table->string('shop_name');
             $table->string('address'); //change to address location like unit, name (eg:G1 ,Plaza Siswa)
             $table->decimal('rating', 3, 2);
             $table->timestamps(); // 'created' and 'modified' timestamps
