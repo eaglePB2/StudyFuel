@@ -39,12 +39,6 @@
                         <textarea class="form-control" id="edit_description" name="edit_description" rows="3" required></textarea>
                     </div>
 
-                    <!-- Quantity -->
-                    <div class="mb-3">
-                        <label for="edit_quantity" class="form-label">Quantity:</label>
-                        <input class="form-control" type="number" id="edit_quantity" name="edit_quantity" required>
-                    </div>
-
                     <!-- Price -->
                     <div class="mb-3">
                         <label for="edit_price" class="form-label">Price:</label>

@@ -35,7 +35,6 @@
                                             <th>Partner Name</th>
                                             <th>Tags</th>
                                             <th>Description</th>
-                                            <th>Quantity</th>
                                             <th>Price</th>
                                             <th>Offer ID</th>
                                             <th>Capsule Image</th>

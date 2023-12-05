@@ -45,12 +45,6 @@
                         <textarea class="form-control" id="description" name="description" rows="3"></textarea>
                     </div>
 
-                    <!-- Quantity -->
-                    <div class="mb-3">
-                        <label for="quantity" class="form-label">Quantity:</label>
-                        <input class="form-control" type="number" id="quantity" name="quantity" required>
-                    </div>
-
                     <!-- Price -->
                     <div class="mb-3">
                         <label for="price" class="form-label">Price:</label>
