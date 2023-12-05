@@ -37,12 +37,10 @@ class GetFoodApi {
         if (response.statusCode == 200) {
           // Parse the JSON response
           List<dynamic> jsonList = json.decode(response.body);
-          print("decode done.");
 
           // Convert the JSON list to a list of Food objects
           List<Food> foods =
               jsonList.map((json) => Food.fromJson(json)).toList();
-          print("mapping done.");
           return foods;
         } else {
           throw 'Status Code is not 200!';

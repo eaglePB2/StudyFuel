@@ -10,8 +10,6 @@ import "package:studyfuel/models/partners.dart";
 import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/pages/partner_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
-import 'dart:convert';
-import 'package:flutter/services.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});

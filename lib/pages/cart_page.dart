@@ -16,138 +16,124 @@ class _CartPageState extends State<CartPage> {
   @override
   void initState() {
     super.initState();
-
-    // Initialize quantityMap with quantities from the cart
-    final shop = context.read<Shop>();
-    for (final CartItem food in shop.cart) {
-      quantityMap[food.name] = food.quantity;
-    }
   }
 
-  //remove from cart
-  void removeFromCart(CartItem food, BuildContext context) {
-    //access to shop
-    final shop = context.read<Shop>();
+  // Remove from cart
+void removeFromCart(CartItem food, BuildContext context) {
+  // Access the shop
+  final shop = context.read<Shop>();
 
-    //remove
-    shop.removeFromCart(food);
-  }
+  // Remove the item from the cart
+  shop.removeFromCart(food);
+}
 
   //init quantity
   int quantityCount = 1;
 
-  //init quantity map
-  Map<String, int> quantityMap = {};
-
-  //decrement
-  void decrementQuantity(String foodName) {
-    setState(() {
-      if (quantityMap.containsKey(foodName) && quantityMap[foodName]! > 1) {
-        quantityMap[foodName] = (quantityMap[foodName] ?? 0) - 1;
-      }
-    });
-  }
-
-  //increment
-  void incrementQuantity(String foodName) {
-    setState(() {
-      quantityMap[foodName] = (quantityMap[foodName] ?? 0) + 1;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Consumer<Shop>(
-      builder: (context, value, child) => Scaffold(
-        backgroundColor: Colors.grey[300],
-        appBar: AppBar(
+    final List<CartItem> cart = context.read<Shop>().cart;
+    
+    void incrementQuantity(String foodName) {
+      setState(() {
+        // Find the cart item in the list
+        CartItem cartItem = cart.firstWhere((item) => item.name == foodName);
+ 
+        // Update quantity and total price
+        cartItem.quantity += 1;
+        cartItem.totalPrice = cartItem.quantity * cartItem.price;
+      });
+    }
+
+    void decrementQuantity(String foodName) {
+      setState(() {
+        // Find the cart item in the list
+        CartItem cartItem = cart.firstWhere((item) => item.name == foodName);
+
+        // Ensure quantity is greater than 0 before decrementing
+        if (cartItem.quantity > 1) {
+          // Update quantity and total price
+          cartItem.quantity -= 1;
+          cartItem.totalPrice = cartItem.quantity * cartItem.price;
+        }
+      });
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.grey[300],
+      appBar: AppBar(
           automaticallyImplyLeading: false,
           title: const Text("My Cart"),
           elevation: 0,
           backgroundColor: primaryColorAlt,
         ),
-        body: Column(
-          children: [
-            //Customer Cart
-            Expanded(
-              child: ListView.builder(
-                itemCount: value.cart.length,
-                itemBuilder: (context, index) {
-                  // get food from cart
-                  final CartItem food = value.cart[index];
-
-                  // get food name
-                  final String foodName = food.name;
-
-                  // get food price
-                  final String foodPrice = food.price.toString();
-
-                  // get quantity for the specific item
-                  final int quantityCount = quantityMap[foodName] ?? 1;
-
-                  // return table
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: primaryColorAlt,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    margin: const EdgeInsets.only(left: 20, top: 20, right: 20),
-                    child: ListTile(
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              itemCount: cart.length,
+              itemBuilder: (context, index) {
+                final CartItem cartItem = cart[index];
+          
+                return Column(
+                  children: [
+                    ListTile(
                       title: Row(
                         children: [
-                          Text(
-                            foodName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              cartItem.name.length > 20
+                                  ? '${cartItem.name.substring(0, 20)}...' // Display first 100 characters followed by ellipsis
+                                  : cartItem.name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
-                          const SizedBox(
-                              width:
-                                  10), // Add spacing between quantity and name
                           Row(
                             children: [
                               IconButton(
-                                icon:
-                                    Icon(Icons.remove, color: Colors.grey[200]),
-                                onPressed: () => decrementQuantity(foodName),
+                                icon: const Icon(Icons.remove, color: Colors.black),
+                                onPressed: () => decrementQuantity(cartItem.name),
                               ),
                               Text(
-                                quantityCount.toString(),
+                                cartItem.quantity.toString(),
                                 style: const TextStyle(
-                                  color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               IconButton(
-                                icon: Icon(Icons.add, color: Colors.grey[200]),
-                                onPressed: () => incrementQuantity(foodName),
+                                icon: const Icon(Icons.add, color: Colors.black),
+                                onPressed: () => incrementQuantity(cartItem.name),
                               ),
                             ],
                           ),
                         ],
                       ),
-                      subtitle: Text(
-                        "RM ${(double.parse(foodPrice) * quantityCount).toStringAsFixed(2)}", // Adjust price based on quantity
-                        style: TextStyle(
-                          color: Colors.grey[200],
-                          fontWeight: FontWeight.bold,
-                        ),
+                      subtitle: Text('RM ${cartItem.totalPrice?.toStringAsFixed(2)}'),
+                      trailing: Column(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () => {
+                              removeFromCart(cartItem, context),
+                              setState(() {}),
+                              }
+                          ),
+                        ],
                       ),
-                      trailing: IconButton(
-                        icon: Icon(Icons.delete, color: Colors.grey[200]),
-                        onPressed: () => removeFromCart(food, context),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                    ), 
+                  ],
+                );
+              },
             ),
+          ),
+          // Horizontal Line
+          Divider(color: Colors.grey[800], thickness: 1),
 
-            // Horizontal Line
-            Divider(color: Colors.grey[800], thickness: 1),
-
-            // Total Price
+          // Total Price
             Padding(
               padding: const EdgeInsets.all(20),
               child: Row(
@@ -162,7 +148,7 @@ class _CartPageState extends State<CartPage> {
                     ),
                   ),
                   Text(
-                    "RM ${calculateTotalPrice(value.cart).toStringAsFixed(2)}",
+                    "RM ${calculateTotalPrice(cart).toStringAsFixed(2)}",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
@@ -182,11 +168,10 @@ class _CartPageState extends State<CartPage> {
                   Navigator.pushNamed(context, '/checkoutpage');
                 },
                 // Disable the button if the total price is 0
-                disabled: calculateTotalPrice(value.cart) == 0,
+                disabled: calculateTotalPrice(cart) == 0,
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -195,7 +180,7 @@ class _CartPageState extends State<CartPage> {
   double calculateTotalPrice(List<CartItem> cart) {
     double total = 0;
     for (final CartItem food in cart) {
-      total += food.price * (quantityMap[food.name] ?? 1);
+      total += food.price * food.quantity;
     }
     return total;
   }
