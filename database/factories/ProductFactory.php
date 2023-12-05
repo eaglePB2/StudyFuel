@@ -22,7 +22,6 @@ class ProductFactory extends Factory
             'name' => fake()->name(),
             'tags' => fake()->text(),
             'description' => fake()->text(),
-            'quantity' => fake()->numberBetween(1, 100),
             'price' => fake()->randomFloat(2, 1, 100),
             'capsule_image' => fake()->image(),
             'status_id' => 1,

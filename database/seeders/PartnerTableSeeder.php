@@ -21,9 +21,9 @@ class PartnerTableSeeder extends Seeder
         foreach ($users as $user) {
             $partner = [
                 'firebase_token' => $user->uid,
-                'business_name' => $user->displayName,
+                'shop_name' => $user->displayName,
                 'email' => $user->email,
-                'business_email' => $user->email,
+                'shop_email' => $user->email,
                 'partner_name' => fake()->name(),
                 'partner_image' => $user->photoUrl,
                 'phone' => $user->phoneNumber,

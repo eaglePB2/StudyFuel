@@ -20,9 +20,9 @@ class PartnerFactory extends Factory
     {
         return [
             //
-            'business_name' => fake()->name(),
+            'shop_name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'business_email' => fake()->unique()->safeEmail(),
+            'shop_email' => fake()->unique()->safeEmail(),
             'partner_name' => fake()->name(),
             'partner_image' => fake()->image(),
             'phone' => fake()->unique()->phoneNumber(),

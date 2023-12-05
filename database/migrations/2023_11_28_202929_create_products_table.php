@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('name');
             $table->text('tags');
             $table->text('description');
-            $table->integer('quantity');
             $table->decimal('price', 8, 2);
             $table->text('capsule_image');
             $table->unsignedBigInteger('status_id');
