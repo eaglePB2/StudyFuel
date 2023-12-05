@@ -2,6 +2,9 @@
 
 @section('css')
     @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css'])
+
+    <!--Custom CSS to design the pagination layout -->
+    <link href="{{ asset('css/datatables-pagination.css') }}" rel="stylesheet">
 @endsection
 
 @section('content')
@@ -23,7 +26,7 @@
                     <div class="responsive-table-plugin">
                         <div class="table-rep-plugin">
                             <div class="table-responsive" data-pattern="priority-columns">
-                                <table id="offers-table" class="table table-striped">
+                                <table id="basic-datatable" class="table table-striped dt-responsive nowrap w-100">
                                     <thead>
                                         <tr>
                                             <th>Offer ID</th>
@@ -74,4 +77,5 @@
 
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])
+        <script src="{{ asset('js/sweetalert2-delete.js') }}"></script>
     @endsection

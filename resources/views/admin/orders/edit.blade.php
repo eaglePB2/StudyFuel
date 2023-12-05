@@ -58,13 +58,13 @@
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_created" class="form-label">Created:</label>
+                        <label for="edit_created" class="form-label">Created Date:</label>
                         <input type="text" id="edit_created" name="edit_created" class="form-control" disabled>
                     </div>
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_modified" class="form-label">Modified:</label>
+                        <label for="edit_modified" class="form-label">Last Modified:</label>
                         <input type="text" id="edit_modified" name="edit_modified" class="form-control" disabled>
                     </div>
 

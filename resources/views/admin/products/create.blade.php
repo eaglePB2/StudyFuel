@@ -86,13 +86,13 @@
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="created" class="form-label">Created:</label>
+                        <label for="created" class="form-label">Created Date:</label>
                         <input type="text" id="created" name="created" class="form-control" disabled>
                     </div>
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="modified" class="form-label">Modified:</label>
+                        <label for="modified" class="form-label">Last Modified:</label>
                         <input type="text" id="modified" name="modified" class="form-control" disabled>
                     </div>
 

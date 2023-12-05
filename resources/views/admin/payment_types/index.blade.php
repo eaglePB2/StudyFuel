@@ -2,6 +2,9 @@
 
 @section('css')
     @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css'])
+
+    <!--Custom CSS to design the pagination layout -->
+    <link href="{{ asset('css/datatables-pagination.css') }}" rel="stylesheet">
 @endsection
 
 @section('content')
@@ -14,7 +17,7 @@
                 <div class="col-3">
                     <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
                         data-bs-target="#create-modal">
-                        Create Partner
+                        Create Payment Details
                     </button>
                 </div>
             </div>
@@ -24,13 +27,13 @@
                     <div class="responsive-table-plugin">
                         <div class="table-rep-plugin">
                             <div class="table-responsive" data-pattern="priority-columns">
-                                <table id="tech-companies-1" class="table table-striped">
+                                <table id="basic-datatable" class="table table-striped dt-responsive nowrap w-100">
                                     <thead>
                                         <tr>
                                             <th>ID</th>
                                             <th>Name</th>
-                                            <th>Created</th>
-                                            <th>Modified</th>
+                                            <th>Created Date</th>
+                                            <th>Last Modified</th>
                                             <th style="width: 10rem">Action</th>
                                         </tr>
                                     </thead>
@@ -69,4 +72,5 @@
 
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])
+        <script src="{{ asset('js/sweetalert2-delete.js') }}"></script>
     @endsection

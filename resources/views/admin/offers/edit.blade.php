@@ -1,5 +1,5 @@
 <!-- Edit Offer modal content -->
-<div id="edit-offer-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+<div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-body">
@@ -43,14 +43,14 @@
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_offer_created" class="form-label">Created:</label>
+                        <label for="edit_offer_created" class="form-label">Created Date:</label>
                         <input type="text" id="edit_offer_created" name="edit_offer_created" class="form-control"
                             disabled>
                     </div>
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_offer_modified" class="form-label">Modified:</label>
+                        <label for="edit_offer_modified" class="form-label">Last Modified:</label>
                         <input type="text" id="edit_offer_modified" name="edit_offer_modified" class="form-control"
                             disabled>
                     </div>
