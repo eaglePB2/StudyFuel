@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class CallApi{
-  String url = ""; //Insert API url here
+  String url = "https://192.168.1.69:8000/api/studyfuel/"; //Insert API url here
   postData(data, apiUrl) async {
     var fullUrl = url + apiUrl;
     return await http.post(

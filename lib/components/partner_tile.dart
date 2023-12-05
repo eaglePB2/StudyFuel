@@ -31,10 +31,14 @@ class PartnerTile extends StatelessWidget {
               child: Image.asset(partner.headerImage,
                   height: MediaQuery.of(context).size.height * 0.17),
             ),
+            const SizedBox(height: 10),
             //text
             Text(
-              partner.name,
-              style: GoogleFonts.notoSansMono(fontSize: 20),
+              partner.name.length > 15
+      ? '${partner.name.substring(0, 15)}...'  // Display first 100 characters followed by ellipsis
+      : partner.name,
+              style: GoogleFonts.notoSansMono(fontSize: 15),
+              overflow: TextOverflow.ellipsis,
             ),
             Text(
               partner.description.length > 15

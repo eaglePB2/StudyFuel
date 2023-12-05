@@ -11,7 +11,7 @@ class FoodTile extends StatelessWidget {
     required this.onTap,
   });
 
-@override
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
@@ -36,8 +36,12 @@ class FoodTile extends StatelessWidget {
                   children: [
                     // name
                     Text(
-                      food.name,
-                      style: GoogleFonts.notoSansMono(fontSize: 18),
+                      food.name.length > 20
+                          ? '${food.name.substring(0, 20)}...' // Display up to 20 characters
+                          : food.name,
+                      style: GoogleFonts.notoSansMono(fontSize: 14),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                     ),
                     const SizedBox(height: 10),
                     // price

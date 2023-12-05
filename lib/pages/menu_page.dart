@@ -1,6 +1,7 @@
-import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
+import 'package:studyfuel/api/get_food.dart';
+import 'package:studyfuel/api/get_partner.dart';
 import "package:studyfuel/components/custom_button.dart";
 import "package:studyfuel/components/food_tile.dart";
 import "package:studyfuel/components/partner_tile.dart";
@@ -23,7 +24,7 @@ class _MenuPageState extends State<MenuPage> {
   //navigation
   void navigateToFoodDetails(int index) async {
     // Load the list of foods from JSON
-    List<Food> foods = await loadFoodsFromJson();
+    List<Food> foods = await GetFoodApi.getPublicData("products");
 
     // Check if the index is valid
     if (index >= 0 && index < foods.length) {
@@ -43,7 +44,7 @@ class _MenuPageState extends State<MenuPage> {
 
   void navigateToPartnerDetails(int index) async {
     // Load the list of foods from JSON
-    List<Partner> partners = await loadPartnersFromJson();
+    List<Partner> partners = await GetPartnerApi.getPublicData("partner");
 
     // Check if the index is valid
     if (index >= 0 && index < partners.length) {
@@ -182,7 +183,7 @@ class _MenuPageState extends State<MenuPage> {
             SizedBox(
               height: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.height * 0.3 : MediaQuery.of(context).size.height * 0.45,
               child: FutureBuilder<List<Partner>>(
-                future: loadPartnersFromJson(),
+                future: GetPartnerApi.getPublicData("partner"),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.done) {
                     List<Partner>? partners = snapshot.data;
@@ -233,7 +234,7 @@ class _MenuPageState extends State<MenuPage> {
             // popular food
 
             FutureBuilder<List<Food>>(
-              future: loadFoodsFromJson(),
+              future: GetFoodApi.getPublicData("products"),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done) {
                   List<Food>? foods = snapshot.data;
@@ -266,38 +267,5 @@ class _MenuPageState extends State<MenuPage> {
         ),
       ),
     );
-  }
-
-  Future<List<Food>> loadFoodsFromJson() async {
-    // Load the JSON file
-    String jsonString = await rootBundle.loadString('assets/json/item.json');
-
-    // Parse the JSON
-    final jsonData = json.decode(jsonString);
-
-    // Extract the list of foods from the JSON
-    List<dynamic> jsonFoods = jsonData['foods'];
-
-    // Convert the JSON data to a list of Food objects
-    List<Food> foods = jsonFoods.map((json) => Food.fromJson(json)).toList();
-
-    return foods;
-  }
-
-  Future<List<Partner>> loadPartnersFromJson() async {
-    // Load the JSON file
-    String jsonString = await rootBundle.loadString('assets/json/partner.json');
-
-    // Parse the JSON
-    final jsonData = json.decode(jsonString);
-
-    // Extract the list of partners from the JSON
-    List<dynamic> jsonPartners = jsonData['partners'];
-
-    // Convert the JSON data to a list of Food objects
-    List<Partner> partners =
-        jsonPartners.map((json) => Partner.fromJson(json)).toList();
-
-    return partners;
   }
 }

@@ -7,7 +7,6 @@ class Partner {
   var operatingTimeEnd;
   String owner;
   String location;
-  double rating;
   String description;
 
   Partner({
@@ -17,7 +16,6 @@ class Partner {
     required this.operatingTimeEnd,
     required this.owner,
     required this.location,
-    required this.rating,
     required this.description,
   });
 
@@ -25,14 +23,13 @@ class Partner {
 
   // Named constructor to create a Partner object from a JSON map
   Partner.fromJson(Map<String, dynamic> json)
-      : name = json['name'],
-        headerImage = json['header_image'],
-        operatingTimeStart = json['operating_time_start'],
-        operatingTimeEnd = json['operating_time_end'],
-        owner = json['owner'],
-        location = json['location'],
-        rating = json['rating'].toDouble(),
-        description = json['description'];
+      : name = json['created_at'],
+        headerImage = "assets/partners/alfa.png",
+        operatingTimeStart = "08:00 am",
+        operatingTimeEnd = "3:00 pm",
+        owner = json['partner_name'],
+        location = json['address'],
+        description = json['tags'];
         
   // Convert Partner object to JSON-serializable map
   Map<String, dynamic> toJson() {
@@ -43,7 +40,6 @@ class Partner {
       'operatingTimeEnd' : operatingTimeEnd,
       'owner' : owner,
       'location' : location,
-      'rating' : rating,
       'description' : description,
     };
   }

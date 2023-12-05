@@ -19,8 +19,8 @@ class Food {
   Food.fromJson(Map<String, dynamic> json)
       : name = json['name'],
         price = json['price'].toString(),
-        imagePath = json['imagePath'],
-        rating = json['rating'].toString(),
+        imagePath = "assets/products/alpha.png",
+        rating = "0.0",
         description = json['description'];
         
   // Convert Food object to JSON-serializable map

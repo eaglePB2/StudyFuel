@@ -40,18 +40,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Rating
-                    Column(
-                      children: [
-                        Text(partner.rating.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Icon(
-                          Icons.star,
-                          color: Colors.yellow[800],
-                          size: 28,
-                        ),
-                      ],
-                    ),
-        
                     // Merchant Image
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10.0),
@@ -67,16 +55,14 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                       ),
                       
                     ),
-        
-                    // ???
+
                     Column(
                       children: [
-                        const Text("???", style: TextStyle(fontWeight: FontWeight.bold)),
-                        Icon(
-                          Icons.monitor_heart,
-                          color: Colors.yellow[800],
-                          size: 28,
-                        ),
+                        const Text("Operating Time: "),
+                        Text(partner.operatingTimeStart + " - " + partner.operatingTimeEnd, style: const TextStyle(fontWeight: FontWeight.bold), textAlign: TextAlign.center,),
+                        const SizedBox(height: 5),
+                        const Text("Rest Time: "),
+                        Text(partner.operatingTimeStart + " - " + partner.operatingTimeEnd, style: const TextStyle(fontWeight: FontWeight.bold), textAlign: TextAlign.center,),
                       ],
                     ),
                   ],
@@ -90,7 +76,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                 const SizedBox(height: 5),
                 
                 //Shop Desc
-                Text(partner.description),
+                Text(partner.description, style: const TextStyle(fontWeight: FontWeight.normal), textAlign: TextAlign.center,),
         
                 const SizedBox(height: 20),
         
