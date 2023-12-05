@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('product_name');
             $table->decimal('product_price', 8, 2);
             $table->integer('product_quantity');
+            $table->softDeletes();// Soft delete column
             $table->timestamps(); // 'created' and 'modified' timestamps
         });
     }

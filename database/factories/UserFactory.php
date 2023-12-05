@@ -20,9 +20,10 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'phone' => fake()->unique()->phoneNumber(),
             'email_verified_at' => now(),
             'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
-            'role_type' => 'admin', // Set the users's role type to admin
+            'role_id' => '2', // Set the users's role type to admin
             'remember_token' => Str::random(10),
         ];
     }

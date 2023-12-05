@@ -21,6 +21,7 @@ return new class extends Migration
             $table->decimal('price', 8, 2);
             $table->text('capsule_image');
             $table->unsignedBigInteger('status_id');
+            $table->softDeletes();// Soft delete column
             $table->timestamps(); // 'created' and 'modified' timestamps
         });
     }
