@@ -19,13 +19,13 @@ class _CartPageState extends State<CartPage> {
   }
 
   // Remove from cart
-void removeFromCart(CartItem food, BuildContext context) {
-  // Access the shop
-  final shop = context.read<Shop>();
+  void removeFromCart(CartItem food, BuildContext context) {
+    // Access the shop
+    final shop = context.read<Shop>();
 
-  // Remove the item from the cart
-  shop.removeFromCart(food);
-}
+    // Remove the item from the cart
+    shop.removeFromCart(food);
+  }
 
   //init quantity
   int quantityCount = 1;
@@ -33,12 +33,12 @@ void removeFromCart(CartItem food, BuildContext context) {
   @override
   Widget build(BuildContext context) {
     final List<CartItem> cart = context.read<Shop>().cart;
-    
+
     void incrementQuantity(String foodName) {
       setState(() {
         // Find the cart item in the list
         CartItem cartItem = cart.firstWhere((item) => item.name == foodName);
- 
+
         // Update quantity and total price
         cartItem.quantity += 1;
         cartItem.totalPrice = cartItem.quantity * cartItem.price;
@@ -59,81 +59,87 @@ void removeFromCart(CartItem food, BuildContext context) {
       });
     }
 
-    return Scaffold(
-      backgroundColor: Colors.grey[300],
-      appBar: AppBar(
+    return Consumer<Shop>(
+      builder: (context, value, child) => Scaffold(
+        backgroundColor: Colors.grey[300],
+        appBar: AppBar(
           automaticallyImplyLeading: false,
           title: const Text("My Cart"),
           elevation: 0,
           backgroundColor: primaryColorAlt,
         ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              itemCount: cart.length,
-              itemBuilder: (context, index) {
-                final CartItem cartItem = cart[index];
-          
-                return Column(
-                  children: [
-                    ListTile(
-                      title: Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: Text(
-                              cartItem.name.length > 20
-                                  ? '${cartItem.name.substring(0, 20)}...' // Display first 100 characters followed by ellipsis
-                                  : cartItem.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.remove, color: Colors.black),
-                                onPressed: () => decrementQuantity(cartItem.name),
-                              ),
-                              Text(
-                                cartItem.quantity.toString(),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: cart.length,
+                itemBuilder: (context, index) {
+                  final CartItem cartItem = cart[index];
+
+                  return Column(
+                    children: [
+                      ListTile(
+                        title: Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: Text(
+                                cartItem.name.length > 20
+                                    ? '${cartItem.name.substring(0, 20)}...' // Display first 100 characters followed by ellipsis
+                                    : cartItem.name,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.add, color: Colors.black),
-                                onPressed: () => incrementQuantity(cartItem.name),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                            Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.remove,
+                                      color: Colors.black),
+                                  onPressed: () =>
+                                      decrementQuantity(cartItem.name),
+                                ),
+                                Text(
+                                  cartItem.quantity.toString(),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.add,
+                                      color: Colors.black),
+                                  onPressed: () =>
+                                      incrementQuantity(cartItem.name),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        subtitle: Text(
+                            'RM ${cartItem.totalPrice?.toStringAsFixed(2)}'),
+                        trailing: Column(
+                          children: [
+                            IconButton(
+                                icon:
+                                    const Icon(Icons.delete, color: Colors.red),
+                                onPressed: () => {
+                                      removeFromCart(cartItem, context),
+                                      setState(() {}),
+                                    }),
+                          ],
+                        ),
                       ),
-                      subtitle: Text('RM ${cartItem.totalPrice?.toStringAsFixed(2)}'),
-                      trailing: Column(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.red),
-                            onPressed: () => {
-                              removeFromCart(cartItem, context),
-                              setState(() {}),
-                              }
-                          ),
-                        ],
-                      ),
-                    ), 
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-          // Horizontal Line
-          Divider(color: Colors.grey[800], thickness: 1),
+            // Horizontal Line
+            Divider(color: Colors.grey[800], thickness: 1),
 
-          // Total Price
+            // Total Price
             Padding(
               padding: const EdgeInsets.all(20),
               child: Row(
@@ -171,7 +177,8 @@ void removeFromCart(CartItem food, BuildContext context) {
                 disabled: calculateTotalPrice(cart) == 0,
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
