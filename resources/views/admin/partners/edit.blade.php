@@ -31,8 +31,8 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="/edit" method="post" enctype="multipart/form-data">
-
+                <form class="ps-3 pe-3" action="" method="post" enctype="multipart/form-data">
+                    @csrf
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="edit_id" class="form-label">Partner ID:</label>
@@ -42,8 +42,7 @@
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
                         <label for="edit_name" class="form-label">Partner Name (Owner Name):</label>
-                        <input class="form-control" type="text" id="name" name="name" required
-                            placeholder="Michael Zenaty">
+                        <input class="form-control" type="text" id="name" name="name" required placeholder="Michael Zenaty">
                     </div>
 
                     <!-- Header Image (file upload) -->
@@ -58,13 +57,17 @@
                         <div id="tagsContainerEdit" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInputEdit" class="form-control"
-                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=","
-                            >
+                        <input type="text" id="tagsInputEdit" class="form-control" placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example tags: Malay food, Western food</small>
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Shop Name -->
+                    <div class = "mb-3">
+                        <label for = "edit_shop_name" class = "form-label">Shop Name:</label>
+                        <input class = "form-control" type = "text" id = "shop_name" name = "shop_name" required placeholder = "Michael's Cafe">
+                    </div>
+
+                    {{-- <!-- Owner ID (select box) -->
                     <div class="mb-3">
                         <label for="edit_owner_id" class="form-label">Shop Name:</label>
                         <select class="form-control" id="edit_owner_id" name="edit_owner_id" required>
@@ -73,7 +76,7 @@
                             <option value="102">Owner 2</option>
                             <!-- Add more options as needed -->
                         </select>
-                    </div>
+                    </div> --}}
 
                     {{-- <!-- Business Hour ID (select box) -->
                     <div class="mb-3">
@@ -89,8 +92,7 @@
                     <!-- Address (Example: G1 ,Plaza Siswa) -->
                     <div class="mb-3">
                         <label for="edit_address" class="form-label">Address:</label>
-                        <input class="form-control" type="text" id="address" name="address" required
-                            placeholder="G1 ,Plaza Siswa, MMU">
+                        <input class="form-control" type="text" id="address" name="address" required placeholder="G1 ,Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
                     </div>
 
@@ -104,12 +106,6 @@
                             <!-- Add more options as needed -->
                         </select>
                     </div> --}}
-
-                    <!-- Created (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="edit_created" class="form-label">Created Date:</label>
-                        <input type="text" id="edit_created" name="edit_created" class="form-control" disabled>
-                    </div>
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
@@ -161,7 +157,7 @@
 
         function removeTag(element) {
             tagsContainerEdit.removeChild(element.parentNode);
-            arrEdit.splice(counterCreate,1);
+            arrEdit.splice(counterCreate, 1);
         }
     </script>
 @endpush

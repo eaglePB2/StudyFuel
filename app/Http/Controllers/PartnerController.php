@@ -13,6 +13,8 @@ class PartnerController extends Controller
     public function index()
     {
         //
+        $partners = Partner::all();
+        return view('admin.partners.index', compact('partners'));
     }
 
     /**
@@ -29,6 +31,28 @@ class PartnerController extends Controller
     public function store(Request $request)
     {
         //
+        $validatedData = $request->validate([
+            'partner_name' => 'required|string|max:255',
+            'shop_name' => 'required|string|max:255',
+            'shop_email' => 'required|email|max:255',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string',
+            'partner_image' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Example validation for image
+            'tags' => 'required|string|max:255',
+        ]);
+
+        $partner = Partner::create([
+            'partner_name' => $validatedData['partner_name'],
+            'shop_name' => $validatedData['shop_name'],
+            'shop_email' => $validatedData['shop_email'],
+            'phone' => $validatedData['phone'],
+            'address' => $validatedData['address'],
+            'tags' => "haha",
+        ]);
+
+        // Optionally, you can associate tags with the partner or perform other actions
+
+        return response()->json(['message' => 'Partner and tags saved successfully']);
     }
 
     /**
@@ -45,6 +69,8 @@ class PartnerController extends Controller
     public function edit(Partner $partner)
     {
         //
+
+        return response()->json($partner);
     }
 
     /**

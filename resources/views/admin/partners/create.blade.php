@@ -31,26 +31,32 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="/create" method="post" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="" method="" enctype="multipart/form-data">
+                    @csrf
+
+                    <!-- Created (disabled, cannot edit) -->
+                    <div class="mb-3">
+                        <label for="created" class="form-label">Created Date:</label>
+                        <input type="text" id="created" name="created" class="form-control" value="{{ now() }}" disabled>
+                    </div>
 
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="id" class="form-label">Partner ID:</label>
-                        <input type="text" id="id" name="id" class="form-control" disabled>
+                        <input type="text" id="id" name="id" class="form-control" value="{{ $partner->id + 1 }}" disabled>
                     </div>
 
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
-                    <label for="name" class="form-label">Partner Name (Owner Name):</label>
-                    <input class="form-control is-invalid" type="text" id="name" name="name" required
-                        placeholder="Michael Zenaty">
-                    <div class="invalid-feedback">Please Enter the Owner Name!</div>
+                        <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
+                        <input class="form-control" type="text" id="partner_name" name="partner_name" required placeholder="Michael Zenaty">
+                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
                     <!-- Header Image (file upload) -->
                     <div class="mb-3">
                         <label for="header_image" class="form-label">Header Image:</label>
-                        <input class="form-control is-invalid" type="file" id="header_image" name="header_image" accept="image/*" required>
+                        <input class="form-control" type="file" id="header_image" name="header_image" accept="image/*" required>
                         <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
@@ -60,22 +66,41 @@
                         <div id="tagsContainer" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInput" class="form-control"
-                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=","
-                            >
+                        <input type="text" id="tagsInput" class="form-control" placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Shop Name -->
+                    <div class="mb-3">
+                        <label for="shop_name" class="form-label">Shop Name:</label>
+                        <input class="form-control" type="text" id="shop_name" name="shop_name" required placeholder="Michael's Cafe">
+                        <div class="invalid-feedback">Please Enter the Shop Name!</div>
+                    </div>
+
+                    <!-- Shop Email -->
+                    <div class="mb-3">
+                        <label for="shop_email" class="form-label">Shop Email:</label>
+                        <input class="form-control" type="email" id="shop_email" name="shop_email" required placeholder="michael@ixora.com">
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone:</label>
+                        <input class="form-control" type="tel" id="phone" name="phone" required placeholder="012-3456789">
+                    </div>
+
+
+
+                    {{-- <!-- Owner ID (select box) -->
                     <div class="mb-3">
                         <label for="owner_id" class="form-label">Shop Name:</label>
-                        <select class="form-control is-invalid" id="owner_id" name="owner_id" required>
+                        <select class="form-control" id="owner_id" name="owner_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="101">Owner 1</option>
                             <option value="102">Owner 2</option>
                             <!-- Add more options as needed -->
                         </select>
-                    </div>
+                    </div> --}}
 
                     {{-- <!-- Business Hour ID (select box) -->
                     <div class="mb-3">
@@ -91,8 +116,7 @@
                     <!-- Address (Example: G1 ,Plaza Siswa) -->
                     <div class="mb-3">
                         <label for="address" class="form-label">Address:</label>
-                        <input class="form-control" type="text" id="address" name="address" required
-                            placeholder="G1 ,Plaza Siswa, MMU">
+                        <input class="form-control" type="text" id="address" name="address" required placeholder="G1 ,Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
                     </div>
 
@@ -118,20 +142,8 @@
                         </select>
                     </div> --}}
 
-                    <!-- Created (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="created" class="form-label">Created Date:</label>
-                        <input type="text" id="created" name="created" class="form-control" disabled>
-                    </div>
-
-                    <!-- Modified (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="modified" class="form-label">Last Modified:</label>
-                        <input type="text" id="modified" name="modified" class="form-control" disabled>
-                    </div>
-
                     <div class="mb-3 text-center">
-                        <button class="btn btn-primary" type="submit">Create</button>
+                        <button class="btn btn-primary" type="button" onclick="postDataToDatabase()">Create</button>
                     </div>
 
                 </form>
@@ -160,7 +172,6 @@
 @endpush --}}
 
 @push('script')
-    <script src="use-bootstrap-tag.min.js"></script>
     <script>
         var arrCreate = [];
         var counterCreate = 0;
@@ -190,7 +201,31 @@
 
         function removeTagC(element, counterCreate) {
             tagsContainer.removeChild(element.parentNode);
-            arrCreate.splice(counterCreate,1);
+            arrCreate.splice(counterCreate, 1);
+        }
+
+        function postDataToDatabase() {
+            // Make an AJAX request to the server to save the tags
+            $.ajax({
+                url: '{{ route('partner.store') }}',
+                method: 'POST',
+                data: {
+                    partner_name: $('#partner_name').val(), // Replace with your actual field IDs
+                    shop_name: $('#shop_name').val(),
+                    shop_email: $('#shop_email').val(),
+                    phone: $('#phone').val(),
+                    address: $('#address').val(),
+                    header_image: $('#header_image').val(),
+                    tags: arrCreate
+                },
+                success: function(response) {
+                    console.log('Partner and tags saved successfully:', response);
+                    // Optionally, you can perform actions after successful save
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error saving partner and tags:', error);
+                }
+            });
         }
     </script>
 @endpush
