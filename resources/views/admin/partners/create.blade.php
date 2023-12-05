@@ -161,11 +161,12 @@
         const tagsInput = document.getElementById('tagsInput');
         const tagsContainer = document.getElementById('tagsContainer');
 
-        tagsInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter' && this.value.trim() !== '') {
+        tagsInput.addEventListener('keydown', function(e) {
+            if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();
                 createTag(tag);
-                this.value = '';
+                this.value = ""; // Clear the input field after adding the tag
+                e.preventDefault(); // Prevent the comma from being added to the input field
             }
         });
 
@@ -185,6 +186,7 @@
         }
     </script>
 @endpush
+
 
 {{-- @extends('layouts.vertical', ['title' => 'Form Validation', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
