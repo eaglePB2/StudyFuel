@@ -1,7 +1,31 @@
+@push('css')
+    <link rel="stylesheet" href="use-bootstrap-tag.min.css" />
+    <style>
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            margin: 5px;
+            padding: 5px 10px;
+            border-radius: 50px;
+            background-color: #f1f1f1;
+        }
+
+        .chip span {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+    </style>
+@endpush
+
 <!-- Signup modal content -->
 <div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
-        <div class="modal-content">
+        <div class="modal-content modal-dialog-centered">
             <div class="modal-body">
                 <div class="auth-brand text-center mt-2 mb-4 position-relative top-0">
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
@@ -31,8 +55,12 @@
                     <!-- Tags -->
                     <div class="mb-3">
                         <label for="edit_tags" class="form-label">Tags:</label>
-                        <input type="text" class="form-control" placeholder="Malay food, Western food"
-                            data-ub-tag-separator="," id="tags">
+                        <div id="tagsContainerEdit" class="chip-container">
+                            <!-- Tags will be dynamically added here -->
+                        </div>
+                        <input type="text" id="tagsInputEdit" class="form-control"
+                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=","
+                            >
                         <small class="form-text text-muted">Example tags: Malay food, Western food</small>
                     </div>
 
@@ -102,49 +130,32 @@
 </div><!-- /.modal -->
 
 @push('script')
-    <script src="use-bootstrap-tag.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const tagsInput = document.getElementById('tags');
-            const tagsContainer = document.getElementById('tagsContainer');
+        const tagsInputEdit = document.getElementById('tagsInputEdit');
+        const tagsContainerEdit = document.getElementById('tagsContainerEdit');
 
-            // Initialize UseBootstrapTag for tagsInput
-            const tags = UseBootstrapTag(tagsInput);
-
-            // Retrieve existing tags from the input value
-            const existingTags = tags.getValue();
-
-            // Create chips for existing tags
-            existingTags.forEach(tag => {
+        tagsInputEdit.addEventListener('keydown', function(e) {
+            if (e.key === ',' && this.value.trim() !== '') {
+                const tag = this.value.trim();
                 createTag(tag);
-            });
-
-            tagsInput.addEventListener('keypress', function (e) {
-                if (e.key === 'Enter' && this.value.trim() !== '') {
-                    const tag = this.value.trim();
-                    createTag(tag);
-                    tags.addValue(tag); // Add the tag to UseBootstrapTag
-                    this.value = '';
-                }
-            });
-
-            function createTag(tag) {
-                const chip = document.createElement('div');
-                chip.className = 'chip';
-                chip.innerHTML = `
-                    <span>${tag}</span>
-                    <span class="closebtn" onclick="removeTag(this)">&times;</span>
-                `;
-
-                tagsContainer.appendChild(chip);
-            }
-
-            function removeTag(element) {
-                const tagToRemove = element.previousElementSibling.textContent;
-                tags.removeValue(tagToRemove); // Remove the tag from UseBootstrapTag
-                tagsContainer.removeChild(element.parentNode);
+                this.value = ""; // Clear the input field after adding the tag
+                e.preventDefault(); // Prevent the comma from being added to the input field
             }
         });
+
+        function createTag(tag) {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.innerHTML = `
+                <span>${tag}</span>
+                <span class="closebtn" onclick="removeTag(this)">&times;</span>
+            `;
+
+            tagsContainerEdit.appendChild(chip);
+        }
+
+        function removeTag(element) {
+            tagsContainerEdit.removeChild(element.parentNode);
+        }
     </script>
 @endpush
-

@@ -17,7 +17,7 @@
                 <div class="col-3">
                     <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
                         data-bs-target="#create-modal">
-                        Create Payment Details
+                        Create Payment Type
                     </button>
                 </div>
             </div>

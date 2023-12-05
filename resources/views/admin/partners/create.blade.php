@@ -41,15 +41,17 @@
 
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
-                        <label for="name" class="form-label">Partner Name (Owner Name):</label>
-                        <input class="form-control" type="text" id="name" name="name" required
-                            placeholder="Michael Zenaty">
+                    <label for="name" class="form-label">Partner Name (Owner Name):</label>
+                    <input class="form-control is-invalid" type="text" id="name" name="name" required
+                        placeholder="Michael Zenaty">
+                    <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
                     <!-- Header Image (file upload) -->
                     <div class="mb-3">
                         <label for="header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="header_image" name="header_image" accept="image/*" required>
+                        <input class="form-control is-invalid" type="file" id="header_image" name="header_image" accept="image/*" required>
+                        <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
                     <!-- Tags -->
@@ -58,14 +60,16 @@
                         <div id="tagsContainer" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInput" class="form-control" placeholder="Type and press Enter">
+                        <input type="text" id="tagsInput" class="form-control"
+                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=","
+                            >
                         <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 
                     <!-- Owner ID (select box) -->
                     <div class="mb-3">
                         <label for="owner_id" class="form-label">Shop Name:</label>
-                        <select class="form-control" id="owner_id" name="owner_id" required>
+                        <select class="form-control is-invalid" id="owner_id" name="owner_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="101">Owner 1</option>
                             <option value="102">Owner 2</option>
@@ -160,13 +164,10 @@
     <script>
         const tagsInput = document.getElementById('tagsInput');
         const tagsContainer = document.getElementById('tagsContainer');
-
         tagsInput.addEventListener('keydown', function(e) {
             if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();
                 createTag(tag);
-                this.value = ""; // Clear the input field after adding the tag
-                e.preventDefault(); // Prevent the comma from being added to the input field
             }
         });
 
@@ -177,7 +178,6 @@
                 <span>${tag}</span>
                 <span class="closebtn" onclick="removeTag(this)">&times;</span>
             `;
-
             tagsContainer.appendChild(chip);
         }
 

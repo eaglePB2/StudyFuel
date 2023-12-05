@@ -38,6 +38,7 @@
 
     @yield('modal')
     @stack('script')
+    @yield('script')
 
     @include('layouts.shared/right-sidebar')
 
