@@ -167,21 +167,23 @@
         tagsInput.addEventListener('keydown', function(e) {
             if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();
-                createTag(tag);
+                createTagC(tag);
+                this.value = ""; // Clear the input field after adding the tag
+                e.preventDefault();
             }
         });
 
-        function createTag(tag) {
-            const chip = document.createElement('div');
-            chip.className = 'chip';
-            chip.innerHTML = `
+        function createTagC(tag) {
+            const chipC = document.createElement('div');
+            chipC.className = 'chip';
+            chipC.innerHTML = `
                 <span>${tag}</span>
-                <span class="closebtn" onclick="removeTag(this)">&times;</span>
+                <span class="closebtn" onclick="removeTagC(this)">&times;</span>
             `;
-            tagsContainer.appendChild(chip);
+            tagsContainer.appendChild(chipC);
         }
 
-        function removeTag(element) {
+        function removeTagC(element) {
             tagsContainer.removeChild(element.parentNode);
         }
     </script>
