@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\ProductController;
 |
 */
 
+// https://studyfuel-laravel.test/api/{prefix}/{prefix}/{route}
+
 Route::group(['prefix' => 'studyfuel'],function () {
     Route::group(['prefix' => 'products'],function () {
         Route::get('/view',[ProductController::class, 'index']);
