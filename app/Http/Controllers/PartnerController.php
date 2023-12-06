@@ -31,7 +31,7 @@ class PartnerController extends Controller
     public function store(Request $request)
     {
         //
-        $validatedData = $request->validate([
+        $request->validate([
             'partner_name' => 'required|string|max:255',
             'shop_name' => 'required|string|max:255',
             'shop_email' => 'required|email|max:255',
@@ -41,18 +41,22 @@ class PartnerController extends Controller
             'tags' => 'required|string|max:255',
         ]);
 
-        $partner = Partner::create([
-            'partner_name' => $validatedData['partner_name'],
-            'shop_name' => $validatedData['shop_name'],
-            'shop_email' => $validatedData['shop_email'],
-            'phone' => $validatedData['phone'],
-            'address' => $validatedData['address'],
-            'tags' => "haha",
-        ]);
+        if ($request->ajax()){
+            // Create New Partner
+            $partner = new Partner;
+            $partner->partner_name = $request->input('partner_name');
+            $partner->shop_name = $request->input('shop_name');
+            $partner->shop_email = $request->input('shop_email');
+            $partner->phone = $request->input('phone');
+            $partner->address = $request->input('address');
+            $partner->tags = $request->input('tags');
 
-        // Optionally, you can associate tags with the partner or perform other actions
 
-        return response()->json(['message' => 'Partner and tags saved successfully']);
+            // Save partner
+            $partner->save();
+
+            return response($partner);
+        }
     }
 
     /**

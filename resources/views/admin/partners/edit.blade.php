@@ -1,5 +1,4 @@
 @push('css')
-    <link rel="stylesheet" href="use-bootstrap-tag.min.css" />
     <style>
         .chip-container {
             display: flex;

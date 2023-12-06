@@ -1,5 +1,4 @@
 @push('css')
-    <link rel="stylesheet" href="use-bootstrap-tag.min.css" />
     <style>
         .chip-container {
             display: flex;
@@ -31,7 +30,7 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="" method="" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{route('partner.store')}}" id="addForm" enctype="multipart/form-data">
                     @csrf
 
                     <!-- Created (disabled, cannot edit) -->
@@ -53,10 +52,10 @@
                         <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Partner Image (file upload) -->
                     <div class="mb-3">
-                        <label for="header_image" class="form-label">Header Image:</label>
-                        <input class="form-control" type="file" id="header_image" name="header_image" accept="image/*" required>
+                        <label for="partner_image" class="form-label">Partner Image:</label>
+                        <input class="form-control" type="file" id="partner_image" name="partner_image" accept="image/*" required>
                         <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
@@ -143,7 +142,7 @@
                     </div> --}}
 
                     <div class="mb-3 text-center">
-                        <button class="btn btn-primary" type="button" onclick="postDataToDatabase()">Create</button>
+                        <button class="btn btn-primary" type="submit">Create</button>
                     </div>
 
                 </form>
@@ -204,29 +203,24 @@
             arrCreate.splice(counterCreate, 1);
         }
 
-        function postDataToDatabase() {
-            // Make an AJAX request to the server to save the tags
-            $.ajax({
-                url: '{{ route('partner.store') }}',
-                method: 'POST',
-                data: {
-                    partner_name: $('#partner_name').val(), // Replace with your actual field IDs
-                    shop_name: $('#shop_name').val(),
-                    shop_email: $('#shop_email').val(),
-                    phone: $('#phone').val(),
-                    address: $('#address').val(),
-                    header_image: $('#header_image').val(),
-                    tags: arrCreate
-                },
-                success: function(response) {
-                    console.log('Partner and tags saved successfully:', response);
-                    // Optionally, you can perform actions after successful save
-                },
-                error: function(xhr, status, error) {
-                    console.error('Error saving partner and tags:', error);
-                }
+        $(document).ready(function(){
+            $('#addForm').on('submit', function(e){
+                e.preventDefault();
+                console.log(arrCreate);
+                var form = $(this).serialize();
+                var url = $(this).attr('action');
+                $.ajax({
+                    type: 'POST',
+                    url: url,
+                    data: form,
+                    dataType: 'json',
+                    success: function(){
+                        $('#create-modal').modal('hide');
+                        $('#addForm')[0].reset();
+                    }
+                });
             });
-        }
+        });
     </script>
 @endpush
 
