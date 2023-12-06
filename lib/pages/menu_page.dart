@@ -1,3 +1,4 @@
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import 'package:studyfuel/api/get_food.dart';
@@ -85,6 +86,24 @@ class _MenuPageState extends State<MenuPage> {
             ],
           ),
         ),
+        actions: [
+          // cart button
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              // Sign out the user
+              try {
+                await FirebaseAuth.instance.signOut();
+                // Navigate to the cart page after successful logout
+                if (!context.mounted) return;
+                Navigator.pushNamed(context, '/authpage');
+              } catch (e) {
+                print("Error logging out: $e");
+                // Handle error, if any
+              }
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -179,7 +198,9 @@ class _MenuPageState extends State<MenuPage> {
 
             //Partner List
             SizedBox(
-              height: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.height * 0.3 : MediaQuery.of(context).size.height * 0.45,
+              height: MediaQuery.of(context).orientation == Orientation.portrait
+                  ? MediaQuery.of(context).size.height * 0.3
+                  : MediaQuery.of(context).size.height * 0.45,
               child: FutureBuilder<List<Partner>>(
                 future: GetPartnerApi.getPublicData("partner"),
                 builder: (context, snapshot) {
