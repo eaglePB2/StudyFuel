@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:studyfuel/models/food.dart';
 
 class GetFoodApi {
-  static String url = "https://studyfuel-laravel.test/api/studyfuel/";
+  static String url = "http://studyfuel-laravel.test/api/studyfuel/";
   static String fallbackUrl = "http://192.168.1.68:802/api/studyfuel/";
 
   String getImage() {
