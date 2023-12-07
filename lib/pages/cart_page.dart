@@ -171,7 +171,13 @@ class _CartPageState extends State<CartPage> {
               child: CustomButton(
                 label: "Pay Now   >",
                 onTap: () {
-                  Navigator.pushNamed(context, '/checkoutpage');
+                  Navigator.pushNamed(
+                    context, '/checkoutpage', 
+                    arguments: {
+                      'cart': cart,
+                      'grand_total': calculateTotalPrice(cart).toStringAsFixed(2)
+                      },
+                    );
                 },
                 // Disable the button if the total price is 0
                 disabled: calculateTotalPrice(cart) == 0,

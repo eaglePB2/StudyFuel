@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:studyfuel/components/custom_button.dart';
+import 'package:studyfuel/models/cart_item.dart';
+import 'package:studyfuel/payment/paypal.dart';
 import 'package:studyfuel/theme/colors.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -15,6 +17,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    final Map<String, dynamic> args =
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+    final List<CartItem> cart = args['cart'];
+    final double total = double.parse(args['grand_total']);
     return Scaffold(
         backgroundColor: Colors.grey[300],
         appBar: AppBar(
@@ -44,18 +50,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Column(
+                      child: Column(
                         children: [
-                          Text(
+                          const Text(
                             "Total Price",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 5),
+                          const SizedBox(height: 5),
                           Text(
-                            "RM XX.XX",
-                            style: TextStyle(
+                            "RM ${total.toStringAsFixed(2)}",
+                            style: const TextStyle(
                               color: Colors.grey,
                               fontSize: 14,
                             ),
@@ -75,18 +81,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Column(
+                      child: Column(
                         children: [
-                          Text(
+                          const Text(
                             "SubTotal",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 5),
+                          const SizedBox(height: 5),
                           Text(
-                            "RM XX.XX",
-                            style: TextStyle(
+                            "RM ${total.toStringAsFixed(2)}", //placeholder
+                            style: const TextStyle(
                               color: Colors.grey,
                               fontSize: 14,
                             ),
@@ -152,13 +158,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               const SizedBox(height: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  print("User clicked the button!");
-                                  const url = 'https://www.youtube.com/';
-                                  // if (await canLaunch(url)) {
-                                  //   await launch(url);
-                                  // } else {
-                                  //   throw 'Could not launch $url';
-                                  // }
+                                  await PaypalPayment.startPaypalCheckout(context, total, cart);
                                 },
                                 child: const Icon(FontAwesomeIcons.paypal,
                                     color: Colors.black),
