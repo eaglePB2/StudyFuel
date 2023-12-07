@@ -87,7 +87,8 @@ class _MenuPageState extends State<MenuPage> {
           ),
         ),
         actions: [
-          // cart button
+          // Logout Button For Bug Test
+          /*
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
@@ -101,6 +102,17 @@ class _MenuPageState extends State<MenuPage> {
                 print("Error logging out: $e");
                 // Handle error, if any
               }
+            },
+          ),
+          */
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () async {
+              List<Food>? foods = await GetFoodApi.getPublicData("products");
+              showSearch(
+                context: context,
+                delegate: CustomSearchDelegate(foods),
+              );
             },
           ),
         ],
@@ -136,41 +148,6 @@ class _MenuPageState extends State<MenuPage> {
                       //   height: 1,
                       // ),
                     ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // search bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      // Add your onTap function here
-                      // This function will be executed when the icon is tapped
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.search),
-                    ),
                   ),
                 ],
               ),
@@ -259,6 +236,8 @@ class _MenuPageState extends State<MenuPage> {
                   List<Food>? foods = snapshot.data;
 
                   if (foods != null && foods.isNotEmpty) {
+                    CustomSearchDelegate(foods).updateSearchTerms(foods);
+
                     return SizedBox(
                       height: 125.00 * snapshot.data!.length.toDouble(),
                       child: ListView.builder(
@@ -287,4 +266,113 @@ class _MenuPageState extends State<MenuPage> {
       ),
     );
   }
+}
+
+class CustomSearchDelegate extends SearchDelegate {
+  List<String> searchTerms = [];
+
+  CustomSearchDelegate(List<Food>? foods) {
+    updateSearchTerms(foods);
+  }
+
+  void updateSearchTerms(List<Food>? foods) {
+    if (foods != null && foods.isNotEmpty) {
+      searchTerms = foods.map((food) => food.name).toList();
+      print("found!");
+      print(searchTerms);
+    }
+  }
+
+  @override
+  List<Widget> buildActions(BuildContext context) {
+    return [
+      IconButton(
+        icon: const Icon(Icons.clear),
+        onPressed: () {
+          query = '';
+        },
+      ),
+    ];
+  }
+
+  @override
+  Widget buildLeading(BuildContext context) {
+    return IconButton(
+      icon: const Icon(Icons.arrow_back),
+      onPressed: () {
+        close(context, null);
+      },
+    );
+  }
+
+  @override
+  Widget buildResults(BuildContext context) {
+    List<String> matchQuery = searchTerms
+        .where((food) => food.toLowerCase().contains(query.toLowerCase()))
+        .toList();
+
+    // print("Search Terms: $searchTerms");
+    // print("Query: $query");
+    // print("Matched Query: $matchQuery");
+
+    return ListView.builder(
+      itemCount: matchQuery.length,
+      itemBuilder: (context, index) {
+        var matchedFood = matchQuery[index];
+        return ListTile(
+          title: Text(matchedFood),
+          onTap: () => navigateToFoodDetails(context, index, searchTerms),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget buildSuggestions(BuildContext context) {
+    // Implement the suggestions based on the query
+    return ListView.builder(
+      itemCount: searchTerms.length,
+      itemBuilder: (context, index) {
+        return ListTile(
+          title: Text(searchTerms[index]),
+          onTap: () {
+            query = searchTerms[index];
+            showResults(context);
+          },
+        );
+      },
+    );
+  }
+
+  void navigateToFoodDetails(context, int index, List<String> searchTerms) async {
+  // Check if the index is valid
+  if (index >= 0 && index < searchTerms.length) {
+    // You might want to fetch the detailed information for the selected food
+    // Here, I'm assuming you have a method to fetch detailed info by name
+    String selectedFoodName = searchTerms[index];
+    List<Food> foods = await GetFoodApi.getPublicData("products");
+
+    // Find the selected food in the list
+    Food? selectedFood = foods.firstWhere(
+      (food) => food.name == selectedFoodName,
+    );
+
+    if (!context.mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => FoodDetailsPage(
+            food: selectedFood,
+          ),
+        ),
+      );
+    } else {
+      print("Selected food not found: $selectedFoodName");
+    }
+  } else {
+    print("Invalid index: $index");
+  }
+}
+
+
 }
