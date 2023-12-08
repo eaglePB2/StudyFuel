@@ -41,8 +41,8 @@
 
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="id" class="form-label">Partner ID:</label>
-                        <input type="text" id="id" name="id" class="form-control" value="{{ $partner->id + 1 }}" disabled>
+                        <label for="partner_id" class="form-label">Partner ID:</label>
+                        <input type="text" id="partner_id" name="partner_id" class="form-control" value="{{ $partner->id + 1 }}" disabled>
                     </div>
 
                     <!-- Name (Owner Name) -->
