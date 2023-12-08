@@ -88,8 +88,6 @@
                         <input class="form-control" type="tel" id="phone" name="phone" required placeholder="012-3456789">
                     </div>
 
-
-
                     {{-- <!-- Owner ID (select box) -->
                     <div class="mb-3">
                         <label for="owner_id" class="form-label">Shop Name:</label>
@@ -176,6 +174,7 @@
         var counterCreate = 0;
         const tagsInput = document.getElementById('tagsInput');
         const tagsContainer = document.getElementById('tagsContainer');
+
         tagsInput.addEventListener('keydown', function(e) {
             if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();

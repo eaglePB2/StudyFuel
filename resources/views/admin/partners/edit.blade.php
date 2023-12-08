@@ -34,36 +34,57 @@
                     @csrf
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_id" class="form-label">Partner ID:</label>
-                        <input type="text" id="edit_id" name="edit_id" class="form-control" disabled>
+                        <label for="id" class="form-label">Partner ID:</label>
+                        <input type="text" id="id" name="id" class="form-control" disabled>
                     </div>
 
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
-                        <label for="edit_name" class="form-label">Partner Name (Owner Name):</label>
-                        <input class="form-control" type="text" id="name" name="name" required placeholder="Michael Zenaty">
+                        <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
+                        <input class="form-control" type="text" id="partner_name" name="partner_name" required
+                            placeholder="Michael Zenaty">
+                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Partner Image (file upload) -->
                     <div class="mb-3">
-                        <label for="edit_header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="edit_header_image" name="edit_header_image" accept="image/*">
+                        <label for="partner_image" class="form-label">Partner Image:</label>
+                        <input class="form-control" type="file" id="partner_image" name="partner_image"
+                            accept="image/*" required>
+                        <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
                     <!-- Tags -->
                     <div class="mb-3">
-                        <label for="edit_tags" class="form-label">Tags:</label>
-                        <div id="tagsContainerEdit" class="chip-container">
+                        <label for="tags" class="form-label">Tags:</label>
+                        <div id="tagsContainer" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInputEdit" class="form-control" placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
+                        <input type="text" id="tagsInput" class="form-control"
+                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example tags: Malay food, Western food</small>
                     </div>
 
                     <!-- Shop Name -->
-                    <div class = "mb-3">
-                        <label for = "edit_shop_name" class = "form-label">Shop Name:</label>
-                        <input class = "form-control" type = "text" id = "shop_name" name = "shop_name" required placeholder = "Michael's Cafe">
+                    <div class="mb-3">
+                        <label for="shop_name" class="form-label">Shop Name:</label>
+                        <input class="form-control" type="text" id="shop_name" name="shop_name" required
+                            placeholder="Michael's Cafe">
+                        <div class="invalid-feedback">Please Enter the Shop Name!</div>
+                    </div>
+
+                    <!-- Shop Email -->
+                    <div class="mb-3">
+                        <label for="shop_email" class="form-label">Shop Email:</label>
+                        <input class="form-control" type="email" id="shop_email" name="shop_email" required
+                            placeholder="michael@ixora.com">
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone:</label>
+                        <input class="form-control" type="tel" id="phone" name="phone" required
+                            placeholder="012-3456789">
                     </div>
 
                     {{-- <!-- Owner ID (select box) -->
@@ -90,8 +111,9 @@
 
                     <!-- Address (Example: G1 ,Plaza Siswa) -->
                     <div class="mb-3">
-                        <label for="edit_address" class="form-label">Address:</label>
-                        <input class="form-control" type="text" id="address" name="address" required placeholder="G1 ,Plaza Siswa, MMU">
+                        <label for="address" class="form-label">Address:</label>
+                        <input class="form-control" type="text" id="address" name="address" required
+                            placeholder="G1 ,Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
                     </div>
 
@@ -108,8 +130,8 @@
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_modified" class="form-label"> Last Modified:</label>
-                        <input type="text" id="edit_modified" name="edit_modified" class="form-control" disabled>
+                        <label for="modified" class="form-label"> Last Modified:</label>
+                        <input type="text" id="modified" name="modified" class="form-control" disabled>
                     </div>
 
                     <div class="mb-3 text-center">
@@ -158,5 +180,24 @@
             tagsContainerEdit.removeChild(element.parentNode);
             arrEdit.splice(counterCreate, 1);
         }
+
+        $(document).ready(function() {
+            $('#addForm').on('submit', function(e) {
+                e.preventDefault();
+                console.log(arrCreate);
+                var form = $(this).serialize();
+                var url = $(this).attr('action');
+                $.ajax({
+                    type: 'POST',
+                    url: url,
+                    data: form,
+                    dataType: 'json',
+                    success: function() {
+                        $('#create-modal').modal('hide');
+                        $('#addForm')[0].reset();
+                    }
+                });
+            });
+        });
     </script>
 @endpush
