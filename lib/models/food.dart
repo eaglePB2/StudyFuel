@@ -1,4 +1,5 @@
 class Food {
+  int id;
   int partnerId;
   String name;
   String price;
@@ -7,6 +8,7 @@ class Food {
   String description;
 
   Food({
+    required this.id,
     required this.partnerId,
     required this.name,
     required this.price,
@@ -19,12 +21,13 @@ class Food {
 
   // Named constructor to create a Food object from a JSON map
   Food.fromJson(Map<String, dynamic> json)
-      : partnerId = json['partner_id'],
+      : id = json['id'],
+        partnerId = json['partner_id'],
         name = json['name'],
         price = json['price'].toString(),
         imagePath = "assets/products/alpha.png",
         rating = "0.0",
-        description = json['description'];
+        description = json['description'] ?? "";
         
   // Convert Food object to JSON-serializable map
   Map<String, dynamic> toJson() {

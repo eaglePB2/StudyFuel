@@ -1,11 +1,17 @@
+import 'dart:convert';
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_paypal_checkout/flutter_paypal_checkout.dart';
+import 'package:studyfuel/api/get_usertoken.dart';
+import 'package:studyfuel/api/post_payment.dart';
 import 'package:studyfuel/models/cart_item.dart';
 import 'package:studyfuel/pages/checkout_page.dart';
 
 class PaypalPayment {
   static Future<void> startPaypalCheckout(
       BuildContext context, double totalAmount, List<CartItem> cart) async {
+    String? firebaseToken = await getUserToken.getFirebaseToken();
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (BuildContext context) => PaypalCheckout(
         sandboxMode: true,
@@ -25,7 +31,7 @@ class PaypalPayment {
                 //"shipping_discount": 0
               }
             },
-            "description": "The payment transaction description.",
+            "description": "This is used for FYP Project.",
             "item_list": {
               "items": convertCartToPaypalFormat(cart),
             }
@@ -33,7 +39,30 @@ class PaypalPayment {
         ],
         note: "Contact us for any questions on your order.",
         onSuccess: (Map params) async {
-          print("onSuccess: $params");
+          //print("onSuccess: $params");
+          String? firebaseToken = await getUserToken.getFirebaseToken();
+
+          if (firebaseToken != null) {
+            //debugPrint(firebaseToken);
+            params['data']['firebase_token'] = firebaseToken;
+
+            //log("onload: $params");
+            var res = await PostPaymentApi().postData(params, 'order');
+            var body = json.decode(res.body);
+            print(body);
+            if (body['success']) {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => Text("\n\n\n$params",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          fontSize: 10,
+                        )),
+                  ));
+            }
+          }
         },
         onError: (error) {
           print("onError: $error");
@@ -54,6 +83,7 @@ class PaypalPayment {
         "quantity": item.quantity,
         "price": item.price.toString(),
         "currency": "MYR",
+        "sku": item.id
       };
     }).toList();
   }

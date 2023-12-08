@@ -45,6 +45,7 @@ dependencies:
   http:  
   google_sign_in: ^6.1.6
   flutter_paypal_checkout: 
+  collection: ^1.15.0
 
 
 dev_dependencies:

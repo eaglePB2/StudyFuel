@@ -1,4 +1,4 @@
-import "package:firebase_auth/firebase_auth.dart";
+import "package:collection/collection.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import 'package:studyfuel/api/get_food.dart';
@@ -318,10 +318,10 @@ class CustomSearchDelegate extends SearchDelegate {
     return ListView.builder(
       itemCount: matchQuery.length,
       itemBuilder: (context, index) {
-        var matchedFood = matchQuery[index];
+        String matchedFood = matchQuery[index];
         return ListTile(
           title: Text(matchedFood),
-          onTap: () => navigateToFoodDetails(context, index, searchTerms),
+          onTap: () => navigateToFoodDetails(context, index, matchQuery),
         );
       },
     );
@@ -335,10 +335,7 @@ class CustomSearchDelegate extends SearchDelegate {
       itemBuilder: (context, index) {
         return ListTile(
           title: Text(searchTerms[index]),
-          onTap: () {
-            query = searchTerms[index];
-            showResults(context);
-          },
+          onTap: () => navigateToFoodDetails(context, index, searchTerms),
         );
       },
     );
@@ -347,17 +344,24 @@ class CustomSearchDelegate extends SearchDelegate {
   void navigateToFoodDetails(context, int index, List<String> searchTerms) async {
   // Check if the index is valid
   if (index >= 0 && index < searchTerms.length) {
-    // You might want to fetch the detailed information for the selected food
-    // Here, I'm assuming you have a method to fetch detailed info by name
     String selectedFoodName = searchTerms[index];
+
     List<Food> foods = await GetFoodApi.getPublicData("products");
 
+    // Print the contents of foods for debugging
+    print("Foods: $foods");
+
     // Find the selected food in the list
-    Food? selectedFood = foods.firstWhere(
+    Food? selectedFood = foods.firstWhereOrNull(
       (food) => food.name == selectedFoodName,
     );
 
-    if (!context.mounted) {
+    // Print the selected food for debugging
+    debugPrint("Selected Food: $selectedFood");
+    print("Selected Food Name: ${selectedFood!.name}");
+    print("Selected Food Price: ${selectedFood.price}");
+
+    if (context != null && context.mounted) {
       Navigator.push(
         context,
         MaterialPageRoute(

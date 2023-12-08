@@ -26,13 +26,13 @@ class Partner {
   // Named constructor to create a Partner object from a JSON map
   Partner.fromJson(Map<String, dynamic> json)
       : id = json['id'],
-        name = json['created_at'],
-        headerImage = "assets/partners/alfa.png",
-        operatingTimeStart = "08:00 am",
-        operatingTimeEnd = "3:00 pm",
-        owner = json['partner_name'],
-        location = json['address'],
-        description = json['tags'];
+        name = json['shop_name'] ?? "",
+        headerImage = json['partner_image'] ?? "assets/partners/alfa.png",
+        operatingTimeStart = "08:00 am" ?? "",
+        operatingTimeEnd = "3:00 pm" ?? "",
+        owner = json['partner_name'] ?? "",
+        location = json['address'] ?? "",
+        description = json['tags'] ?? "";
         
   // Convert Partner object to JSON-serializable map
   Map<String, dynamic> toJson() {

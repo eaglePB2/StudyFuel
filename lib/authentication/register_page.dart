@@ -91,8 +91,7 @@ class _RegisterPageState extends State<RegisterPage> {
             .doc(userCredential.user!.email)
             .set({
           'username': emailController.text.split('@')[0],
-          'mobile_number':
-              "000-0000000", // Initialize empty bio
+          'mobile_number': "000-0000000", // Initialize empty bio
           // TODO: Add more fields as needed
         }).catchError((error) {
           print("Firestore Error: $error");

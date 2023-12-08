@@ -17,6 +17,7 @@ class Shop extends ChangeNotifier {
             existingItem.quantity * double.parse(foodItem.price);
       } catch (e) {
         _cart.add(CartItem(
+          id: foodItem.id,
           name: foodItem.name,
           price: double.parse(foodItem.price),
           quantity: 1, // set initial quantity to 1 when adding a new item

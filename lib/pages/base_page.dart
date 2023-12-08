@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:studyfuel/components/custom_footer.dart';
 import 'package:studyfuel/pages/cart_page.dart';
-import 'package:studyfuel/pages/checkout_page.dart';
+import 'package:studyfuel/pages/history_page.dart';
 import 'package:studyfuel/pages/menu_page.dart';
 import 'package:studyfuel/pages/profile_page.dart';
 
@@ -33,7 +33,7 @@ class _BasePageState extends State<BasePage> {
           ),
           Offstage( 
             offstage: currentIndex != 1,
-            child: const CheckoutPage(),
+            child: const HistoryPage(),
           ),
           Offstage(
             offstage: currentIndex != 2,
