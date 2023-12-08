@@ -8,14 +8,26 @@ class PostPaymentApi {
   Future<http.Response> postData(Map<dynamic, dynamic> data, String apiUrl) async {
     try {
       final response = await http.post(
-        Uri.parse('${fallbackUrl + apiUrl}/create'),
+        Uri.parse('${url + apiUrl}/create'),
         body: jsonEncode(data),
         headers: setHeaders(),
       );
       return response;
     } catch (e) {
-      print('Error during POST request: $e');
-      return http.Response('Error during POST request', 500);
+      print("Primary URL got error: ");
+      print(e);
+      try {
+        final response = await http.post(
+        Uri.parse('${fallbackUrl + apiUrl}/create'),
+        body: jsonEncode(data),
+        headers: setHeaders(),
+      );
+      return response;
+      } catch (e) {
+        print("Error code is: ");
+        print(e);
+        rethrow;
+      }
     }
   }
 

@@ -1,85 +1,85 @@
 import 'dart:convert';
-
+import 'package:studyfuel/api/get_usertoken.dart';
 import 'package:http/http.dart' as http;
-import 'package:studyfuel/models/partners.dart';
+import 'package:studyfuel/models/orders.dart';
 
-class GetHistoryApi {
+class CallHistoryApi {
   static String url = "http://studyfuel-laravel.test/api/studyfuel/";
   static String fallbackUrl = "http://192.168.1.68:802/api/studyfuel/";
 
-  String getImage() {
-    return url;
-  }
-
-  static Future<List<Partner>> getPublicData(String apiUrl, String uid) async {
+  static Future<List<dynamic>> postData(String apiUrl) async {
+    String? uid = await getUserToken.getFirebaseToken();
     try {
-      http.Response response = await http.get(Uri.parse("$url$apiUrl/index?firebase_token=$uid"));
-
-      print("$url$apiUrl/view completed");
-      print("response done.");
-      print(response.body);
+      final response = await http.post(
+        Uri.parse('${url + apiUrl}/index'),
+        body: jsonEncode({"firebase_token": uid}),
+        headers: setHeaders(),
+      );
 
       if (response.statusCode == 200) {
-        // Parse the JSON response
-        List<dynamic> jsonList = json.decode(response.body);
-        print("decode done.");
-
-        // Convert the JSON list to a list of Partner objects
-        List<Partner> partners =
-            jsonList.map((json) => Partner.fromJson(json)).toList();
-        print("mapping done.");
-        return partners;
+        // Decode the response body
+        List<dynamic> orders = json.decode(response.body);
+        return orders;
       } else {
-        throw 'Status Code is not 200!';
+        throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
     } catch (e) {
       print("Primary URL got error: ");
       print(e);
       try {
-        http.Response response = await http.get(Uri.parse("$fallbackUrl$apiUrl/view"));
-
-        print("$fallbackUrl$apiUrl/view completed");
-        print("response done.");
+        final response = await http.post(
+        Uri.parse('${fallbackUrl + apiUrl}/index'),
+        body: jsonEncode({"firebase_token": uid}),
+        headers: setHeaders(),
+      );
+      if (response.statusCode == 200) {
+        // Decode the response body
         print(response.body);
 
-        if (response.statusCode == 200) {
-          // Parse the JSON response
-          List<dynamic> jsonList = json.decode(response.body);
-          print("decode done.");
+        Map<String, dynamic> jsonResponse = json.decode(response.body);
+        print("decode done.");
 
-          // Convert the JSON list to a list of Partner objects
-          List<Partner> partners =
-              jsonList.map((json) => Partner.fromJson(json)).toList();
-          print("mapping done.");
-          return partners;
-        } else {
-          throw 'Status Code is not 200!';
-        }
+        List<dynamic> jsonList = jsonResponse["data"];
+
+        // Convert the JSON list to a list of Order objects
+        List<Order> orders = jsonList.map((json) => Order.fromJson(json)).toList();
+        print("mapping done.");
+        return orders;
+      } else {
+        throw Exception('Failed to load data. Status code: ${response.statusCode}');
+      }
       } catch (e) {
         print("Error code is: ");
         print(e);
+        rethrow;
       }
-      return [];
     }
+  }
+
+  static Map<String, String> setHeaders() {
+    return {
+      'Content-type': 'application/json',
+      'Accept': 'application/json',
+    };
   }
 }
 
 //Execute Code:
 
 /*
-class AllFoodState extends State<AllFood> {
-  var foods = <FoodInfo>[];
+class AllOrderState extends State<AllOrder> {
+  var orders = <OrderInfo>[];
 
   @override
   void initState() {
-    getFoods();
+    getOrders();
     super.initState();
   }
 
-  getFoods(){
+  getOrders(){
     GetApi().getPublicData('products/view').then((response){
       Iterable list = json.decode(response.body);
-      foods = list.map((model)=>FoodInfo.fromJson(model)).toList();
+      orders = list.map((model)=>OrderInfo.fromJson(model)).toList();
     });
   }
 }
@@ -87,17 +87,17 @@ class AllFoodState extends State<AllFood> {
 
 /// Class Format:
 /*
-class Partner{
+class Order{
   int id=0;
   String title=""
   double price=""
-  Partner(int id, String title...){
+  Order(int id, String title...){
     this.id=id;
     this.title=title;
     ...
   }
 
-  FoodInfo.fromJson(Map json):
+  OrderInfo.fromJson(Map json):
     id = json['id'],
     title=json['title],
     ...
@@ -108,7 +108,7 @@ class Partner{
 /// View Mode:
 /*
 child: Column(
-  children: foods.map((Partner){
+  children: orders.map((food){
     return GestureDetector( //Optional?
 
     );

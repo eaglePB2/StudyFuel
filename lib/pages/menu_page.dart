@@ -237,7 +237,6 @@ class _MenuPageState extends State<MenuPage> {
 
                   if (foods != null && foods.isNotEmpty) {
                     CustomSearchDelegate(foods).updateSearchTerms(foods);
-
                     return SizedBox(
                       height: 125.00 * snapshot.data!.length.toDouble(),
                       child: ListView.builder(

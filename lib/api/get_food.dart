@@ -11,7 +11,7 @@ class GetFoodApi {
     return url;
   }
 
-  static Future<List<Food>> getPublicData(String apiUrl) async {
+  static Future<List<Food>> getPublicData(String apiUrl) async { 
     try {
       http.Response response = await http.get(Uri.parse("$url$apiUrl/view"));
 

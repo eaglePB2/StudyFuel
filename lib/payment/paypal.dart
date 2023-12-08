@@ -1,17 +1,13 @@
 import 'dart:convert';
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_paypal_checkout/flutter_paypal_checkout.dart';
 import 'package:studyfuel/api/get_usertoken.dart';
 import 'package:studyfuel/api/post_payment.dart';
 import 'package:studyfuel/models/cart_item.dart';
-import 'package:studyfuel/pages/checkout_page.dart';
 
 class PaypalPayment {
   static Future<void> startPaypalCheckout(
       BuildContext context, double totalAmount, List<CartItem> cart) async {
-    String? firebaseToken = await getUserToken.getFirebaseToken();
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (BuildContext context) => PaypalCheckout(
         sandboxMode: true,

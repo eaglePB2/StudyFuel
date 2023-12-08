@@ -1,15 +1,9 @@
-import "package:collection/collection.dart";
 import "package:flutter/material.dart";
-import "package:google_fonts/google_fonts.dart";
-import 'package:studyfuel/api/get_food.dart';
-import 'package:studyfuel/api/get_partner.dart';
-import "package:studyfuel/components/custom_button.dart";
-import "package:studyfuel/components/food_tile.dart";
-import "package:studyfuel/components/partner_tile.dart";
-import "package:studyfuel/models/food.dart";
-import "package:studyfuel/models/partners.dart";
+import "package:http/http.dart";
+import "package:studyfuel/api/get_history.dart";
+import "package:studyfuel/components/order_tile.dart";
+import "package:studyfuel/models/orders.dart";
 import "package:studyfuel/pages/food_details_page.dart";
-import "package:studyfuel/pages/partner_details_page.dart";
 import "package:studyfuel/theme/colors.dart";
 
 class HistoryPage extends StatefulWidget {
@@ -20,39 +14,20 @@ class HistoryPage extends StatefulWidget {
 }
 
 class _HistoryPageState extends State<HistoryPage> {
+
   //navigation
-  void navigateToFoodDetails(int index) async {
-    // Load the list of foods from JSON
-    List<Food> foods = await GetFoodApi.getPublicData("products");
+  void navigateToOrderDetails(int index) async {
+    // Load the list of orders from JSON
+    List<dynamic> orders = await CallHistoryApi.postData("order");
 
     // Check if the index is valid
-    if (index >= 0 && index < foods.length) {
+    if (index >= 0 && index < orders.length) {
       if (!context.mounted) return;
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => FoodDetailsPage(
-            food: foods[index],
-          ),
-        ),
-      );
-    } else {
-      print("Invalid index: $index");
-    }
-  }
-
-  void navigateToPartnerDetails(int index) async {
-    // Load the list of foods from JSON
-    List<Partner> partners = await GetPartnerApi.getPublicData("partner");
-
-    // Check if the index is valid
-    if (index >= 0 && index < partners.length) {
-      if (!context.mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => PartnerDetailsPage(
-            partner: partners[index],
+            food: orders[index],
           ),
         ),
       );
@@ -67,316 +42,50 @@ class _HistoryPageState extends State<HistoryPage> {
       backgroundColor: Colors.grey[300],
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.grey[900],
-        elevation: 0,
-        title: RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'Study',
-                style:
-                    GoogleFonts.bebasNeue(fontSize: 32, color: primaryColorAlt),
-              ),
-              TextSpan(
-                text: 'Fuel',
-                style: GoogleFonts.bebasNeue(fontSize: 32, color: primaryColor),
-              ),
-            ],
-          ),
+          automaticallyImplyLeading: false,
+          title: const Text("Order History"),
+          elevation: 0,
+          backgroundColor: primaryColorAlt,
         ),
-        actions: [
-          // Logout Button For Bug Test
-          /*
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              // Sign out the user
-              try {
-                await FirebaseAuth.instance.signOut();
-                // Navigate to the cart page after successful logout
-                if (!context.mounted) return;
-                Navigator.pushNamed(context, '/authpage');
-              } catch (e) {
-                print("Error logging out: $e");
-                // Handle error, if any
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+             
+          // popular food
+
+          FutureBuilder<List<Order>>(
+            future: CallHistoryApi.postData("order").then((dynamic data) => data.cast<Order>().toList()),
+            builder: (context, snapshot) {
+              debugPrint("ding");
+              if (snapshot.connectionState == ConnectionState.done) {
+                List<Order>? orders = snapshot.data;
+
+                if (orders != null && orders.isNotEmpty) {
+                  return Expanded(
+                    
+                    child: ListView.builder(
+                      padding: const EdgeInsets.only(top: 15),
+                      scrollDirection: Axis.vertical,
+                      itemCount: orders.length,
+                      itemBuilder: (context, index) => OrderTile(
+                        order: orders[index],
+                        onTap: () => navigateToOrderDetails(index),
+                      ),
+                    ),
+                  );
+                } else {
+                  return const Center(child: Text('No data available.'));
+                }
+              } else if (snapshot.hasError) {
+                return Center(
+                    child: Text('Error loading data: ${snapshot.error}'));
+              } else {
+                return const Center(child: CircularProgressIndicator());
               }
-            },
-          ),
-          */
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () async {
-              List<Food>? foods = await GetFoodApi.getPublicData("products");
-              showSearch(
-                context: context,
-                delegate: CustomSearchDelegate(foods),
-              );
             },
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // banner
-            Container(
-              decoration: BoxDecoration(
-                color: primaryColor,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              margin: const EdgeInsets.symmetric(horizontal: 25),
-              padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // message
-                      Text('First Launch on StudyFuel!',
-                          style: GoogleFonts.bebasNeue(fontSize: 20)),
-
-                      const SizedBox(height: 20),
-
-                      // redeem button
-                      CustomButton(label: "More Details", onTap: () {}),
-                      // image
-                      // Image.asset('assets/launcher.png',
-                      //   height: 1,
-                      // ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // menu list
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Text("Our Partners",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey[800],
-                        fontSize: 18,
-                      )),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            //Partner List
-            SizedBox(
-              height: MediaQuery.of(context).orientation == Orientation.portrait
-                  ? MediaQuery.of(context).size.height * 0.3
-                  : MediaQuery.of(context).size.height * 0.45,
-              child: FutureBuilder<List<Partner>>(
-                future: GetPartnerApi.getPublicData("partner"),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done) {
-                    List<Partner>? partners = snapshot.data;
-
-                    if (partners != null && partners.isNotEmpty) {
-                      return ListView.builder(
-                        padding: const EdgeInsets.only(right: 25),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: partners.length,
-                        itemBuilder: (context, index) => PartnerTile(
-                          partner: partners[index],
-                          onTap: () => navigateToPartnerDetails(index),
-                        ),
-                      );
-                    } else {
-                      return const Center(child: Text('No data available.'));
-                    }
-                  } else if (snapshot.hasError) {
-                    return Center(
-                        child: Text('Error loading data: ${snapshot.error}'));
-                  } else {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                },
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // menu list
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Text("Popular Foods",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey[800],
-                        fontSize: 18,
-                      )),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            // popular food
-
-            FutureBuilder<List<Food>>(
-              future: GetFoodApi.getPublicData("products"),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done) {
-                  List<Food>? foods = snapshot.data;
-
-                  if (foods != null && foods.isNotEmpty) {
-                    CustomSearchDelegate(foods).updateSearchTerms(foods);
-
-                    return SizedBox(
-                      height: 125.00 * snapshot.data!.length.toDouble(),
-                      child: ListView.builder(
-                        physics: const FixedExtentScrollPhysics(),
-                        scrollDirection: Axis.vertical,
-                        itemCount: foods.length,
-                        itemBuilder: (context, index) => FoodTile(
-                          food: foods[index],
-                          onTap: () => navigateToFoodDetails(index),
-                        ),
-                      ),
-                    );
-                  } else {
-                    return const Center(child: Text('No data available.'));
-                  }
-                } else if (snapshot.hasError) {
-                  return Center(
-                      child: Text('Error loading data: ${snapshot.error}'));
-                } else {
-                  return const Center(child: CircularProgressIndicator());
-                }
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
-}
-
-class CustomSearchDelegate extends SearchDelegate {
-  List<String> searchTerms = [];
-
-  CustomSearchDelegate(List<Food>? foods) {
-    updateSearchTerms(foods);
-  }
-
-  void updateSearchTerms(List<Food>? foods) {
-    if (foods != null && foods.isNotEmpty) {
-      searchTerms = foods.map((food) => food.name).toList();
-      print("found!");
-      print(searchTerms);
-    }
-  }
-
-  @override
-  List<Widget> buildActions(BuildContext context) {
-    return [
-      IconButton(
-        icon: const Icon(Icons.clear),
-        onPressed: () {
-          query = '';
-        },
-      ),
-    ];
-  }
-
-  @override
-  Widget buildLeading(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
-      onPressed: () {
-        close(context, null);
-      },
-    );
-  }
-
-  @override
-  Widget buildResults(BuildContext context) {
-    List<String> matchQuery = searchTerms
-        .where((food) => food.toLowerCase().contains(query.toLowerCase()))
-        .toList();
-
-    // print("Search Terms: $searchTerms");
-    // print("Query: $query");
-    // print("Matched Query: $matchQuery");
-
-    return ListView.builder(
-      itemCount: matchQuery.length,
-      itemBuilder: (context, index) {
-        String matchedFood = matchQuery[index];
-        return ListTile(
-          title: Text(matchedFood),
-          onTap: () => navigateToFoodDetails(context, index, matchQuery),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    // Implement the suggestions based on the query
-    return ListView.builder(
-      itemCount: searchTerms.length,
-      itemBuilder: (context, index) {
-        return ListTile(
-          title: Text(searchTerms[index]),
-          onTap: () => navigateToFoodDetails(context, index, searchTerms),
-        );
-      },
-    );
-  }
-
-  void navigateToFoodDetails(context, int index, List<String> searchTerms) async {
-  // Check if the index is valid
-  if (index >= 0 && index < searchTerms.length) {
-    String selectedFoodName = searchTerms[index];
-
-    List<Food> foods = await GetFoodApi.getPublicData("products");
-
-    // Print the contents of foods for debugging
-    print("Foods: $foods");
-
-    // Find the selected food in the list
-    Food? selectedFood = foods.firstWhereOrNull(
-      (food) => food.name == selectedFoodName,
-    );
-
-    // Print the selected food for debugging
-    debugPrint("Selected Food: $selectedFood");
-    print("Selected Food Name: ${selectedFood!.name}");
-    print("Selected Food Price: ${selectedFood.price}");
-
-    if (context != null && context.mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => FoodDetailsPage(
-            food: selectedFood,
-          ),
-        ),
-      );
-    } else {
-      print("Selected food not found: $selectedFoodName");
-    }
-  } else {
-    print("Invalid index: $index");
-  }
-}
-
-
 }
