@@ -21,15 +21,15 @@ class DatabaseSeeder extends Seeder
 
         // \App\Models\Partner::factory(10)->create();
 
-        \App\Models\Product::factory(10)->create();
-
         $this->call([
             // UsersTableSeeder::class,
             AdminsTableSeeder::class,
             RolesTableSeeder::class,
             PartnerTableSeeder::class,
             MemberTableSeeder::class,
+            ProductTableSeeder::class,
             ProductStatusTableSeeder::class,
+            MethodTableSeeder::class,
          ]);
     }
 }

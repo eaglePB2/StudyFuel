@@ -30,7 +30,7 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="{{route('partner.store')}}" id="addForm" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{ route('partner.store') }}" id="addForm" enctype="multipart/form-data">
                     @csrf
 
                     <!-- Created (disabled, cannot edit) -->
@@ -203,22 +203,33 @@
             arrCreate.splice(counterCreate, 1);
         }
 
-        $(document).ready(function(){
-            $('#addForm').on('submit', function(e){
+        $(document).ready(function() {
+            $('#addForm').on('submit', function(e) {
                 e.preventDefault();
                 console.log(arrCreate);
-                var form = $(this).serialize();
-                var url = $(this).attr('action');
-                $.ajax({
-                    type: 'POST',
-                    url: url,
-                    data: form,
-                    dataType: 'json',
-                    success: function(){
-                        $('#create-modal').modal('hide');
-                        $('#addForm')[0].reset();
-                    }
+                // Create an array of serialized tags
+                var tagsArray = arrCreate.map(function(tag) {
+                    return 'tags[]=' + encodeURIComponent(tag);
                 });
+
+                // Join the array into a string
+                var tagsString = tagsArray.join('&');
+                // var tagsJson = JSON.stringify(arrCreate);
+                var form = $(this).serialize() + '&' + tagsString;
+                var url = $(this).attr('action');
+                $.post(url, form, function(data) {
+                    console.log(data);
+                });
+                // $.ajax({
+                //     type: 'POST',
+                //     url: url,
+                //     data: form,
+                //     dataType: 'json',
+                //     success: function(){
+                //         $('#create-modal').modal('hide');
+                //         $('#addForm')[0].reset();
+                //     }
+                // });
             });
         });
     </script>

@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\PartnerController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\API\OrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,6 +28,10 @@ Route::group(['prefix' => 'studyfuel'],function () {
     Route::group(['prefix' => 'partner'],function () {
         Route::get('/view',[PartnerController::class, 'index']);
         Route::get('/view/{id}',[PartnerController::class,'show']);
+    });
+
+    Route::group(['prefix'=>'order'],function (){
+        Route::post('/create',[OrderController::class,'store']);
     });
 });
 

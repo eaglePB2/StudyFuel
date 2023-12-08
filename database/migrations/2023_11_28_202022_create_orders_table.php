@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('member_id');
-            $table->decimal('amount', 8, 2);
+            $table->integer('amount');
             $table->decimal('total_price', 8, 2);
             $table->unsignedBigInteger('method_id');
             $table->boolean('status')->default(false);//processing and completed
