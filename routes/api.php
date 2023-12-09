@@ -32,6 +32,8 @@ Route::group(['prefix' => 'studyfuel'],function () {
 
     Route::group(['prefix'=>'order'],function (){
         Route::post('/create',[OrderController::class,'store']);
+        Route::get('{order}/show',[OrderController::class,'show']);
+        Route::post('/index',[OrderController::class,'index']);
     });
 });
 
