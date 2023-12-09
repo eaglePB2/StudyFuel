@@ -46,7 +46,7 @@ class PartnerController extends Controller
         //     'tags' => 'required|string|max:255',
         // ]);
 
-        if ($request->ajax()){
+        if ($request->ajax()) {
 
             //Get the tags request
             $tags = $request->input('tags');
@@ -56,19 +56,20 @@ class PartnerController extends Controller
             //debug
             // return response()->json($tags);
 
+            // Create New Partner in Firebase
             $auth = Firebase::project('merchantfuel')->auth();
             $userProperties = [
-                'email' => 'test@gmail.com',
+                'email' => $request->input('email'),
                 'emailVerified' => false,
-                'phoneNumber' => '+11234567890',
-                'password' => 'StudyfuelPartner123',
-                'displayName' => 'Studyfuel Partner',
+                'phoneNumber' => $request->input('phone'),
+                'password' => $request->input('address'),
+                'displayName' => $request->input('partner_name'),
                 'photoUrl' => 'http://www.example.com/12345678/photo.png',
                 'disabled' => false,
             ];
             $createdUser = $auth->createUser($userProperties);
 
-            // Create New Partner
+            // Create New Partner in MySQL
             $partner = new Partner;
             $partner->partner_name = $request->input('partner_name');
             $partner->shop_name = $request->input('shop_name');
@@ -76,6 +77,7 @@ class PartnerController extends Controller
             $partner->shop_email = $request->input('shop_email');
             $partner->phone = $request->input('phone');
             $partner->address = $request->input('address');
+            // $partner->partner_image = $request->input('partner_image');
             $partner->tags = $tags;
             $partner->firebase_token = $createdUser->uid;
 
@@ -83,9 +85,8 @@ class PartnerController extends Controller
             // Save partner
             $partner->save();
 
-            return response($partner);
-        }else
-        {
+            return response()->json(['success' => 'Partner added successfully.']);
+        } else {
             return response()->json(['error' => 'Unauthorised'], 401);
         }
     }
@@ -96,6 +97,7 @@ class PartnerController extends Controller
     public function show(Partner $partner)
     {
         //
+        return view('admin.partners.view', compact('partner'));
     }
 
     /**
@@ -104,16 +106,43 @@ class PartnerController extends Controller
     public function edit(Partner $partner)
     {
         //
-
-        return response()->json($partner);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Partner $partner)
+    public function update(Request $request)
     {
-        //
+        //Update Partner in Firebase
+        $auth = Firebase::project('merchantfuel')->auth();
+        $uid = 'some-uid';
+        $properties = [
+            'email' => $request->input('email'),
+            'emailVerified' => false,
+            'phoneNumber' => $request->input('phone'),
+            'password' => $request->input('address'),
+            'displayName' => $request->input('partner_name'),
+            'photoUrl' => 'http://www.example.com/12345678/photo.png',
+            'disabled' => false,
+        ];
+        $auth->updateUser($uid, $properties);
+
+        // Update Partner in MySQL
+        $partner = Partner::find($request->id);
+        $partner->partner_name = $request->input('partner_name');
+        $partner->shop_name = $request->input('shop_name');
+        $partner->email = $request->input('email');
+        $partner->shop_email = $request->input('shop_email');
+        $partner->phone = $request->input('phone');
+        $partner->address = $request->input('address');
+        // $partner->partner_image = $request->input('partner_image');
+        $partner->tags = $request->input('tags');
+        $partner->firebase_token = $request->input('firebase_token');
+
+        // update partner
+        $partner->update();
+
+        return response('Updated Successfully');
     }
 
     /**
@@ -121,6 +150,14 @@ class PartnerController extends Controller
      */
     public function destroy(Partner $partner)
     {
-        //
+        //Delete Partner in Firebase
+        $auth = Firebase::project('merchantfuel')->auth();
+        $uid = Partner::find($partner->id)->firebase_token;
+        $auth->disableUser($uid);
+
+        // Delete Partner in MySQL
+        $partner->delete();
+
+        return response()->json(['message' => 'Partner deleted successfully']);
     }
 }

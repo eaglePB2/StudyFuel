@@ -36,8 +36,12 @@ class OrderController extends Controller
                         $member->updated($user->metadata->lastRefreshAt);
                         $member->save();
                     }
+
+                    //Action
                     $member = Member::where('firebase_token', $firebase_token)->first();
-                    $orders = Order::where('member_id', $member->id)->with(["order_items"])->get()->all();
+                    $orders = Order::where('member_id', $member->id)
+                    ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'status','created_at')
+                        ->get()->toArray();
                     return resp($orders, "Successfully");
                 }
             }
@@ -45,6 +49,7 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             return resp([], $e->getMessage(), false);
         }
+
     }
 
     /**
@@ -91,6 +96,7 @@ class OrderController extends Controller
                     //To read the data in the third level of the Json file
                     $items = $request->data['transactions'][0]['item_list']['items'];
 
+                    //An method to convert the Json file to array
                     // if (!is_array($items)) {
                     //     $json_items = $items;
                     //     $items = json_decode($json_items, true);
@@ -101,6 +107,7 @@ class OrderController extends Controller
                     }
                     $order->total_price = $request->data['transactions'][0]['amount']['total'];
                     $order->method_id = $method->id;
+                    $order->payment_id = $request->data['id'];
                     $order->save();
 
                     foreach ($items as $item) {
@@ -127,9 +134,35 @@ class OrderController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Order $order)
+    public function show(Request $request, Order $order)
     {
-        return resp($order->toArray(), "Order created successfully");
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('studyfuel')->auth();
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $member = new Member();
+                        $member->firebase_token = $user->uid;
+                        $member->username = $user->displayName;
+                        $member->email = $user->email;
+                        $member->phone = $user->phoneNumber;
+                        $member->photo_url = $user->photoUrl;
+                        $member->created($user->metadata->createdAt);
+                        $member->updated($user->metadata->lastRefreshAt);
+                        $member->save();
+                    }
+                    $member = Member::where('firebase_token', $firebase_token)->first();
+
+                    $orders = Order::where('member_id', $member->id)->where('id',$order->id)->with(["order_items"])->get()->all();
+                    return resp($orders, "Successfully");
+                }
+            }
+            throw new \Exception("Unauthorized");
+        } catch (\Exception $e) {
+            return resp([], $e->getMessage(), false);
+        }
     }
 
     /**
