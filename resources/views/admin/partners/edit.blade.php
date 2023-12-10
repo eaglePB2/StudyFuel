@@ -46,6 +46,14 @@
                         <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
+                    <!-- Email(Owner Email For Login)-->
+                    <div class="mb-3">
+                        <label for="mail" class="form-label">Partner Email (Owner Email for Login):</label>
+                        <input class="form-control" type="email" id="email" name="email" required
+                            placeholder="Michael Zenaty">
+                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
+                    </div>
+
                     <!-- Partner Image (file upload) -->
                     <div class="mb-3">
                         <label for="partner_image" class="form-label">Partner Image:</label>
