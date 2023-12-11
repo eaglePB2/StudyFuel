@@ -1,42 +1,101 @@
+@push('css')
+    <style>
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            margin: 5px;
+            padding: 5px 10px;
+            border-radius: 50px;
+            background-color: #f1f1f1;
+        }
+
+        .chip span {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+    </style>
+@endpush
+
 <!-- Signup modal content -->
 <div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
-        <div class="modal-content">
+        <div class="modal-content modal-dialog-centered">
             <div class="modal-body">
                 <div class="auth-brand text-center mt-2 mb-4 position-relative top-0">
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="/edit" method="post" enctype="multipart/form-data">
-
+                <form class="ps-3 pe-3" action="" method="post" enctype="multipart/form-data">
+                    @csrf
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_id" class="form-label">Partner ID:</label>
-                        <input type="text" id="edit_id" name="edit_id" class="form-control" disabled>
+                        <label for="id" class="form-label">Partner ID:</label>
+                        <input type="text" id="id" name="id" class="form-control" disabled>
                     </div>
 
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
-                        <label for="edit_name" class="form-label">Partner Name (Owner Name):</label>
-                        <input class="form-control" type="text" id="name" name="name" required
+                        <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
+                        <input class="form-control" type="text" id="partner_name" name="partner_name" required
                             placeholder="Michael Zenaty">
+                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Email(Owner Email For Login)-->
                     <div class="mb-3">
-                        <label for="edit_header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="edit_header_image" name="edit_header_image" accept="image/*">
+                        <label for="mail" class="form-label">Partner Email (Owner Email for Login):</label>
+                        <input class="form-control" type="email" id="email" name="email" required
+                            placeholder="Michael Zenaty">
+                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
+                    </div>
+
+                    <!-- Partner Image (file upload) -->
+                    <div class="mb-3">
+                        <label for="partner_image" class="form-label">Partner Image:</label>
+                        <input class="form-control" type="file" id="partner_image" name="partner_image"
+                            accept="image/*" required>
+                        <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
                     <!-- Tags -->
                     <div class="mb-3">
-                        <label for="edit_tags" class="form-label">Tags:</label>
-                        <input type="text" class="form-control" placeholder="Malay food, Western food"
-                            data-ub-tag-separator="," id="tags">
+                        <label for="tags" class="form-label">Tags:</label>
+                        <div id="tagsContainer" class="chip-container">
+                            <!-- Tags will be dynamically added here -->
+                        </div>
+                        <input type="text" id="tagsInput" class="form-control"
+                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example tags: Malay food, Western food</small>
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Shop Name -->
+                    <div class="mb-3">
+                        <label for="shop_name" class="form-label">Shop Name:</label>
+                        <input class="form-control" type="text" id="shop_name" name="shop_name" required
+                            placeholder="Michael's Cafe">
+                        <div class="invalid-feedback">Please Enter the Shop Name!</div>
+                    </div>
+
+                    <!-- Shop Email -->
+                    <div class="mb-3">
+                        <label for="shop_email" class="form-label">Shop Email:</label>
+                        <input class="form-control" type="email" id="shop_email" name="shop_email" required
+                            placeholder="michael@ixora.com">
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone:</label>
+                        <input class="form-control" type="tel" id="phone" name="phone" required
+                            placeholder="012-3456789">
+                    </div>
+
+                    {{-- <!-- Owner ID (select box) -->
                     <div class="mb-3">
                         <label for="edit_owner_id" class="form-label">Shop Name:</label>
                         <select class="form-control" id="edit_owner_id" name="edit_owner_id" required>
@@ -45,7 +104,7 @@
                             <option value="102">Owner 2</option>
                             <!-- Add more options as needed -->
                         </select>
-                    </div>
+                    </div> --}}
 
                     {{-- <!-- Business Hour ID (select box) -->
                     <div class="mb-3">
@@ -60,7 +119,7 @@
 
                     <!-- Address (Example: G1 ,Plaza Siswa) -->
                     <div class="mb-3">
-                        <label for="edit_address" class="form-label">Address:</label>
+                        <label for="address" class="form-label">Address:</label>
                         <input class="form-control" type="text" id="address" name="address" required
                             placeholder="G1 ,Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
@@ -77,16 +136,10 @@
                         </select>
                     </div> --}}
 
-                    <!-- Created (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="edit_created" class="form-label">Created Date:</label>
-                        <input type="text" id="edit_created" name="edit_created" class="form-control" disabled>
-                    </div>
-
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_modified" class="form-label"> Last Modified:</label>
-                        <input type="text" id="edit_modified" name="edit_modified" class="form-control" disabled>
+                        <label for="modified" class="form-label"> Last Modified:</label>
+                        <input type="text" id="modified" name="modified" class="form-control" disabled>
                     </div>
 
                     <div class="mb-3 text-center">
@@ -102,49 +155,57 @@
 </div><!-- /.modal -->
 
 @push('script')
-    <script src="use-bootstrap-tag.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const tagsInput = document.getElementById('tags');
-            const tagsContainer = document.getElementById('tagsContainer');
+        var arrEdit = [];
+        var counterEdit = 0;
+        const tagsInputEdit = document.getElementById('tagsInputEdit');
+        const tagsContainerEdit = document.getElementById('tagsContainerEdit');
 
-            // Initialize UseBootstrapTag for tagsInput
-            const tags = UseBootstrapTag(tagsInput);
-
-            // Retrieve existing tags from the input value
-            const existingTags = tags.getValue();
-
-            // Create chips for existing tags
-            existingTags.forEach(tag => {
+        tagsInputEdit.addEventListener('keydown', function(e) {
+            if (e.key === ',' && this.value.trim() !== '') {
+                const tag = this.value.trim();
+                arrEdit.push(tag);
+                console.log(arrEdit);
                 createTag(tag);
-            });
-
-            tagsInput.addEventListener('keypress', function (e) {
-                if (e.key === 'Enter' && this.value.trim() !== '') {
-                    const tag = this.value.trim();
-                    createTag(tag);
-                    tags.addValue(tag); // Add the tag to UseBootstrapTag
-                    this.value = '';
-                }
-            });
-
-            function createTag(tag) {
-                const chip = document.createElement('div');
-                chip.className = 'chip';
-                chip.innerHTML = `
-                    <span>${tag}</span>
-                    <span class="closebtn" onclick="removeTag(this)">&times;</span>
-                `;
-
-                tagsContainer.appendChild(chip);
+                this.value = ""; // Clear the input field after adding the tag
+                e.preventDefault(); // Prevent the comma from being added to the input field
             }
+        });
 
-            function removeTag(element) {
-                const tagToRemove = element.previousElementSibling.textContent;
-                tags.removeValue(tagToRemove); // Remove the tag from UseBootstrapTag
-                tagsContainer.removeChild(element.parentNode);
-            }
+        function createTag(tag) {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.innerHTML = `
+                <span>${tag}</span>
+                <span class="closebtn" onclick="removeTag(this)">&times;</span>
+            `;
+
+            tagsContainerEdit.appendChild(chip);
+            counterEdit++;
+        }
+
+        function removeTag(element) {
+            tagsContainerEdit.removeChild(element.parentNode);
+            arrEdit.splice(counterCreate, 1);
+        }
+
+        $(document).ready(function() {
+            $('#addForm').on('submit', function(e) {
+                e.preventDefault();
+                console.log(arrCreate);
+                var form = $(this).serialize();
+                var url = $(this).attr('action');
+                $.ajax({
+                    type: 'POST',
+                    url: url,
+                    data: form,
+                    dataType: 'json',
+                    success: function() {
+                        $('#create-modal').modal('hide');
+                        $('#addForm')[0].reset();
+                    }
+                });
+            });
         });
     </script>
 @endpush
-

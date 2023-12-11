@@ -6,6 +6,7 @@
     @yield('css')
     @stack('css')
     @include('layouts.shared/head-css', ['mode' => $mode ?? '', 'demo' => $demo ?? ''])
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 
     <!-- Include SweetAlert2 CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css">
@@ -38,6 +39,7 @@
 
     @yield('modal')
     @stack('script')
+    @yield('script')
 
     @include('layouts.shared/right-sidebar')
 
@@ -45,6 +47,7 @@
 
     <!-- Include SweetAlert2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+
 
     @vite(['resources/js/layout.js', 'resources/js/main.js'])
 

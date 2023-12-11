@@ -1,5 +1,4 @@
 @push('css')
-    <link rel="stylesheet" href="use-bootstrap-tag.min.css" />
     <style>
         .chip-container {
             display: flex;
@@ -31,25 +30,46 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="/create" method="post" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{ route('partner.store') }}" id="addForm"
+                    enctype="multipart/form-data">
+                    {{ csrf_field() }}
+
+                    <!-- Created (disabled, cannot edit) -->
+                    <div class="mb-3">
+                        <label for="created" class="form-label">Created Date:</label>
+                        <input type="text" id="created" name="created" class="form-control"
+                            value="{{ now() }}" disabled>
+                    </div>
 
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="id" class="form-label">Partner ID:</label>
-                        <input type="text" id="id" name="id" class="form-control" disabled>
+                        <label for="partner_id" class="form-label">Partner ID:</label>
+                        <input type="text" id="partner_id" name="partner_id" class="form-control"
+                            value="{{ $partner->id + 1 }}" disabled>
                     </div>
 
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
-                        <label for="name" class="form-label">Partner Name (Owner Name):</label>
-                        <input class="form-control" type="text" id="name" name="name" required
+                        <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
+                        <input class="form-control" type="text" id="partner_name" name="partner_name" required
                             placeholder="Michael Zenaty">
+                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Email(Owner Email For Login)-->
                     <div class="mb-3">
-                        <label for="header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="header_image" name="header_image" accept="image/*" required>
+                        <label for="mail" class="form-label">Partner Email (Owner Email for Login):</label>
+                        <input class="form-control" type="email" id="email" name="email" required
+                            placeholder="Michael Zenaty">
+                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
+                    </div>
+
+                    <!-- Partner Image (file upload) -->
+                    <div class="mb-3">
+                        <label for="partner_image" class="form-label">Partner Image:</label>
+                        <input class="form-control" type="file" id="partner_image" name="partner_image"
+                            accept="image/*" required>
+                        <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
                     <!-- Tags -->
@@ -58,11 +78,33 @@
                         <div id="tagsContainer" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInput" class="form-control" placeholder="Type and press Enter">
+                        <input type="text" id="tagsInput" class="form-control"
+                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Shop Name -->
+                    <div class="mb-3">
+                        <label for="shop_name" class="form-label">Shop Name:</label>
+                        <input class="form-control" type="text" id="shop_name" name="shop_name" required
+                            placeholder="Michael's Cafe">
+                        <div class="invalid-feedback">Please Enter the Shop Name!</div>
+                    </div>
+
+                    <!-- Shop Email -->
+                    <div class="mb-3">
+                        <label for="shop_email" class="form-label">Shop Email:</label>
+                        <input class="form-control" type="email" id="shop_email" name="shop_email" required
+                            placeholder="michael@ixora.com">
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone:</label>
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10" maxlength="11" required placeholder="0123456789">
+                    </div>
+
+                    {{-- <!-- Owner ID (select box) -->
                     <div class="mb-3">
                         <label for="owner_id" class="form-label">Shop Name:</label>
                         <select class="form-control" id="owner_id" name="owner_id" required>
@@ -71,7 +113,7 @@
                             <option value="102">Owner 2</option>
                             <!-- Add more options as needed -->
                         </select>
-                    </div>
+                    </div> --}}
 
                     {{-- <!-- Business Hour ID (select box) -->
                     <div class="mb-3">
@@ -114,18 +156,6 @@
                         </select>
                     </div> --}}
 
-                    <!-- Created (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="created" class="form-label">Created Date:</label>
-                        <input type="text" id="created" name="created" class="form-control" disabled>
-                    </div>
-
-                    <!-- Modified (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="modified" class="form-label">Last Modified:</label>
-                        <input type="text" id="modified" name="modified" class="form-control" disabled>
-                    </div>
-
                     <div class="mb-3 text-center">
                         <button class="btn btn-primary" type="submit">Create</button>
                     </div>
@@ -156,34 +186,93 @@
 @endpush --}}
 
 @push('script')
-    <script src="use-bootstrap-tag.min.js"></script>
     <script>
+        var arrCreate = [];
+        var counterCreate = 0;
         const tagsInput = document.getElementById('tagsInput');
         const tagsContainer = document.getElementById('tagsContainer');
 
         tagsInput.addEventListener('keydown', function(e) {
             if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();
-                createTag(tag);
+                arrCreate.push(tag);
+                console.log(arrCreate);
+                createTagC(tag);
                 this.value = ""; // Clear the input field after adding the tag
-                e.preventDefault(); // Prevent the comma from being added to the input field
+                e.preventDefault();
             }
         });
 
-        function createTag(tag) {
-            const chip = document.createElement('div');
-            chip.className = 'chip';
-            chip.innerHTML = `
+        function createTagC(tag) {
+            const chipC = document.createElement('div');
+            chipC.className = 'chip';
+            chipC.innerHTML = `
                 <span>${tag}</span>
-                <span class="closebtn" onclick="removeTag(this)">&times;</span>
+                <span class="closebtn" onclick="removeTagC(this, ${counterCreate})">&times;</span>
             `;
-
-            tagsContainer.appendChild(chip);
+            tagsContainer.appendChild(chipC);
+            counterCreate++;
         }
 
-        function removeTag(element) {
+        function removeTagC(element, counterCreate) {
             tagsContainer.removeChild(element.parentNode);
+            arrCreate.splice(counterCreate, 1);
+
+            // Check if there are no more tags, reset arrCreate to an empty array
+            if (tagsContainer.childElementCount === 0) {
+                arrCreate = [];
+            }
         }
+
+        $(document).ready(function() {
+            $('#addForm').on('submit', function(e) {
+                e.preventDefault();
+                console.log(arrCreate);
+                // Create an array of serialized tags
+                var tagsArray = arrCreate.map(function(tag) {
+                    return 'tags[]=' + encodeURIComponent(tag);
+                });
+
+                // Join the array into a string
+                var tagsString = tagsArray.join('&');
+                // var tagsJson = JSON.stringify(arrCreate);
+                var form = $(this).serialize() + '&' + tagsString;
+                var url = $(this).attr('action');
+                // $.post(url, form, function(data) {
+                //     console.log(data);
+                // });
+                $.ajax({
+                    type: 'POST',
+                    url: url,
+                    data: form,
+                    dataType: 'json',
+                    success: function(response) {
+                        location.reload();
+                        if (response.success) {
+                            // Display a success SweetAlert2 notification
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: response.success,
+                                showCloseButton: true,
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        // Handle error and show SweetAlert2 message with all error messages
+                        const errorMessages = xhr.responseJSON.errors;
+                        const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            html: formattedErrorMessages,
+                            timer: 5000,
+                            showCloseButton: true,
+                        });
+                    }
+                });
+            });
+        });
     </script>
 @endpush
 

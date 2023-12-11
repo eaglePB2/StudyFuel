@@ -9,6 +9,12 @@
 
                 <form class="ps-3 pe-3" action="/create" method="post" enctype="multipart/form-data">
 
+                    <!-- Created (disabled, cannot edit) -->
+                    <div class="mb-3">
+                        <label for="created" class="form-label">Created Date:</label>
+                        <input type="text" id="created" name="created" class="form-control" disabled>
+                    </div>
+
                     <!-- Product ID (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="product_id" class="form-label">Product ID:</label>
@@ -71,24 +77,18 @@
 
                     <!-- Status -->
                     <div class="mb-3">
-                        <label for="status" class="form-label">Status:</label>
-                        <select class="form-control" id="status" name="status" required>
+                        <label for="edit_status" class="form-label">Status:</label>
+                        <select class="form-control" id="edit_status" name="edit_status" required>
                             <option value="Active">Active</option>
                             <option value="Inactive">Inactive</option>
                         </select>
                     </div>
 
-                    <!-- Created (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="created" class="form-label">Created Date:</label>
-                        <input type="text" id="created" name="created" class="form-control" disabled>
-                    </div>
-
-                    <!-- Modified (disabled, cannot edit) -->
+                    {{-- <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="modified" class="form-label">Last Modified:</label>
                         <input type="text" id="modified" name="modified" class="form-control" disabled>
-                    </div>
+                    </div> --}}
 
                     <div class="mb-3 text-center">
                         <button class="btn btn-primary" type="submit">Create</button>

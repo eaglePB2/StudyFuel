@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
 use App\Http\Controllers\FirebaseController;
@@ -21,44 +22,31 @@ Route::get('/', function () {
     return view('welcome');
 })->middleware(['auth', 'verified'])->name('welcome');
 
-Route::get('/dashboard', function () {
-    // return view('dashboard');
-    return view('index');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
 
-Route::get('/olddashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified']);
+    //Dashboard
+    Route::get('/dashboard', function () {
+        // return view('dashboard'); later need to write an Dashboard Controller
+        return view('index');
+    })->name('dashboard');
 
-// Route::group(["as" => 'merchant.', 'middleware' => ['auth']], function(){
-//     Route::get("dashboard", [\App\Http\Controllers\Agent\HomeController::class, "index"])->name("home");
-//     Route::get('dsr-calculator',[DSRCalculatorController::class, "calculator"])->name("dsr-calculator");
-//     Route::post("calculate-dsr", [DSRCalculatorController::class, "calculation"])->name("dsr-calculator.calculate");
-//     Route::get("get-file-by-id", [\App\Http\Controllers\FileUploaderController::class, "getFile"])->name('file-get');
-//     Route::post("file-upload", [\App\Http\Controllers\FileUploaderController::class, "__invoke"])->name("file-upload");
-//     Route::get("cases", [CustomerCaseController::class, "index"])->name("case.list");
-//     Route::get("cases/list-type", [CustomerCaseController::class, "indexByStatus"])->name("cases.list-type");
-//     Route::get("cases/{case_status}/get", [CustomerCaseController::class, "case_list"])->name("cases.case-status.get");
-//     Route::get("case/create",[CustomerCaseController::class, "create"])->name("case.create");
-//     Route::get("case/{case}/profile", [CustomerCaseController::class, "profile_scoring"])->name("cases.profile-scoring");
-//     Route::get("case/{case}/profile-result", [CustomerCaseController::class, "profile_result"])->name("cases.profile-result");
-//     Route::get("case/{case}/edit", [CustomerCaseController::class, "edit"])->name("case.edit");
-//     Route::patch("case/{case}", [CustomerCaseController::class, "update"])->name("case.update");
-//     Route::get("clients/query", [ClientController::class, "getCustomers"])->name("clients.query");
-//     Route::get("client/{customer}/cases", [ClientCaseController::class,"index"])->name("client.cases");
-//     Route::resource('clients', "Agent\ClientController");
-//     Route::get('profile', [\App\Http\Controllers\Agent\HomeController::class, "profile"])->name("profile");
-// });
-
-
-
-
-Route::middleware('auth')->group(function () {
+    //Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    //Partner
+    Route::get('/partner', [PartnerController::class, 'index'])->name('partner.index');
+    // Route::get('/partner/create', [PartnerController::class, 'create'])->name('partner.create');
+    Route::post('/partner', [PartnerController::class, 'store'])->name('partner.store');
+    Route::get('/partner/{partner}', [PartnerController::class, 'show'])->name('partner.show');
+    // Route::get('/partner/{partner}/edit', [PartnerController::class, 'edit'])->name('partner.edit');
+    Route::patch('/partner/{partner}', [PartnerController::class, 'update'])->name('partner.update');
+    Route::delete('/partner/{partner}', [PartnerController::class, 'destroy'])->name('partner.destroy');
 });
 
+
+//For Temporary Routing Use
 Route::group(['prefix' => 'template', 'middleware'=>'auth','verified'], function () {
     // Route::get('', [RoutingController::class, 'index'])->name('root');
     Route::get('/home', fn()=>view('index'))->name('home');
@@ -68,10 +56,5 @@ Route::group(['prefix' => 'template', 'middleware'=>'auth','verified'], function
 });
 
 require __DIR__.'/auth.php';
-
-Route::view('/indexs', 'indexs');
-Route::view('/create', 'create');
-Route::view('/edit', 'edit');
-Route::view('/view', 'view');
 
 // Route::post('/firebase/authenticate-and-insert', [FirebaseController::class, 'authenticateAndInsert']);

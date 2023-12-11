@@ -15,8 +15,7 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
-                        data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -36,7 +35,6 @@
                                             <th>Tags</th>
                                             <th>Shop Name</th>
                                             <th>Address</th>
-                                            <th>Rating</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
                                             <th class="no-sort text-center" style="width: 10rem">Action</th>
@@ -45,28 +43,26 @@
 
 
                                     <tbody>
+                                        @foreach ($partners as $partner)
+                                            <tr class="w-100">
+                                                <td style="vertical-align: middle">{{ $partner->id }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->partner_name }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->tags }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->shop_name }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->address }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->created_at }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->updated_at }}</td>
+                                                <td style="vertical-align: middle; width: 10rem; display: block">
+                                                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                        <button id="deleteButton" type="button" class="btn btn-light p-1"><i class=" ri-delete-bin-line"></i> </button>
+                                                        <button type="button" class="btn btn-light p-1" data-bs-toggle="modal" data-bs-target="#edit-modal"><i class=" ri-edit-2-line"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-light p-1"><i class=" ri-eye-line"></i> </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
 
-                                        <tr class="w-100">
-                                            <td style="vertical-align: middle">1</td>
-                                            <td style="vertical-align: middle">John Doe</td>
-                                            <td style="vertical-align: middle">Tag1, Tag2</td>
-                                            <td style="vertical-align: middle">StudyFuel</td>
-                                            <td style="vertical-align: middle">G1 ,Plaza Siswa</td>
-                                            <td style="vertical-align: middle">4.5</td>
-                                            <td style="vertical-align: middle">2023-01-01</td>
-                                            <td style="vertical-align: middle">2023-11-21</td>
-                                            <td style="vertical-align: middle; width: 10rem; display: block">
-                                                <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                    <button id="deleteButton" type="button" class="btn btn-light p-1"><i
-                                                            class=" ri-delete-bin-line"></i> </button>
-                                                    <button type="button" class="btn btn-light p-1" data-bs-toggle="modal"
-                                                        data-bs-target="#edit-modal"><i class=" ri-edit-2-line"></i>
-                                                    </button>
-                                                    <button type="button" class="btn btn-light p-1"><i
-                                                            class=" ri-eye-line"></i> </button>
-                                                </div>
-                                            </td>
-                                        </tr>
                                     </tbody>
                                 </table>
                             </div>

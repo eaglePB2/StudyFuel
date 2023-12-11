@@ -38,7 +38,7 @@
             <li class="side-nav-title">Main</li>
 
             <li class="side-nav-item">
-                <a href="{{ route('any', 'index') }}" class="side-nav-link">
+                <a href="{{ route('dashboard') }}" class="side-nav-link">
                     <i class="ri-dashboard-3-line"></i>
                     <span class="badge bg-success float-end">9+</span>
                     <span> Dashboard </span>
@@ -46,42 +46,42 @@
             </li>
 
             <li class="side-nav-item">
-                <a href="{{{ route('third', ['admin','offers', 'index']) }}}" class="side-nav-link">
+                <a href="{{ route('third', ['admin','offers', 'index']) }}" class="side-nav-link">
                     <i class=" ri-coupon-4-line"></i>
                     <span> Offer </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{{ route('third', ['admin','orders', 'index']) }}}" class="side-nav-link">
+                <a href="{{ route('third', ['admin','orders', 'index']) }}" class="side-nav-link">
                     <i class=" ri-restaurant-2-line"></i>
                     <span> Order </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{{ route('third', ['admin','partners', 'index']) }}}" class="side-nav-link">
+                <a href="{{ route('partner.index')}}" class="side-nav-link">
                     <i class="ri-user-fill"></i>
                     <span> Partner </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{{ route('third', ['admin','payment_details', 'index']) }}}" class="side-nav-link">
+                <a href="{{ route('third', ['admin','payment_details', 'index']) }}" class="side-nav-link">
                     <i class=" ri-secure-payment-fill"></i>
                     <span> Payment Detail </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{{ route('third', ['admin','payment_types', 'index']) }}}" class="side-nav-link">
+                <a href="{{ route('third', ['admin','payment_types', 'index']) }}" class="side-nav-link">
                     <i class=" ri-money-dollar-box-line"></i>
                     <span> Payment Type </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{{ route('third', ['admin','products', 'index']) }}}" class="side-nav-link">
+                <a href="{{ route('third', ['admin','products', 'index']) }}" class="side-nav-link">
                     <i class=" ri-menu-unfold-line"></i>
                     <span> Product </span>
                 </a>

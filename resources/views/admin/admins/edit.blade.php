@@ -1,6 +1,6 @@
 <!-- Signup modal content -->
-<div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
+<div id="create-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body">
                 <div class="auth-brand text-center mt-2 mb-4 position-relative top-0">
@@ -9,95 +9,70 @@
 
                 <form class="ps-3 pe-3" action="/edit" method="post" enctype="multipart/form-data">
 
-                    <!-- ID (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="edit_id" class="form-label">Partner ID:</label>
-                        <input type="text" id="edit_id" name="edit_id" class="form-control" disabled>
-                    </div>
-
                     <!-- Name -->
                     <div class="mb-3">
-                        <label for="edit_name" class="form-label">Partner Name:</label>
-                        <input class="form-control" type="text" id="edit_name" name="edit_name" required
+                        <label for="name" class="form-label">Name:</label>
+                        <input class="form-control" type="text" id="name" name="name" required
                             placeholder="Michael Zenaty">
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Phone -->
                     <div class="mb-3">
-                        <label for="edit_header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="edit_header_image" name="edit_header_image" accept="image/*">
+                        <label for="phone" class="form-label">Phone:</label>
+                        <input class="form-control" type="tel" id="phone" name="phone" required
+                            placeholder="123-456-7890">
                     </div>
 
-                    <!-- Tags -->
+                    <!-- Email -->
                     <div class="mb-3">
-                        <label for="edit_tags" class="form-label">Tags:</label>
-                        <input class="form-control" type="text" id="edit_tags" name="edit_tags">
+                        <label for="email" class="form-label">Email:</label>
+                        <input class="form-control" type="email" id="email" name="email" required
+                            placeholder="john.doe@example.com">
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Password -->
                     <div class="mb-3">
-                        <label for="edit_owner_id" class="form-label">Busniness Name:</label>
-                        <select class="form-control" id="edit_owner_id" name="edit_owner_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="101">Owner 1</option>
-                            <option value="102">Owner 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    {{-- <!-- Business Hour ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_business_hour_id" class="form-label">Business Hour ID:</label>
-                        <select class="form-control" id="edit_business_hour_id" name="edit_business_hour_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="201">Business Hour 1</option>
-                            <option value="202">Business Hour 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
-
-                    <!-- Location ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_location_id" class="form-label">Location:</label>
-                        <select class="form-control" id="edit_location_id" name="edit_location_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="301">Location 1</option>
-                            <option value="302">Location 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Rating ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_rating_id" class="form-label">Rating:</label>
-                        <select class="form-control" id="edit_rating_id" name="edit_rating_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="401">Rating 1</option>
-                            <option value="402">Rating 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
+                        <label for="password" class="form-label">Password:</label>
+                        <input class="form-control" type="password" id="password" name="password" required
+                            placeholder="********">
                     </div>
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_created" class="form-label">Created:</label>
-                        <input type="text" id="edit_created" name="edit_created" class="form-control" disabled>
+                        <label for="created" class="form-label">Created Date:</label>
+                        <input type="text" id="created" name="created" class="form-control" disabled>
                     </div>
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="edit_modified" class="form-label">Modified:</label>
-                        <input type="text" id="edit_modified" name="edit_modified" class="form-control" disabled>
+                        <label for="modified" class="form-label">Last Modified:</label>
+                        <input type="text" id="modified" name="modified" class="form-control" disabled>
                     </div>
 
                     <div class="mb-3 text-center">
-                        <button class="btn btn-primary" type="submit">Update</button>
+                        <button class="btn btn-primary" type="submit">Create</button>
                     </div>
 
                 </form>
-
 
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
+
+@push('script')
+    <script src="use-bootstrap-tag.min.js"></script>
+    <script>
+        const tags = UseBootstrapTag(document.getElementById('tags'))
+
+        // add value(s)
+        tags.addValue('jquery')
+        tags.addValue(['jquery', 'script'])
+        // remove value(s)
+        tags.removeValue('jquery')
+        tags.removeValue(['jquery', 'script'])
+        // get value(s)
+        tags.getValue()
+        tags.getValues()
+    </script>
+@endpush

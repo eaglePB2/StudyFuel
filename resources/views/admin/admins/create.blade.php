@@ -9,84 +9,43 @@
 
                 <form class="ps-3 pe-3" action="/create" method="post" enctype="multipart/form-data">
 
-                    <!-- ID (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="id" class="form-label">Partner ID:</label>
-                        <input type="text" id="id" name="id" class="form-control" disabled>
-                    </div>
-
                     <!-- Name -->
                     <div class="mb-3">
-                        <label for="name" class="form-label">Partner Name:</label>
+                        <label for="name" class="form-label">Name:</label>
                         <input class="form-control" type="text" id="name" name="name" required
                             placeholder="Michael Zenaty">
                     </div>
 
-                    <!-- Header Image (file upload) -->
+                    <!-- Phone -->
                     <div class="mb-3">
-                        <label for="header_image" class="form-label">Header Image:</label>
-                        <input type="file" id="header_image" name="header_image" accept="image/*" required>
+                        <label for="phone" class="form-label">Phone:</label>
+                        <input class="form-control" type="tel" id="phone" name="phone" required
+                            placeholder="123-456-7890">
                     </div>
 
-                    <!-- Tags -->
+                    <!-- Email -->
                     <div class="mb-3">
-                        <label for="tags" class="form-label">Tags:</label>
-                        <input class="form-control" type="text" id="tags" name="tags">
+                        <label for="email" class="form-label">Email:</label>
+                        <input class="form-control" type="email" id="email" name="email" required
+                            placeholder="john.doe@example.com">
                     </div>
 
-                    <!-- Owner ID (select box) -->
+                    <!-- Password -->
                     <div class="mb-3">
-                        <label for="owner_id" class="form-label">Busniess Name:</label>
-                        <select class="form-control" id="owner_id" name="owner_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="101">Owner 1</option>
-                            <option value="102">Owner 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    {{-- <!-- Business Hour ID (select box) -->
-                    <div class="mb-3">
-                        <label for="business_hour_id" class="form-label">Business Hour ID:</label>
-                        <select class="form-control" id="business_hour_id" name="business_hour_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="201">Business Hour 1</option>
-                            <option value="202">Business Hour 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
-
-                    <!-- Location ID (select box) -->
-                    <div class="mb-3">
-                        <label for="location_id" class="form-label">Location:</label>
-                        <select class="form-control" id="location_id" name="location_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="301">Location 1</option>
-                            <option value="302">Location 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div>
-
-                    <!-- Rating ID (select box) -->
-                    <div class="mb-3">
-                        <label for="rating_id" class="form-label">Rating:</label>
-                        <select class="form-control" id="rating_id" name="rating_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="401">Rating 1</option>
-                            <option value="402">Rating 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
+                        <label for="password" class="form-label">Password:</label>
+                        <input class="form-control" type="password" id="password" name="password" required
+                            placeholder="********">
                     </div>
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="created" class="form-label">Created:</label>
+                        <label for="created" class="form-label">Created Date:</label>
                         <input type="text" id="created" name="created" class="form-control" disabled>
                     </div>
 
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
-                        <label for="modified" class="form-label">Modified:</label>
+                        <label for="modified" class="form-label">Last Modified:</label>
                         <input type="text" id="modified" name="modified" class="form-control" disabled>
                     </div>
 
@@ -100,3 +59,20 @@
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
+
+@push('script')
+    <script src="use-bootstrap-tag.min.js"></script>
+    <script>
+        const tags = UseBootstrapTag(document.getElementById('tags'))
+
+        // add value(s)
+        tags.addValue('jquery')
+        tags.addValue(['jquery', 'script'])
+        // remove value(s)
+        tags.removeValue('jquery')
+        tags.removeValue(['jquery', 'script'])
+        // get value(s)
+        tags.getValue()
+        tags.getValues()
+    </script>
+@endpush

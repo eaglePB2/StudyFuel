@@ -13,8 +13,10 @@ class PartnerController extends Controller
      */
     public function index()
     {
-        //
-        $partners = Partner::all();
+        //bypass without column email and firebase_token
+        // $partners =Partner::all();
+        $partners = Partner::select('id', 'partner_name', 'phone', 'shop_email', 'partner_image','shop_name',
+        'address','tags','created_at','updated_at','deleted_at')->get();
         return $partners;
     }
 
