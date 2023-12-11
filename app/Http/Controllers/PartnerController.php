@@ -113,20 +113,23 @@ class PartnerController extends Controller
     public function edit(Partner $partner)
     {
         //
+
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request)
+    public function update(Request $request, Partner $partner)
     {
         try {
+
+            return response()->json($partner->id, 500);
             $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:partners,email'],
+                'email' => ['required', 'lowercase', 'email', 'max:255',],
                 'shop_name' => ['required', 'string', 'max:255'],
-                'shop_email' => ['required', 'email', 'max:255', 'unique:partners,shop_email'],
-                'phone' => ['required', 'string', 'max:20', 'unique:partners,phone'],
+                'shop_email' => ['required', 'email', 'max:255',],
+                'phone' => ['required', 'string', 'max:20',],
                 'address' => ['required', 'string'],
                 'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 'tags' => ['required', 'array', 'present', 'max:255'],

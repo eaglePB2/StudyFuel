@@ -23,14 +23,14 @@
 
 <!-- Signup modal content -->
 <div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content modal-dialog-centered">
+    <div class="modal-dialog  modal-dialog-centered">
+        <div class="modal-content">
             <div class="modal-body">
                 <div class="auth-brand text-center mt-2 mb-4 position-relative top-0">
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
-
-                <form class="ps-3 pe-3" action="" method="post" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{ route('partner.update', ['partner' => $partner->id]) }}"
+                    id="editForm" enctype="multipart/form-data">
                     @csrf
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
@@ -48,10 +48,10 @@
 
                     <!-- Email(Owner Email For Login)-->
                     <div class="mb-3">
-                        <label for="mail" class="form-label">Partner Email (Owner Email for Login):</label>
+                        <label for="email" class="form-label">Partner Email (Owner Email for Login):</label>
                         <input class="form-control" type="email" id="email" name="email" required
                             placeholder="Michael Zenaty">
-                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
+                        <div class="invalid-feedback">Please Enter the Owner Email!</div>
                     </div>
 
                     <!-- Partner Image (file upload) -->
@@ -64,13 +64,13 @@
 
                     <!-- Tags -->
                     <div class="mb-3">
-                        <label for="tags" class="form-label">Tags:</label>
-                        <div id="tagsContainer" class="chip-container">
+                        <label for="tagsInputEdit" class="form-label">Tags:</label>
+                        <div id="tagsContainerEdit" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInput" class="form-control"
+                        <input type="text" id="tagsInputEdit" class="form-control"
                             placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
-                        <small class="form-text text-muted">Example tags: Malay food, Western food</small>
+                        <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 
                     <!-- Shop Name -->
@@ -91,8 +91,8 @@
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="phone" name="phone" required
-                            placeholder="012-3456789">
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
+                            maxlength="11" required placeholder="012-3456789">
                     </div>
 
                     {{-- <!-- Owner ID (select box) -->
@@ -117,12 +117,12 @@
                         </select>
                     </div> --}}
 
-                    <!-- Address (Example: G1 ,Plaza Siswa) -->
+                    <!-- Address (Example: G1, Plaza Siswa) -->
                     <div class="mb-3">
                         <label for="address" class="form-label">Address:</label>
                         <input class="form-control" type="text" id="address" name="address" required
-                            placeholder="G1 ,Plaza Siswa, MMU">
-                        <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
+                            placeholder="G1, Plaza Siswa, MMU">
+                        <small class="form-text text-muted">Example address: G1, Plaza Siswa</small>
                     </div>
 
                     {{-- <!-- Rating ID (select box) -->
@@ -156,8 +156,6 @@
 
 @push('script')
     <script>
-        var arrEdit = [];
-        var counterEdit = 0;
         const tagsInputEdit = document.getElementById('tagsInputEdit');
         const tagsContainerEdit = document.getElementById('tagsContainerEdit');
 
@@ -172,37 +170,95 @@
             }
         });
 
-        function createTag(tag) {
+        function createInitTag(tag) {
             const chip = document.createElement('div');
             chip.className = 'chip';
             chip.innerHTML = `
                 <span>${tag}</span>
                 <span class="closebtn" onclick="removeTag(this)">&times;</span>
             `;
-
             tagsContainerEdit.appendChild(chip);
             counterEdit++;
+            console.log("hello" + counterEdit);
         }
 
-        function removeTag(element) {
-            tagsContainerEdit.removeChild(element.parentNode);
-            arrEdit.splice(counterCreate, 1);
+        // Create tag with index
+        function createTag(tag, index) {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.innerHTML = `
+        <span>${tag}</span>
+        <span class="closebtn" onclick="removeTag(this)">&times;</span>
+    `;
+            tagsContainerEdit.appendChild(chip);
+            console.log("hello" + index);
         }
+
+
+        // Remove tag using the correct index
+        function removeTag(element) {
+            var chip = element.parentNode;
+
+            // Find the index of the chip within its parent
+            var index = 0;
+            while ((chip = chip.previousElementSibling) !== null) {
+                index++;
+            }
+
+            tagsContainerEdit.removeChild(element.parentNode);
+            arrEdit.splice(index, 1);
+            console.log(arrEdit);
+        }
+
+
+
 
         $(document).ready(function() {
-            $('#addForm').on('submit', function(e) {
+            $('#editForm').on('submit', function(e) {
                 e.preventDefault();
-                console.log(arrCreate);
-                var form = $(this).serialize();
+                console.log(arrEdit);
+                // Create an array of serialized tags
+                var tagsArray = arrCreate.map(function(tag) {
+                    return 'tags[]=' + encodeURIComponent(tag);
+                });
+
+                // Join the array into a string
+                var tagsString = tagsArray.join('&');
+                // var tagsJson = JSON.stringify(arrCreate);
+                var form = $(this).serialize() + '&' + tagsString;
                 var url = $(this).attr('action');
+                // $.post(url, form, function(data) {
+                //     console.log(data);
+                // });
                 $.ajax({
                     type: 'POST',
                     url: url,
                     data: form,
                     dataType: 'json',
-                    success: function() {
-                        $('#create-modal').modal('hide');
-                        $('#addForm')[0].reset();
+                    success: function(response) {
+                        location.reload();
+                        if (response.success) {
+                            // Display a success SweetAlert2 notification
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: response.success,
+                                showCloseButton: true,
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        // Handle error and show SweetAlert2 message with all error messages
+                        const errorMessages = xhr.responseJSON.errors;
+                        const formattedErrorMessages = errorMessages ? errorMessages.join(
+                            '<br>') : 'Unknown error';
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            html: formattedErrorMessages,
+                            timer: 5000,
+                            showCloseButton: true,
+                        });
                     }
                 });
             });

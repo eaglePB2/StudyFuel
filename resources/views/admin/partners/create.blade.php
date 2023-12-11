@@ -32,7 +32,7 @@
 
                 <form class="ps-3 pe-3" action="{{ route('partner.store') }}" id="addForm"
                     enctype="multipart/form-data">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">

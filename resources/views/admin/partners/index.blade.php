@@ -15,7 +15,8 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
+                        data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -54,10 +55,26 @@
                                                 <td style="vertical-align: middle">{{ $partner->updated_at }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button" class="btn btn-light p-1"><i class=" ri-delete-bin-line"></i> </button>
-                                                        <button type="button" class="btn btn-light p-1" data-bs-toggle="modal" data-bs-target="#edit-modal"><i class=" ri-edit-2-line"></i>
+                                                        <button id="deleteButton" type="button"
+                                                            class="btn btn-light p-1"><i class=" ri-delete-bin-line"></i>
                                                         </button>
-                                                        <button type="button" class="btn btn-light p-1"><i class=" ri-eye-line"></i> </button>
+                                                        <button type="button" class="btn btn-light p-1 editform"
+                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
+                                                            data-partner-id="{{ $partner->id }}"
+                                                            data-partner-name="{{ $partner->partner_name }}"
+                                                            data-partner-tags="{{ $partner->tags }}"
+                                                            data-partner-shop-name="{{ $partner->shop_name }}"
+                                                            data-partner-phone="{{ $partner->phone }}"
+                                                            data-partner-email="{{ $partner->email }}"
+                                                            data-partner-shop-email="{{ $partner->shop_email }}"
+                                                            data-partner-address="{{ $partner->address }}"
+                                                            data-partner-update-at="{{ $partner->updated_at }}">
+                                                            <i class="ri-edit-2-line"></i>
+                                                        </button>
+
+
+                                                        <button type="button" class="btn btn-light p-1"><i
+                                                                class=" ri-eye-line"></i> </button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -83,7 +100,59 @@
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])
         <script src="{{ asset('js/sweetalert2-delete.js') }}"></script>
+
+        <script>
+            $(document).on('click', '.editform', function(event) {
+                var button = $(this);
+
+                var partnerId = button.attr('data-partner-id');
+                var partnerEmail = button.attr('data-partner-email');
+                var partnerName = button.attr('data-partner-name');
+                var partnerTags = button.attr('data-partner-tags');
+                var partnerPhone = button.attr('data-partner-phone');
+                var partnerShopEmail = button.attr('data-partner-shop-email');
+                var partnerShopName = button.attr('data-partner-shop-name');
+                var partnerAddress = button.attr('data-partner-address');
+                var partnerUpdateAt = button.attr('data-partner-update-at');
+
+                $('#edit-modal').on('shown.bs.modal', function() {
+
+                    var modal = $(this);
+
+                    modal.find('#id').val(partnerId);
+
+                    modal.find('#email').val(partnerEmail);
+
+                    modal.find('#partner_name').val(partnerName);
+
+                    modal.find('#phone').val(partnerPhone);
+
+                    modal.find('#shop_email').val(partnerShopEmail);
+
+                    modal.find('#shop_name').val(partnerShopName);
+
+                    modal.find('#address').val(partnerAddress);
+
+                    modal.find("#modified").val(partnerUpdateAt);
+                });
+
+
+
+
+                // Clear existing tags and add tags from the partner data
+                arrEdit = []; // Clear the array
+                counterEdit = 0;
+                tagsContainerEdit.innerHTML = ''; // Clear existing tags
+                partnerTags.split(',').forEach((tag, index) => {
+                    createInitTag(tag.trim(), index);
+                    arrEdit.push(tag);
+                });
+
+
+            });
+        </script>
     @endsection
+
 
     {{-- @section('script')
     @vite(['resources/js/pages/datatable.init.js', 'use-bootstrap-tag.min.js']) <!-- Add tags input JS file -->
