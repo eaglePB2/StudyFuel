@@ -15,6 +15,61 @@ class CheckoutPage extends StatefulWidget {
 class _CheckoutPageState extends State<CheckoutPage> {
   var isExpanded = [false, false, false];
 
+  late TimeOfDay selectedTime;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedTime = TimeOfDay.now();
+  }
+
+  Future<void> _selectTime(BuildContext context) async {
+
+    final DateTime now = DateTime.now();
+    final DateTime minTime = now.add(const Duration(minutes: 30));
+
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: selectedTime,
+    );
+
+    if (picked != null && picked != selectedTime) {
+      final DateTime selectedDateTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        picked.hour,
+        picked.minute,
+      );
+    
+
+    if (selectedDateTime.isAfter(minTime)) {
+        setState(() {
+          selectedTime = picked;
+        });
+        } else {
+        // Show an error or handle the constraint violation as needed
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text("Invalid Time"),
+              content: const Text("Please select a time at least 30 minutes from now."),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          }
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final Map<String, dynamic> args =
@@ -30,7 +85,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             children: <Widget>[
               const SizedBox(height: 10),
               const Text(
-                "Placeholder",
+                "Summary",
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 24,
@@ -76,28 +131,33 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           vertical: 8, horizontal: 8),
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: Colors.black, // Color of the border
-                          width: 1.0, // Width of the border
+                          color: Colors.black,
+                          width: 1.0,
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Column(
-                        children: [
-                          const Text(
-                            "SubTotal",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
+                      child: GestureDetector(
+                        onTap: () {
+                                _selectTime(context);
+                              },
+                        child: Column(
+                          children: [
+                            const Text(
+                              "Select Time",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            "RM ${total.toStringAsFixed(2)}", //placeholder
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
+                            const SizedBox(height: 5),
+                            Text(
+                              selectedTime.format(context),
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 14,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -158,7 +218,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               const SizedBox(height: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  await PaypalPayment.startPaypalCheckout(context, total, cart);
+                                  await PaypalPayment.startPaypalCheckout(
+                                      context, total, cart);
                                 },
                                 child: const Icon(FontAwesomeIcons.paypal,
                                     color: Colors.black),
@@ -275,7 +336,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             children: [
                               Text(
                                 "Please prepare the change when you pay at counter.",
-                                style: TextStyle(color: Colors.grey[800]), 
+                                style: TextStyle(color: Colors.grey[800]),
                                 textAlign: TextAlign.center,
                               ),
                             ],
