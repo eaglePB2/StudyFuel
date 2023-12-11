@@ -49,6 +49,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         });
         } else {
         // Show an error or handle the constraint violation as needed
+        if (!context.mounted) return;
         showDialog(
           context: context,
           builder: (BuildContext context) {

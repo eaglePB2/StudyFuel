@@ -47,6 +47,7 @@ class PaypalPayment {
             var body = json.decode(res.body);
             print(body);
             if (body['success']) {
+              if (!context.mounted) return;
               Navigator.push(
                   context,
                   MaterialPageRoute(
