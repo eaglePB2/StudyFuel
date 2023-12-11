@@ -1,0 +1,45 @@
+import 'package:intl/intl.dart';
+
+class Order {
+  String paymentCode;
+  double totalPrice;
+  int totalQuantity;
+  String date;
+  int status;
+
+  Order({
+    required this.paymentCode,
+    required this.totalPrice,
+    required this.totalQuantity,
+    required this.date,
+    required this.status,
+  });
+
+  // Named constructor to create an Order object from a JSON map
+  Order.fromJson(Map<String, dynamic> json)
+      : paymentCode = json['payment_id'],
+        totalPrice = double.parse(json['total_price'].toString()),
+        totalQuantity = json['quantity'],
+        date = _formatDate(json['created_at']),
+        status = json['status'];
+
+  // Convert Order object to JSON-serializable map
+  Map<String, dynamic> toJson() {
+    return {
+      'paymentCode': paymentCode,
+      'totalPrice': totalPrice,
+      'totalQuantity': totalQuantity,
+      'date': date,
+      'status': status
+    };
+  }
+
+  static String _formatDate(String rawDate) {
+    DateTime dateTime = DateTime.parse(rawDate);
+    return DateFormat('yyyy-MM-dd HH:mm:ss').format(dateTime);
+  }
+
+  bool shouldInclude() {
+    return status == 0;
+  }
+}

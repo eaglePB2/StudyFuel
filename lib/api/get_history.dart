@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:studyfuel/api/get_usertoken.dart';
 import 'package:http/http.dart' as http;
-import 'package:studyfuel/models/orders.dart';
+import 'package:studyfuel/models/history.dart';
 
 class CallHistoryApi {
   static String url = "http://studyfuel-laravel.test/api/studyfuel/";
@@ -18,8 +18,8 @@ class CallHistoryApi {
 
       if (response.statusCode == 200) {
         // Decode the response body
-        List<dynamic> orders = json.decode(response.body);
-        return orders;
+        List<dynamic> histories = json.decode(response.body);
+        return histories;
       } else {
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
@@ -34,22 +34,22 @@ class CallHistoryApi {
       );
       if (response.statusCode == 200) {
         // Decode the response body
-        print(response.body);
-
         Map<String, dynamic> jsonResponse = json.decode(response.body);
-        print("decode done.");
 
         List<dynamic> jsonList = jsonResponse["data"];
 
-        // Convert the JSON list to a list of Order objects
-        List<Order> orders = jsonList.map((json) => Order.fromJson(json)).toList();
-        print("mapping done.");
-        return orders;
-      } else {
+        print(jsonList);
+        print("list completed!");
+
+        // Convert the JSON list to a list of History objects
+        List<History> histories = jsonList.map((json) => History.fromJson(json)).toList();
+        List<History> filteredHistorys = histories.where((order) => order.shouldInclude()).toList();
+        return filteredHistorys;
+      } else { 
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
       } catch (e) {
-        print("Error code is: ");
+        print("[get_order.dart] | Error code is: ");
         print(e);
         rethrow;
       }
@@ -67,19 +67,19 @@ class CallHistoryApi {
 //Execute Code:
 
 /*
-class AllOrderState extends State<AllOrder> {
-  var orders = <OrderInfo>[];
+class AllHistoryState extends State<AllHistory> {
+  var histories = <HistoryInfo>[];
 
   @override
   void initState() {
-    getOrders();
+    getHistorys();
     super.initState();
   }
 
-  getOrders(){
+  getHistorys(){
     GetApi().getPublicData('products/view').then((response){
       Iterable list = json.decode(response.body);
-      orders = list.map((model)=>OrderInfo.fromJson(model)).toList();
+      histories = list.map((model)=>HistoryInfo.fromJson(model)).toList();
     });
   }
 }
@@ -87,17 +87,17 @@ class AllOrderState extends State<AllOrder> {
 
 /// Class Format:
 /*
-class Order{
+class History{
   int id=0;
   String title=""
   double price=""
-  Order(int id, String title...){
+  History(int id, String title...){
     this.id=id;
     this.title=title;
     ...
   }
 
-  OrderInfo.fromJson(Map json):
+  HistoryInfo.fromJson(Map json):
     id = json['id'],
     title=json['title],
     ...
@@ -108,7 +108,7 @@ class Order{
 /// View Mode:
 /*
 child: Column(
-  children: orders.map((food){
+  children: histories.map((food){
     return GestureDetector( //Optional?
 
     );

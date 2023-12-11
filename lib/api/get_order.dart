@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:studyfuel/api/get_usertoken.dart';
 import 'package:http/http.dart' as http;
-import 'package:studyfuel/models/orders.dart';
+import 'package:studyfuel/models/order.dart';
 
-class CallHistoryApi {
+class CallOrderApi {
   static String url = "http://studyfuel-laravel.test/api/studyfuel/";
   static String fallbackUrl = "http://192.168.1.68:802/api/studyfuel/";
 
@@ -34,22 +34,22 @@ class CallHistoryApi {
       );
       if (response.statusCode == 200) {
         // Decode the response body
-        print(response.body);
-
         Map<String, dynamic> jsonResponse = json.decode(response.body);
-        print("decode done.");
 
         List<dynamic> jsonList = jsonResponse["data"];
 
+        print(jsonList);
+        print("list completed!");
+
         // Convert the JSON list to a list of Order objects
         List<Order> orders = jsonList.map((json) => Order.fromJson(json)).toList();
-        print("mapping done.");
-        return orders;
-      } else {
+        List<Order> filteredOrders = orders.where((order) => order.shouldInclude()).toList();
+        return filteredOrders;
+      } else { 
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
       } catch (e) {
-        print("Error code is: ");
+        print("[get_order.dart] | Error code is: ");
         print(e);
         rethrow;
       }
