@@ -46,17 +46,10 @@ class PaypalPayment {
             var res = await PostPaymentApi().postData(params, 'order');
             var body = json.decode(res.body);
             if (body['success']) {
-              if (!context.mounted) return;
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => Text("\n\n\n$params",
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontSize: 10,
-                        )),
-                  ));
+              print("[paypal.dart] | Payment Success!");
+              cart.clear();
+              Navigator.pop(context);
+              
             }
           }
         },

@@ -53,7 +53,6 @@ class _OrderPageState extends State<OrderPage> {
                 itemCount: orders.length,
                 itemBuilder: (context, index) => OrderTile(
                   order: orders[index],
-                  onTap: () => navigateToOrderDetails(index),
                 ),
               ),
             );

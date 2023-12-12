@@ -33,4 +33,10 @@ class Shop extends ChangeNotifier {
     _cart.remove(food);
     notifyListeners();
   }
+
+  // Clear all items from the cart
+  void clearCart() {
+    _cart.clear();
+    notifyListeners();
+  }
 }

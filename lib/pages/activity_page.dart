@@ -95,7 +95,7 @@ class _ActivityPageState extends State<ActivityPage>
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => ResultPage(data: scanData.code),
+          builder: (context) => ResultPage(data: scanData.code!),
         ),
       );
     });

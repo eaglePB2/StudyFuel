@@ -21,6 +21,7 @@ class PostPaymentApi {
         body: jsonEncode(data),
         headers: setHeaders(),
       );
+      //print(response.body);
       return response;
       } catch (e) {
         debugPrint("[post_payment.dart] | Fallback URL got error, error code is: $e");

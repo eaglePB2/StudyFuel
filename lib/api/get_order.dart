@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:studyfuel/Services/api_url.dart';
 import 'package:studyfuel/api/get_usertoken.dart';
 import 'package:http/http.dart' as http;
@@ -22,8 +23,7 @@ class CallOrderApi {
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
     } catch (e) {
-      print("Primary URL got error: ");
-      print(e);
+      debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
       try {
         final response = await http.post(
         Uri.parse('${fallbackUrl + apiUrl}/index'),
@@ -33,11 +33,9 @@ class CallOrderApi {
       if (response.statusCode == 200) {
         // Decode the response body
         Map<String, dynamic> jsonResponse = json.decode(response.body);
-
+        debugPrint("Report:");
+        print(response.body);
         List<dynamic> jsonList = jsonResponse["data"];
-
-        print(jsonList);
-        print("list completed!");
 
         // Convert the JSON list to a list of Order objects
         List<Order> orders = jsonList.map((json) => Order.fromJson(json)).toList();
@@ -47,8 +45,7 @@ class CallOrderApi {
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
       } catch (e) {
-        print("[get_order.dart] | Error code is: ");
-        print(e);
+        debugPrint("[get_order.dart] | Error code is: $e");
         rethrow;
       }
     }

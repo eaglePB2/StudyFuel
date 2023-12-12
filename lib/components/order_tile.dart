@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:studyfuel/models/order.dart';
+import 'package:studyfuel/pages/order_details_page.dart';
 
 class OrderTile extends StatelessWidget {
   final Order order;
-  final void Function()? onTap;
   
   const OrderTile({
     super.key,
     required this.order,
-    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => OrderDetailsPage(orderId: order.id.toString()),
+        ),
+      );
+      },
       child: Container(
         decoration: BoxDecoration(
           color: Colors.grey[100],

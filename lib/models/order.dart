@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 class Order {
+  int id;
   String paymentCode;
   double totalPrice;
   int totalQuantity;
@@ -8,6 +9,7 @@ class Order {
   int status;
 
   Order({
+    required this.id,
     required this.paymentCode,
     required this.totalPrice,
     required this.totalQuantity,
@@ -17,7 +19,8 @@ class Order {
 
   // Named constructor to create an Order object from a JSON map
   Order.fromJson(Map<String, dynamic> json)
-      : paymentCode = json['payment_id'],
+      : id = json['id'],
+        paymentCode = json['payment_id'],
         totalPrice = double.parse(json['total_price'].toString()),
         totalQuantity = json['quantity'],
         date = _formatDate(json['created_at']),
@@ -26,6 +29,7 @@ class Order {
   // Convert Order object to JSON-serializable map
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'paymentCode': paymentCode,
       'totalPrice': totalPrice,
       'totalQuantity': totalQuantity,

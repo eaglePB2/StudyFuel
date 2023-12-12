@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:studyfuel/models/history.dart';
+import 'package:studyfuel/pages/order_details_page.dart';
 
 class HistoryTile extends StatelessWidget {
   final History history;
@@ -14,7 +15,14 @@ class HistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => OrderDetailsPage(orderId: history.id.toString()),
+        ),
+      );
+      },
       child: Container(
         decoration: BoxDecoration(
           color: Colors.grey[100],
