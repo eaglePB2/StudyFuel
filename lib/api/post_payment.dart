@@ -1,9 +1,9 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:studyfuel/Services/api_url.dart';
 
 class PostPaymentApi {
-  static String url = "http://studyfuel-laravel.test/api/studyfuel/";
-  static String fallbackUrl = "http://192.168.1.68:802/api/studyfuel/";
 
   Future<http.Response> postData(Map<dynamic, dynamic> data, String apiUrl) async {
     try {
@@ -14,8 +14,7 @@ class PostPaymentApi {
       );
       return response;
     } catch (e) {
-      print("Primary URL got error: ");
-      print(e);
+      debugPrint("[post_payment.dart] | Primary URL got error, error code is: $e");
       try {
         final response = await http.post(
         Uri.parse('${fallbackUrl + apiUrl}/create'),
@@ -24,8 +23,7 @@ class PostPaymentApi {
       );
       return response;
       } catch (e) {
-        print("Error code is: ");
-        print(e);
+        debugPrint("[post_payment.dart] | Fallback URL got error, error code is: $e");
         rethrow;
       }
     }

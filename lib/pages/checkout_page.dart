@@ -278,8 +278,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               const SizedBox(height: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  print("User clicked the button!");
-                                  const url = 'https://www.youtube.com/';
+                                  debugPrint("User clicked the button!");
+                                  // const url = 'https://www.youtube.com/';
                                   // if (await canLaunch(url)) {
                                   //   await launch(url);
                                   // } else {

@@ -1,5 +1,6 @@
 class Order {
   int id;
+  // ignore: non_constant_identifier_names
   int order_id;
   List<OrderItem> orderItems;
   String name; // I'm assuming this is a property of OrderItem, not Order itself

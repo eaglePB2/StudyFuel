@@ -1,4 +1,7 @@
+// ignore_for_file: camel_case_types
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 
 class getUserToken {
   static Future<String?> getFirebaseToken() async {
@@ -14,11 +17,11 @@ class getUserToken {
         // Return the ID token
         return idToken;
       } else {
-        print('User not signed in');
+        debugPrint('User not signed in');
         return null;
       }
     } catch (e) {
-      print('Error getting Firebase token: $e');
+      debugPrint('Error getting Firebase token: $e');
       return null;
     }
   }

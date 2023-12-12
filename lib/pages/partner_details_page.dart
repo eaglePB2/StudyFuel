@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:studyfuel/api/get_food.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:studyfuel/components/food_tile.dart';
 import 'package:studyfuel/models/food.dart';
 import 'package:studyfuel/models/partners.dart';
@@ -231,7 +228,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
         ),
       );
     } else {
-      print("Invalid index: $index");
+      debugPrint("[partner_details_page.dart] | Invalid index: $index");
     }
   }
 }

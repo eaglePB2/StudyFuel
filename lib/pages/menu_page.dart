@@ -37,7 +37,7 @@ class _MenuPageState extends State<MenuPage> {
         ),
       );
     } else {
-      print("Invalid index: $index");
+      debugPrint("[menu_page.dart] | Invalid index: $index");
     }
   }
 
@@ -57,7 +57,7 @@ class _MenuPageState extends State<MenuPage> {
         ),
       );
     } else {
-      print("Invalid index: $index");
+      debugPrint("[menu_page.dart] | Invalid index: $index");
     }
   }
 
@@ -109,6 +109,7 @@ class _MenuPageState extends State<MenuPage> {
             icon: const Icon(Icons.search),
             onPressed: () async {
               List<Food>? foods = await GetFoodApi.getPublicData("products");
+              if (!context.mounted) return;
               showSearch(
                 context: context,
                 delegate: CustomSearchDelegate(foods),

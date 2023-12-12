@@ -143,10 +143,10 @@ class _ProfilePageState extends State<ProfilePage> {
               .doc(currentUser.email)
               .snapshots(),
           builder: (context, snapshot) {
-            print("Document ID: ${currentUser.email}");
+            debugPrint("[profile_page.dart] | Document ID: ${currentUser.email}");
             //grab user data, if applicable
             if (snapshot.hasData) {
-              print("Data Found!");
+              debugPrint("[profile_page.dart] | Data Found!");
               final userData = snapshot.data!.data() as Map<String, dynamic>;
               return ListView(
                 children: [
@@ -224,7 +224,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         Navigator.pushNamedAndRemoveUntil(
                             context, '/authpage', (route) => false);
                       } catch (e) {
-                        print("Error logging out: $e");
+                        debugPrint("[profile_page.dart] | Error logging out: $e");
                         // Handle error, if any
                       }
                     },

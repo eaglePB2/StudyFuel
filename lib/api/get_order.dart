@@ -1,12 +1,10 @@
 import 'dart:convert';
+import 'package:studyfuel/Services/api_url.dart';
 import 'package:studyfuel/api/get_usertoken.dart';
 import 'package:http/http.dart' as http;
 import 'package:studyfuel/models/order.dart';
 
 class CallOrderApi {
-  static String url = "http://studyfuel-laravel.test/api/studyfuel/";
-  static String fallbackUrl = "http://192.168.1.68:802/api/studyfuel/";
-
   static Future<List<dynamic>> postData(String apiUrl) async {
     String? uid = await getUserToken.getFirebaseToken();
     try {

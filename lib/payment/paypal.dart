@@ -45,7 +45,6 @@ class PaypalPayment {
             //log("onload: $params");
             var res = await PostPaymentApi().postData(params, 'order');
             var body = json.decode(res.body);
-            print(body);
             if (body['success']) {
               if (!context.mounted) return;
               Navigator.push(
@@ -61,12 +60,12 @@ class PaypalPayment {
             }
           }
         },
-        onError: (error) {
-          print("onError: $error");
+        onError: (e) {
+          debugPrint("[paypal.dart] | Payment failed with following errors: $e");
           Navigator.pop(context);
         },
         onCancel: () {
-          print('cancelled:');
+          debugPrint('[paypal.dart] | The payment is cancelled manually.');
         },
       ),
     ));

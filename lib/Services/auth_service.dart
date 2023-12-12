@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
@@ -32,10 +33,9 @@ class AuthService {
           .set({
         'username': userCredential.user!.email!.split('@')[0],
         'mobile_number':
-            "011-10332544", // Initialize empty bio
-        // TODO: Add more fields as needed
+            "011-10332544",
       }).catchError((error) {
-        print("Firestore Error: $error");
+        debugPrint("Firestore Error: $error");
       });
     }
 

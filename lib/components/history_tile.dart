@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:studyfuel/models/history.dart'; // Assuming you have an History class
+import 'package:studyfuel/models/history.dart';
 
 class HistoryTile extends StatelessWidget {
   final History history;

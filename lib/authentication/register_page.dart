@@ -44,6 +44,7 @@ class _RegisterPageState extends State<RegisterPage> {
   void notNullPassword(String password){
     setState(() {
       //Validate password
+      // ignore: unrelated_type_equality_checks
       if (passwordController.text.isEmpty || passwordController == "") {
           passwordErrorMessage = "Please type the password.";
       } else {
@@ -92,9 +93,8 @@ class _RegisterPageState extends State<RegisterPage> {
             .set({
           'username': emailController.text.split('@')[0],
           'mobile_number': "000-0000000", // Initialize empty bio
-          // TODO: Add more fields as needed
-        }).catchError((error) {
-          print("Firestore Error: $error");
+        }).catchError((e) {
+          debugPrint("[register_page.dart] | Firestore Error: $e");
         });
       }
     } on FirebaseAuthException catch (e) {
@@ -102,6 +102,7 @@ class _RegisterPageState extends State<RegisterPage> {
       showErrorMessage(e.code);
     } finally {
       // Pop the loading circle
+      // ignore: use_build_context_synchronously
       Navigator.pop(context);
     }
   }

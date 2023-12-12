@@ -1,63 +1,41 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:studyfuel/Services/api_url.dart';
 import 'package:studyfuel/models/partners.dart';
 
 class GetPartnerApi {
-  static String url = "http://studyfuel-laravel.test/api/studyfuel/";
-  static String fallbackUrl = "http://192.168.1.68:802/api/studyfuel/";
-
-  String getImage() {
-    return url;
-  }
-
   static Future<List<Partner>> getPublicData(String apiUrl) async {
     try {
       http.Response response = await http.get(Uri.parse("$url$apiUrl/view"));
 
-      print("$url$apiUrl/view completed");
-      print("response done.");
-      print(response.body);
-
       if (response.statusCode == 200) {
         // Parse the JSON response
         List<dynamic> jsonList = json.decode(response.body);
-        print("decode done.");
 
         // Convert the JSON list to a list of Partner objects
         List<Partner> partners =
             jsonList.map((json) => Partner.fromJson(json)).toList();
-        print("mapping done.");
         return partners;
       } else {
         throw 'Status Code is not 200!';
       }
     } catch (e) {
-      print("Primary URL got error: ");
-      print(e);
+      debugPrint("[get_partner.dart] | Primary URL got error, error code is: $e");
       try {
         http.Response response = await http.get(Uri.parse("$fallbackUrl$apiUrl/view"));
 
-        print("$fallbackUrl$apiUrl/view completed");
-        print("response done.");
-        print(response.body);
-
         if (response.statusCode == 200) {
-          // Parse the JSON response
           List<dynamic> jsonList = json.decode(response.body);
-          print("decode done.");
-
-          // Convert the JSON list to a list of Partner objects
           List<Partner> partners =
               jsonList.map((json) => Partner.fromJson(json)).toList();
-          print("mapping done.");
           return partners;
         } else {
           throw 'Status Code is not 200!';
         }
       } catch (e) {
-        print("Error code is: ");
-        print(e);
+        debugPrint("[get_partner.dart] | Fallback URL got error, error code is: $e");
       }
       return [];
     }
