@@ -1,5 +1,5 @@
 <!-- Signup modal content -->
-<div id="create-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+<div id="edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body">
@@ -60,19 +60,3 @@
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 
-@push('script')
-    <script src="use-bootstrap-tag.min.js"></script>
-    <script>
-        const tags = UseBootstrapTag(document.getElementById('tags'))
-
-        // add value(s)
-        tags.addValue('jquery')
-        tags.addValue(['jquery', 'script'])
-        // remove value(s)
-        tags.removeValue('jquery')
-        tags.removeValue(['jquery', 'script'])
-        // get value(s)
-        tags.getValue()
-        tags.getValues()
-    </script>
-@endpush

@@ -3,7 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Admin;
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Validator;
+use Kreait\Laravel\Firebase\Facades\Firebase;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -13,6 +18,8 @@ class AdminController extends Controller
     public function index()
     {
         //
+        $admins = Admin::all();
+        return view('admin.admins.index', compact('admins'));
     }
 
     /**
@@ -28,7 +35,41 @@ class AdminController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
+        try {
+            $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:admins,email'],
+                'phone' => ['required', 'string', 'max:11', 'unique:admins,phone'],
+                'role_id' => ['required', 'numeric'],
+                // Add any other validation rules for additional fields
+
+                // Note: You might want to add 'confirmed' rule for password confirmation if needed
+            ]);
+
+            if ($request->ajax()) {
+            // Create New Admin in MySQL
+            $admin = new Admin;
+            $admin->name = $request->input('name');
+            $admin->email = $request->input('email');
+            $admin->phone = $request->input('phone');
+            $admin->password = "StudyfuelAdmin123";
+            $admin->role_id = $request->input('role_id');
+            // Add other fields based on your admin schema
+
+            // Save admin
+            $admin->save();
+
+            return response()->json(['success' => 'Admin added successfully.']);
+            }
+        } catch (\Exception $e) {
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
+        }
     }
 
     /**
@@ -37,6 +78,7 @@ class AdminController extends Controller
     public function show(Admin $admin)
     {
         //
+        return view('admin.admins.view', compact('admin'));
     }
 
     /**
@@ -53,6 +95,44 @@ class AdminController extends Controller
     public function update(Request $request, Admin $admin)
     {
         //
+        try {
+
+            $requestData = $request->all();
+
+            $originalData = $admin->toArray();
+
+            if ($requestData == $originalData) {
+                return response()->json(['success' => 'No changes made.']);
+            }
+
+            $validatedData = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('admins')->ignore($admin->id)],
+                'phone' => ['required', 'string', 'max:11', Rule::unique('admins')->ignore($admin->id)],
+                'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+                'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
+            ]);
+
+            // Update Partner in MySQL
+            $admin->name = $validatedData['admin_name'];
+            $admin->email = $validatedData['email'];
+            $admin->phone = $validatedData['phone'];
+            $admin->password = $validatedData['password'];
+            $admin->role_id = $validatedData['role_id'];
+
+            // Save $$admin
+            $admin->update();
+
+            return response()->json(['success' => 'Admin Updated successfully.']);
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
+        }
     }
 
     /**
@@ -60,19 +140,63 @@ class AdminController extends Controller
      */
     public function destroy(Admin $admin)
     {
-        //
+        try {
+
+            // Delete Partner in MySQL
+            $admin->delete();
+
+            return response()->json(['message' => 'Partner deleted successfully']);
+        } catch (\Exception $e) {
+
+            $errorMessages[] = $e->getMessage();
+            return response()->json(['message' => $errorMessages]);
+        }
     }
 
     public function showTrash()
     {
         $admins = Admin::onlyTrashed()->get();
-        return view('admin.partners.trash', compact('admins'));
+        return view('admin.admins.trash', compact('admins'));
     }
 
-    public function restore($id)
+    public function restoreTrash($id)
     {
-        $admin = Admin::onlyTrashed()->where('id', $id)->first();
-        $admin->restore();
-        return response()->json(['message' => 'Admin restored successfully']);
+        try {
+            // Restore Admin in MySQL
+            $adminTrashed = Admin::withTrashed()->find($id);
+            $adminTrashed->restore();
+
+            return response()->json(['message' => 'Admin Restored successfully']);
+        } catch (\Exception $e) {
+            $errorMessages[] = $e->getMessage();
+            return response()->json(['message' => $errorMessages]);
+        }
+    }
+
+    public function resetpassword(Admin $admin)
+    {
+        try {
+
+            if($admin->role_id = 1 ){
+                return response()->json(['error' => 'Password reset is not allowed for SuperAdmin accounts.']);
+            }
+
+            // Update Partner in MySQL
+            $admin->password = 'StudyfuelAdmin123';
+
+            // Save $admin
+            $admin->update();
+
+            return response()->json(['success' => 'Password Reseted Successfully.']);
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
+        }
+
     }
 }

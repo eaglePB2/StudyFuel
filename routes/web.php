@@ -50,17 +50,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     //Admin
-    Route::group(['prefix' => 'admin'], function () {
+    Route::group(['prefix' => 'admin','middleware' => ['superadmin']], function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');
-        // Route::get('/create', [AdminController::class, 'create'])->name('admin.create');
-        Route::post('/store', [AdminController::class, 'store'])->name('admin.store');
+        Route::get('/trashed', [AdminController::class, 'showTrash'])->name('admin.trashed');
+        Route::get('/{admin}/restore', [AdminController::class, 'restoreTrash'])->name('admin.restore');
         Route::get('/{admin}', [AdminController::class, 'show'])->name('admin.show');
         // Route::get('/{admin}/edit', [AdminController::class, 'edit'])->name('admin.edit');
+        // Route::get('/create', [AdminController::class, 'create'])->name('admin.create');
+        Route::post('/{admin}/resetpassword',[AdminController::class, 'resetpassword'])->name('admin.reset');
+        Route::post('/store', [AdminController::class, 'store'])->name('admin.store');
         Route::post('/{admin}/update', [AdminController::class, 'update'])->name('admin.update');
         Route::delete('/{admin}', [AdminController::class, 'destroy'])->name('admin.destroy');
-        Route::get('/trashed', [AdminController::class, 'showTrash'])->name('admin.trashed');
-        Route::get('/admin/{admin}/restore', [AdminController::class, 'restore'])->name('admin.restore')->middleware('superadmin');
     });
+
+    //Orders
+
+
 });
 
 

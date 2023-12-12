@@ -7,7 +7,16 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="/create" method="post" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{ route('admin.store') }}" id="addForm"
+                    enctype="multipart/form-data">
+                    @csrf
+
+                    <!-- Created (disabled, cannot edit) -->
+                    <div class="mb-3">
+                        <label for="created" class="form-label">Created Date:</label>
+                        <input type="text" id="created" name="created" class="form-control"
+                            value="{{ now() }}" disabled>
+                    </div>
 
                     <!-- Name -->
                     <div class="mb-3">
@@ -19,8 +28,8 @@
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="phone" name="phone" required
-                            placeholder="123-456-7890">
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
+                            maxlength="11" required placeholder="123-4567890">
                     </div>
 
                     <!-- Email -->
@@ -33,21 +42,23 @@
                     <!-- Password -->
                     <div class="mb-3">
                         <label for="password" class="form-label">Password:</label>
-                        <input class="form-control" type="password" id="password" name="password" required
-                            placeholder="********">
+                        <input class="form-control" type="text" id="password" name="password" required
+                            placeholder="StudyfuelAdmin123" value="StudyfuelAdmin123" disabled>
                     </div>
 
-                    <!-- Created (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="created" class="form-label">Created Date:</label>
-                        <input type="text" id="created" name="created" class="form-control" disabled>
-                    </div>
+                    <!-- Role ID (Hidden field with default value, adjust the value accordingly) -->
+                    <input type="hidden" id="role_id" name="role_id" value="2">
 
-                    <!-- Modified (disabled, cannot edit) -->
+                    {{-- <!-- Role ID (Dropdown for selecting role) -->
                     <div class="mb-3">
-                        <label for="modified" class="form-label">Last Modified:</label>
-                        <input type="text" id="modified" name="modified" class="form-control" disabled>
-                    </div>
+                        <label for="role_id" class="form-label">Role:</label>
+                        <select class="form-select" id="role_id" name="role_id" required>
+                            <!-- Populate the dropdown options dynamically based on your roles -->
+                            <option value="1">Role 1</option>
+                            <option value="2">Role 2</option>
+                            <!-- Add more options as needed -->
+                        </select>
+                    </div> --}}
 
                     <div class="mb-3 text-center">
                         <button class="btn btn-primary" type="submit">Create</button>
@@ -61,18 +72,77 @@
 </div><!-- /.modal -->
 
 @push('script')
-    <script src="use-bootstrap-tag.min.js"></script>
     <script>
-        const tags = UseBootstrapTag(document.getElementById('tags'))
+        let ajaxRequestCreate;
+        $(document).ready(function() {
+            $('#addForm').on('submit', function(e) {
 
-        // add value(s)
-        tags.addValue('jquery')
-        tags.addValue(['jquery', 'script'])
-        // remove value(s)
-        tags.removeValue('jquery')
-        tags.removeValue(['jquery', 'script'])
-        // get value(s)
-        tags.getValue()
-        tags.getValues()
+                e.preventDefault();
+                // $.post(url, form, function(data) {
+
+                var form = $(this).serialize();
+                var url = $(this).attr('action');
+                //debug
+                //console.log(data);
+                // });
+
+                Swal.fire({
+                    // icon: 'info',
+                    title: 'Processing...',
+                    text: 'Please wait while we are processing your request.',
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false, // Hide the OK button
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    allowEnterKey: false,
+                    timerProgressBar: true,
+                    willOpen: () => {
+                        Swal.showLoading();
+                        // Make the AJAX request
+                        ajaxRequestCreate = $.ajax({
+                            type: 'POST',
+                            url: url,
+                            data: form,
+                            dataType: 'json',
+                            success: function(response) {
+                                // Close the loading Swal.fire
+                                Swal.close();
+
+                                if (response.success) {
+                                    // Display a success SweetAlert2 notification
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success!',
+                                        text: response.success,
+                                        showCloseButton: true,
+                                        timer: 5000,
+                                    }).then((result) => {
+                                        // Reload the page
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                // Close the loading Swal.fire
+                                Swal.close();
+
+                                // Handle error and show SweetAlert2 message with all error messages
+                                const errorMessages = xhr.responseJSON.errors;
+                                const formattedErrorMessages = errorMessages ?
+                                    errorMessages.join('<br>') : 'Unknown error';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    html: formattedErrorMessages,
+                                    timer: 5000,
+                                    showCloseButton: true,
+                                });
+                            }
+                        });
+                    },
+                });
+            });
+        });
     </script>
 @endpush

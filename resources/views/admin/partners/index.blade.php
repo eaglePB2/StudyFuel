@@ -15,7 +15,8 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
+                        data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -54,12 +55,27 @@
                                                 <td style="vertical-align: middle">{{ $partner->updated_at }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
+                                                        <button id="deleteButton" type="button"
+                                                            class="btn btn-light p-1 deleteButton"
+                                                            data-partner-id="{{ $partner->id }}"><i
+                                                                class=" ri-delete-bin-line"></i>
                                                         </button>
-                                                        <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-partner-id="{{ $partner->id }}" data-partner-name="{{ $partner->partner_name }}" data-partner-tags="{{ $partner->tags }}" data-partner-shop-name="{{ $partner->shop_name }}" data-partner-phone="{{ $partner->phone }}" data-partner-email="{{ $partner->email }}" data-partner-shop-email="{{ $partner->shop_email }}" data-partner-address="{{ $partner->address }}" data-partner-update-at="{{ $partner->updated_at }}">
+                                                        <button type="button" class="btn btn-light p-1 editform"
+                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
+                                                            data-partner-id="{{ $partner->id }}"
+                                                            data-partner-name="{{ $partner->partner_name }}"
+                                                            data-partner-tags="{{ $partner->tags }}"
+                                                            data-partner-shop-name="{{ $partner->shop_name }}"
+                                                            data-partner-phone="{{ $partner->phone }}"
+                                                            data-partner-email="{{ $partner->email }}"
+                                                            data-partner-shop-email="{{ $partner->shop_email }}"
+                                                            data-partner-address="{{ $partner->address }}"
+                                                            data-partner-update-at="{{ $partner->updated_at }}">
                                                             <i class="ri-edit-2-line"></i>
                                                         </button>
-                                                        <a class="btn btn-light p-1" href="{{URL::signedRoute('partner.show',['partner' => $partner->id])}}"><i class=" ri-eye-line"></i> </a>
+                                                        <a class="btn btn-light p-1"
+                                                            href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i
+                                                                class=" ri-eye-line"></i> </a>
                                                         {{-- {{dd(URL::signedRoute('partner.show',['id' => $partner->id]))}} --}}
                                                     </div>
                                                 </td>
@@ -221,8 +237,11 @@
                                             Swal.close();
 
                                             // Handle error and show SweetAlert2 message with all error messages
-                                            const errorMessages = xhr.responseJSON.errors;
-                                            const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
+                                            const errorMessages = xhr
+                                                .responseJSON.errors;
+                                            const formattedErrorMessages =
+                                                errorMessages ? errorMessages
+                                                .join('<br>') : 'Unknown error';
                                             Swal.fire({
                                                 icon: 'error',
                                                 title: 'Error!',

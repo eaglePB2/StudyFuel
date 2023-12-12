@@ -7,7 +7,8 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="/edit" method="post" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="" id="editForm" enctype="multipart/form-data">
+                    @csrf
 
                     <!-- Order ID (disabled, cannot edit) -->
                     <div class="mb-3">
@@ -56,12 +57,6 @@
                         </select>
                     </div>
 
-                    <!-- Created (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="edit_created" class="form-label">Created Date:</label>
-                        <input type="text" id="edit_created" name="edit_created" class="form-control" disabled>
-                    </div>
-
                     <!-- Modified (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="edit_modified" class="form-label">Last Modified:</label>
@@ -78,3 +73,92 @@
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
+
+@push('script')
+    <script>
+        $(document).ready(function() {
+            $('#editForm').on('submit', function(e) {
+                e.preventDefault();
+
+                //debug
+                // console.log(arrEdit);
+
+                // Create an array of serialized tags
+                var tagsArray = arrEdit.map(function(tag) {
+                    return 'tags[]=' + encodeURIComponent(tag);
+                });
+
+                // Join the array into a string
+                var tagsString = tagsArray.join('&');
+                // var tagsJson = JSON.stringify(arrCreate);
+                var form = $(this).serialize() + '&' + tagsString;
+                var url = $(this).attr('action');
+
+                //debug
+                // console.log(url);
+
+                // $.post(url, form, function(data) {
+                //debug
+                //     console.log(data);
+                // });
+
+                Swal.fire({
+                    // icon: 'info',
+                    title: 'Processing...',
+                    text: 'Please wait while we are processing your request.',
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false, // Hide the OK button
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    allowEnterKey: false,
+                    timerProgressBar: true,
+                    willOpen: () => {
+                        Swal.showLoading();
+                        // Make the AJAX request
+                        ajaxRequestEdit = $.ajax({
+                            type: 'POST',
+                            url: url,
+                            data: form,
+                            dataType: 'json',
+                            success: function(response) {
+                                if (response.success) {
+                                    // Close the loading Swal.fire
+                                    Swal.close();
+
+                                    // Display a success SweetAlert2 notification
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success!',
+                                        text: response.success,
+                                        showCloseButton: true,
+                                        timer: 5000,
+                                    }).then((result) => {
+                                        // Reload the page
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                // Close the loading Swal.fire
+                                Swal.close();
+
+                                // Handle error and show SweetAlert2 message with all error messages
+                                const errorMessages = xhr.responseJSON.errors;
+                                const formattedErrorMessages = errorMessages ?
+                                    errorMessages.join('<br>') : 'Unknown error';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    html: formattedErrorMessages,
+                                    timer: 5000,
+                                    showCloseButton: true,
+                                });
+                            }
+                        });
+                    },
+                });
+            });
+        });
+    </script>
+@endpush

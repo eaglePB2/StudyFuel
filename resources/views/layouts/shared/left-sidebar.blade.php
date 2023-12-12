@@ -45,11 +45,23 @@
                 </a>
             </li>
             @can('superAdmin')
-                <li class="side-nav-item">
-                    <a href="{{ route('admin.index') }}" class="side-nav-link">
+                <li class="side-nav-item {{ request()->routeIs('admin.*') ? 'menuitem-active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#AdminMultiLevel" aria-expanded="false" aria-controls="AdminMultiLevel" class="side-nav-link">
                         <i class="ri-admin-line"></i>
                         <span> Admin </span>
+                        <span class="menu-arrow"></span>
                     </a>
+                    <div class="collapse" id="AdminMultiLevel">
+                        <ul class="side-nav-second-level">
+                            <li class="{{ request()->routeIs('admin.index') ? 'active' : '' }}">
+                                <a href="{{ route('admin.index') }}">Admin</a>
+                            </li>
+                            <li class="{{ request()->routeIs('admin.trashed') ? 'active' : '' }}">
+                                <a href="{{ route('admin.trashed') }}">Admin Deleted</a>
+                            </li>
+                            <!-- Add more items as needed -->
+                        </ul>
+                    </div>
                 </li>
             @endcan
 
