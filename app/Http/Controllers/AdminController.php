@@ -97,6 +97,10 @@ class AdminController extends Controller
         //
         try {
 
+            if($admin->role_id = 1 ){
+                return response()->json(['error' => 'Edit is not allowed for SuperAdmin accounts.']);
+            }
+
             $requestData = $request->all();
 
             $originalData = $admin->toArray();
@@ -141,6 +145,10 @@ class AdminController extends Controller
     public function destroy(Admin $admin)
     {
         try {
+
+            if($admin->role_id = 1 ){
+                return response()->json(['error' => 'Delete is not allowed for SuperAdmin accounts.']);
+            }
 
             // Delete Partner in MySQL
             $admin->delete();
