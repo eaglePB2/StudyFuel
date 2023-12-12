@@ -44,52 +44,82 @@
                     <span> Dashboard </span>
                 </a>
             </li>
+            @can('superAdmin')
+                <li class="side-nav-item">
+                    <a href="{{ route('admin.index') }}" class="side-nav-link">
+                        <i class="ri-admin-line"></i>
+                        <span> Admin </span>
+                    </a>
+                </li>
+            @endcan
 
             <li class="side-nav-item">
-                <a href="{{ route('third', ['admin','offers', 'index']) }}" class="side-nav-link">
+                <a href="{{ route('third', ['admin', 'offers', 'index']) }}" class="side-nav-link">
                     <i class=" ri-coupon-4-line"></i>
                     <span> Offer </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{ route('third', ['admin','orders', 'index']) }}" class="side-nav-link">
+                <a href="{{ route('third', ['admin', 'orders', 'index']) }}" class="side-nav-link">
                     <i class=" ri-restaurant-2-line"></i>
                     <span> Order </span>
                 </a>
             </li>
 
-            <li class="side-nav-item">
-                <a href="{{ route('partner.index')}}" class="side-nav-link">
-                    <i class="ri-user-fill"></i>
-                    <span> Partner </span>
-                </a>
-            </li>
+            @can('superAdmin')
+                <li class="side-nav-item {{ request()->routeIs('partner.*') ? 'menuitem-active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#PartnerMultiLevel" aria-expanded="false" aria-controls="PartnerMultiLevel" class="side-nav-link">
+                        <i class="ri-user-line"></i>
+                        <span> Partner </span>
+                        <span class="menu-arrow"></span>
+                    </a>
+                    <div class="collapse" id="PartnerMultiLevel">
+                        <ul class="side-nav-second-level">
+                            <li class="{{ request()->routeIs('partner.index') ? 'active' : '' }}">
+                                <a href="{{ route('partner.index') }}">Partner</a>
+                            </li>
+                            <li class="{{ request()->routeIs('partner.trashed') ? 'active' : '' }}">
+                                <a href="{{ route('partner.trashed') }}">Partner Deleted</a>
+                            </li>
+                            <!-- Add more items as needed -->
+                        </ul>
+                    </div>
+                </li>
+            @else
+                <li class="side-nav-item {{ request()->routeIs('partner.*') ? 'menuitem-active' : '' }}">
+                    <a href="{{ route('partner.index') }}"class="side-nav-link">
+                        <i class="ri-user-line"></i>
+                        <span> Partner </span>
+                    </a>
+                </li>
+            @endcan
+
+
 
             <li class="side-nav-item">
-                <a href="{{ route('third', ['admin','payment_details', 'index']) }}" class="side-nav-link">
+                <a href="{{ route('third', ['admin', 'payment_details', 'index']) }}" class="side-nav-link">
                     <i class=" ri-secure-payment-fill"></i>
                     <span> Payment Detail </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{ route('third', ['admin','payment_types', 'index']) }}" class="side-nav-link">
+                <a href="{{ route('third', ['admin', 'payment_types', 'index']) }}" class="side-nav-link">
                     <i class=" ri-money-dollar-box-line"></i>
                     <span> Payment Type </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a href="{{ route('third', ['admin','products', 'index']) }}" class="side-nav-link">
+                <a href="{{ route('third', ['admin', 'products', 'index']) }}" class="side-nav-link">
                     <i class=" ri-menu-unfold-line"></i>
                     <span> Product </span>
                 </a>
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarPages" aria-expanded="false" aria-controls="sidebarPages"
-                    class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarPages" aria-expanded="false" aria-controls="sidebarPages" class="side-nav-link">
                     <i class="ri-pages-line"></i>
                     <span> Pages </span>
                     <span class="menu-arrow"></span>
@@ -134,8 +164,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarPagesAuth" aria-expanded="false"
-                    aria-controls="sidebarPagesAuth" class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarPagesAuth" aria-expanded="false" aria-controls="sidebarPagesAuth" class="side-nav-link">
                     <i class="ri-group-2-line"></i>
                     <span> Authentication </span>
                     <span class="menu-arrow"></span>
@@ -162,8 +191,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarLayouts" aria-expanded="false" aria-controls="sidebarLayouts"
-                    class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarLayouts" aria-expanded="false" aria-controls="sidebarLayouts" class="side-nav-link">
                     <i class="ri-layout-line"></i>
                     <span class="badge bg-warning float-end">New</span>
                     <span> Layouts </span>
@@ -195,8 +223,7 @@
             <li class="side-nav-title">Components</li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarBaseUI" aria-expanded="false" aria-controls="sidebarBaseUI"
-                    class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarBaseUI" aria-expanded="false" aria-controls="sidebarBaseUI" class="side-nav-link">
                     <i class="ri-briefcase-line"></i>
                     <span> Base UI </span>
                     <span class="menu-arrow"></span>
@@ -286,8 +313,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarExtendedUI" aria-expanded="false"
-                    aria-controls="sidebarExtendedUI" class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarExtendedUI" aria-expanded="false" aria-controls="sidebarExtendedUI" class="side-nav-link">
                     <i class="ri-compasses-2-line"></i>
                     <span> Extended UI </span>
                     <span class="menu-arrow"></span>
@@ -310,8 +336,7 @@
                 </div>
             </li>
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarIcons" aria-expanded="false" aria-controls="sidebarIcons"
-                    class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarIcons" aria-expanded="false" aria-controls="sidebarIcons" class="side-nav-link">
                     <i class="ri-pencil-ruler-2-line"></i>
                     <span> Icons </span>
                     <span class="menu-arrow"></span>
@@ -332,8 +357,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarCharts" aria-expanded="false"
-                    aria-controls="sidebarCharts" class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarCharts" aria-expanded="false" aria-controls="sidebarCharts" class="side-nav-link">
                     <i class="ri-donut-chart-fill"></i>
                     <span> Charts </span>
                     <span class="menu-arrow"></span>
@@ -354,8 +378,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarForms" aria-expanded="false" aria-controls="sidebarForms"
-                    class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarForms" aria-expanded="false" aria-controls="sidebarForms" class="side-nav-link">
                     <i class="ri-survey-line"></i>
                     <span> Forms </span>
                     <span class="menu-arrow"></span>
@@ -391,8 +414,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarTables" aria-expanded="false"
-                    aria-controls="sidebarTables" class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarTables" aria-expanded="false" aria-controls="sidebarTables" class="side-nav-link">
                     <i class="ri-table-line"></i>
                     <span> Tables </span>
                     <span class="menu-arrow"></span>
@@ -416,8 +438,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarMaps" aria-expanded="false" aria-controls="sidebarMaps"
-                    class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarMaps" aria-expanded="false" aria-controls="sidebarMaps" class="side-nav-link">
                     <i class="ri-map-pin-line"></i>
                     <span> Maps </span>
                     <span class="menu-arrow"></span>
@@ -435,8 +456,7 @@
             </li>
 
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarMultiLevel" aria-expanded="false"
-                    aria-controls="sidebarMultiLevel" class="side-nav-link">
+                <a data-bs-toggle="collapse" href="#sidebarMultiLevel" aria-expanded="false" aria-controls="sidebarMultiLevel" class="side-nav-link">
                     <i class="ri-share-line"></i>
                     <span> Multi Level </span>
                     <span class="menu-arrow"></span>
@@ -447,8 +467,7 @@
                             <a href="javascript: void(0);">Level 1.1</a>
                         </li>
                         <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarSecondLevel" aria-expanded="false"
-                                aria-controls="sidebarSecondLevel">
+                            <a data-bs-toggle="collapse" href="#sidebarSecondLevel" aria-expanded="false" aria-controls="sidebarSecondLevel">
                                 <span> Level 1.2 </span>
                                 <span class="menu-arrow"></span>
                             </a>
@@ -464,8 +483,7 @@
                             </div>
                         </li>
                         <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarThirdLevel" aria-expanded="false"
-                                aria-controls="sidebarThirdLevel">
+                            <a data-bs-toggle="collapse" href="#sidebarThirdLevel" aria-expanded="false" aria-controls="sidebarThirdLevel">
                                 <span> Level 1.3 </span>
                                 <span class="menu-arrow"></span>
                             </a>
@@ -475,8 +493,7 @@
                                         <a href="javascript: void(0);">Item 1</a>
                                     </li>
                                     <li class="side-nav-item">
-                                        <a data-bs-toggle="collapse" href="#sidebarFourthLevel" aria-expanded="false"
-                                            aria-controls="sidebarFourthLevel">
+                                        <a data-bs-toggle="collapse" href="#sidebarFourthLevel" aria-expanded="false" aria-controls="sidebarFourthLevel">
                                             <span> Item 2 </span>
                                             <span class="menu-arrow"></span>
                                         </a>

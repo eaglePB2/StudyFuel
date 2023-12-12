@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Partner;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Validator;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
 
@@ -38,7 +40,7 @@ class PartnerController extends Controller
             $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:partners,email'],
-                'shop_name' => ['required', 'string', 'max:255'],
+                'shop_name' => ['required', 'string', 'max:255', 'unique:partners,shop_name'],
                 'shop_email' => ['required', 'email', 'max:255', 'unique:partners,shop_email'],
                 'phone' => ['required', 'string', 'max:20', 'unique:partners,phone'],
                 'address' => ['required', 'string'],
@@ -92,7 +94,7 @@ class PartnerController extends Controller
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
             } else {
-                // $errorMessages[] = $e->getMessage();
+                $errorMessages[] = $e->getMessage();
             }
             return response()->json(['errors' => $errorMessages], 500);
         }
@@ -123,54 +125,66 @@ class PartnerController extends Controller
     {
         try {
 
-            return response()->json($partner->id, 500);
-            $request->validate([
+            $requestData = $request->all();
+
+            $originalData = $partner->toArray();
+
+            if ($requestData == $originalData) {
+                return response()->json(['success' => 'No changes made.']);
+            }
+
+            $validatedData = $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'lowercase', 'email', 'max:255',],
-                'shop_name' => ['required', 'string', 'max:255'],
-                'shop_email' => ['required', 'email', 'max:255',],
-                'phone' => ['required', 'string', 'max:20',],
+                'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
+                'shop_name' => ['required', 'string', 'max:255', Rule::unique('partners')->ignore($partner->id)],
+                'shop_email' => ['required', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
+                'phone' => ['required', 'string', 'max:20', Rule::unique('partners')->ignore($partner->id)],
                 'address' => ['required', 'string'],
                 'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
             ]);
 
-            //Update Partner in Firebase
-            $auth = Firebase::project('merchantfuel')->auth();
-            $uid = 'some-uid';
-            $properties = [
-                'email' => $request->input('email'),
-                'emailVerified' => false,
-                'phoneNumber' => $request->input('phone'),
-                'password' => 'StudyFuelPartner123',
-                'displayName' => $request->input('partner_name'),
-                'photoUrl' => 'http://www.example.com/12345678/photo.png',
-                'disabled' => false,
-            ];
-            $auth->updateUser($uid, $properties);
+            if ($request->ajax()) {
 
-            // Update Partner in MySQL
-            $partner = Partner::find($request->id);
-            $partner->partner_name = $request->input('partner_name');
-            $partner->shop_name = $request->input('shop_name');
-            $partner->email = $request->input('email');
-            $partner->shop_email = $request->input('shop_email');
-            $partner->phone = $request->input('phone');
-            $partner->address = $request->input('address');
-            // $partner->partner_image = $request->input('partner_image');
-            $partner->tags = $request->input('tags');
-            $partner->firebase_token = $request->input('firebase_token');
+                //Get the tags request
+                $tags = $request->input('tags');
+                //Convert the array into string with comma separated
+                $tags = Arr::join($tags, ',');
 
-            // update partner
-            $partner->update();
+                //Update Partner in Firebase
+                $auth = Firebase::project('merchantfuel')->auth();
+                $uid = $partner->firebase_token;
+                $properties = [
+                    'email' => $validatedData['email'],
+                    'emailVerified' => false,
+                    'displayName' => $validatedData['partner_name'],
+                    'photoUrl' => 'http://www.example.com/12345678/photo.png',
+                    'disabled' => false,
+                    // 'password' => 'StudyFuelPartner123',
+                ];
+                $auth->updateUser($uid, $properties);
 
-            return response()->json(['success' => 'Partner Updated successfully.']);
+                // Update Partner in MySQL
+                $partner->partner_name = $validatedData['partner_name'];
+                $partner->shop_name = $validatedData['shop_name'];
+                $partner->email = $validatedData['email'];
+                $partner->shop_email = $validatedData['shop_email'];
+                $partner->phone = $validatedData['phone'];
+                $partner->address = $validatedData['address'];
+                // $partner->partner_image = $validatedData['partner_image'];
+                $partner->tags = $tags;
+
+                // Save partner
+                $partner->update();
+
+                return response()->json(['success' => 'Partner Updated successfully.']);
+            }
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
             } else {
-                // $errorMessages[] = $e->getMessage();
+                $errorMessages[] = $e->getMessage();
             }
             return response()->json(['errors' => $errorMessages], 500);
         }
@@ -181,14 +195,45 @@ class PartnerController extends Controller
      */
     public function destroy(Partner $partner)
     {
-        //Delete Partner in Firebase
-        $auth = Firebase::project('merchantfuel')->auth();
-        $uid = Partner::find($partner->id)->firebase_token;
-        $auth->disableUser($uid);
+        try {
+            //Delete Partner in Firebase
+            $auth = Firebase::project('merchantfuel')->auth();
+            $uid = Partner::find($partner->id)->firebase_token;
+            $auth->disableUser($uid);
 
-        // Delete Partner in MySQL
-        $partner->delete();
+            // Delete Partner in MySQL
+            $partner->delete();
 
-        return response()->json(['message' => 'Partner deleted successfully']);
+            return response()->json(['message' => 'Partner deleted successfully']);
+        } catch (\Exception $e) {
+
+            $errorMessages[] = $e->getMessage();
+            return response()->json(['message' => $errorMessages]);
+        }
+    }
+
+    public function showTrash()
+    {
+        $partners = Partner::onlyTrashed()->get();
+        return view('admin.partners.trash', compact('partners'));
+    }
+
+    public function restoreTrash($id)
+    {
+        try {
+            // Restore Partner in MySQL
+            $partnerTrashed = Partner::withTrashed()->find($id);
+            $partnerTrashed->restore();
+
+            //Delete Partner in Firebase
+            $auth = Firebase::project('merchantfuel')->auth();
+            $uid = $partnerTrashed->firebase_token;
+            $auth->enableUser($uid);
+
+            return response()->json(['message' => 'Partner Restored successfully']);
+        } catch (\Exception $e) {
+            $errorMessages[] = $e->getMessage();
+            return response()->json(['message' => $errorMessages]);
+        }
     }
 }

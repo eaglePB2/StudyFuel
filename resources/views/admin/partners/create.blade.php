@@ -53,7 +53,6 @@
                         <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
                         <input class="form-control" type="text" id="partner_name" name="partner_name" required
                             placeholder="Michael Zenaty">
-                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
                     <!-- Email(Owner Email For Login)-->
@@ -61,7 +60,13 @@
                         <label for="mail" class="form-label">Partner Email (Owner Email for Login):</label>
                         <input class="form-control" type="email" id="email" name="email" required
                             placeholder="Michael Zenaty">
-                        <div class="invalid-feedback">Please Enter the Owner Name!</div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Partner Password (Owner Default Password for Login):</label>
+                        <input class="form-control" type="text" id="password" name="password" disabled
+                            placeholder="StudyFuelPartner123" value="StudyFuelPartner123">
                     </div>
 
                     <!-- Partner Image (file upload) -->
@@ -69,7 +74,6 @@
                         <label for="partner_image" class="form-label">Partner Image:</label>
                         <input class="form-control" type="file" id="partner_image" name="partner_image"
                             accept="image/*" required>
-                        <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
                     <!-- Tags -->
@@ -88,7 +92,6 @@
                         <label for="shop_name" class="form-label">Shop Name:</label>
                         <input class="form-control" type="text" id="shop_name" name="shop_name" required
                             placeholder="Michael's Cafe">
-                        <div class="invalid-feedback">Please Enter the Shop Name!</div>
                     </div>
 
                     <!-- Shop Email -->
@@ -101,30 +104,9 @@
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10" maxlength="11" required placeholder="0123456789">
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
+                            maxlength="11" required placeholder="0123456789">
                     </div>
-
-                    {{-- <!-- Owner ID (select box) -->
-                    <div class="mb-3">
-                        <label for="owner_id" class="form-label">Shop Name:</label>
-                        <select class="form-control" id="owner_id" name="owner_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="101">Owner 1</option>
-                            <option value="102">Owner 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
-
-                    {{-- <!-- Business Hour ID (select box) -->
-                    <div class="mb-3">
-                        <label for="business_hour_id" class="form-label">Business Hour ID:</label>
-                        <select class="form-control" id="business_hour_id" name="business_hour_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="201">Business Hour 1</option>
-                            <option value="202">Business Hour 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
 
                     <!-- Address (Example: G1 ,Plaza Siswa) -->
                     <div class="mb-3">
@@ -133,28 +115,6 @@
                             placeholder="G1 ,Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
                     </div>
-
-                    {{-- <!-- Address (select box) -->
-                    <div class="mb-3">
-                        <label for="location_id" class="form-label">Address:</label>
-                        <select class="form-control" id="location_id" name="location_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="301">Location 1</option>
-                            <option value="302">Location 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
-
-                    {{-- <!-- Rating ID (select box) -->
-                    <div class="mb-3">
-                        <label for="rating_id" class="form-label">Rating:</label>
-                        <select class="form-control" id="rating_id" name="rating_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="401">Rating 1</option>
-                            <option value="402">Rating 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
 
                     <div class="mb-3 text-center">
                         <button class="btn btn-primary" type="submit">Create</button>
@@ -187,6 +147,7 @@
 
 @push('script')
     <script>
+        let ajaxRequestCreate;
         var arrCreate = [];
         var counterCreate = 0;
         const tagsInput = document.getElementById('tagsInput');
@@ -226,8 +187,12 @@
 
         $(document).ready(function() {
             $('#addForm').on('submit', function(e) {
+
                 e.preventDefault();
-                console.log(arrCreate);
+
+                //debug
+                // console.log(arrCreate);
+
                 // Create an array of serialized tags
                 var tagsArray = arrCreate.map(function(tag) {
                     return 'tags[]=' + encodeURIComponent(tag);
@@ -239,37 +204,66 @@
                 var form = $(this).serialize() + '&' + tagsString;
                 var url = $(this).attr('action');
                 // $.post(url, form, function(data) {
-                //     console.log(data);
+
+                    //debug
+                    //console.log(data);
                 // });
-                $.ajax({
-                    type: 'POST',
-                    url: url,
-                    data: form,
-                    dataType: 'json',
-                    success: function(response) {
-                        location.reload();
-                        if (response.success) {
-                            // Display a success SweetAlert2 notification
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Success!',
-                                text: response.success,
-                                showCloseButton: true,
-                            });
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        // Handle error and show SweetAlert2 message with all error messages
-                        const errorMessages = xhr.responseJSON.errors;
-                        const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            html: formattedErrorMessages,
-                            timer: 5000,
-                            showCloseButton: true,
+
+                Swal.fire({
+                    // icon: 'info',
+                    title: 'Processing...',
+                    text: 'Please wait while we are processing your request.',
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false, // Hide the OK button
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    allowEnterKey: false,
+                    timerProgressBar: true,
+                    willOpen:() => {
+                        Swal.showLoading();
+                        // Make the AJAX request
+                        ajaxRequestCreate = $.ajax({
+                            type: 'POST',
+                            url: url,
+                            data: form,
+                            dataType: 'json',
+                            success: function(response) {
+                                // Close the loading Swal.fire
+                                Swal.close();
+
+                                if (response.success) {
+                                    // Display a success SweetAlert2 notification
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success!',
+                                        text: response.success,
+                                        showCloseButton: true,
+                                        timer: 5000,
+                                    }).then((result) => {
+                                        // Reload the page
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                // Close the loading Swal.fire
+                                Swal.close();
+
+                                // Handle error and show SweetAlert2 message with all error messages
+                                const errorMessages = xhr.responseJSON.errors;
+                                const formattedErrorMessages = errorMessages ?
+                                    errorMessages.join('<br>') : 'Unknown error';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    html: formattedErrorMessages,
+                                    timer: 5000,
+                                    showCloseButton: true,
+                                });
+                            }
                         });
-                    }
+                    },
                 });
             });
         });

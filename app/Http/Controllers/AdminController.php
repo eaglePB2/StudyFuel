@@ -62,4 +62,17 @@ class AdminController extends Controller
     {
         //
     }
+
+    public function showTrash()
+    {
+        $admins = Admin::onlyTrashed()->get();
+        return view('admin.partners.trash', compact('admins'));
+    }
+
+    public function restore($id)
+    {
+        $admin = Admin::onlyTrashed()->where('id', $id)->first();
+        $admin->restore();
+        return response()->json(['message' => 'Admin restored successfully']);
+    }
 }

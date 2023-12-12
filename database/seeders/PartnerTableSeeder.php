@@ -27,14 +27,18 @@ class PartnerTableSeeder extends Seeder
                 'partner_name' => fake()->name(),
                 'partner_image' => $user->photoUrl,
                 'phone' => $user->phoneNumber,
-                'tags' => fake()->text(),
-                'address' => fake()->address(),
+                'tags' => "NULL",
+                'address' => "NULL",
                 'created_at' => $user->metadata->createdAt,
-                'updated_at' => $user->metadata->lastLoginAt,
+                'updated_at' => $user->metadata->passwordUpdatedAt,
             ];
-
             // Insert partner data into the 'partner' table
             Partner::insert($partner);
+            // Soft delete the user if disabled is false
+            if ($user->disabled) {
+                // Get the partner by firebase_token and soft delete it
+                Partner::where('firebase_token', $user->uid)->delete();
+            }
         }
     }
 }

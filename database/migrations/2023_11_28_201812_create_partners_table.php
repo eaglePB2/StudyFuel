@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('partner_name')->nullable(); //owner name
             $table->string('partner_image')->nullable();
             $table->text('tags')->nullable();
-            $table->string('shop_name')->nullable();
+            $table->string('shop_name')->unique()->nullable();
             $table->string('address')->nullable(); //change to address location like unit, name (eg:G1 ,Plaza Siswa)
             // $table->decimal('rating', 3, 2)->default(0);
             $table->softDeletes();// Soft delete column

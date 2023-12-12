@@ -18,7 +18,7 @@ class AdminsTableSeeder extends Seeder
                 $admin = [
                     [
                         'id'         => 1,
-                        'name'       => 'admin',
+                        'name'       => 'SuperAdmin',
                         'phone'      => '0123456789',
                         'email'      => 'admin@admin.com',
                         'role_id'    => 1, //for administrator role (superadmin)
@@ -27,13 +27,32 @@ class AdminsTableSeeder extends Seeder
                     ],
                     [
                         'id'         => 2,
-                        'name'       => 'admin',
+                        'name'       => 'Jiasheng',
                         'phone'      => '019876543',
                         'email'      => '1211205959@student.mmu.edu.my',
                         'role_id'    => 2, //for admin role (staff)
                         // 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
                         'password'   => Hash::make('password') // password
-                    ]
+                    ],
+                    [
+                        'id'         => 3,
+                        'name'       => 'GuanShao',
+                        'phone'      => '019876544',
+                        'email'      => '1211205341@student.mmu.edu.my',
+                        'role_id'    => 2, //for admin role (staff)
+                        // 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
+                        'password'   => Hash::make('password') // password
+                    ],
+                    [
+                        'id'         => 4,
+                        'name'       => 'YiEn',
+                        'phone'      => '019876545',
+                        'email'      => '1211205578@student.mmu.edu.my',
+                        'role_id'    => 2, //for admin role (staff)
+                        // 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
+                        'password'   => Hash::make('password') // password
+                    ],
+
                 ];
 
                 // Insert admin data into the 'admin' table

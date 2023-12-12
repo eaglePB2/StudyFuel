@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
@@ -36,25 +37,42 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     //Partner
-    Route::get('/partner', [PartnerController::class, 'index'])->name('partner.index');
-    // Route::get('/partner/create', [PartnerController::class, 'create'])->name('partner.create');
-    Route::post('/partner', [PartnerController::class, 'store'])->name('partner.store');
-    Route::get('/partner/{partner}', [PartnerController::class, 'show'])->name('partner.show');
-    // Route::get('/partner/{partner}/edit', [PartnerController::class, 'edit'])->name('partner.edit');
-    Route::post('/partner/{partner}', [PartnerController::class, 'update'])->name('partner.update');
-    Route::delete('/partner/{partner}', [PartnerController::class, 'destroy'])->name('partner.destroy');
+    Route::group(['prefix' => 'partners'], function () {
+        Route::get('/', [PartnerController::class, 'index'])->name('partner.index');
+        Route::get('/trashed', [PartnerController::class, 'showTrash'])->name('partner.trashed');
+        Route::get('/{partner}/restore', [PartnerController::class, 'restoreTrash'])->name('partner.restore')->middleware('superadmin');
+        Route::get('/{partner}', [PartnerController::class, 'show'])->name('partner.show');
+        // Route::get('/{partner}/edit', [PartnerController::class, 'edit'])->name('partner.edit');
+        // Route::get('/create', [PartnerController::class, 'create'])->name('partner.create');
+        Route::post('/store', [PartnerController::class, 'store'])->name('partner.store');
+        Route::post('/{partner}/update', [PartnerController::class, 'update'])->name('partner.update');
+        Route::delete('/{partner}', [PartnerController::class, 'destroy'])->name('partner.destroy');
+    });
+
+    //Admin
+    Route::group(['prefix' => 'admin'], function () {
+        Route::get('/', [AdminController::class, 'index'])->name('admin.index');
+        // Route::get('/create', [AdminController::class, 'create'])->name('admin.create');
+        Route::post('/store', [AdminController::class, 'store'])->name('admin.store');
+        Route::get('/{admin}', [AdminController::class, 'show'])->name('admin.show');
+        // Route::get('/{admin}/edit', [AdminController::class, 'edit'])->name('admin.edit');
+        Route::post('/{admin}/update', [AdminController::class, 'update'])->name('admin.update');
+        Route::delete('/{admin}', [AdminController::class, 'destroy'])->name('admin.destroy');
+        Route::get('/trashed', [AdminController::class, 'showTrash'])->name('admin.trashed');
+        Route::get('/admin/{admin}/restore', [AdminController::class, 'restore'])->name('admin.restore')->middleware('superadmin');
+    });
 });
 
 
 //For Temporary Routing Use
-Route::group(['prefix' => 'template', 'middleware'=>'auth','verified'], function () {
+Route::group(['prefix' => 'template', 'middleware' => 'auth', 'verified'], function () {
     // Route::get('', [RoutingController::class, 'index'])->name('root');
-    Route::get('/home', fn()=>view('index'))->name('home');
+    Route::get('/home', fn () => view('index'))->name('home');
     Route::get('{first}/{second}/{third}', [RoutingController::class, 'thirdLevel'])->name('third');
     Route::get('{first}/{second}', [RoutingController::class, 'secondLevel'])->name('second');
     Route::get('{any}', [RoutingController::class, 'root'])->name('any');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
 
 // Route::post('/firebase/authenticate-and-insert', [FirebaseController::class, 'authenticateAndInsert']);

@@ -29,8 +29,7 @@
                 <div class="auth-brand text-center mt-2 mb-4 position-relative top-0">
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
-                <form class="ps-3 pe-3" action="{{ route('partner.update', ['partner' => $partner->id]) }}"
-                    id="editForm" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="" id="editForm" enctype="multipart/form-data">
                     @csrf
                     <!-- ID (disabled, cannot edit) -->
                     <div class="mb-3">
@@ -41,24 +40,21 @@
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
                         <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
-                        <input class="form-control" type="text" id="partner_name" name="partner_name" required
-                            placeholder="Michael Zenaty">
+                        <input class="form-control" type="text" id="partner_name" name="partner_name" required placeholder="Michael Zenaty">
                         <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
 
                     <!-- Email(Owner Email For Login)-->
                     <div class="mb-3">
                         <label for="email" class="form-label">Partner Email (Owner Email for Login):</label>
-                        <input class="form-control" type="email" id="email" name="email" required
-                            placeholder="Michael Zenaty">
+                        <input class="form-control" type="email" id="email" name="email" required placeholder="Michael Zenaty">
                         <div class="invalid-feedback">Please Enter the Owner Email!</div>
                     </div>
 
                     <!-- Partner Image (file upload) -->
                     <div class="mb-3">
                         <label for="partner_image" class="form-label">Partner Image:</label>
-                        <input class="form-control" type="file" id="partner_image" name="partner_image"
-                            accept="image/*" required>
+                        <input class="form-control" type="file" id="partner_image" name="partner_image" accept="image/*" required>
                         <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
@@ -68,31 +64,27 @@
                         <div id="tagsContainerEdit" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInputEdit" class="form-control"
-                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
+                        <input type="text" id="tagsInputEdit" class="form-control" placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 
                     <!-- Shop Name -->
                     <div class="mb-3">
                         <label for="shop_name" class="form-label">Shop Name:</label>
-                        <input class="form-control" type="text" id="shop_name" name="shop_name" required
-                            placeholder="Michael's Cafe">
+                        <input class="form-control" type="text" id="shop_name" name="shop_name" required placeholder="Michael's Cafe">
                         <div class="invalid-feedback">Please Enter the Shop Name!</div>
                     </div>
 
                     <!-- Shop Email -->
                     <div class="mb-3">
                         <label for="shop_email" class="form-label">Shop Email:</label>
-                        <input class="form-control" type="email" id="shop_email" name="shop_email" required
-                            placeholder="michael@ixora.com">
+                        <input class="form-control" type="email" id="shop_email" name="shop_email" required placeholder="michael@ixora.com">
                     </div>
 
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
-                            maxlength="11" required placeholder="012-3456789">
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10" maxlength="11" required placeholder="012-3456789">
                     </div>
 
                     {{-- <!-- Owner ID (select box) -->
@@ -120,8 +112,7 @@
                     <!-- Address (Example: G1, Plaza Siswa) -->
                     <div class="mb-3">
                         <label for="address" class="form-label">Address:</label>
-                        <input class="form-control" type="text" id="address" name="address" required
-                            placeholder="G1, Plaza Siswa, MMU">
+                        <input class="form-control" type="text" id="address" name="address" required placeholder="G1, Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1, Plaza Siswa</small>
                     </div>
 
@@ -156,6 +147,7 @@
 
 @push('script')
     <script>
+        let ajaxRequestEdit;
         const tagsInputEdit = document.getElementById('tagsInputEdit');
         const tagsContainerEdit = document.getElementById('tagsContainerEdit');
 
@@ -163,7 +155,8 @@
             if (e.key === ',' && this.value.trim() !== '') {
                 const tag = this.value.trim();
                 arrEdit.push(tag);
-                console.log(arrEdit);
+                //debug
+                // console.log(arrEdit);
                 createTag(tag);
                 this.value = ""; // Clear the input field after adding the tag
                 e.preventDefault(); // Prevent the comma from being added to the input field
@@ -179,7 +172,8 @@
             `;
             tagsContainerEdit.appendChild(chip);
             counterEdit++;
-            console.log("hello" + counterEdit);
+            //debug
+            // console.log("counter: " + counterEdit);
         }
 
         // Create tag with index
@@ -191,7 +185,8 @@
         <span class="closebtn" onclick="removeTag(this)">&times;</span>
     `;
             tagsContainerEdit.appendChild(chip);
-            console.log("hello" + index);
+            //debug
+            // console.log("array of tag : " + index);
         }
 
 
@@ -207,18 +202,20 @@
 
             tagsContainerEdit.removeChild(element.parentNode);
             arrEdit.splice(index, 1);
+            //debug
             console.log(arrEdit);
         }
-
-
 
 
         $(document).ready(function() {
             $('#editForm').on('submit', function(e) {
                 e.preventDefault();
-                console.log(arrEdit);
+
+                //debug
+                // console.log(arrEdit);
+
                 // Create an array of serialized tags
-                var tagsArray = arrCreate.map(function(tag) {
+                var tagsArray = arrEdit.map(function(tag) {
                     return 'tags[]=' + encodeURIComponent(tag);
                 });
 
@@ -227,39 +224,69 @@
                 // var tagsJson = JSON.stringify(arrCreate);
                 var form = $(this).serialize() + '&' + tagsString;
                 var url = $(this).attr('action');
+
+                //debug
+                // console.log(url);
+
                 // $.post(url, form, function(data) {
+                //debug
                 //     console.log(data);
                 // });
-                $.ajax({
-                    type: 'POST',
-                    url: url,
-                    data: form,
-                    dataType: 'json',
-                    success: function(response) {
-                        location.reload();
-                        if (response.success) {
-                            // Display a success SweetAlert2 notification
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Success!',
-                                text: response.success,
-                                showCloseButton: true,
-                            });
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        // Handle error and show SweetAlert2 message with all error messages
-                        const errorMessages = xhr.responseJSON.errors;
-                        const formattedErrorMessages = errorMessages ? errorMessages.join(
-                            '<br>') : 'Unknown error';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            html: formattedErrorMessages,
-                            timer: 5000,
-                            showCloseButton: true,
+
+                Swal.fire({
+                    // icon: 'info',
+                    title: 'Processing...',
+                    text: 'Please wait while we are processing your request.',
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false, // Hide the OK button
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    allowEnterKey: false,
+                    timerProgressBar: true,
+                    willOpen: () => {
+                        Swal.showLoading();
+                        // Make the AJAX request
+                        ajaxRequestEdit = $.ajax({
+                            type: 'POST',
+                            url: url,
+                            data: form,
+                            dataType: 'json',
+                            success: function(response) {
+                                if (response.success) {
+                                    // Close the loading Swal.fire
+                                    Swal.close();
+
+                                    // Display a success SweetAlert2 notification
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success!',
+                                        text: response.success,
+                                        showCloseButton: true,
+                                        timer: 5000,
+                                    }).then((result) => {
+                                        // Reload the page
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                // Close the loading Swal.fire
+                                Swal.close();
+
+                                // Handle error and show SweetAlert2 message with all error messages
+                                const errorMessages = xhr.responseJSON.errors;
+                                const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    html: formattedErrorMessages,
+                                    timer: 5000,
+                                    showCloseButton: true,
+                                });
+                            }
                         });
-                    }
+                    },
                 });
             });
         });

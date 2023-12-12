@@ -11,12 +11,11 @@
     @include('layouts.shared/page-title', ['sub_title' => 'Partner', 'page_title' => 'Index'])
 
     <div class="row">
-        <div class="col-12 float-right p-3">
+        <div class="col-12">
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
-                        data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -33,9 +32,9 @@
                                         <tr>
                                             <th>Partner ID</th>
                                             <th>Partner Name</th>
-                                            <th>Tags</th>
+                                            <th>Partner Email</th>
                                             <th>Shop Name</th>
-                                            <th>Address</th>
+                                            <th>Shop Email</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
                                             <th class="no-sort text-center" style="width: 10rem">Action</th>
@@ -48,33 +47,20 @@
                                             <tr class="w-100">
                                                 <td style="vertical-align: middle">{{ $partner->id }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->partner_name }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->tags }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->shop_name }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->address }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->email }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->shop_name ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->shop_email }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->created_at }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->updated_at }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button"
-                                                            class="btn btn-light p-1"><i class=" ri-delete-bin-line"></i>
+                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
                                                         </button>
-                                                        <button type="button" class="btn btn-light p-1 editform"
-                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
-                                                            data-partner-id="{{ $partner->id }}"
-                                                            data-partner-name="{{ $partner->partner_name }}"
-                                                            data-partner-tags="{{ $partner->tags }}"
-                                                            data-partner-shop-name="{{ $partner->shop_name }}"
-                                                            data-partner-phone="{{ $partner->phone }}"
-                                                            data-partner-email="{{ $partner->email }}"
-                                                            data-partner-shop-email="{{ $partner->shop_email }}"
-                                                            data-partner-address="{{ $partner->address }}"
-                                                            data-partner-update-at="{{ $partner->updated_at }}">
+                                                        <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-partner-id="{{ $partner->id }}" data-partner-name="{{ $partner->partner_name }}" data-partner-tags="{{ $partner->tags }}" data-partner-shop-name="{{ $partner->shop_name }}" data-partner-phone="{{ $partner->phone }}" data-partner-email="{{ $partner->email }}" data-partner-shop-email="{{ $partner->shop_email }}" data-partner-address="{{ $partner->address }}" data-partner-update-at="{{ $partner->updated_at }}">
                                                             <i class="ri-edit-2-line"></i>
                                                         </button>
-
-
-                                                        <button type="button" class="btn btn-light p-1"><i
-                                                                class=" ri-eye-line"></i> </button>
+                                                        <a class="btn btn-light p-1" href="{{URL::signedRoute('partner.show',['partner' => $partner->id])}}"><i class=" ri-eye-line"></i> </a>
+                                                        {{-- {{dd(URL::signedRoute('partner.show',['id' => $partner->id]))}} --}}
                                                     </div>
                                                 </td>
                                             </tr>
@@ -99,8 +85,10 @@
 
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])
-        <script src="{{ asset('js/sweetalert2-delete.js') }}"></script>
+    @endsection
 
+    @push('script')
+        <!--Edit part -->
         <script>
             $(document).on('click', '.editform', function(event) {
                 var button = $(this);
@@ -134,10 +122,19 @@
                     modal.find('#address').val(partnerAddress);
 
                     modal.find("#modified").val(partnerUpdateAt);
+
+                    // Use Laravel Blade syntax to generate the URL
+                    var actionUrl = "{{ route('partner.update', ['partner' => ':partnerId']) }}";
+
+                    // Replace the placeholder with the actual partner ID
+                    actionUrl = actionUrl.replace(':partnerId', partnerId);
+
+                    // Set the form action dynamically
+                    $('#editForm').attr('action', actionUrl);
+
+                    //debug
+                    // console.log(actionUrl);
                 });
-
-
-
 
                 // Clear existing tags and add tags from the partner data
                 arrEdit = []; // Clear the array
@@ -151,24 +148,95 @@
 
             });
         </script>
-    @endsection
+    @endpush
 
+    @push('script')
+        <!--Delete part -->
+        <script>
+            let ajaxRequestDelete;
+            // Attach a click event listener to the delete button
+            document.querySelectorAll('.deleteButton').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    var partnerId = this.getAttribute('data-partner-id');
 
-    {{-- @section('script')
-    @vite(['resources/js/pages/datatable.init.js', 'use-bootstrap-tag.min.js']) <!-- Add tags input JS file -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const tagsFilterInput = document.getElementById('tagsFilter');
-            const tagsFilter = UseBootstrapTag(tagsFilterInput);
+                    //debug
+                    // console.log(partnerId);
 
-            // You can add event listeners or customize the tagsFilter as needed.
+                    // Use Laravel Blade syntax to generate the URL
+                    var actionUrl = "{{ route('partner.destroy', ['partner' => ':partnerId']) }}";
 
-            // Example: Log selected tags on change
-            tagsFilterInput.addEventListener('change', function () {
-                const selectedTags = tagsFilter.getValues();
-                console.log(selectedTags);
+                    // Replace the placeholder with the actual partner ID
+                    actionUrl = actionUrl.replace(':partnerId', partnerId);
+
+                    var url = actionUrl;
+
+                    // Use SweetAlert2 to show a confirmation dialog
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: 'You can only restore this partner if you have Super Admin privileges!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        // If the user clicks 'Yes', perform the delete action
+                        if (result.isConfirmed) {
+                            Swal.fire({
+                                // icon: 'info',
+                                title: 'Processing...',
+                                text: 'Please wait while we are processing your request.',
+                                showCloseButton: false,
+                                showCancelButton: false,
+                                showConfirmButton: false, // Hide the OK button
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                allowEnterKey: false,
+                                timerProgressBar: true,
+                                willOpen: () => {
+                                    Swal.showLoading();
+                                    // Make the AJAX request
+                                    ajaxRequestDelete = $.ajax({
+                                        url: url,
+                                        method: 'DELETE',
+                                        data: {
+                                            _token: '{{ csrf_token() }}'
+                                        },
+                                        success: function(response) {
+                                            // Close the loading Swal.fire
+                                            Swal.close();
+
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Success!',
+                                                text: response.success,
+                                                timer: 5000,
+                                            }).then((result) => {
+                                                // Reload the page
+                                                location.reload();
+                                            });
+                                        },
+                                        error: function(xhr, status, error) {
+                                            // Close the loading Swal.fire
+                                            Swal.close();
+
+                                            // Handle error and show SweetAlert2 message with all error messages
+                                            const errorMessages = xhr.responseJSON.errors;
+                                            const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
+                                            Swal.fire({
+                                                icon: 'error',
+                                                title: 'Error!',
+                                                html: formattedErrorMessages,
+                                                timer: 5000,
+                                                showCloseButton: true,
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                });
             });
-        });
-    </script>
-    <script src="{{ asset('js/sweetalert2-delete.js') }}"></script>
-@endsection --}}
+        </script>
+    @endpush
