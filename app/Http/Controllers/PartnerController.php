@@ -125,14 +125,6 @@ class PartnerController extends Controller
     {
         try {
 
-            $requestData = $request->all();
-
-            $originalData = $partner->toArray();
-
-            if ($requestData == $originalData) {
-                return response()->json(['success' => 'No changes made.']);
-            }
-
             $validatedData = $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],

@@ -48,7 +48,7 @@ Route::group(['prefix' => 'merchantfuel'],function () {
         Route::get('/view',[ProductController::class, 'index']);
         Route::get('{product}/show',[ProductController::class,'show']);
         Route::post('/create',[ProductController::class,'store']);
-        Route::put('{product}/update',[ProductController::class,'update']);
+        Route::post('{product}/update',[ProductController::class,'update']);
         Route::delete('{product}/delete',[ProductController::class,'destroy']);
     });
 

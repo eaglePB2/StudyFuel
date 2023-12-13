@@ -33,7 +33,7 @@ class ProductController extends Controller
         try {
             //
             $request->validate([
-                'partner_id' => ['required', 'exists:partners,id'],
+                'firebase_token' => ['required', 'exists:partners,firebase_token'],
                 'name' => [
                     'required',
                     'string',
@@ -43,11 +43,10 @@ class ProductController extends Controller
                         $query->where('partner_id', $request->input('partner_id'));
                     }),
                 ],
-                'tags' => ['required', 'array', 'present', 'max:255'],
+                'tags' => ['required', 'string', 'present', 'max:255'],
                 'description' => ['required', 'string'],
                 'price' => ['required', 'numeric'],
-                'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
-                'product_status_id' => ['required', 'exists:product_statuses,id'],
+                // 'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'], // 'image|mimes:jpeg,png,jpg,gif,svg|max:2048
             ]);
 
             $firebase_token = $request->firebase_token;
@@ -63,6 +62,7 @@ class ProductController extends Controller
                     $product->tags = $request->tags;
                     $product->description = $request->description;
                     $product->price = $request->price;
+                    $product->product_status_id = 1;
                     $product->capsule_image = $request->capsule_image;
                     $product->save();
 
@@ -75,11 +75,12 @@ class ProductController extends Controller
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
-                $errorMessages = HasToString($errorMessages);
+                $errorMessage = implode(', ', $errorMessages);
             } else {
                 $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
             }
-            return resp([], $errorMessages, false);
+            return resp([], $errorMessage, false);
         }
     }
 
@@ -100,17 +101,8 @@ class ProductController extends Controller
     {
         //
         try {
-
-            $requestData = $request->all();
-
-            $originalData = $product->toArray();
-
-            if ($requestData == $originalData) {
-                return response()->json(['success' => 'No changes made.']);
-            }
-
             $request->validate([
-                'partner_id' => ['required', 'exists:partners,id'],
+                'firebase_token' => ['required', 'exists:partners,firebase_token'],
                 'name' => [
                     'required',
                     'string',
@@ -120,11 +112,10 @@ class ProductController extends Controller
                         $query->where('partner_id', $request->input('partner_id'));
                     })->ignore($request->input('product_id')), // Ignore the current product by ID
                 ],
-                'tags' => ['required', 'array', 'present', 'max:255'],
+                'tags' => ['required', 'string', 'present', 'max:255'],
                 'description' => ['required', 'string'],
                 'price' => ['required', 'numeric'],
-                'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
-                'product_status_id' => ['required', 'exists:product_statuses,id'],
+                // 'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
             ]);
 
 
@@ -141,7 +132,7 @@ class ProductController extends Controller
                     $product->description = $request->description;
                     $product->price = $request->price;
                     $product->capsule_image = $request->capsule_image;
-                    $product->save();
+                    $product->update();
 
                     return resp([], "Product updated successfully");
                 } else {
@@ -165,5 +156,15 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         //
+        try {
+            // Delete Partner in MySQL
+            $product->delete();
+
+            return response()->json(['message' => 'Product deleted successfully']);
+        } catch (\Exception $e) {
+
+            $errorMessages[] = $e->getMessage();
+            return response()->json(['message' => $errorMessages]);
+        }
     }
 }
