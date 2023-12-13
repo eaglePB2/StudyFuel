@@ -9,4 +9,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Product extends Model
 {
     use HasFactory,SoftDeletes;
+
+    public function product_status(){
+
+        //Only Select the id and name in the product_status table
+        return $this->belongsTo(ProductStatus::class,'product_status_id')->select('id', 'name');
+
+    }
 }

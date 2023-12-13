@@ -33,21 +33,22 @@ class OrderController extends Controller
                         $member->phone = $user->phoneNumber;
                         $member->photo_url = $user->photoUrl;
                         $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->lastRefreshAt);
+                        $member->updated($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
 
                     //Action
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $orders = Order::where('member_id', $member->id)
-                    ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'status','created_at')
+                    ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'order_status_id','created_at')
+                    ->with(["order_status"])
                         ->get()->toArray();
                     return resp($orders, "Successfully");
                 }
             }
             throw new \Exception("Unauthorized");
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(), false);
+            return resp([], $e->getMessage(),);
         }
 
     }
@@ -81,7 +82,7 @@ class OrderController extends Controller
                         $member->phone = $user->phoneNumber;
                         $member->photo_url = $user->photoUrl;
                         $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->lastRefreshAt);
+                        $member->updated($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
                     //To read the data in the Second level of the Json file
@@ -150,12 +151,12 @@ class OrderController extends Controller
                         $member->phone = $user->phoneNumber;
                         $member->photo_url = $user->photoUrl;
                         $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->lastRefreshAt);
+                        $member->updated($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
                     $member = Member::where('firebase_token', $firebase_token)->first();
 
-                    $orders = Order::where('member_id', $member->id)->where('id',$order->id)->with(["order_items"])->get()->all();
+                    $orders = Order::where('member_id', $member->id)->where('id',$order->id)->with(["order_items","order_status"])->get()->all();
                     return resp($orders, "Successfully");
                 }
             }

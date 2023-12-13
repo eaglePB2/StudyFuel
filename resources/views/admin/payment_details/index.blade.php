@@ -16,8 +16,7 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
-                        data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
                         Create Payment Details
                     </button>
                 </div>
@@ -53,13 +52,10 @@
                                             <td style="vertical-align: middle">2023-11-21</td>
                                             <td style="vertical-align: middle; width: 10rem; display: block">
                                                 <div class="d-flex flex-wrap gap-2">
-                                                    <button type="button" class="btn btn-light p-1"><i
-                                                            class="ri-delete-bin-line"></i></button>
-                                                    <button type="button" class="btn btn-light p-1" data-bs-toggle="modal"
-                                                        data-bs-target="#edit-modal"><i class="ri-edit-2-line"></i>
+                                                    <button type="button" class="btn btn-light p-1"><i class="ri-delete-bin-line"></i></button>
+                                                    <button type="button" class="btn btn-light p-1" data-bs-toggle="modal" data-bs-target="#edit-modal"><i class="ri-edit-2-line"></i>
                                                     </button>
-                                                    <button type="button" class="btn btn-light p-1"><i
-                                                            class="ri-eye-line"></i></button>
+                                                    <button type="button" class="btn btn-light p-1"><i class="ri-eye-line"></i></button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -73,18 +69,43 @@
             </div> <!-- end card -->
         </div> <!-- end row -->
 
-        <!--Checking the firebase link or not -->
+        <!--                    Checking the firebase link or not                   -->
         <?php
-        $auth = Firebase::project('studyfuel')->auth();
-        $users = $auth->listUsers($defaultMaxResults = 1000, $defaultBatchSize = 1000);
+        // $auth = Firebase::project('studyfuel')->auth();
+        // $users = $auth->listUsers($defaultMaxResults = 1000, $defaultBatchSize = 1000);
+
+
+        //---------------Checking the firestore database link or not-----------------//
+        //---- Create FireStore Client Object -----//
+
+        // $firestore = app('firebase.firestore');
+        // $database = $firestore->database();
+        // $users = $database->collection('Users');
+        // $documents = $users->documents();
+
+        // dd($documents);
+        // foreach ($documents as $document) {
+        //     /** @var \Google\Cloud\Firestore\DocumentSnapshot $document */
+        //     $data = $document->data();
+
+        //     // Check if the "bio" field exists in the document
+        //     if (isset($data['bio'])) {
+        //         $bio = $data['bio'];
+
+        //         // Do something with $bio (e.g., print it)
+        //         echo "Bio: $bio\n";
+        //     }
+        // }
+        //---------------Checking the firestore database link or not-----------------//
         ?>
+
         {{-- {{dd($auth)}} --}}
 
 
-        @foreach ($users as $user)
-            {{ $user->uid }} {{ $user->email }} <br>{{dd ($user)}}
-        @endforeach
-        <!--Checking the firebase link or not -->
+        {{-- @foreach ($users as $user)
+            {{ $user->uid }} {{ $user->email }} <br>{{ dd($user) }}
+        @endforeach --}}
+        <!--                    Checking the firebase link or not                   -->
 
 
         <!-- Our Modal Contents-->

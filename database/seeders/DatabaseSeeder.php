@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             ProductTableSeeder::class,
             ProductStatusTableSeeder::class,
             MethodTableSeeder::class,
+            OrderStatusTableSeeder::class,
          ]);
     }
 }

@@ -16,7 +16,7 @@ class PartnerController extends Controller
         //bypass without column email and firebase_token
         // $partners =Partner::all();
         $partners = Partner::select('id', 'partner_name', 'phone', 'shop_email', 'partner_image','shop_name',
-        'address','tags','created_at','updated_at','deleted_at')->get();
+        'address','tags','created_at','updated_at','deleted_at')->withTrashed()->get();
         return $partners;
     }
 
@@ -42,6 +42,9 @@ class PartnerController extends Controller
     public function show(Partner $partner)
     {
         //
+        $partner = Partner::find($partner->id)->with('products')->get()->first()->toArray();
+
+        return resp($partner, "Successfully");
     }
 
     /**

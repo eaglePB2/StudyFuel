@@ -8,4 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class ProductStatus extends Model
 {
     use HasFactory;
+
+    public function product_status()
+    {
+        return $this->belongsTo(ProductStatus::class, 'product_status_id');
+    }
 }

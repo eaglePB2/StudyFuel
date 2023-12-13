@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Member;
 use Illuminate\Http\Request;
+use Kreait\Laravel\Firebase\Facades\Firebase;
 
 class MemberController extends Controller
 {
@@ -13,6 +14,8 @@ class MemberController extends Controller
     public function index()
     {
         //
+        $members = Member::all();
+        return $members;
     }
 
     /**
@@ -29,6 +32,7 @@ class MemberController extends Controller
     public function store(Request $request)
     {
         //
+
     }
 
     /**

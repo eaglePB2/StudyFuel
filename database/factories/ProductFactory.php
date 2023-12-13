@@ -24,7 +24,7 @@ class ProductFactory extends Factory
             'description' => fake()->text(),
             'price' => fake()->randomFloat(2, 1, 100),
             'capsule_image' => fake()->image(),
-            'status_id' => 1,
+            'product_status_id' => fake()->numberBetween(1, 2),
         ];
     }
 }

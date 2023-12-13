@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\API;
 
-use App\Http\Controllers\Controller;
+use App\Models\Partner;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Hamcrest\Core\HasToString;
+use Illuminate\Validation\Rule;
+use App\Http\Controllers\Controller;
+use Kreait\Laravel\Firebase\Facades\Firebase;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -13,11 +18,11 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        // get the data from the database in the products table and the product_status table using the product_status relationship
+        $products = Product::with('product_status')->get()->all();
 
-        $products = Product::all();
-        return $products;
-        // return response()->json($products);
+
+        return response()->json($products);
     }
 
     /**
@@ -25,7 +30,57 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            //
+            $request->validate([
+                'partner_id' => ['required', 'exists:partners,id'],
+                'name' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    Rule::unique('products')->where(function ($query) use ($request) {
+                        // Add a condition to check for the same partner_id
+                        $query->where('partner_id', $request->input('partner_id'));
+                    }),
+                ],
+                'tags' => ['required', 'array', 'present', 'max:255'],
+                'description' => ['required', 'string'],
+                'price' => ['required', 'numeric'],
+                'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+                'product_status_id' => ['required', 'exists:product_statuses,id'],
+            ]);
+
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $partner = $auth->getUser($firebase_token);
+                if ($partner != null) {
+                    //Action
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $product = new Product();
+                    $product->partner_id = $partner->id;
+                    $product->name = $request->name;
+                    $product->tags = $request->tags;
+                    $product->description = $request->description;
+                    $product->price = $request->price;
+                    $product->capsule_image = $request->capsule_image;
+                    $product->save();
+
+                    return resp([], "Product created successfully");
+                } else {
+                    return resp([], "Partner Not Matched");
+                }
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessages = HasToString($errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return resp([], $errorMessages, false);
+        }
     }
 
     /**
@@ -34,6 +89,8 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         //
+        $product = Product::with('product_status')->find($product->partner_id);
+        return response()->json($product);
     }
 
     /**
@@ -42,6 +99,64 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         //
+        try {
+
+            $requestData = $request->all();
+
+            $originalData = $product->toArray();
+
+            if ($requestData == $originalData) {
+                return response()->json(['success' => 'No changes made.']);
+            }
+
+            $request->validate([
+                'partner_id' => ['required', 'exists:partners,id'],
+                'name' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    Rule::unique('products')->where(function ($query) use ($request) {
+                        // Add a condition to check for the same partner_id
+                        $query->where('partner_id', $request->input('partner_id'));
+                    })->ignore($request->input('product_id')), // Ignore the current product by ID
+                ],
+                'tags' => ['required', 'array', 'present', 'max:255'],
+                'description' => ['required', 'string'],
+                'price' => ['required', 'numeric'],
+                'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+                'product_status_id' => ['required', 'exists:product_statuses,id'],
+            ]);
+
+
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $partner = $auth->getUser($firebase_token);
+                if ($partner != null) {
+                    //Action
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $product = Product::where('partner_id', $partner->id)->find($product->id);
+                    $product->name = $request->name;
+                    $product->tags = $request->tags;
+                    $product->description = $request->description;
+                    $product->price = $request->price;
+                    $product->capsule_image = $request->capsule_image;
+                    $product->save();
+
+                    return resp([], "Product updated successfully");
+                } else {
+                    return resp([], "Partner Not Matched");
+                }
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
+        }
     }
 
     /**
