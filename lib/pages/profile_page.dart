@@ -188,10 +188,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   // phone number
                   CustomTextBox(
-                    text: userData['phone_number'],
+                    text: userData['mobile_number'],
                     sectionName: "Your Phone Number",
                     onPressed: () =>
-                        editField('phone_number', onlyNumbers: true),
+                        editField('mobile_number', onlyNumbers: true),
                   ),
 
                   const SizedBox(height: 30),
