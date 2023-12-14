@@ -222,15 +222,30 @@
                                             // Close the loading Swal.fire
                                             Swal.close();
 
-                                            Swal.fire({
-                                                icon: 'success',
-                                                title: 'Success!',
-                                                text: response.success,
-                                                timer: 5000,
-                                            }).then((result) => {
-                                                // Reload the page
-                                                location.reload();
-                                            });
+                                            if (response.error) {
+                                                // Display an error SweetAlert2 notification
+                                                Swal.fire({
+                                                    icon: 'error',
+                                                    title: 'Error!',
+                                                    text: response
+                                                        .error,
+                                                    timer: 5000,
+                                                    showCloseButton: true,
+                                                });
+                                            } else {
+                                                // Display a success SweetAlert2 notification
+                                                Swal.fire({
+                                                    icon: 'success',
+                                                    title: 'Success!',
+                                                    text: response
+                                                        .success,
+                                                    timer: 5000,
+                                                }).then((result) => {
+                                                    // Reload the page
+                                                    location.reload();
+                                                });
+                                            }
+
                                         },
                                         error: function(xhr, status, error) {
                                             // Close the loading Swal.fire

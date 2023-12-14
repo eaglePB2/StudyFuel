@@ -1,4 +1,4 @@
-<!-- Signup modal content -->
+<!-- Modal content -->
 <div id="create-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -29,7 +29,7 @@
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
                         <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
-                            maxlength="11" required placeholder="123-4567890">
+                            maxlength="11" required placeholder="1234567890">
                     </div>
 
                     <!-- Email -->
