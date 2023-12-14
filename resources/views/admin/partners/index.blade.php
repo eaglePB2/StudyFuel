@@ -70,8 +70,17 @@
                                                             data-partner-email="{{ $partner->email }}"
                                                             data-partner-shop-email="{{ $partner->shop_email }}"
                                                             data-partner-address="{{ $partner->address }}"
-                                                            data-partner-update-at="{{ $partner->updated_at }}">
-                                                            <i class="ri-edit-2-line"></i>
+                                                            data-partner-update-at="{{ $partner->updated_at }}"
+                                                            data-partner-is-sunday = "{{ $partner->days[0]->is_sunday}}"
+                                                            data-partner-is-monday = "{{ $partner->days[0]->is_monday}}"
+                                                            data-partner-is-tuesday = "{{ $partner->days[0]->is_tuesday}}"
+                                                            data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday}}"
+                                                            data-partner-is-thursday = "{{ $partner->days[0]->is_thursday}}"
+                                                            data-partner-is-friday = "{{ $partner->days[0]->is_friday}}"
+                                                            data-partner-is-saturday = "{{ $partner->days[0]->is_saturday}}"
+                                                            >
+
+                                                    <i class="ri-edit-2-line"></i>
                                                         </button>
                                                         <a class="btn btn-light p-1"
                                                             href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i
@@ -118,6 +127,13 @@
                 var partnerShopName = button.attr('data-partner-shop-name');
                 var partnerAddress = button.attr('data-partner-address');
                 var partnerUpdateAt = button.attr('data-partner-update-at');
+                var partnerIsSunday = button.attr('data-partner-is-sunday');
+                var partnerIsMonday = button.attr('data-partner-is-monday');
+                var partnerIsTuesday = button.attr('data-partner-is-tuesday');
+                var partnerIsWednesday = button.attr('data-partner-is-wednesday');
+                var partnerIsThursday = button.attr('data-partner-is-thursday');
+                var partnerIsFriday = button.attr('data-partner-is-friday');
+                var partnerIsSaturday = button.attr('data-partner-is-saturday');
 
                 $('#edit-modal').on('shown.bs.modal', function() {
 
@@ -138,6 +154,15 @@
                     modal.find('#address').val(partnerAddress);
 
                     modal.find("#modified").val(partnerUpdateAt);
+
+                    modal.find("#is_sunday").prop('checked', partnerIsSunday == 1 ? true : false);
+                    modal.find("#is_monday").prop('checked', partnerIsMonday == 1 ? true : false);
+                    modal.find("#is_tuesday").prop('checked', partnerIsTuesday == 1 ? true : false);
+                    modal.find("#is_wednesday").prop('checked', partnerIsWednesday == 1 ? true : false);
+                    modal.find("#is_thursday").prop('checked', partnerIsThursday == 1 ? true : false);
+                    modal.find("#is_friday").prop('checked', partnerIsFriday == 1 ? true : false);
+                    modal.find("#is_saturday").prop('checked', partnerIsSaturday == 1 ? true : false);
+
 
                     // Use Laravel Blade syntax to generate the URL
                     var actionUrl = "{{ route('partner.update', ['partner' => ':partnerId']) }}";

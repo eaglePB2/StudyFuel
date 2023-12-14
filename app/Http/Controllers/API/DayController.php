@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Day;
+use App\Models\Partner;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Kreait\Laravel\Firebase\Facades\Firebase;
+use Illuminate\Validation\ValidationException;
 
 class DayController extends Controller
 {
@@ -28,25 +33,7 @@ class DayController extends Controller
      */
     public function store(Request $request)
     {
-        // Validate the incoming request
-        $request->validate([
-            // Add validation rules as needed
-        ]);
-
-        // Create a new day record in the database
-        Day::create([
-            'is_sunday' => $request->input('is_sunday'),
-            'is_monday' => $request->input('is_monday'),
-            'is_tuesday' => $request->input('is_tuesday'),
-            'is_wednesday' => $request->input('is_wednesday'),
-            'is_thursday' => $request->input('is_thursday'),
-            'is_friday' => $request->input('is_friday'),
-            'is_saturday' => $request->input('is_saturday'),
-            // Add other fields as needed
-        ]);
-
-        // Redirect to the index page or show a success message
-        return redirect()->route('days.index')->with('success', 'Day created successfully');
+        //
     }
 
     /**
@@ -54,8 +41,6 @@ class DayController extends Controller
      */
     public function show(string $id)
     {
-         // Return a view with details of a specific day
-         return view('days.show', compact('day'));
     }
 
     /**
@@ -63,18 +48,22 @@ class DayController extends Controller
      */
     public function edit(string $id)
     {
-        // Return a view to edit the details of a specific day
-        return view('days.edit', compact('day'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Day $day, string $id)
     {
-         // Validate the incoming request
-         $request->validate([
-            // Add validation rules as needed
+        // Validate the incoming request
+        $request->validate([
+            'is_sunday' => 'required|boolean',
+            'is_monday' => 'required|boolean',
+            'is_tuesday' => 'required|boolean',
+            'is_wednesday' => 'required|boolean',
+            'is_thursday' => 'required|boolean',
+            'is_friday' => 'required|boolean',
+            'is_saturday' => 'required|boolean',
         ]);
 
         // Update the day record in the database
@@ -96,12 +85,12 @@ class DayController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Day $day, string $id)
     {
-                // Delete the day record from the database
-                $day->delete();
+        // Delete the day record from the database
+        $day->delete();
 
-                // Redirect to the index page or show a success message
-                return redirect()->route('days.index')->with('success', 'Day deleted successfully');
+        // Redirect to the index page or show a success message
+        return redirect()->route('days.index')->with('success', 'Day deleted successfully');
     }
 }

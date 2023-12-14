@@ -8,7 +8,6 @@ use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Method;
-use Illuminate\Support\Facades\File;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 
 class OrderController extends Controller
@@ -40,17 +39,18 @@ class OrderController extends Controller
                     //Action
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $orders = Order::where('member_id', $member->id)
-                    ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'order_status_id','created_at')
-                    ->with(["order_status"])
+                        ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'order_status_id', 'created_at')
+                        ->with(["order_status"])
                         ->get()->toArray();
                     return resp($orders, "Successfully");
+                } else {
+                    return resp([], "User Not Matched");
                 }
             }
-            throw new \Exception("Unauthorized");
+            return resp([], "Unauthorized");
         } catch (\Exception $e) {
             return resp([], $e->getMessage(),);
         }
-
     }
 
     /**
@@ -156,8 +156,10 @@ class OrderController extends Controller
                     }
                     $member = Member::where('firebase_token', $firebase_token)->first();
 
-                    $orders = Order::where('member_id', $member->id)->where('id',$order->id)->with(["order_items","order_status"])->get()->all();
+                    $orders = Order::where('member_id', $member->id)->where('id', $order->id)->with(["order_items", "order_status"])->get()->all();
                     return resp($orders, "Successfully");
+                } else {
+                    return resp([], "User Not Matched");
                 }
             }
             throw new \Exception("Unauthorized");

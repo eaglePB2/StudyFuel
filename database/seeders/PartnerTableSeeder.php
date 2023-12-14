@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Day;
 use App\Models\Partner;
 use Illuminate\Database\Seeder;
 use Kreait\Laravel\Firebase\Facades\Firebase;
@@ -34,6 +35,23 @@ class PartnerTableSeeder extends Seeder
             ];
             // Insert partner data into the 'partner' table
             Partner::insert($partner);
+
+            $days = [
+                'partner_id' => Partner::where('firebase_token', $user->uid)->first()->id,
+                'is_sunday' => false,
+                'is_monday' => true,
+                'is_tuesday' => true,
+                'is_wednesday' => true,
+                'is_thursday' => true,
+                'is_friday' => true,
+                'is_saturday' => false,
+                'created_at' => $user->metadata->createdAt,
+                'updated_at' => $user->metadata->passwordUpdatedAt,
+            ];
+
+            // Insert days data into the 'days' table
+            Day::insert($days);
+
             // Soft delete the user if disabled is false
             if ($user->disabled) {
                 // Get the partner by firebase_token and soft delete it

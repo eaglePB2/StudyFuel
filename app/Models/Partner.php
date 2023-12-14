@@ -21,4 +21,14 @@ class Partner extends Model
         ]);
     }
 
+    public function orders()
+    {
+        return $this->hasManyThrough(Order::class, Product::class, 'partner_id', 'product_id', 'id', 'id');
+    }
+
+    public function days()
+    {
+        return $this->hasMany(Day::class, 'partner_id');
+    }
+
 }

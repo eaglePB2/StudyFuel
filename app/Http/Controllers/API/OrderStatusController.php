@@ -14,6 +14,9 @@ class OrderStatusController extends Controller
     public function index()
     {
         //
+        $orderStatus = OrderStatus::all()->toArray();
+
+        return resp($orderStatus, 'Successfully',);
 
     }
 

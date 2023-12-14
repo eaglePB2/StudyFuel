@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Day;
 use App\Models\Partner;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
 
@@ -18,7 +19,7 @@ class PartnerController extends Controller
     public function index()
     {
         //
-        $partners = Partner::all();
+        $partners = Partner::with(['days'])->get()->all();
         return view('admin.partners.index', compact('partners'));
     }
 
@@ -36,7 +37,6 @@ class PartnerController extends Controller
     public function store(Request $request)
     {
         try {
-
             $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:partners,email'],
@@ -49,6 +49,7 @@ class PartnerController extends Controller
             ]);
 
             if ($request->ajax()) {
+
 
                 //Get the tags request
                 $tags = $request->input('tags');
@@ -83,9 +84,24 @@ class PartnerController extends Controller
                 $partner->tags = $tags;
                 $partner->firebase_token = $createdUser->uid;
 
-
                 // Save partner
                 $partner->save();
+
+                // Create a new day record in the database
+                $day = new Day;
+                $day->is_sunday = $request->input('is_sunday', false);
+                $day->is_monday = $request->input('is_monday', false);
+                $day->is_tuesday = $request->input('is_tuesday', false);
+                $day->is_wednesday = $request->input('is_wednesday', false);
+                $day->is_thursday = $request->input('is_thursday', false);
+                $day->is_friday = $request->input('is_friday', false);
+                $day->is_saturday = $request->input('is_saturday', false);
+
+                $day->partner_id = $partner->id;
+
+
+                // Save partner business's days
+                $day->save();
 
                 return response()->json(['success' => 'Partner added successfully.']);
             }
@@ -134,6 +150,14 @@ class PartnerController extends Controller
                 'address' => ['required', 'string'],
                 'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
+                'is_sunday' => ['sometimes', 'boolean'],
+                'is_monday' => ['sometimes', 'boolean'],
+                'is_tuesday' => ['sometimes', 'boolean'],
+                'is_wednesday' => ['sometimes', 'boolean'],
+                'is_thursday' => ['sometimes', 'boolean'],
+                'is_friday' => ['sometimes', 'boolean'],
+                'is_saturday' => ['sometimes', 'boolean'],
+
             ]);
 
             if ($request->ajax()) {
@@ -167,7 +191,24 @@ class PartnerController extends Controller
                 $partner->tags = $tags;
 
                 // Save partner
-                $partner->update();
+                $partner->save();
+
+
+                //Update a new day record in the database
+                $day = Day::where('partner_id', $partner->id)->first();
+                $day->is_sunday = $request->input('is_sunday', false);
+                $day->is_monday = $request->input('is_monday', false);
+                $day->is_tuesday = $request->input('is_tuesday', false);
+                $day->is_wednesday = $request->input('is_wednesday', false);
+                $day->is_thursday = $request->input('is_thursday', false);
+                $day->is_friday = $request->input('is_friday', false);
+                $day->is_saturday = $request->input('is_saturday', false);
+                $day->partner_id = $partner->id;
+
+
+                // Save partner business's days
+                $day->update();
+
 
                 return response()->json(['success' => 'Partner Updated successfully.']);
             }
