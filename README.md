@@ -4,15 +4,20 @@ strongly recommended using laragon to host this project.
 
 This project will be using laravel 10.0 and php 8.1.
 
-This project is about admin side of studyfuel and hold the api for the mobile app.
+This project is about admin side of studyfuel and hold the api for the mobile app.(but the api for mobile app need to adjust url based on different environment)
  
  ## Installation
 copy and paste the .env.example to .env
+create the database in mysql based on the name in .env file
+    DB_DATABASE=studyfuel
+    DB_USERNAME=root
+    DB_PASSWORD=
  php artisan key:generate
     php artisan migrate
     php artisan db:seed
+    php artisan serve --host {your ip address} --port {your port} 
 
-## Development
+
 donwload the grpc extension from https://pecl.php.net/package/grpc/1.41.0/windows
 Or find folder inside this repository which is [Title](php_grpc-1.43.0-8.1-ts-vs16-x64.zip)
     extract the zip file
