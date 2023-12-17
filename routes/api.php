@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\ProductController;
 Route::group(['prefix' => 'studyfuel'],function () {
     Route::group(['prefix' => 'products'],function () {
         Route::get('/view',[ProductController::class, 'index']);
+        Route::get('{product}/show',[ProductController::class, 'show']);
     });
     Route::group(['prefix' => 'partner'],function () {
         Route::get('/view',[PartnerController::class, 'index']);
@@ -35,9 +36,9 @@ Route::group(['prefix' => 'studyfuel'],function () {
     //studyfuel/member/register
 
     Route::group(['prefix'=>'order'],function (){
-        Route::post('/create',[OrderController::class,'store']);
-        Route::post('/{order}/show',[OrderController::class,'show']);
         Route::post('/index',[OrderController::class,'index']);
+        Route::post('/{order}/show',[OrderController::class,'show']);
+        Route::post('/create',[OrderController::class,'store']);
     });
 });
 
@@ -45,14 +46,14 @@ Route::group(['prefix' => 'studyfuel'],function () {
 Route::group(['prefix' => 'merchantfuel'],function () {
     Route::group(['prefix' => 'products'],function () {
         Route::get('/view',[ProductController::class, 'index']);
-        Route::get('/{product}/show',[ProductController::class, 'show']);
+        Route::get('{product}/show',[ProductController::class, 'show']);
         Route::post('/create',[ProductController::class, 'store']);
         Route::post('/{product}/update',[ProductController::class, 'update']);
-        Route::delete('/{product}/delete',[ProductController::class, 'destroy']);
+        // Route::delete('{product}/delete',[ProductController::class, 'destroy']);
     });
 
     Route::group(['prefix' => 'partner'],function () {
-        Route::post('/{partner}/update',[PartnerController::class, 'update']);
+        Route::post('{partner}/update',[PartnerController::class, 'update']);
     });
 
     Route::group(['prefix' => 'orderstatus'],function () {

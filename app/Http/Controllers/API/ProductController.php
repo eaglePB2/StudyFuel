@@ -90,8 +90,8 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         //
-        $product = Product::with('product_status')->find($product->partner_id);
-        return response()->json($product);
+        $product = Product::with('product_status')->find($product->partner_id)->get()->toArray();
+        return resp($product, "Successfully");
     }
 
     /**
@@ -153,18 +153,42 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product)
+    public function destroy(Product $product, Request $request)
     {
-        //
         try {
-            // Delete Partner in MySQL
-            $product->delete();
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $partner = $auth->getUser($firebase_token);
+                $partnerID = Partner::where('firebase_token', $firebase_token)->first()->id;
+                if ($partner != null) {
+                    //Action
+                    // Check if the product is associated with a partner
+                    $partner = $product->partner; // Assuming you have a relationship set up
+                    // Check if the partner meets your criteria (e.g., has a specific ID)
 
-            return response()->json(['message' => 'Product deleted successfully']);
+                    if ($partner->id == $partnerID) {
+                        return response()->json(['message' => 'Product cannot be deleted because it does not belong to the desired partner'], 422);
+                    }
+
+                    // Check if the product is soft-deleted
+                    if ($product->trashed()) {
+                        return response()->json(['message' => 'Product is not deleted because it is active'], 422);
+                    } else {
+                        // Delete Product in MySQL using the DELETE method
+                        $product->delete();
+                        return response()->json(['message' => 'Product deleted successfully'], 200);
+                    }
+
+                    return resp([], "Product updated successfully");
+                } else {
+                    return resp([], "Partner Not Matched");
+                }
+            }
         } catch (\Exception $e) {
-
             $errorMessages[] = $e->getMessage();
-            return response()->json(['message' => $errorMessages]);
+            $errorMessages = implode(', ', $errorMessages);
+            return resp([], $errorMessages, false);
         }
     }
 }

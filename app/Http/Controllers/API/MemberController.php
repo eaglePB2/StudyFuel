@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\API;
 
-use App\Http\Controllers\Controller;
 use App\Models\Member;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
+use Illuminate\Validation\ValidationException;
 
 class MemberController extends Controller
 {
@@ -31,24 +32,40 @@ class MemberController extends Controller
     public function store(Request $request)
     {
         //
-        $firebase_token = $request->firebase_token;
-        if ($firebase_token != null) {
-            $auth = Firebase::project('studyfuel')->auth();
-            $user = $auth->getUser($firebase_token);
-            if ($user != null) {
-                if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
-                    $member = new Member();
-                    $member->firebase_token = $user->uid;
-                    $member->username = $request->username;
-                    $member->email = $user->email;
-                    $member->phone = $request->mobile_number;
-                    $member->photo_url = $user->photoUrl;
-                    $member->created($user->metadata->createdAt);
-                    $member->updated($user->metadata->passwordUpdatedAt);
-                    $member->save();
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('studyfuel')->auth();
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $member = new Member();
+                        $member->firebase_token = $user->uid;
+                        $member->username = $request->username;
+                        $member->email = $user->email;
+                        $member->phone = $request->mobile_number;
+                        $member->photo_url = $user->photoUrl;
+                        $member->created($user->metadata->createdAt);
+                        $member->updated($user->metadata->passwordUpdatedAt);
+                        $member->save();
+                        return resp([], "Successfully");
+                    } else {
+                        return resp([], "User Already Exist");
+                    }
+                } else {
+                    return resp([], "User Not Matched");
                 }
-                return resp([], "Successfully");
+            } else {
+                return resp([], "Unauthorized");
             }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
         }
     }
 
