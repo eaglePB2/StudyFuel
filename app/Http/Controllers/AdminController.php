@@ -117,20 +117,38 @@ class AdminController extends Controller
                 'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
             ]);
 
-                // Update Admin in MySQL
+            if ($admin->role_id == 1) {
+                // Allow updating specific fields for SuperAdmin
                 $admin->name = $validatedData['name'];
                 $admin->email = $validatedData['email'];
                 $admin->phone = $validatedData['phone'];
+            } else {
+                // For other roles, update all fields except role_id
+                $admin->name = $validatedData['name'];
+                $admin->email = $validatedData['email'];
+                $admin->phone = $validatedData['phone'];
+
+                // Only update password if provided
                 if (array_key_exists('password', $validatedData)) {
                     $admin->password = $validatedData['password'];
                 }
-                $admin->role_id = $validatedData['role_id'];
+            }
 
-                // Save $$admin
-                $admin->update();
+            // // Update Admin in MySQL
+            // $admin->name = $validatedData['name'];
+            // $admin->email = $validatedData['email'];
+            // $admin->phone = $validatedData['phone'];
+            // if (array_key_exists('password', $validatedData)) {
+            //     $admin->password = $validatedData['password'];
+            // }
+            // if (array_key_exists('role_id', $validatedData)) {
+            //     $admin->role_id = $validatedData['role_id'];
+            // }
 
-                return response()->json(['success' => 'Admin Updated successfully.']);
+            // Save $$admin
+            $admin->update();
 
+            return response()->json(['success' => 'Admin Updated successfully.']);
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
