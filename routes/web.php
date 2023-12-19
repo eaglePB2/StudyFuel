@@ -59,6 +59,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Route::get('/create', [AdminController::class, 'create'])->name('admin.create');
         Route::post('/{admin}/resetpassword',[AdminController::class, 'resetpassword'])->name('admin.reset');
         Route::post('/store', [AdminController::class, 'store'])->name('admin.store');
+        // Route::post('admin/{admin}', 'AdminController@update')->name('admin.update');
         Route::post('/{admin}/update', [AdminController::class, 'update'])->name('admin.update');
         Route::delete('/{admin}', [AdminController::class, 'destroy'])->name('admin.destroy');
     });

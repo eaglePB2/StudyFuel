@@ -49,19 +49,19 @@ class AdminController extends Controller
             ]);
 
             if ($request->ajax()) {
-            // Create New Admin in MySQL
-            $admin = new Admin;
-            $admin->name = $request->input('name');
-            $admin->email = $request->input('email');
-            $admin->phone = $request->input('phone');
-            $admin->password = "StudyfuelAdmin123";
-            $admin->role_id = $request->input('role_id');
-            // Add other fields based on your admin schema
+                // Create New Admin in MySQL
+                $admin = new Admin;
+                $admin->name = $request->input('name');
+                $admin->email = $request->input('email');
+                $admin->phone = $request->input('phone');
+                $admin->password = "StudyfuelAdmin123";
+                $admin->role_id = $request->input('role_id');
+                // Add other fields based on your admin schema
 
-            // Save admin
-            $admin->save();
+                // Save admin
+                $admin->save();
 
-            return response()->json(['success' => 'Admin added successfully.']);
+                return response()->json(['success' => 'Admin added successfully.']);
             }
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
@@ -97,9 +97,9 @@ class AdminController extends Controller
     {
         //
         try {
-            if($admin->role_id = 1 ){
-                return response()->json(['error' => 'Edit is not allowed for SuperAdmin accounts.']);
-            }
+            // if($admin->role_id = 1 ){
+            //     return response()->json(['error' => 'Edit is not allowed for SuperAdmin accounts.']);
+            // }
 
             $requestData = $request->all();
 
@@ -114,22 +114,23 @@ class AdminController extends Controller
                 'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('admins')->ignore($admin->id)],
                 'phone' => ['required', 'string', 'max:11', Rule::unique('admins')->ignore($admin->id)],
                 'password' => ['nullable', 'string', 'min:8'],
-                // 'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
+                'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
             ]);
 
-            if ($request->ajax()) {
-            // Update Partner in MySQL
-            $admin->name = $request->input('name');
-            $admin->email = $request->input('email');
-            $admin->phone = $request->input('phone');
-            $admin->password = $request->input('password');
-            // $admin->role_id = $validatedData['role_id'];
+                // Update Admin in MySQL
+                $admin->name = $validatedData['name'];
+                $admin->email = $validatedData['email'];
+                $admin->phone = $validatedData['phone'];
+                if (array_key_exists('password', $validatedData)) {
+                    $admin->password = $validatedData['password'];
+                }
+                $admin->role_id = $validatedData['role_id'];
 
-            // Save $$admin
-            $admin->update();
+                // Save $$admin
+                $admin->update();
 
-            return response()->json(['success' => 'Admin Updated successfully.']);
-            }
+                return response()->json(['success' => 'Admin Updated successfully.']);
+
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
@@ -148,7 +149,7 @@ class AdminController extends Controller
     {
         try {
 
-            if($admin->role_id = 1 ){
+            if ($admin->role_id = 1) {
                 return response()->json(['error' => 'Delete is not allowed for SuperAdmin accounts.']);
             }
 
@@ -187,7 +188,7 @@ class AdminController extends Controller
     {
         try {
 
-            if($admin->role_id = 1 ){
+            if ($admin->role_id = 1) {
                 return response()->json(['error' => 'Password reset is not allowed for SuperAdmin accounts.']);
             }
 
@@ -207,6 +208,5 @@ class AdminController extends Controller
             }
             return response()->json(['errors' => $errorMessages], 500);
         }
-
     }
 }
