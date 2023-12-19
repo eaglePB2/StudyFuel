@@ -6,6 +6,7 @@ use App\Models\Admin;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
@@ -96,7 +97,6 @@ class AdminController extends Controller
     {
         //
         try {
-
             if($admin->role_id = 1 ){
                 return response()->json(['error' => 'Edit is not allowed for SuperAdmin accounts.']);
             }
@@ -113,21 +113,23 @@ class AdminController extends Controller
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('admins')->ignore($admin->id)],
                 'phone' => ['required', 'string', 'max:11', Rule::unique('admins')->ignore($admin->id)],
-                'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-                'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
+                'password' => ['nullable', 'string', 'min:8'],
+                // 'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
             ]);
 
+            if ($request->ajax()) {
             // Update Partner in MySQL
-            $admin->name = $validatedData['admin_name'];
-            $admin->email = $validatedData['email'];
-            $admin->phone = $validatedData['phone'];
-            $admin->password = $validatedData['password'];
-            $admin->role_id = $validatedData['role_id'];
+            $admin->name = $request->input('name');
+            $admin->email = $request->input('email');
+            $admin->phone = $request->input('phone');
+            $admin->password = $request->input('password');
+            // $admin->role_id = $validatedData['role_id'];
 
             // Save $$admin
             $admin->update();
 
             return response()->json(['success' => 'Admin Updated successfully.']);
+            }
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {

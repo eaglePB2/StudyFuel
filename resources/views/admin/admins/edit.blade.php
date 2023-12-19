@@ -7,30 +7,34 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="/edit" id="editForm" enctype="multipart/form-data">
-
+                <form class="ps-3 pe-3" action="" id="editForm" enctype="multipart/form-data">
+                    @csrf
                     <!-- Name -->
                     <div class="mb-3">
                         <label for="name" class="form-label">Name:</label>
-                        <input class="form-control" type="text" id="name" name="name" required placeholder="Michael Zenaty">
+                        <input class="form-control" type="text" id="name" name="name" required
+                            placeholder="Michael Zenaty">
                     </div>
 
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10" maxlength="11" required placeholder="1234567890">
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
+                            maxlength="11" required placeholder="1234567890">
                     </div>
 
                     <!-- Email -->
                     <div class="mb-3">
                         <label for="email" class="form-label">Email:</label>
-                        <input class="form-control" type="email" id="email" name="email" required placeholder="john.doe@example.com">
+                        <input class="form-control" type="email" id="email" name="email" required
+                            placeholder="john.doe@example.com">
                     </div>
 
                     <!-- Password -->
                     <div class="mb-3">
                         <label for="password" class="form-label">Password:</label>
-                        <input class="form-control" type="text" id="password" name="password" required placeholder="StudyfuelAdmin123" value="StudyfuelAdmin123" disabled>
+                        <input class="form-control" type="text" id="password" name="password" required
+                            placeholder="StudyfuelAdmin123" value="StudyfuelAdmin123" disabled>
                     </div>
 
                     <!-- Role ID (Hidden field with default value, adjust the value accordingly) -->
@@ -70,84 +74,85 @@
 
         $(document).ready(function() {
             $('#editForm').on('submit', function(e) {
-                    e.preventDefault();
+                e.preventDefault();
 
-                    var form = $(this).serialize() + '&' + tagsString;
-                    var url = $(this).attr('action');
+                var form = $(this).serialize();
+                var url = $(this).attr('action');
+                console.log(url);
 
-                    Swal.fire({
-                            // icon: 'info',
-                            title: 'Processing...',
-                            text: 'Please wait while we are processing your request.',
-                            showCloseButton: false,
-                            showCancelButton: false,
-                            showConfirmButton: false, // Hide the OK button
-                            allowOutsideClick: false,
-                            allowEscapeKey: false,
-                            allowEnterKey: false,
-                            timerProgressBar: true,
-                            willOpen: () => {
-                                Swal.showLoading();
-                                // Make the AJAX request
-                                ajaxRequestEdit = $.ajax({
-                                    type: 'POST',
-                                    url: url,
-                                    data: form,
-                                    dataType: 'json',
-                                    success: function(response) {
-                                        if (response.success) {
-                                            // Close the loading Swal.fire
-                                            Swal.close();
+                Swal.fire({
+                    // icon: 'info',
+                    title: 'Processing...',
+                    text: 'Please wait while we are processing your request.',
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false, // Hide the OK button
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    allowEnterKey: false,
+                    timerProgressBar: true,
+                    willOpen: () => {
+                        Swal.showLoading();
+                        // Make the AJAX request
+                        ajaxRequestEdit = $.ajax({
+                            type: 'POST',
+                            url: url,
+                            data: form,
+                            dataType: 'json',
+                            success: function(response) {
+                                if (response.success) {
+                                    // Close the loading Swal.fire
+                                    Swal.close();
+                                    console.log("String");
 
-                                            // Check if the response contains an error
-                                            if (response.error) {
-                                                // Display an error SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'error',
-                                                    title: 'Error!',
-                                                    text: response
-                                                        .error,
-                                                    timer: 5000,
-                                                    showCloseButton: true,
-                                                });
-                                            } else {
-                                                // Display a success SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'success',
-                                                    title: 'Success!',
-                                                    text: response
-                                                        .success,
-                                                    timer: 5000,
-                                                }).then((result) => {
-                                                    // Reload the page
-                                                    location.reload();
-                                                });
-                                            }
-
-                                        },
-                                    },
-                                    error: function(xhr, status, error) {
-                                        // Close the loading Swal.fire
-                                        Swal.close();
-
-                                        // Handle error and show SweetAlert2 message with all error messages
-                                        const errorMessages = xhr.responseJSON
-                                            .errors;
-                                        const formattedErrorMessages =
-                                            errorMessages ? errorMessages.join(
-                                                '<br>') : 'Unknown error';
+                                    // Check if the response contains an error
+                                    if (response.error) {
+                                        // Display an error SweetAlert2 notification
                                         Swal.fire({
                                             icon: 'error',
                                             title: 'Error!',
-                                            html: formattedErrorMessages,
+                                            text: response
+                                                .error,
                                             timer: 5000,
                                             showCloseButton: true,
                                         });
+                                    } else {
+                                        // Display a success SweetAlert2 notification
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success!',
+                                            text: response
+                                                .success,
+                                            timer: 5000,
+                                        }).then((result) => {
+                                            // Reload the page
+                                            location.reload();
+                                        });
                                     }
-                                });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                // Close the loading Swal.fire
+                                Swal.close();
 
-                        },
-                    });
+                                // Handle error and show SweetAlert2 message with all error messages
+                                const errorMessages = xhr.responseJSON
+                                    .errors;
+                                const formattedErrorMessages =
+                                    errorMessages ? errorMessages.join(
+                                        '<br>') : 'Unknown error';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    html: formattedErrorMessages,
+                                    timer: 5000,
+                                    showCloseButton: true,
+                                });
+                            }
+                        });
+
+                    },
+                });
             });
         });
     </script>

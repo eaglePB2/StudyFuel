@@ -53,30 +53,30 @@
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
                                                         @if ($admin->role_id != 1)
-                                                        <button id="deleteButton" type="button"
-                                                            class="btn btn-light p-1 deleteButton"
-                                                            data-admin-id="{{ $admin->id }}"><i
-                                                                class=" ri-delete-bin-line"></i>
-                                                        </button>
-                                                        <button type="button" class="btn btn-light p-1 editform"
-                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
-                                                            data-admin-id="{{ $admin->id }}"
-                                                            data-admin-name="{{ $admin->name }}"
-                                                            data-admin-phone="{{ $admin->phone }}"
-                                                            data-admin-email="{{ $admin->email }}"
-                                                            data-admin-update-at="{{ $admin->updated_at }}">
-                                                            <i class="ri-edit-2-line"></i>
-                                                        </button>
+                                                            <button id="deleteButton" type="button"
+                                                                class="btn btn-light p-1 deleteButton"
+                                                                data-admin-id="{{ $admin->id }}"><i
+                                                                    class=" ri-delete-bin-line"></i>
+                                                            </button>
+                                                            <button type="button" class="btn btn-light p-1 editform"
+                                                                data-bs-toggle="modal" data-bs-target="#edit-modal"
+                                                                data-admin-id="{{ $admin->id }}"
+                                                                data-admin-name="{{ $admin->name }}"
+                                                                data-admin-phone="{{ $admin->phone }}"
+                                                                data-admin-email="{{ $admin->email }}"
+                                                                data-admin-update-at="{{ $admin->updated_at }}">
+                                                                <i class="ri-edit-2-line"></i>
+                                                            </button>
                                                         @endif
                                                         <a class="btn btn-light p-1"
                                                             href="{{ URL::signedRoute('admin.show', ['admin' => $admin->id]) }}"><i
                                                                 class=" ri-eye-line"></i> </a>
                                                         @if ($admin->role_id != 1)
-                                                        <button id="resetButton" type="button"
-                                                            class="btn btn-light p-1 resetButton"
-                                                            data-admin-id="{{ $admin->id }}">
-                                                            <i class="mdi mdi-lock-reset"></i>
-                                                        </button>
+                                                            <button id="resetButton" type="button"
+                                                                class="btn btn-light p-1 resetButton"
+                                                                data-admin-id="{{ $admin->id }}">
+                                                                <i class="mdi mdi-lock-reset"></i>
+                                                            </button>
                                                         @endif
                                                     </div>
                                                 </td>
