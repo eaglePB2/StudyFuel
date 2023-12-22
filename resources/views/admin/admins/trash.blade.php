@@ -94,7 +94,7 @@
                     var adminId = this.getAttribute('data-admin-id');
 
                     //debug
-                    console.log(adminId);
+                    // console.log(adminId);
 
                     // Use Laravel Blade syntax to generate the URL
                     var actionUrl = "{{ route('admin.restore', ['admin' => ':adminId']) }}";
@@ -105,7 +105,7 @@
                     var url = actionUrl;
 
                     //debug
-                    console.log(url);
+                    // console.log(url);
 
                     // Use SweetAlert2 to show a confirmation dialog
                     Swal.fire({
@@ -156,7 +156,7 @@
                                             // Handle error and show SweetAlert2 message with all error messages
                                             const errorMessages = xhr
                                                 .responseJSON.errors;
-                                            console.log(errorMessages);
+                                            // console.log(errorMessages);
                                             const formattedErrorMessages =
                                                 errorMessages ? errorMessages
                                                 .join('<br>') : 'Unknown error';

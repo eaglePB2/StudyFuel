@@ -74,7 +74,7 @@
 
                 var form = $(this).serialize();
                 var url = $(this).attr('action');
-                console.log(url);
+                // console.log(url);
 
                 Swal.fire({
                     // icon: 'info',

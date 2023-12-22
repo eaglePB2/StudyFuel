@@ -91,7 +91,7 @@
                     var partnerId = this.getAttribute('data-partner-id');
 
                     //debug
-                    console.log(partnerId);
+                    // console.log(partnerId);
 
                     // Use Laravel Blade syntax to generate the URL
                     var actionUrl = "{{ route('partner.restore', ['partner' => ':partnerId']) }}";
@@ -102,7 +102,7 @@
                     var url = actionUrl;
 
                     //debug
-                    console.log(url);
+                    // console.log(url);
 
                     // Use SweetAlert2 to show a confirmation dialog
                     Swal.fire({
@@ -152,7 +152,7 @@
                                             Swal.close();
                                             // Handle error and show SweetAlert2 message with all error messages
                                             const errorMessages = xhr.responseJSON.errors;
-                                            console.log(errorMessages);
+                                            // console.log(errorMessages);
                                             const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
                                             Swal.fire({
                                                 icon: 'error',
