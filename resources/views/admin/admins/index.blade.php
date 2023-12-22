@@ -294,19 +294,6 @@
                                         success: function(response) {
                                             // Close the loading Swal.fire
                                             Swal.close();
-
-                                            // Check if the response contains an error
-                                            if (response.error) {
-                                                // Display an error SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'error',
-                                                    title: 'Error!',
-                                                    text: response
-                                                        .error,
-                                                    timer: 5000,
-                                                    showCloseButton: true,
-                                                });
-                                            } else {
                                                 // Display a success SweetAlert2 notification
                                                 Swal.fire({
                                                     icon: 'success',
@@ -318,7 +305,6 @@
                                                     // Reload the page
                                                     location.reload();
                                                 });
-                                            }
                                         },
 
                                         error: function(xhr, status, error) {

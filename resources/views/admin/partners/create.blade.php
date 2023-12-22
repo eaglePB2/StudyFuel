@@ -252,12 +252,10 @@
                             data: form,
                             dataType: 'json',
                             success: function(response) {
-                                // Close the loading Swal.fire
-                                Swal.close();
-
-                                console.log(form);
-
                                 if (response.success) {
+                                    // Close the loading Swal.fire
+                                    Swal.close();
+
                                     // Display a success SweetAlert2 notification
                                     Swal.fire({
                                         icon: 'success',

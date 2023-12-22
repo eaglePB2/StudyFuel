@@ -118,10 +118,7 @@ class AdminController extends Controller
             ]);
 
             if ($admin->role_id == 1) {
-                // Allow updating specific fields for SuperAdmin
-                $admin->name = $validatedData['name'];
-                $admin->email = $validatedData['email'];
-                $admin->phone = $validatedData['phone'];
+                throw new \Exception('Edit is not allowed for SuperAdmin accounts.');
             } else {
                 // For other roles, update all fields except role_id
                 $admin->name = $validatedData['name'];
@@ -167,8 +164,8 @@ class AdminController extends Controller
     {
         try {
 
-            if ($admin->role_id = 1) {
-                return response()->json(['error' => 'Delete is not allowed for SuperAdmin accounts.']);
+            if ($admin->role_id == 1) {
+                throw new \Exception('Delete is not allowed for SuperAdmin accounts.');
             }
 
             // Delete Partner in MySQL
@@ -176,9 +173,12 @@ class AdminController extends Controller
 
             return response()->json(['message' => 'Partner deleted successfully']);
         } catch (\Exception $e) {
-
-            $errorMessages[] = $e->getMessage();
-            return response()->json(['message' => $errorMessages]);
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
         }
     }
 
@@ -197,8 +197,12 @@ class AdminController extends Controller
 
             return response()->json(['message' => 'Admin Restored successfully']);
         } catch (\Exception $e) {
-            $errorMessages[] = $e->getMessage();
-            return response()->json(['message' => $errorMessages]);
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
         }
     }
 
@@ -206,8 +210,8 @@ class AdminController extends Controller
     {
         try {
 
-            if ($admin->role_id = 1) {
-                return response()->json(['error' => 'Password reset is not allowed for SuperAdmin accounts.']);
+            if ($admin->role_id == 1) {
+                throw new \Exception('Password reset is not allowed for SuperAdmin accounts.');
             }
 
             // Update Partner in MySQL
