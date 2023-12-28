@@ -7,6 +7,7 @@ use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\MethodsController;
 use App\Http\Controllers\FirebaseController;
 
 /*
@@ -76,9 +77,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/{product}', [ProductController::class, 'destroy'])->name('product.destroy');
     });
 
-    //Orders
-
-
+    // Payment=Methods
+    Route::group(['prefix' => 'payment_method'], function () {
+        Route::get('/', [MethodsController::class, 'index'])->name('payment_method.index');
+        Route::delete('/{payment_method}', [MethodsController::class, 'destroy'])->name('payment_method.destroy');
+        Route::get('/trashed', [MethodsController::class, 'showTrash'])->name('payment_method.trashed');
+        Route::get('/{payment_method}/restore', [MethodsController::class, 'restoreTrash'])->name('payment_method.restore')->middleware('superadmin');
+    });
 });
 
 
