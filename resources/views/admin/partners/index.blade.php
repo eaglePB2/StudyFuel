@@ -136,21 +136,13 @@
                     var modal = $(this);
 
                     modal.find('#id').val(partnerId);
-
                     modal.find('#email').val(partnerEmail);
-
                     modal.find('#partner_name').val(partnerName);
-
                     modal.find('#phone').val(partnerPhone);
-
                     modal.find('#shop_email').val(partnerShopEmail);
-
                     modal.find('#shop_name').val(partnerShopName);
-
                     modal.find('#address').val(partnerAddress);
-
                     modal.find("#modified").val(partnerUpdateAt);
-
                     modal.find("#is_sunday").prop('checked', partnerIsSunday == 1 ? true : false);
                     modal.find("#is_monday").prop('checked', partnerIsMonday == 1 ? true : false);
                     modal.find("#is_tuesday").prop('checked', partnerIsTuesday == 1 ? true : false);
@@ -168,9 +160,6 @@
 
                     // Set the form action dynamically
                     $('#editForm').attr('action', actionUrl);
-
-                    //debug
-                    // console.log(actionUrl);
                 });
 
                 // Clear existing tags and add tags from the partner data
@@ -181,8 +170,6 @@
                     createInitTag(tag.trim(), index);
                     arrEdit.push(tag);
                 });
-
-
             });
         </script>
     @endpush
@@ -243,17 +230,17 @@
                                             // Close the loading Swal.fire
                                             Swal.close();
 
-                                                // Display a success SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'success',
-                                                    title: 'Success!',
-                                                    text: response
-                                                        .success,
-                                                    timer: 5000,
-                                                }).then((result) => {
-                                                    // Reload the page
-                                                    location.reload();
-                                                });
+                                            // Display a success SweetAlert2 notification
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Success!',
+                                                text: response
+                                                    .success,
+                                                timer: 5000,
+                                            }).then((result) => {
+                                                // Reload the page
+                                                location.reload();
+                                            });
 
                                         },
                                         error: function(xhr, status, error) {

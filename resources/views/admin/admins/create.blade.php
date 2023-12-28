@@ -7,37 +7,43 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="{{ route('admin.store') }}" id="addForm" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{ route('admin.store') }}" id="addForm"
+                    enctype="multipart/form-data">
                     @csrf
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="created" class="form-label">Created Date:</label>
-                        <input type="text" id="created" name="created" class="form-control" value="{{ now() }}" disabled>
+                        <input type="text" id="created" name="created" class="form-control"
+                            value="{{ now() }}" disabled>
                     </div>
 
                     <!-- Name -->
                     <div class="mb-3">
                         <label for="name" class="form-label">Name:</label>
-                        <input class="form-control" type="text" id="name" name="name" required placeholder="Michael Zenaty">
+                        <input class="form-control" type="text" id="name" name="name" required
+                            placeholder="Michael Zenaty">
                     </div>
 
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10" maxlength="11" required placeholder="1234567890">
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
+                            maxlength="11" required placeholder="1234567890">
                     </div>
 
                     <!-- Email -->
                     <div class="mb-3">
                         <label for="email" class="form-label">Email:</label>
-                        <input class="form-control" type="email" id="email" name="email" required placeholder="john.doe@example.com">
+                        <input class="form-control" type="email" id="email" name="email" required
+                            placeholder="john.doe@example.com">
                     </div>
 
                     <!-- Password -->
                     <div class="mb-3">
                         <label for="password" class="form-label">Password:</label>
-                        <input class="form-control" type="text" id="password" name="password" required placeholder="StudyfuelAdmin123" value="StudyfuelAdmin123" disabled>
+                        <input class="form-control" type="text" id="password" name="password" required
+                            placeholder="StudyfuelAdmin123" value="StudyfuelAdmin123" disabled>
                     </div>
 
                     <!-- Role ID (Hidden field with default value, adjust the value accordingly) -->

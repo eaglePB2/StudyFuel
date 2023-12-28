@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\FirebaseController;
 
 /*
@@ -50,18 +51,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     //Admin
-    Route::group(['prefix' => 'admin','middleware' => ['superadmin']], function () {
+    Route::group(['prefix' => 'admin', 'middleware' => ['superadmin']], function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');
         Route::get('/trashed', [AdminController::class, 'showTrash'])->name('admin.trashed');
         Route::get('/{admin}/restore', [AdminController::class, 'restoreTrash'])->name('admin.restore');
         Route::get('/{admin}', [AdminController::class, 'show'])->name('admin.show');
         // Route::get('/{admin}/edit', [AdminController::class, 'edit'])->name('admin.edit');
         // Route::get('/create', [AdminController::class, 'create'])->name('admin.create');
-        Route::post('/{admin}/resetpassword',[AdminController::class, 'resetpassword'])->name('admin.reset');
+        Route::post('/{admin}/resetpassword', [AdminController::class, 'resetpassword'])->name('admin.reset');
         Route::post('/store', [AdminController::class, 'store'])->name('admin.store');
         // Route::post('admin/{admin}', 'AdminController@update')->name('admin.update');
         Route::post('/{admin}/update', [AdminController::class, 'update'])->name('admin.update');
         Route::delete('/{admin}', [AdminController::class, 'destroy'])->name('admin.destroy');
+    });
+
+    // Products
+    Route::group(['prefix' => 'products'], function () {
+        Route::get('/', [ProductController::class, 'index'])->name('products.index');
+        // Route::get('/create', [ProductController::class, 'create'])->name('products.create');
+        Route::post('/store', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/{product}', [ProductController::class, 'show'])->name('products.show');
+        // Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+        Route::post('/{product}/update', [ProductController::class, 'update'])->name('products.update');
+        Route::delete('/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
     });
 
     //Orders
