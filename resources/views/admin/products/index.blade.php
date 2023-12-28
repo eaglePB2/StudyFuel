@@ -8,10 +8,10 @@
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Products', 'page_title' => 'Index'])
+    @include('layouts.shared/page-title', ['sub_title' => 'Product', 'page_title' => 'Index'])
 
     <div class="row">
-        <div class="col-12 float-right p-3">
+        <div class="col-12">
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
@@ -51,21 +51,38 @@
                                             <tr>
                                                 <td style="vertical-align: middle">{{ $product->id ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->partner->partner_name ?? '---' }}</td>
+                                                <td style="vertical-align: middle">
+                                                    {{ $product->partner->partner_name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->tags ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->offer_id ?? '---' }}</td>
-                                                <td style="vertical-align: middle"><img src="{{ asset($product->capsule_image) }}" alt="Capsule Image" height="50"></td>
+                                                <td style="vertical-align: middle"><img
+                                                        src="{{ asset($product->capsule_image) }}" alt="Capsule Image"
+                                                        height="50"></td>
                                                 <td style="vertical-align: middle">{{ $product->duration ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->status ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2">
-                                                        <button type="button" class="btn btn-light p-1 deleteButton"><i class="ri-delete-bin-line"></i></button>
-                                                        <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-tags="{{ $product->tags }}" data-product-description="{{ $product->description }}" data-product-price="{{ $product->price }}" data-product-offer-id="{{ $product->offer_id }}" data-product-capsule-image="{{ $product->capsule_image }}" data-product-duration="{{ $product->duration }}" data-product-status="{{ $product->status }}" data-product-update-at="{{ $product->updated_at }}"><i class="ri-edit-2-line"></i></button>
-                                                        <button type="button" class="btn btn-light p-1"><i class="ri-eye-line"></i></button>
+                                                        <button type="button" class="btn btn-light p-1 deleteButton"><i
+                                                                class="ri-delete-bin-line"></i></button>
+                                                        <button type="button" class="btn btn-light p-1 editform"
+                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
+                                                            data-product-id="{{ $product->id }}"
+                                                            data-product-name="{{ $product->name }}"
+                                                            data-product-tags="{{ $product->tags }}"
+                                                            data-product-description="{{ $product->description }}"
+                                                            data-product-price="{{ $product->price }}"
+                                                            data-product-offer-id="{{ $product->offer_id }}"
+                                                            data-product-capsule-image="{{ $product->capsule_image }}"
+                                                            data-product-duration="{{ $product->duration }}"
+                                                            data-product-status="{{ $product->status }}"
+                                                            data-product-update-at="{{ $product->updated_at }}"><i
+                                                                class="ri-edit-2-line"></i></button>
+                                                        <button type="button" class="btn btn-light p-1"><i
+                                                                class="ri-eye-line"></i></button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -191,7 +208,8 @@
                                                 Swal.fire({
                                                     icon: 'error',
                                                     title: 'Error!',
-                                                    text: response.error,
+                                                    text: response
+                                                        .error,
                                                     timer: 5000,
                                                     showCloseButton: true,
                                                 });
@@ -200,7 +218,8 @@
                                                 Swal.fire({
                                                     icon: 'success',
                                                     title: 'Success!',
-                                                    text: response.success,
+                                                    text: response
+                                                        .success,
                                                     timer: 5000,
                                                 }).then((result) => {
                                                     // Reload the page
@@ -213,8 +232,11 @@
                                             Swal.close();
 
                                             // Handle error and show SweetAlert2 message with all error messages
-                                            const errorMessages = xhr.responseJSON.errors;
-                                            const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
+                                            const errorMessages = xhr
+                                                .responseJSON.errors;
+                                            const formattedErrorMessages =
+                                                errorMessages ? errorMessages
+                                                .join('<br>') : 'Unknown error';
                                             Swal.fire({
                                                 icon: 'error',
                                                 title: 'Error!',

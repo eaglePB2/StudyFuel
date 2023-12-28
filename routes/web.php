@@ -65,15 +65,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/{admin}', [AdminController::class, 'destroy'])->name('admin.destroy');
     });
 
-    // Products
+    // Product
     Route::group(['prefix' => 'products'], function () {
-        Route::get('/', [ProductController::class, 'index'])->name('products.index');
-        // Route::get('/create', [ProductController::class, 'create'])->name('products.create');
-        Route::post('/store', [ProductController::class, 'store'])->name('products.store');
-        Route::get('/{product}', [ProductController::class, 'show'])->name('products.show');
-        // Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
-        Route::post('/{product}/update', [ProductController::class, 'update'])->name('products.update');
-        Route::delete('/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+        Route::get('/', [ProductController::class, 'index'])->name('product.index');
+        // Route::get('/create', [ProductController::class, 'create'])->name('product.create');
+        Route::post('/store', [ProductController::class, 'store'])->name('product.store');
+        Route::get('/{product}', [ProductController::class, 'show'])->name('product.show');
+        // Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('product.edit');
+        Route::post('/{product}/update', [ProductController::class, 'update'])->name('product.update');
+        Route::delete('/{product}', [ProductController::class, 'destroy'])->name('product.destroy');
     });
 
     //Orders

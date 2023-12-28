@@ -7,12 +7,14 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="{{ route('products.store') }}" id="addForm" enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{ route('product.store') }}" id="addForm"
+                    enctype="multipart/form-data">
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="created" class="form-label">Created Date:</label>
-                        <input type="text" id="created" name="created" class="form-control" value="{{ now() }}" disabled>
+                        <input type="text" id="created" name="created" class="form-control"
+                            value="{{ now() }}" disabled>
                     </div>
 
                     <!-- Product ID (disabled, cannot edit) -->
@@ -22,15 +24,16 @@
                     </div>
 
                     <!-- Partner ID (select box) -->
-                    <div class="mb-3">
+                    {{-- <div class="mb-3">
                         <label for="partner_id" class="form-label">Partner ID:</label>
                         <input type="text" id="partner_id" name="partner_id" class="form-control" value="{{ $partner->id + 1 }}" disabled>
-                    </div>
+                    </div> --}}
 
                     <!-- Partner Name -->
                     <div class="mb-3">
                         <label for="partner_name" class="form-label">Partner Name:</label>
-                        <input class="form-control" type="text" id="partner_name" name="partner_name" required placeholder="Michael Zenaty">
+                        <input class="form-control" type="text" id="partner_name" name="partner_name" required
+                            placeholder="Michael Zenaty">
                     </div>
 
                     <!-- Tags -->
@@ -39,7 +42,8 @@
                         <div id="tagsContainer" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInput" class="form-control" placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
+                        <input type="text" id="tagsInput" class="form-control"
+                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 

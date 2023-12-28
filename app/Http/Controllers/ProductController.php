@@ -17,7 +17,9 @@ class ProductController extends Controller
      */
     public function index()
     {
+
         //
+        $products = Product::all();
         return view('admin.products.index', compact('products'));
     }
 
@@ -48,24 +50,30 @@ class ProductController extends Controller
                 // Add any other validation rules for additional fields
             ]);
 
-            // Create a new product instance and fill it with the validated data
-            $product = new Product;
-            $product->partner_id = $request->input('partner_id');
-            $product->name = $request->input('name');
-            $product->tags = $request->input('tags');
-            $product->description = $request->input('description');
-            $product->price = $request->input('price');
-            $product->capsule_image = $request->input('capsule_image');
-            $product->product_status_id = $request->input('product_status_id');
+            if ($request->ajax()) {
+                // Create a new product instance and fill it with the validated data
+                $product = new Product;
+                $product->partner_id = $request->input('partner_id');
+                $product->name = $request->input('name');
+                $product->tags = $request->input('tags');
+                $product->description = $request->input('description');
+                $product->price = $request->input('price');
+                $product->capsule_image = $request->input('capsule_image');
+                $product->product_status_id = $request->input('product_status_id');
 
-            // Save the product to the database
-            $product->save();
+                // Save the product to the database
+                $product->save();
 
-            // Redirect to the product index page with a success message
-            return redirect()->route('products.index')->with('success', 'Product added successfully.');
+                // Redirect to the product index page with a success message
+                return response()->json(['success' => 'Product added successfully.']);
+            }
         } catch (\Exception $e) {
-            // Handle any exceptions and display an error message
-            return redirect()->back()->with('error', $e->getMessage());
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
         }
     }
 
@@ -93,6 +101,14 @@ class ProductController extends Controller
     {
         //
         try {
+
+            $requestData = $request->all();
+
+            $originalData = $product->toArray();
+
+            if ($requestData == $originalData) {
+                return response()->json(['success' => 'No changes made.']);
+            }
             // Validate the incoming request
             $request->validate([
                 'partner_id' => ['required', 'numeric'],
@@ -118,10 +134,15 @@ class ProductController extends Controller
             $product->update();
 
             // Redirect to the product index page with a success message
-            return redirect()->route('products.index')->with('success', 'Product updated successfully.');
+            return response()->json(['success' => 'Product Updated successfully.']);
         } catch (\Exception $e) {
-            // Handle any exceptions and display an error message
-            return redirect()->back()->with('error', $e->getMessage());
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
         }
     }
 
@@ -132,14 +153,40 @@ class ProductController extends Controller
     {
         //
         try {
-            // Delete the product from the database
+
+            if ($product->role_id == 1) {
+                throw new \Exception('Delete is not allowed for SuperAdmin accounts.');
+            }
+
+            // Delete product in MySQL
             $product->delete();
 
-            // Redirect to the product index page with a success message
-            return redirect()->route('products.index')->with('success', 'Product deleted successfully.');
+            return response()->json(['message' => 'Product deleted successfully']);
         } catch (\Exception $e) {
-            // Handle any exceptions and display an error message
-            return redirect()->back()->with('error', $e->getMessage());
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
+        }
+    }
+
+    public function restoreTrash($id)
+    {
+        try {
+            // Restore Admin in MySQL
+            $adminTrashed = Product::withTrashed()->find($id);
+            $adminTrashed->restore();
+
+            return response()->json(['message' => 'Product Restored successfully']);
+        } catch (\Exception $e) {
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
         }
     }
 }

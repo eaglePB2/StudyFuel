@@ -191,7 +191,7 @@ class PartnerController extends Controller
                 $partner->tags = $tags;
 
                 // Save partner
-                $partner->save();
+                $partner->update();
 
 
                 //Update a new day record in the database
