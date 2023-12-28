@@ -124,7 +124,7 @@
             </li>
 
             <li class="side-nav-item {{ request()->routeIs('products.*') ? 'menuitem-active' : '' }}">
-                <a href="{{ route('products.index') }}" class="side-nav-link">
+                <a href="{{ route('product.index') }}" class="side-nav-link">
                     <i class="ri-menu-unfold-line"></i>
                     <span> Product </span>
                 </a>

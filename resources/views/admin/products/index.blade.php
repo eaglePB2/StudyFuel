@@ -36,7 +36,7 @@
                                             <th>Tags</th>
                                             <th>Description</th>
                                             <th>Price</th>
-                                            <th>Offer ID</th>
+                                            {{-- <th>Offer ID</th> --}}
                                             <th>Capsule Image</th>
                                             <th>Duration</th>
                                             <th>Status</th>
@@ -56,7 +56,7 @@
                                                 <td style="vertical-align: middle">{{ $product->tags ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->offer_id ?? '---' }}</td>
+                                                {{-- <td style="vertical-align: middle">{{ $product->offer_id ?? '---' }}</td> --}}
                                                 <td style="vertical-align: middle"><img
                                                         src="{{ asset($product->capsule_image) }}" alt="Capsule Image"
                                                         height="50"></td>
@@ -75,7 +75,7 @@
                                                             data-product-tags="{{ $product->tags }}"
                                                             data-product-description="{{ $product->description }}"
                                                             data-product-price="{{ $product->price }}"
-                                                            data-product-offer-id="{{ $product->offer_id }}"
+                                                            {{-- data-product-offer-id="{{ $product->offer_id }}" --}}
                                                             data-product-capsule-image="{{ $product->capsule_image }}"
                                                             data-product-duration="{{ $product->duration }}"
                                                             data-product-status="{{ $product->status }}"
@@ -97,9 +97,9 @@
             </div> <!-- end card -->
         </div> <!-- end row -->
 
-        <!-- Our Modal Contents-->
+        {{-- <!-- Our Modal Contents-->
         @include('admin.products.create')
-        @include('admin.products.edit')
+        @include('admin.products.edit') --}}
     @endsection
 
     @section('script')
@@ -117,7 +117,7 @@
                 var productTags = button.attr('data-product-tags');
                 var productDescription = button.attr('data-product-description');
                 var productPrice = button.attr('data-product-price');
-                var productOfferId = button.attr('data-product-offer-id');
+                // var productOfferId = button.attr('data-product-offer-id');
                 var productCapsuleImage = button.attr('data-product-capsule-image');
                 var productDuration = button.attr('data-product-duration');
                 var productStatus = button.attr('data-product-status');
@@ -131,7 +131,7 @@
                     modal.find('#tags').val(productTags);
                     modal.find('#description').val(productDescription);
                     modal.find('#price').val(productPrice);
-                    modal.find('#offer_id').val(productOfferId);
+                    // modal.find('#offer_id').val(productOfferId);
                     modal.find('#capsule_image').val(productCapsuleImage);
                     modal.find('#duration').val(productDuration);
                     modal.find('#status').val(productStatus);
@@ -254,4 +254,4 @@
             });
         </script>
     @endpush
-@endsection
+

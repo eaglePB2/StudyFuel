@@ -66,7 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Product
-    Route::group(['prefix' => 'products'], function () {
+    Route::group(['prefix' => 'product'], function () {
         Route::get('/', [ProductController::class, 'index'])->name('product.index');
         // Route::get('/create', [ProductController::class, 'create'])->name('product.create');
         Route::post('/store', [ProductController::class, 'store'])->name('product.store');
