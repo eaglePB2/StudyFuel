@@ -66,12 +66,12 @@
                 </li>
             @endcan
 
-            <li class="side-nav-item">
+            {{-- <li class="side-nav-item">
                 <a href="{{ route('third', ['admin', 'offers', 'index']) }}" class="side-nav-link">
                     <i class=" ri-coupon-4-line"></i>
                     <span> Offer </span>
                 </a>
-            </li>
+            </li> --}}
 
             <li class="side-nav-item">
                 <a href="{{ route('third', ['admin', 'orders', 'index']) }}" class="side-nav-link">
@@ -109,12 +109,12 @@
                 </li>
             @endcan
 
-            <li class="side-nav-item">
+            {{-- <li class="side-nav-item">
                 <a href="{{ route('third', ['admin', 'payment_details', 'index']) }}" class="side-nav-link">
                     <i class=" ri-secure-payment-fill"></i>
                     <span> Payment Detail </span>
                 </a>
-            </li>
+            </li> --}}
 
             <li class="side-nav-item {{ request()->routeIs('method.*') ? 'menuitem-active' : '' }}">
                 <a href="{{ route('method.index') }}" class="side-nav-link">
