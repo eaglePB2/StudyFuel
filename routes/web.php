@@ -78,11 +78,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Payment=Methods
-    Route::group(['prefix' => 'payment_method'], function () {
-        Route::get('/', [MethodsController::class, 'index'])->name('payment_method.index');
-        Route::delete('/{payment_method}', [MethodsController::class, 'destroy'])->name('payment_method.destroy');
-        Route::get('/trashed', [MethodsController::class, 'showTrash'])->name('payment_method.trashed');
-        Route::get('/{payment_method}/restore', [MethodsController::class, 'restoreTrash'])->name('payment_method.restore')->middleware('superadmin');
+    Route::group(['prefix' => 'payment_types'], function () {
+        Route::get('/', [MethodsController::class, 'index'])->name('payment_types.index');
+        Route::delete('/{payment_types}', [MethodsController::class, 'destroy'])->name('payment_types.destroy');
+        Route::get('/trashed', [MethodsController::class, 'showTrash'])->name('payment_types.trashed');
+        Route::get('/{payment_types}/restore', [MethodsController::class, 'restoreTrash'])->name('payment_types.restore')->middleware('superadmin');
     });
 });
 

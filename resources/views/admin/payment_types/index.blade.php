@@ -12,7 +12,7 @@
 
     <div class="row">
         <div class="col-12 float-right p-3">
-            <div class="row pb-1">
+            {{-- <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
                     <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
@@ -20,7 +20,7 @@
                         Create Payment Type
                     </button>
                 </div>
-            </div>
+            </div> --}}
             <div class="card">
                 <div class="card-body">
                     <div class="responsive-table-plugin">
@@ -70,22 +70,98 @@
 
 @section('script')
     @vite(['resources/js/pages/datatable.init.js'])
-    <script src="{{ asset('js/sweetalert2-delete.js') }}"></script>
+@endsection
+
+@push('script')
+    <!--Delete part -->
     <script>
-        document.querySelectorAll('.deleteButton').forEach(function (button) {
-            button.addEventListener('click', function () {
+        let ajaxRequestDelete;
+        // Attach a click event listener to the delete button
+        document.querySelectorAll('.deleteButton').forEach(function(button) {
+            button.addEventListener('click', function() {
                 var methodId = this.getAttribute('data-method-id');
 
                 // Use Laravel Blade syntax to generate the URL
-                var actionUrl = "{{ route('payment_method.destroy', ['payment_method' => ':methodId']) }}";
+                var actionUrl = "{{ route('payment_types.destroy', ['payment_types' => ':methodId']) }}";
 
                 // Replace the placeholder with the actual method ID
                 actionUrl = actionUrl.replace(':methodId', methodId);
 
                 var url = actionUrl;
 
-                // Your existing SweetAlert2 and AJAX delete logic here...
+                // Use SweetAlert2 to show a confirmation dialog
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'You can only restore this payment method if you have Super Admin privileges!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    // If the user clicks 'Yes', perform the delete action
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            // icon: 'info',
+                            title: 'Processing...',
+                            text: 'Please wait while we are processing your request.',
+                            showCloseButton: false,
+                            showCancelButton: false,
+                            showConfirmButton: false, // Hide the OK button
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            allowEnterKey: false,
+                            timerProgressBar: true,
+                            willOpen: () => {
+                                Swal.showLoading();
+                                // Make the AJAX request
+                                ajaxRequestDelete = $.ajax({
+                                    url: url,
+                                    method: 'DELETE',
+                                    data: {
+                                        _token: '{{ csrf_token() }}'
+                                    },
+                                    success: function(response) {
+                                        // Close the loading Swal.fire
+                                        Swal.close();
+
+                                        // Display a success SweetAlert2 notification
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success!',
+                                            text: response
+                                                .success,
+                                            timer: 5000,
+                                        }).then((result) => {
+                                            // Reload the page
+                                            location.reload();
+                                        });
+
+                                    },
+                                    error: function(xhr, status, error) {
+                                        // Close the loading Swal.fire
+                                        Swal.close();
+
+                                        // Handle error and show SweetAlert2 message with all error messages
+                                        const errorMessages = xhr
+                                            .responseJSON.errors;
+                                        const formattedErrorMessages =
+                                            errorMessages ? errorMessages
+                                            .join('<br>') : 'Unknown error';
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error!',
+                                            html: formattedErrorMessages,
+                                            timer: 5000,
+                                            showCloseButton: true,
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
             });
         });
     </script>
-@endsection
+@endpush
