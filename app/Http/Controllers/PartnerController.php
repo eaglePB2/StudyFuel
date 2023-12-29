@@ -237,11 +237,11 @@ class PartnerController extends Controller
             // Delete Partner in MySQL
             $partner->delete();
 
-            return response()->json(['message' => 'Partner deleted successfully']);
+            return response()->json(['success' => 'Partner deleted successfully']);
         } catch (\Exception $e) {
 
             $errorMessages[] = $e->getMessage();
-            return response()->json(['message' => $errorMessages]);
+            return response()->json(['errors' => $errorMessages]);
         }
     }
 
@@ -263,10 +263,10 @@ class PartnerController extends Controller
             $uid = $partnerTrashed->firebase_token;
             $auth->enableUser($uid);
 
-            return response()->json(['message' => 'Partner Restored successfully']);
+            return response()->json(['success' => 'Partner Restored successfully']);
         } catch (\Exception $e) {
             $errorMessages[] = $e->getMessage();
-            return response()->json(['message' => $errorMessages]);
+            return response()->json(['errors' => $errorMessages]);
         }
     }
 }
