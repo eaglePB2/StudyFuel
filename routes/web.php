@@ -7,7 +7,7 @@ use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\MethodsController;
+use App\Http\Controllers\MethodController;
 use App\Http\Controllers\FirebaseController;
 
 /*
@@ -77,13 +77,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/{product}', [ProductController::class, 'destroy'])->name('product.destroy');
     });
 
-    // Payment=Methods
-    Route::group(['prefix' => 'payment_types'], function () {
-        Route::get('/', [MethodsController::class, 'index'])->name('payment_types.index');
-        Route::delete('/{payment_types}', [MethodsController::class, 'destroy'])->name('payment_types.destroy');
-        Route::get('/trashed', [MethodsController::class, 'showTrash'])->name('payment_types.trashed');
-        Route::get('/{payment_types}/restore', [MethodsController::class, 'restoreTrash'])->name('payment_types.restore')->middleware('superadmin');
-    });
+    // Payment=Method
+    Route::group(['prefix' => 'method'], function () {
+        Route::get('/', [MethodController::class, 'index'])->name('method.index');
+        Route::get('/{method}/restore', [MethodController::class, 'restoreTrash'])->name('method.restore');
+        Route::delete('/{method}', [MethodController::class, 'destroy'])->name('method.destroy');
+    })->middleware('superadmin');
 });
 
 

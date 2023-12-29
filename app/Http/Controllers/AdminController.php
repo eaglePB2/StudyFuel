@@ -168,10 +168,10 @@ class AdminController extends Controller
                 throw new \Exception('Delete is not allowed for SuperAdmin accounts.');
             }
 
-            // Delete Partner in MySQL
+            // Delete Admin in MySQL
             $admin->delete();
 
-            return response()->json(['message' => 'Partner deleted successfully']);
+            return response()->json(['success' => 'Admin deleted successfully']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
@@ -195,7 +195,7 @@ class AdminController extends Controller
             $adminTrashed = Admin::withTrashed()->find($id);
             $adminTrashed->restore();
 
-            return response()->json(['message' => 'Admin Restored successfully']);
+            return response()->json(['success' => 'Admin Restored successfully']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();

@@ -116,8 +116,8 @@
                 </a>
             </li>
 
-            <li class="side-nav-item {{ request()->routeIs('payment_method.*') ? 'menuitem-active' : '' }}">
-                <a href="{{ route('payment_method.index') }}" class="side-nav-link">
+            <li class="side-nav-item {{ request()->routeIs('method.*') ? 'menuitem-active' : '' }}">
+                <a href="{{ route('method.index') }}" class="side-nav-link">
                     <i class="ri-money-dollar-box-line"></i>
                     <span> Payment Types </span>
                 </a>

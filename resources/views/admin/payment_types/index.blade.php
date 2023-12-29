@@ -33,6 +33,7 @@
                                             <th>Name</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
+                                            <th>Deleted Date</th>
                                             <th style="width: 10rem">Action</th>
                                         </tr>
                                     </thead>
@@ -44,11 +45,17 @@
                                                 <td style="vertical-align: middle">{{ $method->name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $method->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $method->updated_at ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $method->deleted_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2">
-                                                        <button type="button" class="btn btn-light p-1 deleteButton"
-                                                            data-method-id="{{ $method->id }}"><i
-                                                                class="ri-delete-bin-line"></i></button>
+                                                        @if ($method->deleted_at == null)
+                                                            <button type="button" class="btn btn-light p-1 deleteButton" data-method-id="{{ $method->id }}"><i class="mdi mdi-lock"></i>
+                                                                <span class="d-none d-md-inline-block">Disable</span></button>
+                                                        @elseif($method->deleted_at != null)
+                                                            <button id="restoreButton" type="button" class="btn btn-light p-1 restoreButton" data-method-id="{{ $method->id }}"><i class="mdi mdi-lock-open"></i>
+                                                                <span class="d-none d-md-inline-block">Enable</span></button>
+                                                            </button>
+                                                        @endif
                                                         {{-- Additional buttons as needed --}}
                                                     </div>
                                                 </td>
@@ -82,7 +89,7 @@
                 var methodId = this.getAttribute('data-method-id');
 
                 // Use Laravel Blade syntax to generate the URL
-                var actionUrl = "{{ route('payment_types.destroy', ['payment_types' => ':methodId']) }}";
+                var actionUrl = "{{ route('method.destroy', ['method' => ':methodId']) }}";
 
                 // Replace the placeholder with the actual method ID
                 actionUrl = actionUrl.replace(':methodId', methodId);
@@ -125,6 +132,7 @@
                                         // Close the loading Swal.fire
                                         Swal.close();
 
+                                        console.log(response);
                                         // Display a success SweetAlert2 notification
                                         Swal.fire({
                                             icon: 'success',
@@ -145,6 +153,101 @@
                                         // Handle error and show SweetAlert2 message with all error messages
                                         const errorMessages = xhr
                                             .responseJSON.errors;
+                                        const formattedErrorMessages =
+                                            errorMessages ? errorMessages
+                                            .join('<br>') : 'Unknown error';
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error!',
+                                            html: formattedErrorMessages,
+                                            timer: 5000,
+                                            showCloseButton: true,
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
+
+
+@push('script')
+    <!--Restore part -->
+    <script>
+        let ajaxRequestRestore;
+        // Attach a click event listener to the restore button
+        document.querySelectorAll('.restoreButton').forEach(function(button) {
+            button.addEventListener('click', function() {
+                var methodId = this.getAttribute('data-method-id');
+
+                //debug
+                // console.log(methodId);
+
+                // Use Laravel Blade syntax to generate the URL
+                var actionUrl = "{{ route('method.restore', ['method' => ':methodId']) }}";
+
+                // Replace the placeholder with the actual partner ID
+                actionUrl = actionUrl.replace(':methodId', methodId);
+
+                var url = actionUrl;
+
+                //debug
+                // console.log(url);
+
+                // Use SweetAlert2 to show a confirmation dialog
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'You will be able to restore this partner!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, Restore it!'
+                }).then((result) => {
+                    // If the user clicks 'Yes', perform the restore action
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            // icon: 'info',
+                            title: 'Processing...',
+                            text: 'Please wait while we are processing your request.',
+                            showCloseButton: false,
+                            showCancelButton: false,
+                            showConfirmButton: false, // Hide the OK button
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            allowEnterKey: false,
+                            timerProgressBar: true,
+                            willOpen: () => {
+                                Swal.showLoading();
+                                // Make the AJAX request
+                                ajaxRequestRestore = $.ajax({
+                                    url: url,
+                                    method: 'GET',
+                                    success: function(response) {
+                                        // Close the loading Swal.fire
+                                        Swal.close();
+
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success!',
+                                            text: response.success,
+                                            timer: 5000,
+                                        }).then((result) => {
+                                            // Reload the page
+                                            location.reload();
+                                        });
+                                    },
+                                    error: function(xhr, status, error) {
+                                        // Close the loading Swal.fire
+                                        Swal.close();
+                                        // Handle error and show SweetAlert2 message with all error messages
+                                        const errorMessages = xhr
+                                            .responseJSON.errors;
+                                        // console.log(errorMessages);
                                         const formattedErrorMessages =
                                             errorMessages ? errorMessages
                                             .join('<br>') : 'Unknown error';
