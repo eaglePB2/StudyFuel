@@ -8,6 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\MethodController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\FirebaseController;
 
 /*
@@ -82,6 +83,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [MethodController::class, 'index'])->name('method.index');
         Route::get('/{method}/restore', [MethodController::class, 'restoreTrash'])->name('method.restore');
         Route::delete('/{method}', [MethodController::class, 'destroy'])->name('method.destroy');
+    })->middleware('superadmin');
+
+    // Members Route
+    Route::group(['prefix' => 'members'], function () {
+        Route::get('/', [MemberController::class, 'index'])->name('member.index');
+        Route::get('/{member}/restore', [MemberController::class, 'restoreTrash'])->name('member.restore');
+        Route::delete('/{member}', [MemberController::class, 'destroy'])->name('member.destroy');
     })->middleware('superadmin');
 });
 

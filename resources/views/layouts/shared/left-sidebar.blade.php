@@ -66,12 +66,12 @@
                 </li>
             @endcan
 
-            {{-- <li class="side-nav-item">
-                <a href="{{ route('third', ['admin', 'offers', 'index']) }}" class="side-nav-link">
-                    <i class=" ri-coupon-4-line"></i>
-                    <span> Offer </span>
+            <li class="side-nav-item {{ request()->routeIs('member.*') ? 'menuitem-active' : '' }}">
+                <a href="{{ route('member.index') }}" class="side-nav-link">
+                    <i class="ri-user-line"></i>
+                    <span> Member </span>
                 </a>
-            </li> --}}
+            </li>
 
             <li class="side-nav-item">
                 <a href="{{ route('third', ['admin', 'orders', 'index']) }}" class="side-nav-link">
