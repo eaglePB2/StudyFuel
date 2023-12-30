@@ -1,4 +1,5 @@
-@push('css')
+@section('css')
+    @vite(['node_modules/select2/dist/css/select2.min.css', 'node_modules/daterangepicker/daterangepicker.css', 'node_modules/bootstrap-touchspin/dist/jquery.bootstrap-touchspin.css', 'node_modules/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css', 'node_modules/bootstrap-timepicker/css/bootstrap-timepicker.min.css', 'node_modules/flatpickr/dist/flatpickr.min.css'])
     <style>
         .chip-container {
             display: flex;
@@ -19,7 +20,7 @@
             cursor: pointer;
         }
     </style>
-@endpush
+@endsection
 
 <!--Modal content -->
 <div id="create-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
@@ -117,9 +118,57 @@
                         <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
                     </div>
 
+                    <!-- Business Hour -->
+                    <div class="mb-3">
+                        <label class="form-label">Business Hour:</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group" id="start_time">
+                                    <input class="form-control" type="text" id="start_time"
+                                        data-provide="timepicker" name="start_time" required
+                                        placeholder="Start Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                                <small class="form-text text-muted"></small>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group" id="end_time">
+                                    <input class="form-control" type="text" id="end_time"
+                                        data-provide="timepicker" name="end_time" required placeholder="End Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Example business hour: 8am-6pm</small>
+                        </div>
+                    </div>
+
+                    <!-- Rest Time -->
+                    <div class="mb-3">
+                        <label for="rest_time" class="form-label">Rest Time:</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group" id="start_time">
+                                    <input class="form-control" type="text" id="start_time"
+                                        data-provide="timepicker" name="start_time" required
+                                        placeholder="Start Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                                <small class="form-text text-muted"></small>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group" id="end_time">
+                                    <input class="form-control" type="text" id="end_time"
+                                        data-provide="timepicker" name="end_time" required placeholder="End Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Example rest hour: 2pm-3pm</small>
+                        </div>
+                    </div>
+
                     <!--Business Day -->
                     <div class="mb-3">
-                        <label class="form-label">Business Day :</label>
+                        <label class="form-label">Business Day:</label>
                         <div id="BusinessDay">
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="is_sunday" name="is_sunday"

@@ -124,6 +124,54 @@
                         <small class="form-text text-muted">Example address: G1, Plaza Siswa</small>
                     </div>
 
+                     <!-- Business Hour -->
+                     <div class="mb-3">
+                        <label class="form-label">Business Hour:</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group" id="start_time">
+                                    <input class="form-control" type="text" id="start_time"
+                                        data-provide="timepicker" name="start_time" required
+                                        placeholder="Start Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                                <small class="form-text text-muted"></small>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group" id="end_time">
+                                    <input class="form-control" type="text" id="end_time"
+                                        data-provide="timepicker" name="end_time" required placeholder="End Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Example business hour: 8am-6pm</small>
+                        </div>
+                    </div>
+
+                    <!-- Rest Time -->
+                    <div class="mb-3">
+                        <label for="rest_time" class="form-label">Rest Time:</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group" id="start_time">
+                                    <input class="form-control" type="text" id="start_time"
+                                        data-provide="timepicker" name="start_time" required
+                                        placeholder="Start Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                                <small class="form-text text-muted"></small>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group" id="end_time">
+                                    <input class="form-control" type="text" id="end_time"
+                                        data-provide="timepicker" name="end_time" required placeholder="End Time">
+                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Example rest hour: 2pm-3pm</small>
+                        </div>
+                    </div>
+
                     {{-- <!-- Rating ID (select box) -->
                     <div class="mb-3">
                         <label for="edit_rating_id" class="form-label">Rating:</label>
