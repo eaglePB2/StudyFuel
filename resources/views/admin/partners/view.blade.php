@@ -127,7 +127,7 @@
             <div class="common-container">
                 <div class="profile-user-box">
                     <div class="row">
-                        <div class="col-sm-6">
+                        <div class="">
                             <div>
                                 <img src="{{ asset('images/partners/' . ($partner->image ?? 'logo.png')) }}"
                                     alt="Partner Image" class="avatar-lg rounded-circle">

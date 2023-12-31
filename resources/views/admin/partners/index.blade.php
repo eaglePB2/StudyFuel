@@ -1,15 +1,10 @@
 @extends('layouts.vertical', ['title' => 'Partners', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
 @section('css')
-    @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css', 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css', 'node_modules/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css', 'node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.bootstrap5.min.css', 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css', 'node_modules/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css', 'node_modules/datatables.net-select-bs5/css/select.bootstrap5.min.css', 'node_modules/bootstrap-timepicker/css/bootstrap-timepicker.min.css', 'node_modules/flatpickr/dist/flatpickr.min.css'])
+    @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css', 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css', 'node_modules/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css', 'node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.bootstrap5.min.css', 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css', 'node_modules/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css', 'node_modules/datatables.net-select-bs5/css/select.bootstrap5.min.css'])
 
     <!--Custom CSS to design the pagination layout -->
     <link href="{{ asset('css/datatables-pagination.css') }}" rel="stylesheet">
-    <style>
-        .bootstrap-timepicker-widget.dropdown-menu.open {
-            display: none !important;
-        }
-    </style>
 @endsection
 
 @section('content')
@@ -20,7 +15,8 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
+                        data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -59,13 +55,35 @@
                                                 <td style="vertical-align: middle">{{ $partner->updated_at }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
+                                                        <button id="deleteButton" type="button"
+                                                            class="btn btn-light p-1 deleteButton"
+                                                            data-partner-id="{{ $partner->id }}"><i
+                                                                class=" ri-delete-bin-line"></i>
                                                         </button>
-                                                        <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-partner-id="{{ $partner->id }}" data-partner-name="{{ $partner->partner_name }}" data-partner-tags="{{ $partner->tags }}" data-partner-shop-name="{{ $partner->shop_name }}" data-partner-phone="{{ $partner->phone }}" data-partner-email="{{ $partner->email }}" data-partner-shop-email="{{ $partner->shop_email }}" data-partner-address="{{ $partner->address }}" data-partner-update-at="{{ $partner->updated_at }}" data-partner-is-sunday = "{{ $partner->days[0]->is_sunday }}" data-partner-is-monday = "{{ $partner->days[0]->is_monday }}" data-partner-is-tuesday = "{{ $partner->days[0]->is_tuesday }}" data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday }}" data-partner-is-thursday = "{{ $partner->days[0]->is_thursday }}" data-partner-is-friday = "{{ $partner->days[0]->is_friday }}" data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}">
+                                                        <button type="button" class="btn btn-light p-1 editform"
+                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
+                                                            data-partner-id="{{ $partner->id }}"
+                                                            data-partner-name="{{ $partner->partner_name }}"
+                                                            data-partner-tags="{{ $partner->tags }}"
+                                                            data-partner-shop-name="{{ $partner->shop_name }}"
+                                                            data-partner-phone="{{ $partner->phone }}"
+                                                            data-partner-email="{{ $partner->email }}"
+                                                            data-partner-shop-email="{{ $partner->shop_email }}"
+                                                            data-partner-address="{{ $partner->address }}"
+                                                            data-partner-update-at="{{ $partner->updated_at }}"
+                                                            data-partner-is-sunday = "{{ $partner->days[0]->is_sunday }}"
+                                                            data-partner-is-monday = "{{ $partner->days[0]->is_monday }}"
+                                                            data-partner-is-tuesday = "{{ $partner->days[0]->is_tuesday }}"
+                                                            data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday }}"
+                                                            data-partner-is-thursday = "{{ $partner->days[0]->is_thursday }}"
+                                                            data-partner-is-friday = "{{ $partner->days[0]->is_friday }}"
+                                                            data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}">
 
                                                             <i class="ri-edit-2-line"></i>
                                                         </button>
-                                                        <a class="btn btn-light p-1" href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i class=" ri-eye-line"></i> </a>
+                                                        <a class="btn btn-light p-1"
+                                                            href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i
+                                                                class=" ri-eye-line"></i> </a>
                                                         {{-- {{dd(URL::signedRoute('partner.show',['id' => $partner->id]))}} --}}
                                                     </div>
                                                 </td>

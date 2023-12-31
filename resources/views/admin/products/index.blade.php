@@ -12,7 +12,7 @@
 
     <div class="row">
         <div class="col-12">
-            <div class="row pb-1">
+            {{-- <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
                     <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
@@ -20,7 +20,7 @@
                         Create Product
                     </button>
                 </div>
-            </div>
+            </div> --}}
 
             <div class="card">
                 <div class="card-body">
@@ -68,19 +68,18 @@
                                                     <div class="d-flex flex-wrap gap-2">
                                                         <button type="button" class="btn btn-light p-1 deleteButton"><i
                                                                 class="ri-delete-bin-line"></i></button>
-                                                        <button type="button" class="btn btn-light p-1 editform"
+                                                        {{-- <button type="button" class="btn btn-light p-1 editform"
                                                             data-bs-toggle="modal" data-bs-target="#edit-modal"
                                                             data-product-id="{{ $product->id }}"
                                                             data-product-name="{{ $product->name }}"
                                                             data-product-tags="{{ $product->tags }}"
                                                             data-product-description="{{ $product->description }}"
                                                             data-product-price="{{ $product->price }}"
-                                                            {{-- data-product-offer-id="{{ $product->offer_id }}" --}}
                                                             data-product-capsule-image="{{ $product->capsule_image }}"
                                                             data-product-duration="{{ $product->duration }}"
                                                             data-product-status="{{ $product->status }}"
                                                             data-product-update-at="{{ $product->updated_at }}"><i
-                                                                class="ri-edit-2-line"></i></button>
+                                                                class="ri-edit-2-line"></i></button> --}}
                                                         <button type="button" class="btn btn-light p-1"><i
                                                                 class="ri-eye-line"></i></button>
                                                     </div>

@@ -124,27 +124,28 @@
                         <small class="form-text text-muted">Example address: G1, Plaza Siswa</small>
                     </div>
 
-                     <!-- Business Hour -->
-                     <div class="mb-3">
+                    <!-- Business Hour -->
+                    <div class="mb-3">
                         <label class="form-label">Business Hour:</label>
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="input-group" id="start_time">
-                                    <input class="form-control" type="text" id="start_time"
-                                        data-provide="timepicker" name="start_time" required
+                                <div class="input-group" id="business_start_time">
+                                    <input class="form-control" type="time" name="business_start_time" required
                                         placeholder="Start Time">
-                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
-                                <div class="input-group" id="end_time">
-                                    <input class="form-control" type="text" id="end_time"
-                                        data-provide="timepicker" name="end_time" required placeholder="End Time">
-                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                <div class="input-group" id="business_end_time">
+                                    <input class="form-control" type="time" name="business_end_time" required
+                                        placeholder="End Time">
                                 </div>
                             </div>
-                            <small class="form-text text-muted">Example business hour: 8am-6pm</small>
+                            <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
+                            <small class="form-text text-muted">Example business hour: 8:00 AM - 6:00 PM</small>
+                            <!-- Hidden input fields for storing time values -->
+                            <input type="hidden" name="start_time" id="hidden_start_time">
+                            <input type="hidden" name="end_time" id="hidden_end_time">
                         </div>
                     </div>
 
@@ -153,22 +154,23 @@
                         <label for="rest_time" class="form-label">Rest Time:</label>
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="input-group" id="start_time">
-                                    <input class="form-control" type="text" id="start_time"
-                                        data-provide="timepicker" name="start_time" required
+                                <div class="input-group" id="rest_start_time">
+                                    <input class="form-control" type="time" name="rest_start_time" required
                                         placeholder="Start Time">
-                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
-                                <div class="input-group" id="end_time">
-                                    <input class="form-control" type="text" id="end_time"
-                                        data-provide="timepicker" name="end_time" required placeholder="End Time">
-                                    <span class="input-group-text"><i class="ri-time-line"></i></span>
+                                <div class="input-group" id="rest_end_time">
+                                    <input class="form-control" type="time" name="rest_end_time" required
+                                        placeholder="End Time">
                                 </div>
                             </div>
-                            <small class="form-text text-muted">Example rest hour: 2pm-3pm</small>
+                            <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
+                            <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
+                            <!-- Hidden input fields for storing time values -->
+                            <input type="hidden" name="rest_start_time" id="hidden_rest_start_time">
+                            <input type="hidden" name="rest_end_time" id="hidden_rest_end_time">
                         </div>
                     </div>
 
