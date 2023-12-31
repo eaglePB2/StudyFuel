@@ -53,19 +53,22 @@ class MemberController extends Controller
                         return resp([], "User Already Exist");
                     }
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             } else {
-                return resp([], "Unauthorized");
+                return resp([], "Unauthorized",false);
             }
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
             } else {
                 $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
             }
-            return response()->json(['errors' => $errorMessages], 500);
+            return resp([], $errorMessage, false);
+            // return response()->json(['errors' => $errorMessages], 500);
         }
     }
 

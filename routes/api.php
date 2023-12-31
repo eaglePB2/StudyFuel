@@ -49,7 +49,7 @@ Route::group(['prefix' => 'merchantfuel'],function () {
         Route::get('{product}/show',[ProductController::class, 'show']);
         Route::post('/create',[ProductController::class, 'store']);
         Route::post('/{product}/update',[ProductController::class, 'update']);
-        // Route::delete('{product}/delete',[ProductController::class, 'destroy']);
+        Route::delete('{product}/delete',[ProductController::class, 'destroy']);
     });
 
     Route::group(['prefix' => 'partner'],function () {

@@ -4,14 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Day;
 use App\Models\Partner;
+use App\Models\RestHours;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
+use App\Models\BusinessHours;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
-use App\Models\BusinessHour;
-use App\Models\RestHour;
 
 class PartnerController extends Controller
 {
@@ -48,6 +48,17 @@ class PartnerController extends Controller
                 'address' => ['required', 'string'],
                 'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
+                'is_sunday' => ['sometimes', 'boolean'],
+                'is_monday' => ['sometimes', 'boolean'],
+                'is_tuesday' => ['sometimes', 'boolean'],
+                'is_wednesday' => ['sometimes', 'boolean'],
+                'is_thursday' => ['sometimes', 'boolean'],
+                'is_friday' => ['sometimes', 'boolean'],
+                'is_saturday' => ['sometimes', 'boolean'],
+                'business_start_time' => ['required', 'date_format:H:i'],
+                'business_end_time' => ['required', 'date_format:H:i'],
+                'rest_start_time' => ['required', 'date_format:H:i'],
+                'rest_end_time' => ['required', 'date_format:H:i'],
             ]);
 
             if ($request->ajax()) {
@@ -105,21 +116,22 @@ class PartnerController extends Controller
                 $day->save();
 
                 // Create business hours
-                $businessHour = new BusinessHour([
-                    'start_time' => $request->input('business_start_time'),
-                    'end_time' => $request->input('business_end_time'),
-                    'is_break' => false,
-                ]);
+                $businessHour = new BusinessHours;
+                $businessHour->start_time = $request->input('business_start_time');
+                $businessHour->end_time = $request->input('business_end_time');
 
-                $partner->businessHours()->save($businessHour);
+                $businessHour->partner_id = $partner->id;
+
+                $businessHour->save();
 
                 // Create rest hours
-                $restHour = new RestHour([
-                    'start_time' => $request->input('rest_start_time'),
-                    'end_time' => $request->input('rest_end_time'),
-                ]);
+                $restHour = new RestHours;
+                $restHour->start_time = $request->input('rest_start_time');
+                $restHour->end_time = $request->input('rest_end_time');
 
-                $partner->restHours()->save($restHour);
+                $restHour->partner_id = $partner->id;
+
+                $restHour->save();
 
                 return response()->json(['success' => 'Partner added successfully.']);
             }
@@ -175,7 +187,6 @@ class PartnerController extends Controller
                 'is_thursday' => ['sometimes', 'boolean'],
                 'is_friday' => ['sometimes', 'boolean'],
                 'is_saturday' => ['sometimes', 'boolean'],
-
             ]);
 
             if ($request->ajax()) {

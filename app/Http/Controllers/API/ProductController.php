@@ -68,7 +68,7 @@ class ProductController extends Controller
 
                     return resp([], "Product created successfully");
                 } else {
-                    return resp([], "Partner Not Matched");
+                    return resp([], "Partner Not Matched",false);
                 }
             }
         } catch (\Exception $e) {
@@ -91,6 +91,16 @@ class ProductController extends Controller
     {
         //
         $product = Product::with('product_status')->find($product->partner_id)->get()->toArray();
+        return resp($product, "Successfully");
+    }
+
+    /**
+     * Display the specified resource of trashed.
+     */
+    public function showTrash(Product $product)
+    {
+        //
+        $product = Product::with('product_status')->onlyTrashed()->find($product->partner_id)->get()->toArray();
         return resp($product, "Successfully");
     }
 
@@ -136,18 +146,61 @@ class ProductController extends Controller
 
                     return resp([], "Product updated successfully");
                 } else {
-                    return resp([], "Partner Not Matched");
+                    return resp([], "Partner Not Matched",false);
                 }
             }
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
             } else {
                 $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
             }
-            return response()->json(['errors' => $errorMessages], 500);
+            return resp([], $errorMessage, false);
         }
+    }
+
+    public function updateStatus(Request $request, Product $product)
+    {
+        //
+        try {
+            $request->validate([
+                'firebase_token' => ['required', 'exists:partners,firebase_token'],
+                'product_status_id' => ['required', 'exists:product_statuses,id'],
+            ]);
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $partner = $auth->getUser($firebase_token);
+                if ($partner != null) {
+                    //Action
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $product = Product::where('partner_id', $partner->id)->find($product->id);
+                    $product->product_status_id = $request->product_status_id;
+                    $product->update();
+
+                    return resp([], "Product status updated successfully");
+                } else {
+                    return resp([], "Partner Not Matched");
+                }
+            }else{
+                return resp([], "Firebase Token is required",false);
+            }
+        }
+        catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+
     }
 
     /**
@@ -168,27 +221,79 @@ class ProductController extends Controller
                     // Check if the partner meets your criteria (e.g., has a specific ID)
 
                     if ($partner->id == $partnerID) {
-                        return response()->json(['message' => 'Product cannot be deleted because it does not belong to the desired partner'], 422);
+                        return resp([], "Product cannot be deleted because it does not belong to the desired partner",false);
                     }
 
                     // Check if the product is soft-deleted
                     if ($product->trashed()) {
-                        return response()->json(['message' => 'Product is not deleted because it is active'], 422);
+                        return resp([], "Product already deleted");
+
                     } else {
                         // Delete Product in MySQL using the DELETE method
                         $product->delete();
-                        return response()->json(['message' => 'Product deleted successfully'], 200);
+                        return resp([], "Product deleted successfully");
                     }
-
-                    return resp([], "Product updated successfully");
                 } else {
-                    return resp([], "Partner Not Matched");
+                    return resp([], "Partner Not Matched",false);
                 }
+            }else{
+                return resp([], "Firebase Token is required",false);
             }
         } catch (\Exception $e) {
-            $errorMessages[] = $e->getMessage();
-            $errorMessages = implode(', ', $errorMessages);
-            return resp([], $errorMessages, false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
         }
     }
+
+    public function restore(Product $product, Request $request)
+    {
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $partner = $auth->getUser($firebase_token);
+                $partnerID = Partner::where('firebase_token', $firebase_token)->first()->id;
+                if ($partner != null) {
+                    //Action
+                    // Check if the product is associated with a partner
+                    $partner = $product->partner; // Assuming you have a relationship set up
+                    // Check if the partner meets your criteria (e.g., has a specific ID)
+
+                    if ($partner->id == $partnerID) {
+                        return resp([], "Product cannot be restore because it does not belong to the desired partner",false);
+                    }
+
+                    if ($product->trashed()) {
+                        return resp([], "Product restored successfully");
+
+                    } else {
+                        return resp([], "Product already restored");
+                    }
+                } else {
+                    return resp([], "Partner Not Matched",false);
+                }
+            }else{
+                return resp([], "Firebase Token is required",false);
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
+
 }

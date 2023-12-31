@@ -16,7 +16,7 @@ class ProductStatusController extends Controller
         //
         $productStatuses = ProductStatus::select('id', 'name')->get()->all();
 
-        return response()->json($productStatuses);
+        return resp([], $productStatuses);
     }
 
     /**

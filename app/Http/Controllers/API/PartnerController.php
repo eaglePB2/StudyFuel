@@ -135,10 +135,10 @@ class PartnerController extends Controller
                     // Save partner
                     $partner->update();
 
-                    return response()->json(['success' => 'Partner Updated successfully.']);
+                    return resp([], "Partner Update Successfully");
                 }
                 else {
-                    return resp([], "Partner Not Matched");
+                    return resp([], "Partner Not Matched",false);
                 }
             } else {
                 throw new \Exception("Unauthorized");
@@ -147,10 +147,12 @@ class PartnerController extends Controller
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
             } else {
                 $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
             }
-            return response()->json(['errors' => $errorMessages], 500);
+            return resp([], $errorMessage, false);
         }
     }
 
