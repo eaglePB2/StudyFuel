@@ -10,6 +10,8 @@ use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
+use App\Models\BusinessHour;
+use App\Models\RestHour;
 
 class PartnerController extends Controller
 {
@@ -99,9 +101,25 @@ class PartnerController extends Controller
 
                 $day->partner_id = $partner->id;
 
-
                 // Save partner business's days
                 $day->save();
+
+                // Create business hours
+                $businessHour = new BusinessHour([
+                    'start_time' => $request->input('business_start_time'),
+                    'end_time' => $request->input('business_end_time'),
+                    'is_break' => false,
+                ]);
+
+                $partner->businessHours()->save($businessHour);
+
+                // Create rest hours
+                $restHour = new RestHour([
+                    'start_time' => $request->input('rest_start_time'),
+                    'end_time' => $request->input('rest_end_time'),
+                ]);
+
+                $partner->restHours()->save($restHour);
 
                 return response()->json(['success' => 'Partner added successfully.']);
             }
@@ -193,7 +211,6 @@ class PartnerController extends Controller
                 // Save partner
                 $partner->update();
 
-
                 //Update a new day record in the database
                 $day = Day::where('partner_id', $partner->id)->first();
                 $day->is_sunday = $request->input('is_sunday', false);
@@ -205,10 +222,20 @@ class PartnerController extends Controller
                 $day->is_saturday = $request->input('is_saturday', false);
                 $day->partner_id = $partner->id;
 
-
                 // Save partner business's days
                 $day->update();
 
+                // Update business hours
+                $businessHour = $partner->businessHours;
+                $businessHour->start_time = $request->input('business_start_time');
+                $businessHour->end_time = $request->input('business_end_time');
+                $businessHour->save();
+
+                // Update rest hours
+                $restHour = $partner->restHours;
+                $restHour->start_time = $request->input('rest_start_time');
+                $restHour->end_time = $request->input('rest_end_time');
+                $restHour->save();
 
                 return response()->json(['success' => 'Partner Updated successfully.']);
             }
