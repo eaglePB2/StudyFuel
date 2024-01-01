@@ -24,7 +24,7 @@ class History {
         totalPrice = double.parse(json['total_price'].toString()),
         totalQuantity = json['quantity'],
         date = _formatDate(json['created_at']),
-        status = json['status'];
+        status = json['status'] ?? 0;
 
   // Convert History object to JSON-serializable map
   Map<String, dynamic> toJson() {
@@ -44,6 +44,6 @@ class History {
   }
 
   bool shouldInclude() {
-    return status == 1;
+    return status == 2;
   }
 }

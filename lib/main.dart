@@ -7,6 +7,7 @@ import 'package:studyfuel/pages/checkout_page.dart';
 import 'package:studyfuel/pages/history_page.dart';
 import 'package:studyfuel/pages/menu_page.dart';
 import 'package:studyfuel/pages/profile_page.dart';
+import 'package:studyfuel/pages/q_n_a.dart';
 import 'pages/intro_page.dart';
 import 'package:studyfuel/authentication/auth_page.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -35,6 +36,7 @@ void main() async {
           '/historypage': (context) => const HistoryPage(),
           '/basepage': (context) => const BasePage(),
           '/checkoutpage': (context) => const CheckoutPage(),
+          '/qnapage': (context) => const QNA(),
         },
       ),
     ),

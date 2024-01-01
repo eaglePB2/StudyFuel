@@ -48,7 +48,9 @@ class PaypalPayment {
             if (body['success']) {
               print("[paypal.dart] | Payment Success!");
               cart.clear();
-              Navigator.pop(context);
+              if (context.mounted) {
+                Navigator.pushNamed(context, '/intropage');
+              }
               
             }
           }

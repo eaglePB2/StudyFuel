@@ -181,14 +181,14 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   // username
                   CustomTextBox(
-                    text: userData['username'],
+                    text: userData['username'] ?? "hi",
                     sectionName: "Username",
                     onPressed: () => editField('username'),
                   ),
 
                   // phone number
                   CustomTextBox(
-                    text: userData['mobile_number'],
+                    text: userData['mobile_number'] ?? "empty",
                     sectionName: "Your Phone Number",
                     onPressed: () =>
                         editField('mobile_number', onlyNumbers: true),
@@ -209,7 +209,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   CustomButton(
                     label: "Common Q&A",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/qnapage');
+                    },
                   ),
 
                   const SizedBox(height: 10),

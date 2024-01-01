@@ -16,7 +16,7 @@ class Order {
     required this.date,
     required this.status,
   });
-
+ 
   // Named constructor to create an Order object from a JSON map
   Order.fromJson(Map<String, dynamic> json)
       : id = json['id'],
@@ -24,7 +24,7 @@ class Order {
         totalPrice = double.parse(json['total_price'].toString()),
         totalQuantity = json['quantity'],
         date = _formatDate(json['created_at']),
-        status = json['status'];
+        status = json['order_status_id'];
 
   // Convert Order object to JSON-serializable map
   Map<String, dynamic> toJson() {
@@ -44,6 +44,29 @@ class Order {
   }
 
   bool shouldInclude() {
-    return status == 0;
+    return status == 1;
+  }
+}
+
+class OrderStatus {
+  final int id;
+  final String name;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  OrderStatus({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory OrderStatus.fromJson(Map<String, dynamic> json) {
+    return OrderStatus(
+      id: json['id'],
+      name: json['name'],
+      createdAt: DateTime.parse(json['created_at']),
+      updatedAt: DateTime.parse(json['updated_at']),
+    );
   }
 }
