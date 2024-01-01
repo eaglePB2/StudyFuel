@@ -16,7 +16,9 @@ class PartnerTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.width * 0.5 : MediaQuery.of(context).size.width * 0.2,
+        width: MediaQuery.of(context).orientation == Orientation.portrait
+            ? MediaQuery.of(context).size.width * 0.5
+            : MediaQuery.of(context).size.width * 0.2,
         decoration: BoxDecoration(
           color: Colors.grey[100],
           borderRadius: BorderRadius.circular(20),
@@ -26,24 +28,26 @@ class PartnerTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //image
+            // image
             Center(
-              child: Image.asset(partner.headerImage,
-                  height: MediaQuery.of(context).size.height * 0.17),
+              child: Image.network(
+                partner.partnerImage,
+                height: MediaQuery.of(context).size.height * 0.17,
+              ),
             ),
             const SizedBox(height: 10),
-            //text
+            // text
             Text(
-              partner.name.length > 15
-      ? '${partner.name.substring(0, 15)}...'  // Display first 100 characters followed by ellipsis
-      : partner.name,
+              partner.shopName.length > 15
+                  ? '${partner.shopName.substring(0, 15)}...' // Display first 100 characters followed by ellipsis
+                  : partner.shopName,
               style: GoogleFonts.notoSansMono(fontSize: 15),
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              partner.description.length > 15
-      ? '${partner.description.substring(0, 15)}...'  // Display first 100 characters followed by ellipsis
-      : partner.description,
+              partner.address.length > 15
+                  ? '${partner.address.substring(0, 15)}...' // Display first 100 characters followed by ellipsis
+                  : partner.address,
               style: GoogleFonts.notoSansMono(fontSize: 12),
               overflow: TextOverflow.ellipsis,
             ),

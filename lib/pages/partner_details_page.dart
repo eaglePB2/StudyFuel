@@ -23,6 +23,24 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
     partner = widget.partner;
   }
 
+  // Function to generate symbols for each day
+  String generateDaySymbols(List<int> days) {
+    const List<String> dayNames = [
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+      'Sun'
+    ];
+    return dayNames
+        .asMap()
+        .entries
+        .map((entry) => days[entry.key] == 1 ? '✅' : '❎')
+        .join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,7 +72,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                             shape: BoxShape.circle,
                             color: Colors.grey[300],
                             image: DecorationImage(
-                              image: AssetImage(partner.headerImage),
+                              image: AssetImage(partner.partnerImage),
                               fit: BoxFit.cover,
                             )),
                       ),
@@ -64,18 +82,18 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                       children: [
                         const Text("Operating Time: "),
                         Text(
-                          partner.operatingTimeStart +
-                              " - " +
-                              partner.operatingTimeEnd,
+                          generateDaySymbols(partner.days
+                              .map((day) => day.isMonday == 1 ? 1 : 0)
+                              .toList()),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 5),
                         const Text("Rest Time: "),
                         Text(
-                          partner.operatingTimeStart +
-                              " - " +
-                              partner.operatingTimeEnd,
+                          generateDaySymbols(partner.days
+                              .map((day) => day.isFriday == 0 ? 1 : 0)
+                              .toList()),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                           textAlign: TextAlign.center,
                         ),
@@ -87,7 +105,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                 const SizedBox(height: 20),
 
                 //Shop Name
-                Text(partner.name,
+                Text(partner.shopName,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 16)),
 
@@ -95,7 +113,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
 
                 //Shop Desc
                 Text(
-                  partner.description,
+                  partner.tags,
                   style: const TextStyle(fontWeight: FontWeight.normal),
                   textAlign: TextAlign.center,
                 ),
@@ -188,14 +206,15 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                               itemCount: foods.length,
                               itemBuilder: (context, index) => FoodTile(
                                 food: partnerFoods[index],
-                                onTap: () => navigateToFoodDetails(index, partnerFoods),
+                                onTap: () =>
+                                    navigateToFoodDetails(index, partnerFoods),
                               ),
                             ),
                           );
                         } else {
                           return const Center(
-                              child:
-                                  Text('This Partner doesn\'t sold any food/beverages yet.'));
+                              child: Text(
+                                  'This Partner doesn\'t sold any food/beverages yet.'));
                         }
                       } else {
                         return const Center(child: Text('No data available.'));

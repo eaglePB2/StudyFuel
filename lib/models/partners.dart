@@ -2,48 +2,85 @@
 
 class Partner {
   int id;
-  String name;
-  String headerImage;
-  var operatingTimeStart;
-  var operatingTimeEnd;
-  String owner;
-  String location;
-  String description;
+  String partnerName;
+  String shopEmail;
+  String partnerImage;
+  String shopName;
+  String address;
+  String tags;
+  List<Day> days;
 
   Partner({
     required this.id,
-    required this.name,
-    required this.headerImage,
-    required this.operatingTimeStart,
-    required this.operatingTimeEnd,
-    required this.owner,
-    required this.location,
-    required this.description,
+    required this.partnerName,
+    required this.shopEmail,
+    required this.partnerImage,
+    required this.shopName,
+    required this.address,
+    required this.tags,
+    required this.days,
   });
 
-  int quantity = 1;
+  factory Partner.fromJson(Map<String, dynamic> json) {
+    return Partner(
+      id: json['id'],
+      partnerName: json['partner_name'],
+      shopEmail: json['shop_email'],
+      partnerImage: json['partner_image'],
+      shopName: json['shop_name'],
+      address: json['address'],
+      tags: json['tags'],
+      days: List<Day>.from(json['days'].map((day) => Day.fromJson(day))),
+    );
+  }
 
-  // Named constructor to create a Partner object from a JSON map
-  Partner.fromJson(Map<String, dynamic> json)
-      : id = json['id'],
-        name = json['shop_name'] ?? "",
-        headerImage = json['partner_image'] ?? "assets/partners/alfa.png",
-        operatingTimeStart = "08:00 am" ?? "",
-        operatingTimeEnd = "3:00 pm" ?? "",
-        owner = json['partner_name'] ?? "",
-        location = json['address'] ?? "",
-        description = json['tags'] ?? "";
-        
   // Convert Partner object to JSON-serializable map
   Map<String, dynamic> toJson() {
     return {
-      'name' : name,
-      'headerImage' : headerImage,
-      'operatingTimeStart' : operatingTimeStart,
-      'operatingTimeEnd' : operatingTimeEnd,
-      'owner' : owner,
-      'location' : location,
-      'description' : description,
+      'name' : shopName,
+      'shopEmail' : shopEmail,
+      'headerImage' : partnerImage,
+      'tags' : tags,
+      'owner' : partnerName,
+      'location' : address,
     };
+  }
+}
+
+class Day {
+  int id;
+  int partnerId;
+  int isSunday;
+  int isMonday;
+  int isTuesday;
+  int isWednesday;
+  int isThursday;
+  int isFriday;
+  int isSaturday;
+
+  Day({
+    required this.id,
+    required this.partnerId,
+    required this.isSunday,
+    required this.isMonday,
+    required this.isTuesday,
+    required this.isWednesday,
+    required this.isThursday,
+    required this.isFriday,
+    required this.isSaturday,
+  });
+
+  factory Day.fromJson(Map<String, dynamic> json) {
+    return Day(
+      id: json['id'],
+      partnerId: json['partner_id'],
+      isSunday: json['is_sunday'],
+      isMonday: json['is_monday'],
+      isTuesday: json['is_tuesday'],
+      isWednesday: json['is_wednesday'],
+      isThursday: json['is_thursday'],
+      isFriday: json['is_friday'],
+      isSaturday: json['is_saturday'],
+    );
   }
 }

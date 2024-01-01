@@ -12,7 +12,10 @@ class GetPartnerApi {
 
       if (response.statusCode == 200) {
         // Parse the JSON response
-        List<dynamic> jsonList = json.decode(response.body);
+        Map<String, dynamic> jsonResponse = json.decode(response.body);
+
+        // Extract the "data" key which contains the list
+        List<dynamic> jsonList = jsonResponse['data'];
 
         // Convert the JSON list to a list of Partner objects
         List<Partner> partners =
@@ -27,7 +30,13 @@ class GetPartnerApi {
         http.Response response = await http.get(Uri.parse("$fallbackUrl$apiUrl/view"));
 
         if (response.statusCode == 200) {
-          List<dynamic> jsonList = json.decode(response.body);
+          // Parse the JSON response
+          Map<String, dynamic> jsonResponse = json.decode(response.body);
+
+          // Extract the "data" key which contains the list
+          List<dynamic> jsonList = jsonResponse['data'];
+
+          // Convert the JSON list to a list of Partner objects
           List<Partner> partners =
               jsonList.map((json) => Partner.fromJson(json)).toList();
           return partners;
@@ -41,55 +50,3 @@ class GetPartnerApi {
     }
   }
 }
-
-//Execute Code:
-
-/*
-class AllFoodState extends State<AllFood> {
-  var foods = <FoodInfo>[];
-
-  @override
-  void initState() {
-    getFoods();
-    super.initState();
-  }
-
-  getFoods(){
-    GetApi().getPublicData('products/view').then((response){
-      Iterable list = json.decode(response.body);
-      foods = list.map((model)=>FoodInfo.fromJson(model)).toList();
-    });
-  }
-}
-*/
-
-/// Class Format:
-/*
-class Partner{
-  int id=0;
-  String title=""
-  double price=""
-  Partner(int id, String title...){
-    this.id=id;
-    this.title=title;
-    ...
-  }
-
-  FoodInfo.fromJson(Map json):
-    id = json['id'],
-    title=json['title],
-    ...
-    ...;
-  };
-*/
-
-/// View Mode:
-/*
-child: Column(
-  children: foods.map((Partner){
-    return GestureDetector( //Optional?
-
-    );
-  }).toList();
-),
- */
