@@ -7,20 +7,20 @@ import 'package:studyfuel/pages/food_details_page.dart';
 import 'package:studyfuel/theme/colors.dart';
 
 class PartnerDetailsPage extends StatefulWidget {
-  final Partner partner;
-  const PartnerDetailsPage({super.key, required this.partner});
+  final Map<String, dynamic> partnerData;
+  const PartnerDetailsPage({super.key, required this.partnerData});
 
   @override
   State<PartnerDetailsPage> createState() => _PartnerDetailsPageState();
 }
 
 class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
-  late Partner partner;
+  late Map<String, dynamic> partner;
 
   @override
   void initState() {
     super.initState();
-    partner = widget.partner;
+    partner = widget.partnerData;
   }
 
   // Function to generate symbols for each day
@@ -41,8 +41,12 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
         .join(' ');
   }
 
+
+
   @override
   Widget build(BuildContext context) {
+    print(partner);
+    print("partner idea successfully.");
     return Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.transparent,
@@ -72,40 +76,40 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                             shape: BoxShape.circle,
                             color: Colors.grey[300],
                             image: DecorationImage(
-                              image: AssetImage(partner.partnerImage),
+                              image: AssetImage(partner['headerImage']),
                               fit: BoxFit.cover,
                             )),
                       ),
                     ),
 
-                    Column(
-                      children: [
-                        const Text("Operating Time: "),
-                        Text(
-                          generateDaySymbols(partner.days
-                              .map((day) => day.isMonday == 1 ? 1 : 0)
-                              .toList()),
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 5),
-                        const Text("Rest Time: "),
-                        Text(
-                          generateDaySymbols(partner.days
-                              .map((day) => day.isFriday == 0 ? 1 : 0)
-                              .toList()),
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
+                    // Column(
+                    //   children: [
+                    //     const Text("Operating Time: "),
+                    //     Text(
+                    //       generateDaySymbols(partner['days']
+                    //           .map((day) => day['isMonday'] == 1 ? 1 : 0)
+                    //           .toList()),
+                    //       style: const TextStyle(fontWeight: FontWeight.bold),
+                    //       textAlign: TextAlign.center,
+                    //     ),
+                    //     const SizedBox(height: 5),
+                    //     const Text("Rest Time: "),
+                    //     Text(
+                    //       generateDaySymbols(partner['days']
+                    //           .map((day) => day['isFriday'] == 0 ? 1 : 0)
+                    //           .toList()),
+                    //       style: const TextStyle(fontWeight: FontWeight.bold),
+                    //       textAlign: TextAlign.center,
+                    //     ),
+                    //   ],
+                    // ),
                   ],
                 ),
 
                 const SizedBox(height: 20),
 
                 //Shop Name
-                Text(partner.shopName,
+                Text(partner['name'],
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 16)),
 
@@ -113,7 +117,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
 
                 //Shop Desc
                 Text(
-                  partner.tags,
+                  partner['tags'],
                   style: const TextStyle(fontWeight: FontWeight.normal),
                   textAlign: TextAlign.center,
                 ),
@@ -126,30 +130,35 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                   child: Row(
                     children: [
                       //contact button
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                              color: primaryColor,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: const Center(
-                            child: Text("Button"),
-                          ),
-                        ),
-                      ),
+                      // Expanded(
+                      //   child: Container(
+                      //     padding: const EdgeInsets.all(15),
+                      //     decoration: BoxDecoration(
+                      //         color: unselectedLabelColor,
+                      //         borderRadius: BorderRadius.circular(8)),
+                      //     child: const Center(
+                      //       child: Text("Live Chat \n(Coming Soon!)"),
+                      //     ),
+                      //   ),
+                      // ),
 
                       const SizedBox(width: 10),
 
                       Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                              color: primaryColorAlt,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: const Center(
-                            child: Text(
-                              "Contact",
-                              style: TextStyle(color: Colors.white),
+                        child: GestureDetector(
+                          onTap: () {
+                            showContactInfoDialog(context, partner);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(15),
+                            decoration: BoxDecoration(
+                                color: primaryColorAlt,
+                                borderRadius: BorderRadius.circular(8)),
+                            child: const Center(
+                              child: Text(
+                                "Contact",
+                                style: TextStyle(color: Colors.white),
+                              ),
                             ),
                           ),
                         ),
@@ -192,10 +201,11 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.done) {
                       List<Food>? foods = snapshot.data;
-
                       if (foods != null && foods.isNotEmpty) {
+                        print((food) => food.partnerId);
+                        print(partner['id']);
                         List<Food> partnerFoods = foods
-                            .where((food) => food.partnerId == partner.id)
+                            .where((food) => food.partnerId == partner['id'])
                             .toList();
                         if (partnerFoods.isNotEmpty) {
                           return SizedBox(
@@ -232,6 +242,35 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
           ),
         ));
   }
+
+  //show contact
+void showContactInfoDialog(BuildContext context, Map<String, dynamic> partner) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(partner['name']),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Email: ${partner['shopEmail']}'),
+            Text('Owner: ${partner['owner']}'),
+            Text('Location: ${partner['location'] == 'NULL' ? 'Not specified' : partner['location'] ?? 'Not specified'}'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close the dialog
+            },
+            child: const Text('Close'),
+          ),
+        ],
+      );
+    },
+  );
+}
 
   //navigation
   void navigateToFoodDetails(int index, List<Food> partnerFoods) async {

@@ -37,12 +37,14 @@ class Partner {
   // Convert Partner object to JSON-serializable map
   Map<String, dynamic> toJson() {
     return {
+      'id' : id,
       'name' : shopName,
       'shopEmail' : shopEmail,
       'headerImage' : partnerImage,
       'tags' : tags,
       'owner' : partnerName,
       'location' : address,
+      'days': days.map((day) => day.toJson()).toList(),
     };
   }
 }
@@ -82,5 +84,19 @@ class Day {
       isFriday: json['is_friday'],
       isSaturday: json['is_saturday'],
     );
+  }
+
+  Map<String, dynamic> toJson(){
+    return {
+      'id': id,
+      'partnerId': partnerId,
+      'isSunday': isSunday,
+      'isMonday': isMonday,
+      'isTuesday': isTuesday,
+      'isWednesday': isWednesday,
+      'isThursday': isThursday,
+      'isFriday': isFriday,
+      'isSaturday': isSaturday,
+    };
   }
 }

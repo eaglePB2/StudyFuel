@@ -52,11 +52,14 @@ class _MenuPageState extends State<MenuPage> {
     // Check if the index is valid
     if (index >= 0 && index < partners.length) {
       if (!context.mounted) return;
+
+      Map<String, dynamic> partnersMap = partners[index].toJson();
+
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => PartnerDetailsPage(
-            partner: partners[index],
+            partnerData: partnersMap,
           ),
         ),
       );
