@@ -33,11 +33,7 @@
                                             <th>Product ID</th>
                                             <th>Partner ID</th>
                                             <th>Partner Name</th>
-                                            <th>Tags</th>
-                                            <th>Description</th>
                                             <th>Price</th>
-                                            {{-- <th>Offer ID</th> --}}
-                                            <th>Capsule Image</th>
                                             <th>Duration</th>
                                             <th>Status</th>
                                             <th>Created Date</th>
@@ -53,13 +49,7 @@
                                                 <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td>
                                                 <td style="vertical-align: middle">
                                                     {{ $product->partner->partner_name ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->tags ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
-                                                {{-- <td style="vertical-align: middle">{{ $product->offer_id ?? '---' }}</td> --}}
-                                                <td style="vertical-align: middle"><img
-                                                        src="{{ asset($product->capsule_image) }}" alt="Capsule Image"
-                                                        height="50"></td>
                                                 <td style="vertical-align: middle">{{ $product->duration ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->status ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->created_at ?? '---' }}</td>

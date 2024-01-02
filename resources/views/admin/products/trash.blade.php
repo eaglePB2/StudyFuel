@@ -26,16 +26,13 @@
                     <div class="responsive-table-plugin">
                         <div class="table-rep-plugin">
                             <div class="table-responsive" data-pattern="priority-columns">
-                                <table id="trashed-datatable" class="table table-striped dt-responsive nowrap w-100">
+                                <table id="basic-datatable" class="table table-striped dt-responsive nowrap w-100">
                                     <thead>
                                         <tr>
                                             <th>Product ID</th>
                                             <th>Partner ID</th>
                                             <th>Partner Name</th>
-                                            <th>Tags</th>
-                                            <th>Description</th>
                                             <th>Price</th>
-                                            <th>Capsule Image</th>
                                             <th>Duration</th>
                                             <th>Status</th>
                                             <th>Deleted Date</th>
@@ -50,12 +47,7 @@
                                                 <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td>
                                                 <td style="vertical-align: middle">
                                                     {{ $product->partner->partner_name ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->tags ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
-                                                <td style="vertical-align: middle"><img
-                                                        src="{{ asset($product->capsule_image) }}" alt="Capsule Image"
-                                                        height="50"></td>
                                                 <td style="vertical-align: middle">{{ $product->duration ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->status ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->deleted_at ?? '---' }}</td>
