@@ -31,4 +31,13 @@ class Partner extends Model
         return $this->hasMany(Day::class, 'partner_id');
     }
 
+    public function businesshour()
+    {
+        return $this->hasMany(BusinessHours::class, 'partner_id');
+    }
+
+    public function resthour(){
+        return $this->hasMany(RestHours::class, 'partner_id');
+    }
+
 }

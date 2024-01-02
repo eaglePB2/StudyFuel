@@ -49,7 +49,7 @@ class OrderController extends Controller
             }
             return resp([], "Unauthorized");
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(),false);
+            return resp([], $e->getMessage(), false);
         }
     }
 
@@ -85,42 +85,46 @@ class OrderController extends Controller
                         $member->updated($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
-                    //To read the data in the Second level of the Json file
-                    $getmethodid = $request->data['payer']['payment_method'];
 
-                    $member = Member::where('firebase_token', $firebase_token)->first();
-                    $method = Method::where('name', ucfirst($getmethodid))->first();
+                    //Check the payment method
+                    if ($request->data['payer']['payment_method'] == 'paypal') {
+                        //To read the data in the Second level of the Json file
+                        $getmethodid = $request->data['payer']['payment_method'];
 
-                    $order = new Order();
-                    $order->member_id = $member->id;
+                        $member = Member::where('firebase_token', $firebase_token)->first();
+                        $method = Method::where('name', ucfirst($getmethodid))->first();
 
-                    //To read the data in the third level of the Json file
-                    $items = $request->data['transactions'][0]['item_list']['items'];
+                        $order = new Order();
+                        $order->member_id = $member->id;
 
-                    //An method to convert the Json file to array
-                    // if (!is_array($items)) {
-                    //     $json_items = $items;
-                    //     $items = json_decode($json_items, true);
-                    // }
+                        //To read the data in the third level of the Json file
+                        $items = $request->data['transactions'][0]['item_list']['items'];
 
-                    foreach ($items as $item) {
-                        $order->quantity += $item['quantity'];
+                        //An method to convert the Json file to array
+                        // if (!is_array($items)) {
+                        //     $json_items = $items;
+                        //     $items = json_decode($json_items, true);
+                        // }
+
+                        foreach ($items as $item) {
+                            $order->quantity += $item['quantity'];
+                        }
+                        $order->total_price = $request->data['transactions'][0]['amount']['total'];
+                        $order->method_id = $method->id;
+                        $order->payment_id = $request->data['id'];
+                        $order->save();
+
+                        foreach ($items as $item) {
+                            $order_items = new OrderItem();
+                            $order_items->order_id = $order->id;
+                            $order_items->product_id = $item['sku'];
+                            $order_items->product_name = $item['name'];
+                            $order_items->product_price = $item['price'];
+                            $order_items->product_quantity = $item['quantity'];
+                            $order_items->save();
+                        }
+                        return resp([], "Order created successfully");
                     }
-                    $order->total_price = $request->data['transactions'][0]['amount']['total'];
-                    $order->method_id = $method->id;
-                    $order->payment_id = $request->data['id'];
-                    $order->save();
-
-                    foreach ($items as $item) {
-                        $order_items = new OrderItem();
-                        $order_items->order_id = $order->id;
-                        $order_items->product_id = $item['sku'];
-                        $order_items->product_name = $item['name'];
-                        $order_items->product_price = $item['price'];
-                        $order_items->product_quantity = $item['quantity'];
-                        $order_items->save();
-                    }
-                    return resp([], "Order created successfully");
                 } else {
                     return resp([], "User Not Matched");
                 }

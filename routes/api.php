@@ -20,44 +20,47 @@ use App\Http\Controllers\Api\ProductController;
 
 // https://studyfuel-laravel.test/api/{prefix}/{prefix}/{route}
 
-Route::group(['prefix' => 'studyfuel'],function () {
-    Route::group(['prefix' => 'products'],function () {
-        Route::get('/view',[ProductController::class, 'index']);
-        Route::get('{product}/show',[ProductController::class, 'show']);
+Route::group(['prefix' => 'studyfuel'], function () {
+    Route::group(['prefix' => 'products'], function () {
+        Route::get('/view', [ProductController::class, 'index']);    //studyfuel/products/view
+        Route::get('{product}/show', [ProductController::class, 'show']); //studyfuel/products/{product}/show
     });
-    Route::group(['prefix' => 'partner'],function () {
-        Route::get('/view',[PartnerController::class, 'index']);
-        Route::get('{partner}/show',[PartnerController::class,'show']);
+    Route::group(['prefix' => 'partner'], function () {
+        Route::get('/view', [PartnerController::class, 'index']);     //studyfuel/partner/view
+        Route::get('{partner}/show', [PartnerController::class, 'show']); //studyfuel/partner/{partner}/show
     });
 
-    Route::group(['prefix' => 'member'],function () {
-        Route::post('/register',[MemberController::class, 'store']);
+
+    Route::group(['prefix' => 'member'], function () {
+        Route::post('/register', [MemberController::class, 'store']); //studyfuel/member/register
     });
     //studyfuel/member/register
 
-    Route::group(['prefix'=>'order'],function (){
-        Route::post('/index',[OrderController::class,'index']);
-        Route::post('/{order}/show',[OrderController::class,'show']);
-        Route::post('/create',[OrderController::class,'store']);
+    Route::group(['prefix' => 'order'], function () {
+        Route::post('/index', [OrderController::class, 'index']); //studyfuel/order/index
+        Route::post('/{order}/show', [OrderController::class, 'show']); //studyfuel/order/{order}/show
+        Route::post('/create', [OrderController::class, 'store']); //studyfuel/order/create
     });
 });
 
 
-Route::group(['prefix' => 'merchantfuel'],function () {
-    Route::group(['prefix' => 'products'],function () {
-        Route::get('/view',[ProductController::class, 'index']);
-        Route::get('{product}/show',[ProductController::class, 'show']);
-        Route::post('/create',[ProductController::class, 'store']);
-        Route::post('/{product}/update',[ProductController::class, 'update']);
-        Route::delete('{product}/delete',[ProductController::class, 'destroy']);
+Route::group(['prefix' => 'merchantfuel'], function () {
+    Route::group(['prefix' => 'products'], function () {
+        Route::get('/view', [ProductController::class, 'index']);   //merchantfuel/products/view
+        Route::get('{product}/show', [ProductController::class, 'show']); //merchantfuel/products/{product}/show
+        Route::post('/create', [ProductController::class, 'store']); //merchantfuel/products/create
+        Route::post('/{product}/update', [ProductController::class, 'update']); //merchantfuel/products/{product}/update
+        Route::post('/{product}/updateStatus', [ProductController::class, 'updateStatus']); //merchantfuel/products/{product}/updateStatus
+        Route::post('/Trashed', [ProductController::class, 'showTrash']); //merchantfuel/products/Trashed
+        Route::post('/{product}/restore', [ProductController::class, 'restore']); //merchantfuel/products/{product}/restore
+        Route::post('{product}/delete', [ProductController::class, 'destroy']); //merchantfuel/products/{product}/delete
     });
 
-    Route::group(['prefix' => 'partner'],function () {
-        Route::post('{partner}/update',[PartnerController::class, 'update']);
+    Route::group(['prefix' => 'partner'], function () {
+        Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
     });
 
-    Route::group(['prefix' => 'orderstatus'],function () {
-        Route::get('/list',[OrderStatusController::class, 'index']);
+    Route::group(['prefix' => 'orderstatus'], function () {
+        Route::get('/list', [OrderStatusController::class, 'index']); //merchantfuel/orderstatus/list
     });
-
 });

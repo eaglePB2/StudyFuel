@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Models\Day;
 use App\Models\Partner;
+use App\Models\RestHours;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
+use App\Models\BusinessHours;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
@@ -31,7 +34,7 @@ class PartnerController extends Controller
             'created_at',
             'updated_at',
             'deleted_at'
-        )->with('days')->withTrashed()->get()->all();
+        )->with(['days','businesshour','resthour'])->withTrashed()->get()->all();
         return resp($partners, "Successfully");
     }
 
@@ -105,6 +108,17 @@ class PartnerController extends Controller
                         'address' => ['required', 'string'],
                         // 'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                         'tags' => ['required', 'array', 'present', 'max:255'],
+                        'is_sunday' => ['sometimes', 'boolean'],
+                        'is_monday' => ['sometimes', 'boolean'],
+                        'is_tuesday' => ['sometimes', 'boolean'],
+                        'is_wednesday' => ['sometimes', 'boolean'],
+                        'is_thursday' => ['sometimes', 'boolean'],
+                        'is_friday' => ['sometimes', 'boolean'],
+                        'is_saturday' => ['sometimes', 'boolean'],
+                        'business_start_time' => ['required', 'date_format:H:i'],
+                        'business_end_time' => ['required', 'date_format:H:i'],
+                        'rest_start_time' => ['required', 'date_format:H:i'],
+                        'rest_end_time' => ['required', 'date_format:H:i'],
                     ]);
 
                     //Get the tags request
@@ -134,6 +148,35 @@ class PartnerController extends Controller
 
                     // Save partner
                     $partner->update();
+
+                    // Update the days record in the database
+                    $day = Day::where('partner_id', $partner->id)->first();
+                    $day->is_sunday = $validatedData['is_sunday'];
+                    $day->is_monday = $validatedData['is_monday'];
+                    $day->is_tuesday = $validatedData['is_tuesday'];
+                    $day->is_wednesday = $validatedData['is_wednesday'];
+                    $day->is_thursday = $validatedData['is_thursday'];
+                    $day->is_friday = $validatedData['is_friday'];
+                    $day->is_saturday = $validatedData['is_saturday'];
+
+                     // Save partner business's days
+                    $day->update();
+
+                    // Update the business hours record in the database
+                    $businesshour = BusinessHours::where('partner_id', $partner->id)->first();
+                    $businesshour->start_time = $validatedData['business_start_time'];
+                    $businesshour->end_time = $validatedData['business_end_time'];
+
+                    // Save partner business's business hours
+                    $businesshour->update();
+
+                    // Update the rest hours record in the database
+                    $resthour = RestHours::where('partner_id', $partner->id)->first();
+                    $resthour->start_time = $validatedData['rest_start_time'];
+                    $resthour->end_time = $validatedData['rest_end_time'];
+
+                    // Save partner business's rest hours
+                    $resthour->update();
 
                     return resp([], "Partner Update Successfully");
                 }

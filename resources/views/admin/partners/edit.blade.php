@@ -130,22 +130,19 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="business_start_time">
-                                    <input class="form-control" type="time" name="business_start_time" required
+                                    <input class="form-control" type="time" id="business_start_time" name="business_start_time" required
                                         placeholder="Start Time">
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group" id="business_end_time">
-                                    <input class="form-control" type="time" name="business_end_time" required
+                                    <input class="form-control" type="time" id="business_end_time" name="business_end_time" required
                                         placeholder="End Time">
                                 </div>
                             </div>
                             <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
                             <small class="form-text text-muted">Example business hour: 8:00 AM - 6:00 PM</small>
-                            <!-- Hidden input fields for storing time values -->
-                            <input type="hidden" name="start_time" id="hidden_start_time">
-                            <input type="hidden" name="end_time" id="hidden_end_time">
                         </div>
                     </div>
 
@@ -155,22 +152,19 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_start_time">
-                                    <input class="form-control" type="time" name="rest_start_time" required
+                                    <input class="form-control" type="time" id="rest_start_time" name="rest_start_time" required
                                         placeholder="Start Time">
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_end_time">
-                                    <input class="form-control" type="time" name="rest_end_time" required
+                                    <input class="form-control" type="time" id="rest_end_time" name="rest_end_time" required
                                         placeholder="End Time">
                                 </div>
                             </div>
                             <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
                             <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
-                            <!-- Hidden input fields for storing time values -->
-                            <input type="hidden" name="rest_start_time" id="hidden_rest_start_time">
-                            <input type="hidden" name="rest_end_time" id="hidden_rest_end_time">
                         </div>
                     </div>
 

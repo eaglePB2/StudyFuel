@@ -19,7 +19,7 @@ class ProductTableSeeder extends Seeder
         $products =[
             [
                 'id' => 1,
-                'partner_id' => 1,
+                'partner_id' => rand(1, 4),
                 'name' => 'Nasi Lemak Chicken',
                 'tags' => 'Nasi Lemak,Chicken,Rice,Spicy,Hot,Malay Food',
                 'description' => 'Nasi Lemak with Chicken',
@@ -30,7 +30,7 @@ class ProductTableSeeder extends Seeder
             // Additional entries
             [
                 'id' => 2,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Nasi Goreng',
                 'tags' => 'Nasi Goreng,Fried Rice,Chicken,Egg,Spicy',
                 'description' => 'Malaysian-style Fried Rice',
@@ -40,7 +40,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 3,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Roti Canai with Curry',
                 'tags' => 'Roti Canai,Curry,Breakfast,Indian Food',
                 'description' => 'Indian flatbread with curry sauce',
@@ -50,7 +50,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 4,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Satay Skewers',
                 'tags' => 'Satay,Skewers,Chicken,Peanut Sauce,Grilled',
                 'description' => 'Grilled chicken skewers with peanut sauce',
@@ -60,7 +60,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 5,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Mee Goreng Mamak',
                 'tags' => 'Mee Goreng,Fried Noodles,Mamak,Spicy',
                 'description' => 'Spicy fried noodles with Indian influence',
@@ -70,7 +70,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 6,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Char Kway Teow',
                 'tags' => 'Char Kway Teow,Stir-Fried Noodles,Prawns,Chinese Food',
                 'description' => 'Stir-fried flat rice noodles with prawns',
@@ -80,7 +80,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 7,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Nasi Ayam Hainan',
                 'tags' => 'Nasi Ayam Hainan,Hainanese Chicken Rice,Chicken,Soup',
                 'description' => 'Hainanese-style chicken rice with soup',
@@ -90,7 +90,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 8,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Laksa',
                 'tags' => 'Laksa,Noodles,Spicy,Seafood,Soup',
                 'description' => 'Spicy noodle soup with seafood',
@@ -100,7 +100,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 9,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Nasi Kerabu',
                 'tags' => 'Nasi Kerabu,Blue Rice,Fish,Crackers,Herbs',
                 'description' => 'Herb-infused blue rice with fish and crackers',
@@ -110,7 +110,7 @@ class ProductTableSeeder extends Seeder
             ],
             [
                 'id' => 10,
-                'partner_id' => rand(1, 10),
+                'partner_id' => rand(1, 4),
                 'name' => 'Rendang',
                 'tags' => 'Rendang,Beef,Coconut,Curry,Spicy',
                 'description' => 'Slow-cooked beef in coconut and curry spices',

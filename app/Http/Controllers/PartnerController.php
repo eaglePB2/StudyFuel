@@ -21,7 +21,7 @@ class PartnerController extends Controller
     public function index()
     {
         //
-        $partners = Partner::with(['days'])->get()->all();
+        $partners = Partner::with(['days','businesshour','resthour'])->get()->all();
         return view('admin.partners.index', compact('partners'));
     }
 
@@ -79,7 +79,7 @@ class PartnerController extends Controller
                     'emailVerified' => false,
                     // 'phoneNumber' => $request->input('phone'),
                     'password' => 'StudyFuelPartner123',
-                    'displayName' => $request->input('partner_name'),
+                    'displayName' => $request->input('shop_name'),
                     'photoUrl' => 'http://www.example.com/12345678/photo.png',
                     'disabled' => false,
                 ];
@@ -202,7 +202,7 @@ class PartnerController extends Controller
                 $properties = [
                     'email' => $validatedData['email'],
                     'emailVerified' => false,
-                    'displayName' => $validatedData['partner_name'],
+                    'displayName' => $validatedData['shop_name'],
                     'photoUrl' => 'http://www.example.com/12345678/photo.png',
                     'disabled' => false,
                     // 'password' => 'StudyFuelPartner123',
@@ -222,7 +222,7 @@ class PartnerController extends Controller
                 // Save partner
                 $partner->update();
 
-                //Update a new day record in the database
+                // Update the days record in the database
                 $day = Day::where('partner_id', $partner->id)->first();
                 $day->is_sunday = $request->input('is_sunday', false);
                 $day->is_monday = $request->input('is_monday', false);
@@ -231,22 +231,21 @@ class PartnerController extends Controller
                 $day->is_thursday = $request->input('is_thursday', false);
                 $day->is_friday = $request->input('is_friday', false);
                 $day->is_saturday = $request->input('is_saturday', false);
-                $day->partner_id = $partner->id;
 
                 // Save partner business's days
                 $day->update();
 
                 // Update business hours
-                $businessHour = $partner->businessHours;
+                $businessHour = BusinessHours::where('partner_id', $partner->id)->first();
                 $businessHour->start_time = $request->input('business_start_time');
                 $businessHour->end_time = $request->input('business_end_time');
-                $businessHour->save();
+                $businessHour->update();
 
                 // Update rest hours
-                $restHour = $partner->restHours;
+                $restHour = RestHours::where('partner_id', $partner->id)->first();
                 $restHour->start_time = $request->input('rest_start_time');
                 $restHour->end_time = $request->input('rest_end_time');
-                $restHour->save();
+                $restHour->update();
 
                 return response()->json(['success' => 'Partner Updated successfully.']);
             }

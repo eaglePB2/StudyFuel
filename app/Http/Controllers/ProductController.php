@@ -86,6 +86,13 @@ class ProductController extends Controller
         return view('admin.products.view', compact('products'));
     }
 
+    public function showTrash()
+    {
+        //
+        $products = Product::onlyTrashed()->get();
+        return view('admin.products.trashed', compact('products'));
+    }
+
     /**
      * Show the form for editing the specified resource.
      */
@@ -175,9 +182,9 @@ class ProductController extends Controller
     public function restoreTrash($id)
     {
         try {
-            // Restore Admin in MySQL
-            $adminTrashed = Product::withTrashed()->find($id);
-            $adminTrashed->restore();
+            // Restore product in MySQL
+            $productTrashed = Product::withTrashed()->find($id);
+            $productTrashed->restore();
 
             return response()->json(['message' => 'Product Restored successfully']);
         } catch (\Exception $e) {

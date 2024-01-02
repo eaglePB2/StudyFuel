@@ -70,27 +70,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Product
     Route::group(['prefix' => 'product'], function () {
         Route::get('/', [ProductController::class, 'index'])->name('product.index');
+        Route::get('/{product}', [ProductController::class, 'show'])->name('product.show');
+        Route::get('/trashed', [ProductController::class, 'showTrash'])->name('product.trashed');
+        Route::get('/{product}/restore', [ProductController::class, 'restoreTrash'])->name('product.restore');
         // Route::get('/create', [ProductController::class, 'create'])->name('product.create');
         Route::post('/store', [ProductController::class, 'store'])->name('product.store');
-        Route::get('/{product}', [ProductController::class, 'show'])->name('product.show');
         // Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('product.edit');
         Route::post('/{product}/update', [ProductController::class, 'update'])->name('product.update');
         Route::delete('/{product}', [ProductController::class, 'destroy'])->name('product.destroy');
     });
 
     // Payment=Method
-    Route::group(['prefix' => 'method'], function () {
+    Route::group(['prefix' => 'method', 'middleware' => ['superadmin']], function () {
         Route::get('/', [MethodController::class, 'index'])->name('method.index');
         Route::get('/{method}/restore', [MethodController::class, 'restoreTrash'])->name('method.restore');
         Route::delete('/{method}', [MethodController::class, 'destroy'])->name('method.destroy');
-    })->middleware('superadmin');
+    });
 
     // Members Route
-    Route::group(['prefix' => 'members'], function () {
+    Route::group(['prefix' => 'members', 'middleware' => ['superadmin']], function () {
         Route::get('/', [MemberController::class, 'index'])->name('member.index');
         Route::get('/{member}/restore', [MemberController::class, 'restoreTrash'])->name('member.restore');
         Route::delete('/{member}', [MemberController::class, 'destroy'])->name('member.destroy');
-    })->middleware('superadmin');
+    });
 });
 
 
