@@ -42,7 +42,7 @@ class ProductController extends Controller
             $request->validate([
                 'partner_id' => ['required', 'numeric'],
                 'name' => ['required', 'string', 'max:255'],
-                'tags' => ['nullable', 'string'],
+                'tags' => ['required', 'array', 'present', 'max:255'],
                 'description' => ['nullable', 'string'],
                 'price' => ['required', 'numeric'],
                 'capsule_image' => ['nullable', 'string'],
@@ -90,7 +90,7 @@ class ProductController extends Controller
     {
         //
         $products = Product::onlyTrashed()->get();
-        return view('admin.products.trashed', compact('products'));
+        return view('admin.products.trash', compact('products'));
     }
 
     /**

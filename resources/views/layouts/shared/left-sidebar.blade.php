@@ -123,12 +123,35 @@
                 </a>
             </li>
 
-            <li class="side-nav-item {{ request()->routeIs('products.*') ? 'menuitem-active' : '' }}">
-                <a href="{{ route('product.index') }}" class="side-nav-link">
-                    <i class="ri-menu-unfold-line"></i>
-                    <span> Product </span>
-                </a>
-            </li>
+            {{-- Product --}}
+            @can('superAdmin')
+                <li class="side-nav-item {{ request()->routeIs('products.*') ? 'menuitem-active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#ProductMultiLevel" aria-expanded="false"
+                        aria-controls="ProductMultiLevel" class="side-nav-link">
+                        <i class="ri-menu-unfold-line"></i>
+                        <span> Product </span>
+                        <span class="menu-arrow"></span>
+                    </a>
+                    <div class="collapse" id="ProductMultiLevel">
+                        <ul class="side-nav-second-level">
+                            <li class="{{ request()->routeIs('product.index') ? 'active' : '' }}">
+                                <a href="{{ route('product.index') }}">Product</a>
+                            </li>
+                            <li class="{{ request()->routeIs('product.trashed') ? 'active' : '' }}">
+                                <a href="{{ route('product.trashed') }}">Product Deleted</a>
+                            </li>
+                            <!-- Add more items as needed -->
+                        </ul>
+                    </div>
+                </li>
+            @else
+                <li class="side-nav-item {{ request()->routeIs('product.*') ? 'menuitem-active' : '' }}">
+                    <a href="{{ route('product.index') }}"class="side-nav-link">
+                        <i class="ri-user-line"></i>
+                        <span> Product </span>
+                    </a>
+                </li>
+            @endcan
 
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarPages" aria-expanded="false" aria-controls="sidebarPages"
