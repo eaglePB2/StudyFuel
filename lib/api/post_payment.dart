@@ -15,18 +15,7 @@ class PostPaymentApi {
       return response;
     } catch (e) {
       debugPrint("[post_payment.dart] | Primary URL got error, error code is: $e");
-      try {
-        final response = await http.post(
-        Uri.parse('${fallbackUrl + apiUrl}/create'),
-        body: jsonEncode(data),
-        headers: setHeaders(),
-      );
-      //print(response.body);
-      return response;
-      } catch (e) {
-        debugPrint("[post_payment.dart] | Fallback URL got error, error code is: $e");
-        rethrow;
-      }
+      rethrow;
     }
   }
 

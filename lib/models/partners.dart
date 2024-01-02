@@ -2,6 +2,7 @@
 
 class Partner {
   int id;
+  String phoneNumber;
   String partnerName;
   String shopEmail;
   String partnerImage;
@@ -12,6 +13,7 @@ class Partner {
 
   Partner({
     required this.id,
+    required this.phoneNumber,
     required this.partnerName,
     required this.shopEmail,
     required this.partnerImage,
@@ -24,12 +26,13 @@ class Partner {
   factory Partner.fromJson(Map<String, dynamic> json) {
     return Partner(
       id: json['id'],
-      partnerName: json['partner_name'],
-      shopEmail: json['shop_email'],
-      partnerImage: json['partner_image'],
-      shopName: json['shop_name'],
-      address: json['address'],
-      tags: json['tags'],
+      phoneNumber: json['phone'] ?? "None",
+      partnerName: json['partner_name'] ?? "Partner Not found",
+      shopEmail: json['shop_email'] ?? "Email Not found",
+      partnerImage: json['partner_image'] ?? "Image Not found",
+      shopName: json['shop_name'] ?? "Shop Name Not found",
+      address: json['address'] ?? "Location Not found",
+      tags: json['tags'] ?? "Tags Not found",
       days: List<Day>.from(json['days'].map((day) => Day.fromJson(day))),
     );
   }
@@ -38,6 +41,7 @@ class Partner {
   Map<String, dynamic> toJson() {
     return {
       'id' : id,
+      'phone': phoneNumber,
       'name' : shopName,
       'shopEmail' : shopEmail,
       'headerImage' : partnerImage,

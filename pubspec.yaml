@@ -113,6 +113,7 @@ flutter:
     - assets/
     - assets/products/
     - assets/partners/
+    - assets/payments/
     - assets/json/
   #   - images/a_dot_ham.jpeg
 

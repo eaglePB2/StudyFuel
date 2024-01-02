@@ -5,6 +5,7 @@ import 'package:studyfuel/models/partners.dart';
 class PartnerTile extends StatelessWidget {
   final Partner partner;
   final void Function()? onTap;
+
   const PartnerTile({
     super.key,
     required this.partner,
@@ -16,9 +17,8 @@ class PartnerTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: MediaQuery.of(context).orientation == Orientation.portrait
-            ? MediaQuery.of(context).size.width * 0.5
-            : MediaQuery.of(context).size.width * 0.2,
+        width: MediaQuery.of(context).size.width *
+            (MediaQuery.of(context).orientation == Orientation.portrait ? 0.5 : 0.2),
         decoration: BoxDecoration(
           color: Colors.grey[100],
           borderRadius: BorderRadius.circular(20),
@@ -33,27 +33,33 @@ class PartnerTile extends StatelessWidget {
               child: Image.network(
                 partner.partnerImage,
                 height: MediaQuery.of(context).size.height * 0.17,
+                errorBuilder: (context, error, stackTrace) => Image.asset(
+                  'assets/partners/alfa.png',
+                  height: MediaQuery.of(context).size.height * 0.17,
+                ),
               ),
             ),
             const SizedBox(height: 10),
             // text
-            Text(
-              partner.shopName.length > 15
-                  ? '${partner.shopName.substring(0, 15)}...' // Display first 100 characters followed by ellipsis
-                  : partner.shopName,
-              style: GoogleFonts.notoSansMono(fontSize: 15),
-              overflow: TextOverflow.ellipsis,
+            _buildText(
+              text: partner.shopName,
+              fontSize: 15,
             ),
-            Text(
-              partner.address.length > 15
-                  ? '${partner.address.substring(0, 15)}...' // Display first 100 characters followed by ellipsis
-                  : partner.address,
-              style: GoogleFonts.notoSansMono(fontSize: 12),
-              overflow: TextOverflow.ellipsis,
+            _buildText(
+              text: partner.address,
+              fontSize: 12,
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildText({required String text, required double fontSize}) {
+    return Text(
+      text.length > 15 ? '${text.substring(0, 15)}...' : text,
+      style: GoogleFonts.notoSansMono(fontSize: fontSize),
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

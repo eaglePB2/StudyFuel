@@ -47,10 +47,6 @@ class PaypalPayment {
             var body = json.decode(res.body);
             if (body['success']) {
               print("[paypal.dart] | Payment Success!");
-              cart.clear();
-              if (context.mounted) {
-                Navigator.pushNamed(context, '/intropage');
-              }
               
             }
           }

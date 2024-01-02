@@ -17,22 +17,6 @@ class GetFoodApi {
       }
     } catch (e) {
       debugPrint("[get_food.dart] | Primary URL got error, error code is: $e");
-      try {
-        http.Response response =
-            await http.get(Uri.parse("$fallbackUrl$apiUrl/view"));
-
-        if (response.statusCode == 200) {
-          List<dynamic> jsonList = json.decode(response.body);
-          List<Food> foods =
-              jsonList.map((json) => Food.fromJson(json)).toList();
-          return foods;
-        } else {
-          throw 'Status Code is not 200!';
-        }
-      } catch (e) {
-        debugPrint("[get_food.dart] | Fallback URL got error, error code is: $e");
-      }
-
       return [];
     }
   }

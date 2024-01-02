@@ -24,7 +24,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   Future<void> _selectTime(BuildContext context) async {
-
     final DateTime now = DateTime.now();
     final DateTime minTime = now.add(const Duration(minutes: 30));
 
@@ -41,32 +40,31 @@ class _CheckoutPageState extends State<CheckoutPage> {
         picked.hour,
         picked.minute,
       );
-    
 
-    if (selectedDateTime.isAfter(minTime)) {
+      if (selectedDateTime.isAfter(minTime)) {
         setState(() {
           selectedTime = picked;
         });
-        } else {
+      } else {
         // Show an error or handle the constraint violation as needed
         if (!context.mounted) return;
         showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: const Text("Invalid Time"),
-              content: const Text("Please select a time at least 30 minutes from now."),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text("OK"),
-                ),
-              ],
-            );
-          }
-        );
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: const Text("Invalid Time"),
+                content: const Text(
+                    "Please select a time at least 30 minutes from now."),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: const Text("OK"),
+                  ),
+                ],
+              );
+            });
       }
     }
   }
@@ -139,8 +137,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ),
                       child: GestureDetector(
                         onTap: () {
-                                _selectTime(context);
-                              },
+                          _selectTime(context);
+                        },
                         child: Column(
                           children: [
                             const Text(
@@ -221,9 +219,35 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                 onTap: () async {
                                   await PaypalPayment.startPaypalCheckout(
                                       context, total, cart);
+                                  if (context.mounted) {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return AlertDialog(
+                                          title: const Text('Payment Successful'),
+                                          content: const Text(
+                                              'Thank you for your purchase!'),
+                                          actions: <Widget>[
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.of(context)
+                                                    .pop(); // Close the alert
+                                                Navigator.pushNamed(
+                                                    context, '/basepage');
+                                                cart.clear();
+                                              },
+                                              child: const Text('OK'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  }
                                 },
-                                child: const Icon(FontAwesomeIcons.paypal,
-                                    color: Colors.black),
+                                child: Image.asset("assets/payments/paypal.png",
+                                  width: MediaQuery.of(context).size.width * (MediaQuery.of(context).orientation == Orientation.portrait ? 0.3 : 0.2),
+                                  height: MediaQuery.of(context).size.height * (MediaQuery.of(context).orientation == Orientation.portrait ? 0.3 : 0.2),
+                                ),
                               ),
                             ],
                           ),

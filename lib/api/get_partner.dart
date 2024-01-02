@@ -17,6 +17,10 @@ class GetPartnerApi {
         // Extract the "data" key which contains the list
         List<dynamic> jsonList = jsonResponse['data'];
 
+        debugPrint("Partner Data is:");
+        print(jsonList);
+        debugPrint("Partner Data Done.");
+
         // Convert the JSON list to a list of Partner objects
         List<Partner> partners =
             jsonList.map((json) => Partner.fromJson(json)).toList();
@@ -26,26 +30,6 @@ class GetPartnerApi {
       }
     } catch (e) {
       debugPrint("[get_partner.dart] | Primary URL got error, error code is: $e");
-      try {
-        http.Response response = await http.get(Uri.parse("$fallbackUrl$apiUrl/view"));
-
-        if (response.statusCode == 200) {
-          // Parse the JSON response
-          Map<String, dynamic> jsonResponse = json.decode(response.body);
-
-          // Extract the "data" key which contains the list
-          List<dynamic> jsonList = jsonResponse['data'];
-
-          // Convert the JSON list to a list of Partner objects
-          List<Partner> partners =
-              jsonList.map((json) => Partner.fromJson(json)).toList();
-          return partners;
-        } else {
-          throw 'Status Code is not 200!';
-        }
-      } catch (e) {
-        debugPrint("[get_partner.dart] | Fallback URL got error, error code is: $e");
-      }
       return [];
     }
   }

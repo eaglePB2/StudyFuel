@@ -17,21 +17,6 @@ class CallOrderApi {
 
       if (response.statusCode == 200) {
         // Decode the response body
-        List<dynamic> orders = json.decode(response.body);
-        return orders;
-      } else {
-        throw Exception('Failed to load data. Status code: ${response.statusCode}');
-      }
-    } catch (e) {
-      debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
-      try {
-        final response = await http.post(
-        Uri.parse('${fallbackUrl + apiUrl}/index'),
-        body: jsonEncode({"firebase_token": uid}),
-        headers: setHeaders(),
-      );
-      if (response.statusCode == 200) {
-        // Decode the response body
         Map<String, dynamic> jsonResponse = json.decode(response.body);
         debugPrint("Report:");
         print(response.body);
@@ -44,10 +29,9 @@ class CallOrderApi {
       } else { 
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
-      } catch (e) {
-        debugPrint("[get_order.dart] | Error code is: $e");
-        rethrow;
-      }
+    } catch (e) {
+      debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
+      return [];
     }
   }
 

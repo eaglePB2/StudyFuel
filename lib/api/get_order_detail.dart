@@ -10,10 +10,10 @@ class CallOrderItemsApi {
     String? uid = await getUserToken.getFirebaseToken();
 
     try {
-      debugPrint("URL: " '${fallbackUrl + apiUrl}/$id/show');
+      debugPrint("URL: " '${url + apiUrl}/$id/show');
 
       final response = await http.post(
-        Uri.parse('${fallbackUrl + apiUrl}/$id/show'),
+        Uri.parse('${url + apiUrl}/$id/show'),
         body: jsonEncode({"firebase_token": uid}),
         headers: setHeaders(),
       );
