@@ -1,4 +1,4 @@
-@extends('layouts.vertical', ['title' => 'Responsive Table', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
+@extends('layouts.vertical', ['title' => 'Admin', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
 @section('css')
     @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css', 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css', 'node_modules/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css', 'node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.bootstrap5.min.css', 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css', 'node_modules/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css', 'node_modules/datatables.net-select-bs5/css/select.bootstrap5.min.css'])
@@ -67,16 +67,24 @@
                                                                 data-admin-update-at="{{ $admin->updated_at }}">
                                                                 <i class="ri-edit-2-line"></i>
                                                             </button>
-                                                        @endif
+
                                                         <a class="btn btn-light p-1"
                                                             href="{{ URL::signedRoute('admin.show', ['admin' => $admin->id]) }}"><i
                                                                 class=" ri-eye-line"></i> </a>
-                                                        @if ($admin->role_id != 1)
+
                                                             <button id="resetButton" type="button"
                                                                 class="btn btn-light p-1 resetButton"
                                                                 data-admin-id="{{ $admin->id }}">
                                                                 <i class="mdi mdi-lock-reset"></i>
                                                             </button>
+                                                        @else
+
+                                                        <a class="btn btn-light p-1"
+                                                        href="{{ URL::signedRoute('admin.show', ['admin' => $admin->id]) }}"><i
+                                                            class=" ri-eye-line"></i>
+                                                            <span class="d-none d-md-inline-block">View</span>
+                                                        </a>
+
                                                         @endif
                                                     </div>
                                                 </td>

@@ -19,4 +19,14 @@ class Order extends Model
     {
         return $this->belongsTo(OrderStatus::class, 'order_status_id');
     }
+
+    public function payment_method()
+    {
+        return $this->belongsTo(Method::class, 'method_id');
+    }
+
+    public function member()
+    {
+        return $this->belongsTo(Member::class, 'member_id');
+    }
 }

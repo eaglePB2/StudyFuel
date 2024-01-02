@@ -20,7 +20,7 @@ class Product extends Model
     public function partner(){
 
         //Only Select the id and name in the partner table
-        return $this->belongsTo(Partner::class,'partner_id')->select('id', 'firebase_token');
+        return $this->belongsTo(Partner::class,'partner_id');
 
     }
 }

@@ -46,13 +46,13 @@
                                     <tbody>
                                         @foreach ($partners as $partner)
                                             <tr class="w-100">
-                                                <td style="vertical-align: middle">{{ $partner->id }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->partner_name }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->email }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->id ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->partner_name ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->email ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->shop_name ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->shop_email }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->created_at }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->updated_at }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->shop_email ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->created_at ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
                                                         <button id="deleteButton" type="button"

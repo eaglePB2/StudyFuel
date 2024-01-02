@@ -1,4 +1,4 @@
-@extends('layouts.vertical', ['title' => 'Responsive Table', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
+@extends('layouts.vertical', ['title' => 'Orders', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
 @section('css')
     @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css', 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css', 'node_modules/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css', 'node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.bootstrap5.min.css', 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css', 'node_modules/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css', 'node_modules/datatables.net-select-bs5/css/select.bootstrap5.min.css'])
@@ -30,11 +30,11 @@
                                     <thead>
                                         <tr>
                                             <th>Order ID</th>
-                                            <th>Member ID</th>
+                                            <th>Member Name</th>
                                             <th>Amount</th>
                                             <th>Total Price</th>
-                                            <th>Method ID</th>
-                                            <th>Status ID</th>
+                                            <th>Payment Type</th>
+                                            <th>Status</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
                                             <th style="width: 10rem">Action</th>
@@ -42,19 +42,19 @@
                                     </thead>
 
                                     <tbody>
-                                        @foreach ($orders ?? [] as $order)
+                                        @foreach ($orders as $order)
                                             <tr class="w-100">
                                                 <td style="vertical-align: middle">{{ $order->id }}</td>
-                                                <td style="vertical-align: middle">{{ $order->member_id }}</td>
+                                                <td style="vertical-align: middle">{{ $order->member->username }}</td>
                                                 <td style="vertical-align: middle">{{ $order->quantity }}</td>
                                                 <td style="vertical-align: middle">{{ $order->total_price }}</td>
-                                                <td style="vertical-align: middle">{{ $order->method_id }}</td>
-                                                <td style="vertical-align: middle">{{ $order->status_id }}</td>
+                                                <td style="vertical-align: middle">{{ $order->payment_method->name }}</td>
+                                                <td style="vertical-align: middle">{{ $order->order_status->name }}</td>
                                                 <td style="vertical-align: middle">{{ $order->created_at }}</td>
                                                 <td style="vertical-align: middle">{{ $order->updated_at }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2">
-                                                        <button type="button" class="btn btn-light p-1 deleteButton"
+                                                        {{-- <button type="button" class="btn btn-light p-1 deleteButton"
                                                             data-order-id="{{ $order->id }}"><i
                                                                 class=" ri-delete-bin-line"></i> </button>
                                                         <button type="button" class="btn btn-light p-1 editform"
@@ -67,10 +67,10 @@
                                                             data-order-created-at="{{ $order->created_at }}"
                                                             data-order-updated-at="{{ $order->updated_at }}">
                                                             <i class="ri-edit-2-line"></i>
-                                                        </button>
+                                                        </button> --}}
                                                         <a class="btn btn-light p-1"
                                                             href="{{ route('order.show', ['order' => $order->id]) }}"><i
-                                                                class=" ri-eye-line"></i> </a>
+                                                                class=" ri-eye-line"></i> <span class="d-none d-md-inline-block">View</span></a>
                                                     </div>
                                                 </td>
                                             </tr>

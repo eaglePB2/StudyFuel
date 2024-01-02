@@ -18,7 +18,7 @@ class OrderController extends Controller
     public function index()
     {
         //
-        $orders = Order::all();
+        $orders = Order::with('member', 'payment_method','order_items','order_status')->get();
         return view('admin.orders.index', compact('orders'));
     }
 

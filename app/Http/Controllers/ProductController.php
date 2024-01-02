@@ -19,7 +19,7 @@ class ProductController extends Controller
     {
 
         //
-        $products = Product::all();
+        $products = Product::with('product_status', 'partner')->get();
         return view('admin.products.index', compact('products'));
     }
 
@@ -168,7 +168,7 @@ class ProductController extends Controller
             // Delete product in MySQL
             $product->delete();
 
-            return response()->json(['message' => 'Product deleted successfully']);
+            return response()->json(['success' => 'Product deleted successfully']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
@@ -186,7 +186,7 @@ class ProductController extends Controller
             $productTrashed = Product::withTrashed()->find($id);
             $productTrashed->restore();
 
-            return response()->json(['message' => 'Product Restored successfully']);
+            return response()->json(['success' => 'Product Restored successfully']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();

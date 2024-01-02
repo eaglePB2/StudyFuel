@@ -8,7 +8,7 @@
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Admin', 'page_title' => 'Index'])
+    @include('layouts.shared/page-title', ['sub_title' => 'Admin', 'page_title' => 'Trashed Admins List'])
 
     <div class="row">
         <div class="col-12">

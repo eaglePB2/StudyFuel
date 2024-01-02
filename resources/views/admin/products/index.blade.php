@@ -1,4 +1,4 @@
-@extends('layouts.vertical', ['title' => 'Responsive Table', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
+@extends('layouts.vertical', ['title' => 'Product', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
 @section('css')
     @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css', 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css', 'node_modules/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css', 'node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.bootstrap5.min.css', 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css', 'node_modules/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css', 'node_modules/datatables.net-select-bs5/css/select.bootstrap5.min.css'])
@@ -50,14 +50,13 @@
                                                 <td style="vertical-align: middle">
                                                     {{ $product->partner->partner_name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->duration ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->status ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $product->partner->address ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $product->product_status->name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2">
-                                                        <button type="button" class="btn btn-light p-1 deleteButton"><i
-                                                                class="ri-delete-bin-line"></i></button>
+                                                        <button type="button" class="btn btn-light p-1 deleteButton" data-product-id="{{ $product->id }}"><i class="ri-delete-bin-line"></i><span class="d-none d-md-inline-block">Delete</span></button>
                                                         {{-- <button type="button" class="btn btn-light p-1 editform"
                                                             data-bs-toggle="modal" data-bs-target="#edit-modal"
                                                             data-product-id="{{ $product->id }}"
@@ -70,8 +69,7 @@
                                                             data-product-status="{{ $product->status }}"
                                                             data-product-update-at="{{ $product->updated_at }}"><i
                                                                 class="ri-edit-2-line"></i></button> --}}
-                                                        <button type="button" class="btn btn-light p-1"><i
-                                                                class="ri-eye-line"></i></button>
+                                                        <button type="button" class="btn btn-light p-1"><i class="ri-eye-line"></i><span class="d-none d-md-inline-block">View</span></button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -95,7 +93,7 @@
         @vite(['resources/js/pages/datatable.init.js'])
     @endsection
 
-    @push('script')
+    {{-- @push('script')
         <!-- Edit part -->
         <script>
             $(document).on('click', '.editform', function(event) {
@@ -137,7 +135,7 @@
                 });
             });
         </script>
-    @endpush
+    @endpush --}}
 
     @push('script')
         <!-- Delete part -->
@@ -191,30 +189,17 @@
                                         success: function(response) {
                                             // Close the loading Swal.fire
                                             Swal.close();
-
-                                            if (response.error) {
-                                                // Display an error SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'error',
-                                                    title: 'Error!',
-                                                    text: response
-                                                        .error,
-                                                    timer: 5000,
-                                                    showCloseButton: true,
-                                                });
-                                            } else {
-                                                // Display a success SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'success',
-                                                    title: 'Success!',
-                                                    text: response
-                                                        .success,
-                                                    timer: 5000,
-                                                }).then((result) => {
-                                                    // Reload the page
-                                                    location.reload();
-                                                });
-                                            }
+                                            // Display a success SweetAlert2 notification
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Success!',
+                                                text: response
+                                                    .success,
+                                                timer: 5000,
+                                            }).then((result) => {
+                                                // Reload the page
+                                                location.reload();
+                                            });
                                         },
                                         error: function(xhr, status, error) {
                                             // Close the loading Swal.fire
@@ -243,4 +228,3 @@
             });
         </script>
     @endpush
-
