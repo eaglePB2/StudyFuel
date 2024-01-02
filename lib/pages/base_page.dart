@@ -6,7 +6,8 @@ import 'package:studyfuel/pages/menu_page.dart';
 import 'package:studyfuel/pages/profile_page.dart';
 
 class BasePage extends StatefulWidget {
-  const BasePage({super.key});
+  final int currentIndex;
+  const BasePage({super.key, required this.currentIndex});
 
   @override
   _BasePageState createState() => _BasePageState();
