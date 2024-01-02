@@ -62,48 +62,48 @@ class OrderController extends Controller
     public function update(Request $request, Order $order)
     {
         //
-        try {
+        // try {
 
-            $requestData = $request->all();
+        //     $requestData = $request->all();
 
-            $originalData = $order->toArray();
+        //     $originalData = $order->toArray();
 
-            if ($requestData == $originalData) {
-                return response()->json(['success' => 'No changes made.']);
-            }
+        //     if ($requestData == $originalData) {
+        //         return response()->json(['success' => 'No changes made.']);
+        //     }
 
-            $validatedData = $request->validate([
-                'member_id' => ['required', 'exists:members,id'],
-                'quantity' => ['required', 'integer'],
-                'total_price' => ['required', 'numeric', 'min:0'],
-                'method_id' => ['required', 'exists:payment_methods,id'],
-                'status' => ['boolean'],
-                'payment_id' => ['nullable', 'string'],
-            ]);
+        //     $validatedData = $request->validate([
+        //         'member_id' => ['required', 'exists:members,id'],
+        //         'quantity' => ['required', 'integer'],
+        //         'total_price' => ['required', 'numeric', 'min:0'],
+        //         'method_id' => ['required', 'exists:payment_methods,id'],
+        //         'status' => ['boolean'],
+        //         'payment_id' => ['nullable', 'string'],
+        //     ]);
 
-            if ($request->ajax()) {
-                // Update Order in MySQL
-                $order->member_id = $validatedData['member_id'];
-                $order->quantity = $validatedData['quantity'];
-                $order->total_price = $validatedData['total_price'];
-                $order->method_id = $validatedData['method_id'];
-                $order->status = $validatedData['status'] ?? false;
-                $order->payment_id = $validatedData['payment_id'];
+        //     if ($request->ajax()) {
+        //         // Update Order in MySQL
+        //         $order->member_id = $validatedData['member_id'];
+        //         $order->quantity = $validatedData['quantity'];
+        //         $order->total_price = $validatedData['total_price'];
+        //         $order->method_id = $validatedData['method_id'];
+        //         $order->status = $validatedData['status'] ?? false;
+        //         $order->payment_id = $validatedData['payment_id'];
 
-                // Save order
-                $order->update();
+        //         // Save order
+        //         $order->update();
 
-                return response()->json(['success' => 'Partner Updated successfully.']);
-            }
-        } catch (\Exception $e) {
-            // Check if it's a ValidationException (form validation errors)
-            if ($e instanceof ValidationException) {
-                $errorMessages = $e->validator->errors()->all();
-            } else {
-                $errorMessages[] = $e->getMessage();
-            }
-            return response()->json(['errors' => $errorMessages], 500);
-        }
+        //         return response()->json(['success' => 'Partner Updated successfully.']);
+        //     }
+        // } catch (\Exception $e) {
+        //     // Check if it's a ValidationException (form validation errors)
+        //     if ($e instanceof ValidationException) {
+        //         $errorMessages = $e->validator->errors()->all();
+        //     } else {
+        //         $errorMessages[] = $e->getMessage();
+        //     }
+        //     return response()->json(['errors' => $errorMessages], 500);
+        // }
     }
 
     /**
@@ -112,5 +112,11 @@ class OrderController extends Controller
     public function destroy(Order $order)
     {
         //
+        // try {
+        //     $order->delete();
+        //     return response()->json(['success' => 'Order Deleted successfully.']);
+        // } catch (\Exception $e) {
+        //     return response()->json(['errors' => $e->getMessage()], 500);
+        // }
     }
 }

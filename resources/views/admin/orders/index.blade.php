@@ -15,10 +15,10 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
+                    {{-- <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
                         data-bs-target="#create-modal">
                         Create Order
-                    </button>
+                    </button> --}}
                 </div>
             </div>
             <div class="card">
@@ -42,7 +42,7 @@
                                     </thead>
 
                                     <tbody>
-                                        @foreach ($order as $order)
+                                        @foreach ($orders ?? [] as $order)
                                             <tr class="w-100">
                                                 <td style="vertical-align: middle">{{ $order->id }}</td>
                                                 <td style="vertical-align: middle">{{ $order->member_id }}</td>
@@ -85,15 +85,15 @@
         </div> <!-- end row -->
 
         <!-- Our Modal Contents-->
-        @include('admin.orders.create')
-        @include('admin.orders.edit')
+        {{-- @include('admin.orders.create')
+        @include('admin.orders.edit') --}}
     @endsection
 
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])
     @endsection
 
-    @section('script')
+    {{-- @push('script')
         <script>
             $(document).on('click', '.editform', function(event) {
                 var button = $(this);
@@ -129,9 +129,9 @@
                 });
             });
         </script>
-    @endsection
+    @endpush --}}
 
-    @push('script')
+    {{-- @push('script')
         <!--Delete part -->
         <script>
             let ajaxRequestDelete;
@@ -223,4 +223,4 @@
                 });
             });
         </script>
-    @endpush
+    @endpush --}}

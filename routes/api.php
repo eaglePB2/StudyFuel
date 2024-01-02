@@ -52,7 +52,7 @@ Route::group(['prefix' => 'merchantfuel'], function () {
         Route::post('/{product}/update', [ProductController::class, 'update']); //merchantfuel/products/{product}/update
         Route::post('/{product}/updateStatus', [ProductController::class, 'updateStatus']); //merchantfuel/products/{product}/updateStatus
         Route::post('/Trashed', [ProductController::class, 'showTrash']); //merchantfuel/products/Trashed
-        Route::post('/{product}/restore', [ProductController::class, 'restore']); //merchantfuel/products/{product}/restore
+        // Route::post('/{product}/restore', [ProductController::class, 'restore']); //merchantfuel/products/{product}/restore
         Route::post('{product}/delete', [ProductController::class, 'destroy']); //merchantfuel/products/{product}/delete
     });
 

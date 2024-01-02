@@ -3,12 +3,13 @@
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MethodController;
 use App\Http\Controllers\PartnerController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoutingController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\MethodController;
-use App\Http\Controllers\MemberController;
 use App\Http\Controllers\FirebaseController;
 
 /*
@@ -92,6 +93,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [MemberController::class, 'index'])->name('member.index');
         Route::get('/{member}/restore', [MemberController::class, 'restoreTrash'])->name('member.restore');
         Route::delete('/{member}', [MemberController::class, 'destroy'])->name('member.destroy');
+    });
+
+    //Order Route
+    Route::group(['prefix' => 'order'], function () {
+        Route::get('/', [OrderController::class, 'index'])->name('order.index');
+        Route::get('/{order}', [OrderController::class, 'show'])->name('order.show');
     });
 });
 
