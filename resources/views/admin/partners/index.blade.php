@@ -60,6 +60,7 @@
                                                             data-partner-id="{{ $partner->id }}"><i
                                                                 class=" ri-delete-bin-line"></i>
                                                         </button>
+
                                                         <button type="button" class="btn btn-light p-1 editform"
                                                             data-bs-toggle="modal" data-bs-target="#edit-modal"
                                                             data-partner-id="{{ $partner->id }}"
@@ -77,7 +78,12 @@
                                                             data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday }}"
                                                             data-partner-is-thursday = "{{ $partner->days[0]->is_thursday }}"
                                                             data-partner-is-friday = "{{ $partner->days[0]->is_friday }}"
-                                                            data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}">
+                                                            data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}"
+                                                            data-partner-business-hours-start-time = "{{ $partner->businesshour[0]->start_time }}"
+                                                            data-partner-business-hours-end-time = "{{ $partner->businesshour[0]->end_time }}"
+                                                            data-partner-rest-hours-start-time = "{{ $partner->resthour[0]->start_time }}"
+                                                            data-partner-rest-hours-end-time = "{{ $partner->resthour[0]->end_time }}"
+                                                            >
 
                                                             <i class="ri-edit-2-line"></i>
                                                         </button>
@@ -130,6 +136,10 @@
                 var partnerIsThursday = button.attr('data-partner-is-thursday');
                 var partnerIsFriday = button.attr('data-partner-is-friday');
                 var partnerIsSaturday = button.attr('data-partner-is-saturday');
+                var partnerBusinessHoursStartTime = button.attr('data-partner-business-hours-start-time');
+                var partnerBusinessHoursEndTime = button.attr('data-partner-business-hours-end-time');
+                var partnerRestHoursStartTime = button.attr('data-partner-rest-hours-start-time');
+                var partnerRestHoursEndTime = button.attr('data-partner-rest-hours-end-time');
 
                 $('#edit-modal').on('shown.bs.modal', function() {
 
@@ -150,6 +160,10 @@
                     modal.find("#is_thursday").prop('checked', partnerIsThursday == 1 ? true : false);
                     modal.find("#is_friday").prop('checked', partnerIsFriday == 1 ? true : false);
                     modal.find("#is_saturday").prop('checked', partnerIsSaturday == 1 ? true : false);
+                    modal.find("#business_start_time").val(partnerBusinessHoursStartTime);
+                    modal.find("#business_end_time").val(partnerBusinessHoursEndTime);
+                    modal.find("#rest_start_time").val(partnerRestHoursStartTime);
+                    modal.find("#rest_end_time").val(partnerRestHoursEndTime);
 
 
                     // Use Laravel Blade syntax to generate the URL
