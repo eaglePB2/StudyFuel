@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('tags');
             $table->text('description');
             $table->decimal('price', 8, 2);
-            $table->text('capsule_image');
+            $table->longText('capsule_image');
             $table->unsignedBigInteger('product_status_id');
             $table->softDeletes();// Soft delete column
             $table->timestamps(); // 'created' and 'modified' timestamps

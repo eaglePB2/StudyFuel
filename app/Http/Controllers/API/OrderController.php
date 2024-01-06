@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Method;
+use App\Models\Partner;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 
 class OrderController extends Controller
@@ -52,6 +53,31 @@ class OrderController extends Controller
             return resp([], $e->getMessage(), false);
         }
     }
+
+    // public function getIndexForPartner(Request $request){
+    //      //
+    //     try {
+    //         $firebase_token = $request->firebase_token;
+    //         if ($firebase_token != null) {
+    //             $auth = Firebase::project('Merchantfuel')->auth();
+    //             $partner = $auth->getUser($firebase_token);
+    //             if ($partner != null) {
+    //                 //Action
+    //                 $partner = Partner::where('firebase_token', $firebase_token)->first();
+    //                 $orders = Orderitem::where('member_id', $partner->id)
+    //                     ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'order_status_id', 'created_at')
+    //                     ->with(["order_status"])
+    //                     ->get()->toArray();
+    //                 return resp($orders, "Successfully");
+    //             } else {
+    //                 return resp([], "User Not Matched");
+    //             }
+    //         }
+    //         return resp([], "Unauthorized");
+    //     } catch (\Exception $e) {
+    //         return resp([], $e->getMessage(), false);
+    //     }
+    // }
 
     /**
      * Show the form for creating a new resource.

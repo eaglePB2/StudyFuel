@@ -111,13 +111,13 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="business_start_time">
-                                    <input class="form-control" type="time" id="business_start_time" name="business_start_time" required placeholder="Start Time">
+                                    <input class="form-control" type="time" id="business_start_time" name="business_start_time" required placeholder="Start Time" value="08:00">
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group" id="business_end_time">
-                                    <input class="form-control" type="time" id="business_end_time" name="business_end_time" required placeholder="End Time">
+                                    <input class="form-control" type="time" id="business_end_time" name="business_end_time" required placeholder="End Time" value="18:00">
                                 </div>
                             </div>
                             <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
@@ -131,13 +131,13 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_start_time">
-                                    <input class="form-control" type="time" id="rest_start_time" name="rest_start_time" required placeholder="Start Time">
+                                    <input class="form-control" type="time" id="rest_start_time" name="rest_start_time" required placeholder="Start Time" value="14:00">
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_end_time">
-                                    <input class="form-control" type="time" id="rest_end_time" name="rest_end_time" required placeholder="End Time">
+                                    <input class="form-control" type="time" id="rest_end_time" name="rest_end_time" required placeholder="End Time" value="15:00">
                                 </div>
                             </div>
                             <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
@@ -235,82 +235,86 @@
             $('#addForm').on('submit', function(e) {
 
                 e.preventDefault();
-
-                //debug
-                // console.log(arrCreate);
-
                 // Create an array of serialized tags
                 var tagsArray = arrCreate.map(function(tag) {
                     return 'tags[]=' + encodeURIComponent(tag);
                 });
 
+                // Get the file input element
+                var fileInput = $('#partner_image')[0];
+                // to base64
+                var file = fileInput.files[0];
+                var reader = new FileReader();
+
                 // Join the array into a string
                 var tagsString = tagsArray.join('&');
-                // var tagsJson = JSON.stringify(arrCreate);
                 var form = $(this).serialize() + '&' + tagsString;
                 var url = $(this).attr('action');
-                // $.post(url, form, function(data) {
 
-                //debug
-                //console.log(data);
-                // });
+                reader.onload = function(e) {
+                    base64String = e.target.result;
+                    form += '&base64String=' + encodeURIComponent(base64String);
 
-                Swal.fire({
-                    // icon: 'info',
-                    title: 'Processing...',
-                    text: 'Please wait while we are processing your request.',
-                    showCloseButton: false,
-                    showCancelButton: false,
-                    showConfirmButton: false, // Hide the OK button
-                    allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    allowEnterKey: false,
-                    timerProgressBar: true,
-                    willOpen: () => {
-                        Swal.showLoading();
-                        // Make the AJAX request
-                        ajaxRequestCreate = $.ajax({
-                            type: 'POST',
-                            url: url,
-                            data: form,
-                            dataType: 'json',
-                            success: function(response) {
-                                if (response.success) {
+                    Swal.fire({
+                        // icon: 'info',
+                        title: 'Processing...',
+                        text: 'Please wait while we are processing your request.',
+                        showCloseButton: false,
+                        showCancelButton: false,
+                        showConfirmButton: false, // Hide the OK button
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false,
+                        timerProgressBar: true,
+                        willOpen: () => {
+                            Swal.showLoading();
+
+                            console.log(form);
+                            // Make the AJAX request
+                            ajaxRequestCreate = $.ajax({
+                                type: 'POST',
+                                url: url,
+                                data: form,
+                                dataType: 'json',
+                                success: function(response) {
+                                    if (response.success) {
+                                        // Close the loading Swal.fire
+                                        Swal.close();
+
+                                        // Display a success SweetAlert2 notification
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success!',
+                                            text: response.success,
+                                            showCloseButton: true,
+                                            timer: 5000,
+                                        }).then((result) => {
+                                            // Reload the page
+                                            location.reload();
+                                        });
+                                    }
+                                },
+                                error: function(xhr, status, error) {
                                     // Close the loading Swal.fire
                                     Swal.close();
 
-                                    // Display a success SweetAlert2 notification
+                                    // Handle error and show SweetAlert2 message with all error messages
+                                    const errorMessages = xhr.responseJSON.errors;
+                                    const formattedErrorMessages = errorMessages ?
+                                        errorMessages.join('<br>') : 'Unknown error';
                                     Swal.fire({
-                                        icon: 'success',
-                                        title: 'Success!',
-                                        text: response.success,
-                                        showCloseButton: true,
+                                        icon: 'error',
+                                        title: 'Error!',
+                                        html: formattedErrorMessages,
                                         timer: 5000,
-                                    }).then((result) => {
-                                        // Reload the page
-                                        location.reload();
+                                        showCloseButton: true,
                                     });
                                 }
-                            },
-                            error: function(xhr, status, error) {
-                                // Close the loading Swal.fire
-                                Swal.close();
-
-                                // Handle error and show SweetAlert2 message with all error messages
-                                const errorMessages = xhr.responseJSON.errors;
-                                const formattedErrorMessages = errorMessages ?
-                                    errorMessages.join('<br>') : 'Unknown error';
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error!',
-                                    html: formattedErrorMessages,
-                                    timer: 5000,
-                                    showCloseButton: true,
-                                });
-                            }
-                        });
-                    },
-                });
+                            });
+                        },
+                    });
+                };
+                reader.readAsDataURL(file);
             });
         });
     </script>

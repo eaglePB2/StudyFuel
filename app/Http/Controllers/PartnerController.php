@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
 
 class PartnerController extends Controller
 {
@@ -21,7 +22,7 @@ class PartnerController extends Controller
     public function index()
     {
         //
-        $partners = Partner::with(['days','businesshour','resthour'])->get()->all();
+        $partners = Partner::with(['days', 'businesshour', 'resthour'])->get()->all();
         return view('admin.partners.index', compact('partners'));
     }
 
@@ -38,7 +39,19 @@ class PartnerController extends Controller
      */
     public function store(Request $request)
     {
+
         try {
+            $validator = Validator::make(['image' => $request->base64String], [
+                'image' => ['required', 'string', 'regex:/^data:image\/(?:jpeg|png|jpg|gif|svg);base64,([\w\/\+=]+)$/', 'max:600000'],
+            ]);
+
+            if ($validator->fails()) {
+                // if validate failed, throw an exception
+                $errors = $validator->errors()->all();
+                $errors = implode(',', $errors);
+                throw new \Exception($errors);
+            }
+
             $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:partners,email'],
@@ -46,7 +59,6 @@ class PartnerController extends Controller
                 'shop_email' => ['required', 'email', 'max:255', 'unique:partners,shop_email'],
                 'phone' => ['required', 'string', 'max:11', 'unique:partners,phone'],
                 'address' => ['required', 'string'],
-                'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
                 'is_sunday' => ['sometimes', 'boolean'],
                 'is_monday' => ['sometimes', 'boolean'],
@@ -69,31 +81,31 @@ class PartnerController extends Controller
                 //Convert the array into string with comma separated
                 $tags = Arr::join($tags, ',');
 
-                //debug
-                // return response()->json($tags);
+                // Create New Partner in MySQL
+                $partner = new Partner;
+
+                if (isset($request->base64String)) {
+                    $partner->addMediaFromBase64($request->base64String)->toMediaCollection('avatar');
+                }
 
                 // Create New Partner in Firebase
                 $auth = Firebase::project('merchantfuel')->auth();
                 $userProperties = [
                     'email' => $request->input('email'),
                     'emailVerified' => false,
-                    // 'phoneNumber' => $request->input('phone'),
                     'password' => 'StudyFuelPartner123',
                     'displayName' => $request->input('shop_name'),
-                    'photoUrl' => 'http://www.example.com/12345678/photo.png',
                     'disabled' => false,
                 ];
                 $createdUser = $auth->createUser($userProperties);
 
-                // Create New Partner in MySQL
-                $partner = new Partner;
                 $partner->partner_name = $request->input('partner_name');
                 $partner->shop_name = $request->input('shop_name');
                 $partner->email = $request->input('email');
                 $partner->shop_email = $request->input('shop_email');
                 $partner->phone = $request->input('phone');
                 $partner->address = $request->input('address');
-                // $partner->partner_image = $request->input('partner_image');
+                $partner->partner_image = $request->base64String;
                 $partner->tags = $tags;
                 $partner->firebase_token = $createdUser->uid;
 
@@ -170,6 +182,16 @@ class PartnerController extends Controller
     public function update(Request $request, Partner $partner)
     {
         try {
+            $validator = Validator::make(['image' => $request->base64String], [
+                'image' => ['nullable','string', 'regex:/^data:image\/(?:jpeg|png|jpg|gif|svg);base64,([\w\/\+=]+)$/', 'max:600000'],
+            ]);
+
+            if ($validator->fails()) {
+                // if validate failed, throw an exception
+                $errors = $validator->errors()->all();
+                $errors = implode(',', $errors);
+                throw new \Exception($errors);
+            }
 
             $validatedData = $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
@@ -178,7 +200,6 @@ class PartnerController extends Controller
                 'shop_email' => ['required', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
                 'phone' => ['required', 'string', 'max:11', Rule::unique('partners')->ignore($partner->id)],
                 'address' => ['required', 'string'],
-                'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
                 'is_sunday' => ['sometimes', 'boolean'],
                 'is_monday' => ['sometimes', 'boolean'],
@@ -205,50 +226,56 @@ class PartnerController extends Controller
                     'displayName' => $validatedData['shop_name'],
                     'photoUrl' => 'http://www.example.com/12345678/photo.png',
                     'disabled' => false,
-                    // 'password' => 'StudyFuelPartner123',
                 ];
                 $auth->updateUser($uid, $properties);
 
-                // Update Partner in MySQL
-                $partner->partner_name = $validatedData['partner_name'];
-                $partner->shop_name = $validatedData['shop_name'];
-                $partner->email = $validatedData['email'];
-                $partner->shop_email = $validatedData['shop_email'];
-                $partner->phone = $validatedData['phone'];
-                $partner->address = $validatedData['address'];
-                // $partner->partner_image = $validatedData['partner_image'];
-                $partner->tags = $tags;
-
-                // Save partner
-                $partner->update();
-
-                // Update the days record in the database
-                $day = Day::where('partner_id', $partner->id)->first();
-                $day->is_sunday = $request->input('is_sunday', false);
-                $day->is_monday = $request->input('is_monday', false);
-                $day->is_tuesday = $request->input('is_tuesday', false);
-                $day->is_wednesday = $request->input('is_wednesday', false);
-                $day->is_thursday = $request->input('is_thursday', false);
-                $day->is_friday = $request->input('is_friday', false);
-                $day->is_saturday = $request->input('is_saturday', false);
-
-                // Save partner business's days
-                $day->update();
-
-                // Update business hours
-                $businessHour = BusinessHours::where('partner_id', $partner->id)->first();
-                $businessHour->start_time = $request->input('business_start_time');
-                $businessHour->end_time = $request->input('business_end_time');
-                $businessHour->update();
-
-                // Update rest hours
-                $restHour = RestHours::where('partner_id', $partner->id)->first();
-                $restHour->start_time = $request->input('rest_start_time');
-                $restHour->end_time = $request->input('rest_end_time');
-                $restHour->update();
-
-                return response()->json(['success' => 'Partner Updated successfully.']);
+                if ($request->base64String != null) {
+                    if (isset($partner->avatar)) {
+                        $partner->clearMediaCollection('avatar');
+                    }
+                    $partner->addMediaFromBase64($request->base64String)->toMediaCollection('avatar');
+                }
             }
+
+            // Update Partner in MySQL
+            $partner->partner_name = $validatedData['partner_name'];
+            $partner->shop_name = $validatedData['shop_name'];
+            $partner->email = $validatedData['email'];
+            $partner->shop_email = $validatedData['shop_email'];
+            $partner->phone = $validatedData['phone'];
+            $partner->address = $validatedData['address'];
+            $partner->partner_image = $request->base64String;
+            $partner->tags = $tags;
+
+            // Save partner
+            $partner->update();
+
+            // Update the days record in the database
+            $day = Day::where('partner_id', $partner->id)->first();
+            $day->is_sunday = $request->input('is_sunday', false);
+            $day->is_monday = $request->input('is_monday', false);
+            $day->is_tuesday = $request->input('is_tuesday', false);
+            $day->is_wednesday = $request->input('is_wednesday', false);
+            $day->is_thursday = $request->input('is_thursday', false);
+            $day->is_friday = $request->input('is_friday', false);
+            $day->is_saturday = $request->input('is_saturday', false);
+
+            // Save partner business's days
+            $day->update();
+
+            // Update business hours
+            $businessHour = BusinessHours::where('partner_id', $partner->id)->first();
+            $businessHour->start_time = $request->input('business_start_time');
+            $businessHour->end_time = $request->input('business_end_time');
+            $businessHour->update();
+
+            // Update rest hours
+            $restHour = RestHours::where('partner_id', $partner->id)->first();
+            $restHour->start_time = $request->input('rest_start_time');
+            $restHour->end_time = $request->input('rest_end_time');
+            $restHour->update();
+
+            return response()->json(['success' => 'Partner Updated successfully.']);
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {

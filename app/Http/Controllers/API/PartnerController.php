@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Models\BusinessHours;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
 
@@ -34,7 +35,7 @@ class PartnerController extends Controller
             'created_at',
             'updated_at',
             'deleted_at'
-        )->with(['days','businesshour','resthour'])->withTrashed()->get()->all();
+        )->with(['days', 'businesshour', 'resthour'])->withTrashed()->get()->all();
         return resp($partners, "Successfully");
     }
 
@@ -57,24 +58,38 @@ class PartnerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Partner $partner)
+    public function show(Request $request)
     {
         //
-        $partner = Partner::find($partner->id)->select(
-            'id',
-            'partner_name',
-            'phone',
-            'shop_email',
-            'partner_image',
-            'shop_name',
-            'address',
-            'tags',
-            'created_at',
-            'updated_at',
-            'deleted_at'
-        )->with('products','days')->get()->first()->toArray();
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    $partner = Partner::where('firebase_token', $firebase_token)
+                        ->with('products', 'days','businesshour','resthour')
+                        ->first(['id', 'partner_name', 'phone', 'shop_email', 'partner_image', 'shop_name', 'address', 'tags', 'created_at', 'updated_at', 'deleted_at',])
+                        ->toArray();
 
-        return resp($partner, "Successfully");
+                    return resp($partner, "Successfully");
+                } else {
+                    return resp([], "Partner Not Matched", false);
+                }
+            } else {
+                throw new \Exception("Unauthorized");
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
     }
 
     /**
@@ -98,6 +113,9 @@ class PartnerController extends Controller
                 $uid = $partner->firebase_token;
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
+                    if ($uid != $firebase_token) {
+                        return resp([], "Partner Not Matched", false);
+                    }
                     $validatedData = $request->validate([
                         'partner_name' => ['required', 'string', 'max:255'],
                         'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
@@ -106,7 +124,6 @@ class PartnerController extends Controller
                         'shop_email' => ['required', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
                         'phone' => ['required', 'string', 'max:11', Rule::unique('partners')->ignore($partner->id)],
                         'address' => ['required', 'string'],
-                        // 'partner_image' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                         'tags' => ['required', 'array', 'present', 'max:255'],
                         'is_sunday' => ['sometimes', 'boolean'],
                         'is_monday' => ['sometimes', 'boolean'],
@@ -130,8 +147,10 @@ class PartnerController extends Controller
                     $properties = [
                         'email' => $validatedData['email'],
                         'emailVerified' => false,
+                        'phoneNumber' => $validatedData['phone'],
+                        'disabled' => false,
+                        'password' => $request->password,
                         'displayName' => $validatedData['partner_name'],
-                        'photoUrl' => 'http://www.example.com/12345678/photo.png',
                         'password' => $request->password,
                     ];
                     $auth->updateUser($uid, $properties);
@@ -143,8 +162,14 @@ class PartnerController extends Controller
                     $partner->shop_email = $validatedData['shop_email'];
                     $partner->phone = $validatedData['phone'];
                     $partner->address = $validatedData['address'];
-                    // $partner->partner_image = $validatedData['partner_image'];
                     $partner->tags = $tags;
+
+                    if ($request->partner_image != null) {
+                        if (isset($partner->avatar)) {
+                            $partner->clearMediaCollection('avatar');
+                        }
+                        $partner->addMediaFromBase64($request->partner_image)->toMediaCollection('avatar');
+                    }
 
                     // Save partner
                     $partner->update();
@@ -159,7 +184,7 @@ class PartnerController extends Controller
                     $day->is_friday = $validatedData['is_friday'];
                     $day->is_saturday = $validatedData['is_saturday'];
 
-                     // Save partner business's days
+                    // Save partner business's days
                     $day->update();
 
                     // Update the business hours record in the database
@@ -179,9 +204,8 @@ class PartnerController extends Controller
                     $resthour->update();
 
                     return resp([], "Partner Update Successfully");
-                }
-                else {
-                    return resp([], "Partner Not Matched",false);
+                } else {
+                    return resp([], "Partner Not Matched", false);
                 }
             } else {
                 throw new \Exception("Unauthorized");

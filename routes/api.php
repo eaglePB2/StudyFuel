@@ -47,6 +47,7 @@ Route::group(['prefix' => 'studyfuel'], function () {
 Route::group(['prefix' => 'merchantfuel'], function () {
     Route::group(['prefix' => 'products'], function () {
         Route::get('/view', [ProductController::class, 'index']);   //merchantfuel/products/view
+        Route::get('/viewproductstatus', [ProductController::class, 'productStatus']);   //merchantfuel/products/viewproductstatus
         Route::get('{product}/show', [ProductController::class, 'show']); //merchantfuel/products/{product}/show
         Route::post('/create', [ProductController::class, 'store']); //merchantfuel/products/create
         Route::post('/{product}/update', [ProductController::class, 'update']); //merchantfuel/products/{product}/update
@@ -57,8 +58,14 @@ Route::group(['prefix' => 'merchantfuel'], function () {
     });
 
     Route::group(['prefix' => 'partner'], function () {
+        Route::post('/show', [PartnerController::class, 'show']); //merchantfuel/partner/show
         Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
     });
+
+    // Route::group(['prefix' => 'orders'], function(){
+    //     Route::post('/index', [OrderController::class, 'index']); //merchantfuel/orders/index
+    //     Route::post('/{order}/show', [OrderController::class, 'show']); //merchantfuel/orders/{order}/show
+    // });
 
     Route::group(['prefix' => 'orderstatus'], function () {
         Route::get('/list', [OrderStatusController::class, 'index']); //merchantfuel/orderstatus/list

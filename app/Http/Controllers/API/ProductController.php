@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Models\Partner;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use App\Models\ProductStatus;
 use Hamcrest\Core\HasToString;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
@@ -23,6 +24,13 @@ class ProductController extends Controller
 
 
         return response()->json($products);
+    }
+
+    public function productStatus()
+    {
+        //
+        $productStatus = ProductStatus::all();
+        return response()->json($productStatus);
     }
 
     /**
@@ -46,7 +54,6 @@ class ProductController extends Controller
                 'tags' => ['required', 'string', 'present', 'max:255'],
                 'description' => ['required', 'string'],
                 'price' => ['required', 'numeric'],
-                // 'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'], // 'image|mimes:jpeg,png,jpg,gif,svg|max:2048
             ]);
 
             $firebase_token = $request->firebase_token;
@@ -65,6 +72,8 @@ class ProductController extends Controller
                     $product->product_status_id = 1;
                     $product->capsule_image = $request->capsule_image;
                     $product->save();
+
+                    $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
 
                     return resp([], "Product created successfully");
                 } else {
@@ -158,7 +167,6 @@ class ProductController extends Controller
                 'tags' => ['required', 'string', 'present', 'max:255'],
                 'description' => ['required', 'string'],
                 'price' => ['required', 'numeric'],
-                // 'capsule_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
             ]);
 
 
@@ -176,6 +184,14 @@ class ProductController extends Controller
                     $product->price = $request->price;
                     $product->capsule_image = $request->capsule_image;
                     $product->update();
+
+                    if ($request->capsule_image != null) {
+                        if (isset($product->productImage)) {
+                            $product->clearMediaCollection('productImage');
+                        }
+                        $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
+                    }
+
 
                     return resp([], "Product updated successfully");
                 } else {

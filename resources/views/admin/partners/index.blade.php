@@ -15,8 +15,7 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
-                        data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -55,10 +54,7 @@
                                                 <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button"
-                                                            class="btn btn-light p-1 deleteButton"
-                                                            data-partner-id="{{ $partner->id }}"><i
-                                                                class=" ri-delete-bin-line"></i>
+                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
                                                         </button>
 
                                                         <button type="button" class="btn btn-light p-1 editform"
@@ -83,13 +79,12 @@
                                                             data-partner-business-hours-end-time = "{{ $partner->businesshour[0]->end_time }}"
                                                             data-partner-rest-hours-start-time = "{{ $partner->resthour[0]->start_time }}"
                                                             data-partner-rest-hours-end-time = "{{ $partner->resthour[0]->end_time }}"
+                                                            data-partner-image = "{{$partner->avatar->ori_img ?? '-'}}"
                                                             >
 
                                                             <i class="ri-edit-2-line"></i>
                                                         </button>
-                                                        <a class="btn btn-light p-1"
-                                                            href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i
-                                                                class=" ri-eye-line"></i> </a>
+                                                        <a class="btn btn-light p-1" href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i class=" ri-eye-line"></i> </a>
                                                         {{-- {{dd(URL::signedRoute('partner.show',['id' => $partner->id]))}} --}}
                                                     </div>
                                                 </td>
@@ -140,31 +135,33 @@
                 var partnerBusinessHoursEndTime = button.attr('data-partner-business-hours-end-time');
                 var partnerRestHoursStartTime = button.attr('data-partner-rest-hours-start-time');
                 var partnerRestHoursEndTime = button.attr('data-partner-rest-hours-end-time');
+                var partnerImage = button.attr('data-partner-image');
+
 
                 $('#edit-modal').on('shown.bs.modal', function() {
 
                     var modal = $(this);
 
                     modal.find('#id').val(partnerId);
-                    modal.find('#email').val(partnerEmail);
-                    modal.find('#partner_name').val(partnerName);
-                    modal.find('#phone').val(partnerPhone);
-                    modal.find('#shop_email').val(partnerShopEmail);
-                    modal.find('#shop_name').val(partnerShopName);
-                    modal.find('#address').val(partnerAddress);
+                    modal.find('#edit_email').val(partnerEmail);
+                    modal.find('#edit_partner_name').val(partnerName);
+                    modal.find('#edit_phone').val(partnerPhone);
+                    modal.find('#edit_shop_email').val(partnerShopEmail);
+                    modal.find('#edit_shop_name').val(partnerShopName);
+                    modal.find('#edit_address').val(partnerAddress);
                     modal.find("#modified").val(partnerUpdateAt);
-                    modal.find("#is_sunday").prop('checked', partnerIsSunday == 1 ? true : false);
-                    modal.find("#is_monday").prop('checked', partnerIsMonday == 1 ? true : false);
-                    modal.find("#is_tuesday").prop('checked', partnerIsTuesday == 1 ? true : false);
-                    modal.find("#is_wednesday").prop('checked', partnerIsWednesday == 1 ? true : false);
-                    modal.find("#is_thursday").prop('checked', partnerIsThursday == 1 ? true : false);
-                    modal.find("#is_friday").prop('checked', partnerIsFriday == 1 ? true : false);
-                    modal.find("#is_saturday").prop('checked', partnerIsSaturday == 1 ? true : false);
-                    modal.find("#business_start_time").val(partnerBusinessHoursStartTime);
-                    modal.find("#business_end_time").val(partnerBusinessHoursEndTime);
-                    modal.find("#rest_start_time").val(partnerRestHoursStartTime);
-                    modal.find("#rest_end_time").val(partnerRestHoursEndTime);
-
+                    modal.find("#edit_is_sunday").prop('checked', partnerIsSunday == 1 ? true : false);
+                    modal.find("#edit_is_monday").prop('checked', partnerIsMonday == 1 ? true : false);
+                    modal.find("#edit_is_tuesday").prop('checked', partnerIsTuesday == 1 ? true : false);
+                    modal.find("#edit_is_wednesday").prop('checked', partnerIsWednesday == 1 ? true : false);
+                    modal.find("#edit_is_thursday").prop('checked', partnerIsThursday == 1 ? true : false);
+                    modal.find("#edit_is_friday").prop('checked', partnerIsFriday == 1 ? true : false);
+                    modal.find("#edit_is_saturday").prop('checked', partnerIsSaturday == 1 ? true : false);
+                    modal.find("#edit_business_start_time").val(partnerBusinessHoursStartTime);
+                    modal.find("#edit_business_end_time").val(partnerBusinessHoursEndTime);
+                    modal.find("#edit_rest_start_time").val(partnerRestHoursStartTime);
+                    modal.find("#edit_rest_end_time").val(partnerRestHoursEndTime);
+                    modal.find("#edit_partner_image_preview").attr('src', partnerImage);
 
                     // Use Laravel Blade syntax to generate the URL
                     var actionUrl = "{{ route('partner.update', ['partner' => ':partnerId']) }}";
