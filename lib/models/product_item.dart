@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:merchantfuel/pages/add_product_page.dart';
 
@@ -43,7 +46,10 @@ class ContainerBuilder {
 
 class ImageContainerBuilder {
   static Widget buildContainerWithImage(
-      BuildContext context, String foodName, double price, String imagePath) {
+      BuildContext context, String foodName, double price, String imagePath, String tags, String description, String imageBase64, int id) {
+
+      List<String> tagList = tags.split(',').map((tag) => tag.trim()).toList();
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
@@ -65,12 +71,9 @@ class ImageContainerBuilder {
           children: [
             Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Image.asset(
-                imagePath,
-                width: 60,
-                height: 60,
-                fit: BoxFit.cover,
-              ),
+              child: Base64ImageWidget(
+                base64Image: imagePath,
+              )
             ),
             Expanded(
               child: Column(
@@ -103,10 +106,12 @@ class ImageContainerBuilder {
                     MaterialPageRoute(
                       builder: (context) => AddProductPage(
                         defaultName: foodName,
-                        defaultTags: "Default Tags",
-                        defaultDescription: "Default Description",
+                        defaultTags: tagList,
+                        defaultDescription: description,
                         defaultPrice: price,
                         isEditMode: true,
+                        base64Image: imageBase64, 
+                        id: id,
                       ),
                     ),
                   );
@@ -117,6 +122,27 @@ class ImageContainerBuilder {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+class Base64ImageWidget extends StatelessWidget {
+  final String base64Image;
+
+  const Base64ImageWidget({super.key, required this.base64Image});
+
+  @override
+  Widget build(BuildContext context) {
+    // Decode base64 image
+    List<int> imageBytes = base64Decode(base64Image);
+    MemoryImage memoryImage = MemoryImage(Uint8List.fromList(imageBytes));
+
+    return Image.memory(
+      memoryImage.bytes,
+      fit: BoxFit.cover, // Adjust the fit as needed
+      width: 60, // Adjust the width as needed
+      height: 60, // Adjust the height as needed
     );
   }
 }

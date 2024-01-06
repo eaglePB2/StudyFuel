@@ -45,6 +45,8 @@ dependencies:
   font_awesome_flutter: ^9.0.0
   image_picker: ^1.0.4
   fl_chart: ^0.64.0
+  http:
+  qr_code_scanner: ^1.0.1
 
 
 dev_dependencies:
@@ -112,7 +114,6 @@ flutter:
     - assets/products/alpha.png
     - assets/products/beta.png
     - assets/favors/alfa.png
-    - assets/json/item.json
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

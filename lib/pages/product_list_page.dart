@@ -1,14 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import "package:merchantfuel/models/product_item.dart";
+import 'package:merchantfuel/models/product.dart';
+import 'package:merchantfuel/api/get_product.dart';
+import 'package:merchantfuel/models/product_item.dart';
 import 'package:merchantfuel/theme/colors.dart';
 
-void main() {
-  runApp(const ProductListPage());
+class ProductListPage extends StatefulWidget {
+  const ProductListPage({super.key});
+
+  @override
+  State<ProductListPage> createState() => _ProductListPageState();
 }
 
-class ProductListPage extends StatelessWidget {
-  const ProductListPage({super.key});
+class _ProductListPageState extends State<ProductListPage> {
+  List<Product> products = [];
+
+  Future<void> refreshData() async {
+    List<Product>? refreshedProducts =
+        await GetProductApi.postData('partner/show');
+
+    setState(() {
+      products = refreshedProducts;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,56 +41,97 @@ class ProductListPage extends StatelessWidget {
                 TextSpan(
                   text: 'Merchant',
                   style: GoogleFonts.bebasNeue(
-                      fontSize: 32, color: primaryColorAlt),
+                    fontSize: 32,
+                    color: primaryColorAlt,
+                  ),
                 ),
                 TextSpan(
                   text: 'Fuel',
-                  style:
-                      GoogleFonts.bebasNeue(fontSize: 32, color: primaryColor),
+                  style: GoogleFonts.bebasNeue(
+                    fontSize: 32,
+                    color: primaryColor,
+                  ),
                 ),
               ],
             ),
           ),
         ),
         body: SafeArea(
-          child: SingleChildScrollView(
-            child: Center(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  Widget defaultContainer = ContainerBuilder.buildContainer(context);
-                  Widget customContainer1 =
-                      ImageContainerBuilder.buildContainerWithImage(
-                          context,
-                          "Food Name 1",
-                          7.80,
-                          "assets/products/alpha.png");
-                  Widget customContainer2 =
-                      ImageContainerBuilder.buildContainerWithImage(
-                          context, "Food Name 2 which is a very long long food name which is goign to be overflow as well as how long am I still want to type this long long message", 8.50, "assets/products/beta.png");
-                  Widget customContainer3 =
-                      ImageContainerBuilder.buildContainerWithImage(
-                          context, "Food Name 3",
-                          8.00,
-                          "assets/products/gamma.png");
-
-                  return Wrap(
-                    alignment: WrapAlignment.start,
-                    spacing: 8.0, // Adjust the spacing between containers
-                    runSpacing: 8.0, // Adjust the spacing between rows
-                    children: [
-                      defaultContainer,
-                      customContainer1,
-                      customContainer2,
-                      customContainer3
-                      // Add more custom containers as needed
-                    ],
+          child: RefreshIndicator(
+            onRefresh: refreshData,
+            child: FutureBuilder<List<Product>>(
+              future: GetProductApi.postData('partner/show'),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return SingleChildScrollView(
+                    child: Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.start,
+                        spacing: 8.0,
+                        runSpacing: 8.0,
+                        children: [
+                          ContainerBuilder.buildContainer(
+                              context), // Default container
+                          const Center(
+                              child: Text(
+                                  'You have not added any product yet. Add one now!')),
+                          GestureDetector(
+                            onTap: () {
+                              refreshData(); // Call your refresh function
+                            },
+                            child: const Center(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.refresh),
+                                  SizedBox(width: 15.0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
-                },
-              ),
+                } else {
+                  List<Product>? products = snapshot.data;
+                  // Build the UI with the actual product data and default container
+                  return SingleChildScrollView(
+                    child: Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.start,
+                        spacing: 8.0,
+                        runSpacing: 8.0,
+                        children: [
+                          ContainerBuilder.buildContainer(
+                              context), // Default container
+                          ...products!.map((product) {
+                            return ImageContainerBuilder
+                                .buildContainerWithImage(
+                              context,
+                              product.defaultName,
+                              product.defaultPrice,
+                              product.defaultImage,
+                              product.defaultTags,
+                              product.defaultDescription,
+                              product.defaultImage,
+                              product.id,
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+              },
             ),
           ),
         ),
       ),
     );
-  } 
+  }
 }
