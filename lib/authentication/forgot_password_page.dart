@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
-  const ForgotPasswordPage({Key? key}) : super(key: key);
+  const ForgotPasswordPage({super.key}); 
 
   @override
   _ForgotPasswordPageState createState() => _ForgotPasswordPageState();
@@ -19,10 +19,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         email: emailController.text,
       );
       // Show a success message or navigate to a success page
-      print('Password reset email sent successfully');
+      debugPrint('Password reset email sent successfully');
     } catch (e) {
       // Show an error message
-      print('Error sending password reset email: $e');
+      debugPrint('Error sending password reset email: $e');
     }
   }
 

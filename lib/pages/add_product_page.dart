@@ -126,7 +126,7 @@ class _AddProductState extends State<AddProduct> {
     base64Image = "";
 
     // Load and display image in edit mode
-    print(widget.base64Image);
+    debugPrint(widget.base64Image);
     if (widget.isEditMode && widget.base64Image != null) {
       setState(() {
         base64Image = widget.base64Image!;
@@ -514,14 +514,16 @@ class _AddProductState extends State<AddProduct> {
 
                       // Convert the map to a JSON string
                       String jsonBody = json.encode(requestBody);
-                      print(jsonBody);
+                      debugPrint(jsonBody);
 
                       if (isEditModeLocal) {
                         // Handle edit logic
                         var res = await EditProductApi.postData(
                             'products/${widget.id}/update', requestBody);
-                        print(res);
-                        if (res == "Success") {
+                        var body = json.decode(res);
+                        debugPrint(res);
+                        if (body['success']) {
+                          if (!context.mounted) return;
                           // Display success Snackbar
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -530,6 +532,7 @@ class _AddProductState extends State<AddProduct> {
                           );
                           Navigator.pop(context);
                         } else {
+                          if (!context.mounted) return;
                           // Display failed Snackbar with error code
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -542,8 +545,10 @@ class _AddProductState extends State<AddProduct> {
                         // Handle create logic
                         var res = await CreateProductApi.postData(
                             'products/create', requestBody);
-                        print(res);
-                        if (res == "Success") {
+                        var body = json.decode(res);
+                        debugPrint(res);
+                        if (body['success']) {
+                          if (!context.mounted) return;
                           // Display success Snackbar
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -552,6 +557,7 @@ class _AddProductState extends State<AddProduct> {
                           );
                           Navigator.pop(context);
                         } else {
+                          if (!context.mounted) return;
                           // Display failed Snackbar with error code
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(

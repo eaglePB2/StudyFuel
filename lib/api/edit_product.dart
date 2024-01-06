@@ -10,7 +10,7 @@ class EditProductApi{
     try {
       jsonBody["firebase_token"] = uid;
 
-      print(apiUrl);
+      debugPrint(apiUrl);
 
       final response = await http.post(
         Uri.parse(url + apiUrl),
