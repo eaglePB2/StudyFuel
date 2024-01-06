@@ -233,7 +233,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                                 Navigator.of(context)
                                                     .pop(); // Close the alert
                                                 Navigator.pushNamed(
-                                                    context, '/basepage');
+                                                    context, '/activitypage');
                                                 cart.clear();
                                               },
                                               child: const Text('OK'),

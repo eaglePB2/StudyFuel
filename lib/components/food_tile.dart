@@ -37,7 +37,7 @@ class FoodTile extends StatelessWidget {
                     // name
                     Text(
                       food.name.length > 20
-                          ? '${food.name.substring(0, 20)}...' // Display up to 20 characters
+                          ? '${food.name.substring(0, 18)}...' // Display up to 20 characters
                           : food.name,
                       style: GoogleFonts.notoSansMono(fontSize: 14),
                       overflow: TextOverflow.ellipsis,
