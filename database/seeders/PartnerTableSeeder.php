@@ -9,8 +9,8 @@ use App\Models\RestHours;
 use Google\Cloud\Storage\Connection\Rest;
 use Illuminate\Database\Seeder;
 use Kreait\Laravel\Firebase\Facades\Firebase;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 class PartnerTableSeeder extends Seeder
 {
@@ -30,7 +30,6 @@ class PartnerTableSeeder extends Seeder
                 'email' => $user->email,
                 'shop_email' => $user->displayName . "@gmail.com",
                 'partner_name' => fake()->name(),
-                'partner_image' => $user->photoUrl,
                 'phone' => $user->phoneNumber,
                 'tags' => "NULL",
                 'address' => "NULL",
@@ -84,7 +83,6 @@ class PartnerTableSeeder extends Seeder
 
         $partner = [
             [
-                // 'id'    => 1,
                 'email' => 'wongsauyong@gmail.com',
                 'shop_email' => '88vegetarianfood@gmail.com',
                 'partner_name' => 'Wong Sau Yong',
@@ -93,7 +91,6 @@ class PartnerTableSeeder extends Seeder
                 'address' => 'Plaza Siswa, MXMR 1004',
             ],
             [
-                // 'id'    => 2,
                 'email' => 'mohamadazwan@gmail.com',
                 'shop_email' => 'hbhberkatenteprise@gmail.com',
                 'partner_name' => 'Mohamad Azwan',
@@ -102,7 +99,6 @@ class PartnerTableSeeder extends Seeder
                 'address' => 'Plaza Siswa, MXMR 1005',
             ],
             [
-                // 'id'    => 3,
                 'email' => 'mohamadisa@gmail.com',
                 'shop_email' => 'murnienterprise@gmail.com',
                 'partner_name' => 'Mohamad Isa',
@@ -111,7 +107,6 @@ class PartnerTableSeeder extends Seeder
                 'address' => 'Plaza Siswa, MXMR 1007',
             ],
             [
-                // 'id'    => 4,
                 'email' => 'ravindersingh@gmail.com',
                 'shop_email' => '5bucksenterprise@gmail.com',
                 'partner_name' => 'Ravinder Singh',
@@ -120,7 +115,6 @@ class PartnerTableSeeder extends Seeder
                 'address' => 'Plaza Siswa, MXMR 1007',
             ],
             [
-                // 'id'    => 5,
                 'email' => 'eliza@gmail.com',
                 'shop_email' => 'elizakitchen@gmail.com',
                 'partner_name' => 'Eliza',
@@ -129,7 +123,6 @@ class PartnerTableSeeder extends Seeder
                 'address' => 'Plaza Siswa, MXMR 1003',
             ],
             [
-                // 'id'    => 6,
                 'email' => 'aiman@gmail.com',
                 'shop_email' => 'rirossaenterprise@gmail.com',
                 'partner_name' => 'Aiman',
@@ -138,7 +131,6 @@ class PartnerTableSeeder extends Seeder
                 'address' => 'Plaza Siswa, MXMR 1008',
             ],
             [
-                // 'id'    => 7,
                 'email' => 'najjah@gmail.com',
                 'shop_email' => '2nnajjahenterprise@gmail.com',
                 'partner_name' => 'Najjah',
@@ -160,5 +152,16 @@ class PartnerTableSeeder extends Seeder
                 ]);
         }
 
+        foreach (Partner::all() as $partner) {
+            if ($partner->photo) {
+                $partner->clearMediaCollection('photo');
+            }
+            File::copy(public_path('images/Seeder/Partner/' . $partner->id . '.png'), public_path('images/temp/' . $partner->id . '.png'));
+            $partner->addMedia(public_path('images/temp/' . $partner->id . '.png'))->toMediaCollection('avatar');
+
+            $partner->partner_image = $partner->avatar->ori_img;
+            $partner->update();
     }
+}
+
 }

@@ -68,8 +68,8 @@ class PartnerController extends Controller
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
                     $partner = Partner::where('firebase_token', $firebase_token)
-                        ->with('products', 'days','businesshour','resthour')
-                        ->first(['id', 'partner_name', 'phone', 'shop_email', 'partner_image', 'shop_name', 'address', 'tags', 'created_at', 'updated_at', 'deleted_at',])
+                        ->with('products', 'days', 'businesshour', 'resthour')
+                        ->first(['id', 'partner_name', 'email', 'phone', 'shop_email', 'partner_image', 'shop_name', 'address', 'tags', 'created_at', 'updated_at', 'deleted_at',])
                         ->toArray();
 
                     return resp($partner, "Successfully");
@@ -119,12 +119,11 @@ class PartnerController extends Controller
                     $validatedData = $request->validate([
                         'partner_name' => ['required', 'string', 'max:255'],
                         'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
-                        'password' => ['required', 'string', 'min:8', 'confirmed'],
                         'shop_name' => ['required', 'string', 'max:255', Rule::unique('partners')->ignore($partner->id)],
                         'shop_email' => ['required', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
                         'phone' => ['required', 'string', 'max:11', Rule::unique('partners')->ignore($partner->id)],
                         'address' => ['required', 'string'],
-                        'tags' => ['required', 'array', 'present', 'max:255'],
+                        'tags' => ['required', 'string'],
                         'is_sunday' => ['sometimes', 'boolean'],
                         'is_monday' => ['sometimes', 'boolean'],
                         'is_tuesday' => ['sometimes', 'boolean'],
@@ -138,20 +137,17 @@ class PartnerController extends Controller
                         'rest_end_time' => ['required', 'date_format:H:i'],
                     ]);
 
-                    //Get the tags request
-                    $tags = $request->input('tags');
-                    //Convert the array into string with comma separated
-                    $tags = Arr::join($tags, ',');
+                    // //Get the tags request
+                    // $tags = $request->input('tags');
+                    // //Convert the array into string with comma separated
+                    // $tags = Arr::join($tags, ',');
 
                     //Update Partner in Firebase
                     $properties = [
                         'email' => $validatedData['email'],
                         'emailVerified' => false,
-                        'phoneNumber' => $validatedData['phone'],
                         'disabled' => false,
-                        'password' => $request->password,
                         'displayName' => $validatedData['partner_name'],
-                        'password' => $request->password,
                     ];
                     $auth->updateUser($uid, $properties);
 
@@ -162,14 +158,22 @@ class PartnerController extends Controller
                     $partner->shop_email = $validatedData['shop_email'];
                     $partner->phone = $validatedData['phone'];
                     $partner->address = $validatedData['address'];
-                    $partner->tags = $tags;
+                    $partner->tags = $validatedData['tags'];
 
-                    if ($request->partner_image != null) {
+                    $partner = Partner::find($partner->id);
+                    if (trim($partner->partner_image) != trim($request->partner_image)) {
                         if (isset($partner->avatar)) {
                             $partner->clearMediaCollection('avatar');
                         }
                         $partner->addMediaFromBase64($request->partner_image)->toMediaCollection('avatar');
                     }
+
+                    // Save partner
+                    $partner->update();
+
+
+                    $partner = Partner::find($partner->id);
+                    $partner->partner_image = $partner->avatar->ori_img;
 
                     // Save partner
                     $partner->update();

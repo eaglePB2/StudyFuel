@@ -62,10 +62,10 @@ Route::group(['prefix' => 'merchantfuel'], function () {
         Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
     });
 
-    // Route::group(['prefix' => 'orders'], function(){
-    //     Route::post('/index', [OrderController::class, 'index']); //merchantfuel/orders/index
-    //     Route::post('/{order}/show', [OrderController::class, 'show']); //merchantfuel/orders/{order}/show
-    // });
+    Route::group(['prefix' => 'order'], function(){
+        Route::post('/index', [OrderController::class, 'getIndexForPartner']); //merchantfuel/orders/index
+        Route::post('/{orderitem}/update', [OrderController::class, 'update']); //merchantfuel/orders/{order}/update
+    });
 
     Route::group(['prefix' => 'orderstatus'], function () {
         Route::get('/list', [OrderStatusController::class, 'index']); //merchantfuel/orderstatus/list

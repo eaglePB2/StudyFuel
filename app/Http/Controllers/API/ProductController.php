@@ -66,14 +66,17 @@ class ProductController extends Controller
                     $product = new Product();
                     $product->partner_id = $partner->id;
                     $product->name = $request->name;
+                    $product->quantity = $request->quantity;
                     $product->tags = $request->tags;
                     $product->description = $request->description;
                     $product->price = $request->price;
                     $product->product_status_id = 1;
-                    $product->capsule_image = $request->capsule_image;
+                    $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
                     $product->save();
 
-                    $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
+                    $product = Product::where('partner_id', $partner->id)->find($product->id);
+                    $product->capsule_image = $product->productImage->ori_img;
+                    $product->update();
 
                     return resp([], "Product created successfully");
                 } else {
@@ -177,20 +180,24 @@ class ProductController extends Controller
                 if ($partner != null) {
                     //Action
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    if($product->partner_id != $partner->id){
+                        return resp([], "Product cannot be updated because it does not belong to the desired partner", false);
+                    }
                     $product = Product::where('partner_id', $partner->id)->find($product->id);
                     $product->name = $request->name;
                     $product->tags = $request->tags;
                     $product->description = $request->description;
                     $product->price = $request->price;
-                    $product->capsule_image = $request->capsule_image;
-                    $product->update();
-
-                    if ($request->capsule_image != null) {
+                    if (trim($product->capsule_image ) != trim($request->capsule_image)) {
                         if (isset($product->productImage)) {
                             $product->clearMediaCollection('productImage');
                         }
                         $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
                     }
+
+                    $product = Product::where('partner_id', $partner->id)->find($product->id);
+                    $product->capsule_image = $product->productImage->ori_img;
+                    $product->update();
 
 
                     return resp([], "Product updated successfully");
