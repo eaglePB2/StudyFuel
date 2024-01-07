@@ -160,8 +160,8 @@
                                         <li><strong>Partner Name:</strong> {{ $partner->partner_name ?? '---' }}</li>
                                         <li><strong>Phone:</strong> {{ $partner->phone ?? '---' }}</li>
                                         <li><strong>Email:</strong> {{ $partner->email ?? '---' }}</li>
-                                        <li><strong>Created At:</strong> {{ $partner->created_at ?? '---' }}</li>
-                                        <li><strong>Updated At:</strong> {{ $partner->updated_at ?? '---' }}</li>
+                                        <li><strong>Partner Created At:</strong> {{ $partner->created_at ?? '---' }}</li>
+                                        <li><strong>Partner Updated At:</strong> {{ $partner->updated_at ?? '---' }}</li>
 
                                     </ul>
                                 </div>

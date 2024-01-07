@@ -31,10 +31,13 @@
                                     <thead>
                                         <tr>
                                             <th>Product ID</th>
-                                            <th>Partner ID</th>
-                                            <th>Partner Name</th>
+                                            {{-- <th>Partner ID</th> --}}
+                                            {{-- <th>Partner Name</th> --}}
+                                            <th>Product Name</th>
+                                            <th>Product Description</th>
+                                            <th>Tags</th>
                                             <th>Price</th>
-                                            <th>Duration</th>
+                                            {{-- <th>Address</th> --}}
                                             <th>Status</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
@@ -46,30 +49,28 @@
                                         @foreach ($products as $product)
                                             <tr>
                                                 <td style="vertical-align: middle">{{ $product->id ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td>
-                                                <td style="vertical-align: middle">
-                                                    {{ $product->partner->partner_name ?? '---' }}</td>
+                                                {{-- <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td> --}}
+                                                {{-- <td style="vertical-align: middle">
+                                                    {{ $product->partner->partner_name ?? '---' }}</td> --}}
+                                                <td style="vertical-align: middle">{{ $product->name ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $product->tags ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->partner->address ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->product_status->name ?? '---' }}</td>
+                                                {{-- <td style="vertical-align: middle">{{ $product->partner->address ?? '---' }}
+                                                </td> --}}
+                                                <td style="vertical-align: middle">
+                                                    {{ $product->product_status->name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2">
-                                                        <button type="button" class="btn btn-light p-1 deleteButton" data-product-id="{{ $product->id }}"><i class="ri-delete-bin-line"></i><span class="d-none d-md-inline-block">Delete</span></button>
-                                                        {{-- <button type="button" class="btn btn-light p-1 editform"
-                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
-                                                            data-product-id="{{ $product->id }}"
-                                                            data-product-name="{{ $product->name }}"
-                                                            data-product-tags="{{ $product->tags }}"
-                                                            data-product-description="{{ $product->description }}"
-                                                            data-product-price="{{ $product->price }}"
-                                                            data-product-capsule-image="{{ $product->capsule_image }}"
-                                                            data-product-duration="{{ $product->duration }}"
-                                                            data-product-status="{{ $product->status }}"
-                                                            data-product-update-at="{{ $product->updated_at }}"><i
-                                                                class="ri-edit-2-line"></i></button> --}}
-                                                        <button type="button" class="btn btn-light p-1"><i class="ri-eye-line"></i><span class="d-none d-md-inline-block">View</span></button>
+                                                        <button type="button" class="btn btn-light p-1 deleteButton"
+                                                            data-product-id="{{ $product->id }}"><i
+                                                                class="ri-delete-bin-line"></i></button>
+                                                        <a class="btn btn-light p-1"
+                                                            href="{{ URL::signedRoute('product.show', ['product' => $product->id]) }}">
+                                                            <i class="ri-eye-line"></i>
+                                                        </a>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -92,50 +93,6 @@
     @section('script')
         @vite(['resources/js/pages/datatable.init.js'])
     @endsection
-
-    {{-- @push('script')
-        <!-- Edit part -->
-        <script>
-            $(document).on('click', '.editform', function(event) {
-                var button = $(this);
-
-                var productId = button.attr('data-product-id');
-                var productName = button.attr('data-product-name');
-                var productTags = button.attr('data-product-tags');
-                var productDescription = button.attr('data-product-description');
-                var productPrice = button.attr('data-product-price');
-                // var productOfferId = button.attr('data-product-offer-id');
-                var productCapsuleImage = button.attr('data-product-capsule-image');
-                var productDuration = button.attr('data-product-duration');
-                var productStatus = button.attr('data-product-status');
-                var productUpdateAt = button.attr('data-product-update-at');
-
-                $('#edit-modal').on('shown.bs.modal', function() {
-                    var modal = $(this);
-
-                    modal.find('#id').val(productId);
-                    modal.find('#name').val(productName);
-                    modal.find('#tags').val(productTags);
-                    modal.find('#description').val(productDescription);
-                    modal.find('#price').val(productPrice);
-                    // modal.find('#offer_id').val(productOfferId);
-                    modal.find('#capsule_image').val(productCapsuleImage);
-                    modal.find('#duration').val(productDuration);
-                    modal.find('#status').val(productStatus);
-                    modal.find("#modified").val(productUpdateAt);
-
-                    // Use Laravel Blade syntax to generate the URL
-                    var actionUrl = "{{ route('product.update', ['product' => ':productId']) }}";
-
-                    // Replace the placeholder with the actual product ID
-                    actionUrl = actionUrl.replace(':productId', productId);
-
-                    // Set the form action dynamically
-                    $('#editForm').attr('action', actionUrl);
-                });
-            });
-        </script>
-    @endpush --}}
 
     @push('script')
         <!-- Delete part -->

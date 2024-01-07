@@ -8,7 +8,10 @@
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Product', 'page_title' => 'Trashed Products List'])
+    @include('layouts.shared/page-title', [
+        'sub_title' => 'Product',
+        'page_title' => 'Trashed Products List',
+    ])
 
     <div class="row">
         <div class="col-12">
@@ -30,10 +33,13 @@
                                     <thead>
                                         <tr>
                                             <th>Product ID</th>
-                                            <th>Partner ID</th>
-                                            <th>Partner Name</th>
+                                            {{-- <th>Partner ID</th>
+                                            <th>Partner Name</th> --}}
+                                            <th>Product Name</th>
+                                            <th>Product Description</th>
+                                            <th>Tags</th>
                                             <th>Price</th>
-                                            <th>Duration</th>
+                                            {{-- <th>Address</th> --}}
                                             <th>Status</th>
                                             <th>Deleted Date</th>
                                             <th class="no-sort text-center" style="width: 10rem">Action</th>
@@ -44,12 +50,15 @@
                                         @foreach ($products as $product)
                                             <tr>
                                                 <td style="vertical-align: middle">{{ $product->id ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td>
+                                                {{-- <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td>
                                                 <td style="vertical-align: middle">
-                                                    {{ $product->partner->partner_name ?? '---' }}</td>
+                                                    {{ $product->partner->partner_name ?? '---' }}</td> --}}
+                                                <td style="vertical-align: middle">{{ $product->name ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $product->tags ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->duration ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->status ?? '---' }}</td>
+                                                {{-- <td style="vertical-align: middle">{{ $product->duration ?? '---' }}</td> --}}
+                                                <td style="vertical-align: middle">{{ $product->product_status->name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->deleted_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">

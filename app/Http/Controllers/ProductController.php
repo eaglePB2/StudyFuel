@@ -83,7 +83,7 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         //
-        return view('admin.products.view', compact('products'));
+        return view('admin.products.view', compact('product'));
     }
 
     public function showTrash()
@@ -166,6 +166,8 @@ class ProductController extends Controller
             }
 
             // Delete product in MySQL
+            $product->product_status_id = 2;
+            $product->save();
             $product->delete();
 
             return response()->json(['success' => 'Product deleted successfully']);
@@ -182,8 +184,10 @@ class ProductController extends Controller
     public function restoreTrash($id)
     {
         try {
+
             // Restore product in MySQL
             $productTrashed = Product::withTrashed()->find($id);
+            $productTrashed->product_status_id = 1;
             $productTrashed->restore();
 
             return response()->json(['success' => 'Product Restored successfully']);
