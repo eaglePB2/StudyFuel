@@ -6,12 +6,14 @@ class CustomTextBox extends StatelessWidget {
   final String text;
   final String sectionName;
   final void Function()? onPressed;
+  final Widget? child;
 
   const CustomTextBox({
     super.key,
     required this.text,
     required this.sectionName,
     required this.onPressed,
+    this.child,
   });
 
   @override
@@ -43,6 +45,9 @@ class CustomTextBox extends StatelessWidget {
             IconButton(onPressed: onPressed, icon: const Icon(Icons.edit)),
           ],
         ),
+
+        // Conditional child widget
+        if (child != null) child!,
       ]),
     );
   }

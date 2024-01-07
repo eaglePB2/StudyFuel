@@ -47,6 +47,7 @@ dependencies:
   fl_chart: ^0.64.0
   http:
   qr_code_scanner: ^1.0.1
+  intl: ^0.17.0
 
 
 dev_dependencies:
