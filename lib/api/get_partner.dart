@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:merchantfuel/Services/api_url.dart';
@@ -7,23 +8,39 @@ import 'package:merchantfuel/api/get_usertoken.dart';
 class PartnerApi {
   static Future<Map<String, dynamic>> getPartnerData(String apiUrl) async {
     String? uid = await getUserToken.getFirebaseToken();
-    try {
+    const int maxRetries = 5;
 
-      final response = await http.post(
-        Uri.parse(url + apiUrl),
-        body: jsonEncode({"firebase_token": uid}),
-        headers: setHeaders(),
-      );
+    for (int retry = 1; retry <= maxRetries; retry++) {
+      try {
+        final response = await http.post(
+          Uri.parse(url + apiUrl),
+          body: jsonEncode({"firebase_token": uid}),
+          headers: setHeaders(),
+        );
 
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else { 
-        throw Exception('Failed to load data. Status code: ${response.statusCode}');
+        if (response.statusCode == 200) {
+          return json.decode(response.body);
+        } else {
+          if (retry < maxRetries) {
+            // Retry after a short delay
+            await Future.delayed(const Duration(seconds: 2));
+          } else {
+            throw Exception('Failed to load data. Status code: ${response.statusCode}');
+          }
+        }
+      } catch (e) {
+        debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
+
+        if (retry < maxRetries) {
+          // Retry after a short delay
+          await Future.delayed(const Duration(seconds: 2));
+        } else {
+          rethrow;
+        }
       }
-    } catch (e) {
-      debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
-      rethrow;
     }
+
+    throw Exception('Exceeded maximum retries');
   }
 
   static Map<String, String> setHeaders() {

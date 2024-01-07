@@ -484,9 +484,8 @@ class _AddProductState extends State<AddProduct> {
                                   width: 5,
                                 ),
                               ),
-                              child: Image.memory(
-                                base64Decode(
-                                    base64Image), // Decode base64 to Uint8List
+                              child: Image.network(
+                                    base64Image, // Decode base64 to Uint8List
                                 width: 128,
                                 height: 128,
                                 fit: BoxFit.cover,

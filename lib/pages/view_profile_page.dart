@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:merchantfuel/Services/regex.dart';
+import 'package:merchantfuel/api/get_partner.dart';
 import 'package:merchantfuel/api/update_partner.dart';
 import 'package:merchantfuel/components/custom_textbox.dart';
 import 'package:merchantfuel/theme/colors.dart';
 
 class PartnerDetailsPage extends StatefulWidget {
-  final Map<String, dynamic> partnerData;
+  Map<String, dynamic> partnerData;
 
-  const PartnerDetailsPage({super.key, required this.partnerData});
+  PartnerDetailsPage({super.key, required this.partnerData});
 
   @override
   State<PartnerDetailsPage> createState() => _PartnerDetailsPageState();
@@ -90,30 +91,69 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
       optimizedData[key] = newValue;
 
       //Compress to 1 layer
-      optimizedData["business_start_time"] = formatTime(optimizedData['businesshour'][0]['start_time']);
-      optimizedData["business_end_time"] = formatTime(optimizedData['businesshour'][0]['end_time']);
-      optimizedData["rest_start_time"] = formatTime(optimizedData['resthour'][0]['start_time']);
-      optimizedData["rest_end_time"] = formatTime(optimizedData['resthour'][0]['end_time']);
-      optimizedData["is_sunday"] = optimizedData['days'][0]['is_sunday'] == 1 ? true : false;
-      optimizedData["is_monday"] = optimizedData['days'][0]['is_monday'] == 1 ? true : false;
-      optimizedData["is_tuesday"] = optimizedData['days'][0]['is_tuesday'] == 1 ? true : false;
-      optimizedData["is_wednesday"] = optimizedData['days'][0]['is_wednesday'] == 1 ? true : false;
-      optimizedData["is_thursday"] = optimizedData['days'][0]['is_thrusday'] == 1 ? true : false;
-      optimizedData["is_friday"] = optimizedData['days'][0]['is_friday'] == 1 ? true : false;
-      optimizedData["is_saturday"] = optimizedData['days'][0]['is_saturday'] == 1 ? true : false;
-      //String tagsString = optimizedData["tags"];
-      //optimizedData["tags"] = tagsString.split(', ');
+      optimizedData["business_start_time"] =
+          formatTime(optimizedData['businesshour'][0]['start_time']);
+      optimizedData["business_end_time"] =
+          formatTime(optimizedData['businesshour'][0]['end_time']);
+      optimizedData["rest_start_time"] =
+          formatTime(optimizedData['resthour'][0]['start_time']);
+      optimizedData["rest_end_time"] =
+          formatTime(optimizedData['resthour'][0]['end_time']);
+      optimizedData["is_sunday"] =
+          optimizedData['days'][0]['is_sunday'] == 1 ? true : false;
+      optimizedData["is_monday"] =
+          optimizedData['days'][0]['is_monday'] == 1 ? true : false;
+      optimizedData["is_tuesday"] =
+          optimizedData['days'][0]['is_tuesday'] == 1 ? true : false;
+      optimizedData["is_wednesday"] =
+          optimizedData['days'][0]['is_wednesday'] == 1 ? true : false;
+      optimizedData["is_thursday"] =
+          optimizedData['days'][0]['is_thrusday'] == 1 ? true : false;
+      optimizedData["is_friday"] =
+          optimizedData['days'][0]['is_friday'] == 1 ? true : false;
+      optimizedData["is_saturday"] =
+          optimizedData['days'][0]['is_saturday'] == 1 ? true : false;
+      //String base64EncodedImage = base64Encode(utf8.encode(optimizedData['partner_image']));
+      // String prunedBase64 = pruneBase64Prefix(optimizedData['partner_image']);
+      //optimizedData['partner_image'] = base64EncodedImage;
+
       print("Data is:");
       print(optimizedData);
 
-      var res = await UpdatePartnerApi.postData( 
+      var res = await UpdatePartnerApi.postData(
           'partner/${optimizedData["id"]}/update', optimizedData);
       var body = json.decode(res);
       debugPrint(res);
+
+      if (body['success'] == true) {
+        // If the post is successful, refresh the data here
+        await refreshData();
+      }
     }
   }
 
-  String formatTime(String time){
+  Future<void> refreshData() async {
+    try {
+      var refreshedData = await PartnerApi.getPartnerData('your_api_url');
+      // Handle the refreshed data as needed
+      // For example, update the state with the new data
+      setState(() {
+        widget.partnerData = refreshedData;
+      });
+    } catch (e) {
+      // Handle the error if refreshing the data fails
+      print('Error refreshing data: $e');
+    }
+  }
+
+  String pruneBase64Prefix(String base64String) {
+    const String base64Prefix = 'data:image/jpeg;base64,/9j/';
+    return base64String.startsWith(base64Prefix)
+        ? base64String.substring(base64Prefix.length)
+        : base64String;
+  }
+
+  String formatTime(String time) {
     List<String> timeParts = time.split(':');
     return '${timeParts[0]}:${timeParts[1]}';
   }

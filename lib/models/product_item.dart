@@ -71,9 +71,11 @@ class ImageContainerBuilder {
           children: [
             Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Base64ImageWidget(
-                base64Image: imagePath,
-              )
+              child: Image.network(
+                imagePath,
+                width: 72,
+                height: 72,
+              ),
             ),
             Expanded(
               child: Column(
@@ -122,27 +124,6 @@ class ImageContainerBuilder {
           ],
         ),
       ),
-    );
-  }
-}
-
-
-class Base64ImageWidget extends StatelessWidget {
-  final String base64Image;
-
-  const Base64ImageWidget({super.key, required this.base64Image});
-
-  @override
-  Widget build(BuildContext context) {
-    // Decode base64 image
-    List<int> imageBytes = base64Decode(base64Image);
-    MemoryImage memoryImage = MemoryImage(Uint8List.fromList(imageBytes));
-
-    return Image.memory(
-      memoryImage.bytes,
-      fit: BoxFit.cover, // Adjust the fit as needed
-      width: 60, // Adjust the width as needed
-      height: 60, // Adjust the height as needed
     );
   }
 }

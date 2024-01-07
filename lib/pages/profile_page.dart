@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:merchantfuel/authentication/renew_password.dart';
 import 'package:merchantfuel/components/custom_button.dart';
-import 'package:merchantfuel/components/custom_textbox.dart';
 import 'package:merchantfuel/pages/view_profile_page.dart';
 import 'package:merchantfuel/theme/colors.dart';
 import 'package:merchantfuel/api/get_partner.dart'; // Import your PartnerApi class
-import 'package:merchantfuel/api/get_usertoken.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -101,14 +99,25 @@ class _ProfilePageState extends State<ProfilePage> {
 
           final userData = snapshot.data!;
 
+          print(userData);
+
           return ListView(
             children: [
               const SizedBox(height: 50),
 
               // profile image
-              const Icon(
-                Icons.person,
-                size: 72,
+              Container(
+                child: userData["data"]["partner_image"] != null
+                    ? Image.network(
+                        userData["data"]["partner_image"],
+                        width: 72,
+                        height: 72,
+                        // Add other image-related properties as needed
+                      )
+                    : const Icon(
+                        Icons.person,
+                        size: 72,
+                      ),
               ),
 
               const SizedBox(height: 10),
@@ -138,7 +147,8 @@ class _ProfilePageState extends State<ProfilePage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => PartnerDetailsPage(partnerData: userData)),
+                        builder: (context) =>
+                            PartnerDetailsPage(partnerData: userData)),
                   );
                 },
               ),
