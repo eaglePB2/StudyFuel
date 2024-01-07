@@ -54,10 +54,10 @@
                                                     <div class="d-flex flex-wrap gap-2">
                                                         @if ($member->deleted_at == null)
                                                             <button type="button" class="btn btn-light p-1 deleteButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock"></i>
-                                                                <span class="d-none d-md-inline-block">Disable</span></button>
+                                                                <span class="d-none d-md-inline-block">Disactive</span></button>
                                                         @elseif($member->deleted_at != null)
                                                             <button id="restoreButton" type="button" class="btn btn-light p-1 restoreButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock-open"></i>
-                                                                <span class="d-none d-md-inline-block">Enable</span></button>
+                                                                <span class="d-none d-md-inline-block">Active</span></button>
                                                             </button>
                                                         @endif
                                                         {{-- Additional buttons as needed --}}

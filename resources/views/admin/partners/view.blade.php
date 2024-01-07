@@ -120,7 +120,7 @@
 @section('content')
     <div class="row">
         <div class="col-sm-12">
-            <div class="profile-bg-picture" style="background-image: url('/images/bg-profile.jpg')">
+            <div class="profile-bg-picture" style="background-image: url('/images/MMU.jpg')">
                 <span class="picture-bg-overlay"></span>
             </div>
 
@@ -129,9 +129,10 @@
                     <div class="row">
                         <div class="">
                             <div>
-                                <img src="{{ asset('images/partners/' . ($partner->image ?? 'logo.png')) }}"
-                                    alt="Partner Image" class="avatar-lg rounded-circle">
+                                <img src="{{ asset('images/partners/' . ($partner->avatar ?? 'logo.png')) }}"
+                                    alt="partner_image" class="avatar-lg rounded-circle">
                             </div>
+
                             <div>
                                 <h4 class="title">{{ $partner->partner_name ?? '---' }}</h4>
                                 <p class="font-13">{{ $partner->shop_name ? $partner->shop_name . ' Owner' : '---' }}</p>
@@ -160,15 +161,31 @@
                                         <li><strong>Phone:</strong> {{ $partner->phone ?? '---' }}</li>
                                         <li><strong>Email:</strong> {{ $partner->email ?? '---' }}</li>
                                         <li><strong>Created At:</strong> {{ $partner->created_at ?? '---' }}</li>
+                                        <li><strong>Updated At:</strong> {{ $partner->updated_at ?? '---' }}</li>
+
                                     </ul>
                                 </div>
                                 <div>
                                     <ul class="partner-details">
                                         <li><strong>Shop Name:</strong> {{ $partner->shop_name ?? '---' }}</li>
-                                        <li><strong>Shop Email:</strong> {{ $partner->shop_email ?? '---' }}</li>
                                         <li><strong>Tags:</strong> {{ $partner->tags ?? '---' }}</li>
                                         <li><strong>Address:</strong> {{ $partner->address ?? '---' }}</li>
-                                        <li><strong>Updated At:</strong> {{ $partner->updated_at ?? '---' }}</li>
+                                        <li><strong>Shop Email:</strong> {{ $partner->shop_email ?? '---' }}</li>
+                                        {{-- Display Business Hours --}}
+                                        @foreach ($partner->businesshour as $businessHour)
+                                            <li><strong>Business Hours:</strong> {{ $businessHour->start_time }} to
+                                                {{ $businessHour->end_time }}
+                                            </li>
+                                        @endforeach
+                                        {{-- End Business Hours --}}
+
+                                        {{-- Display Rest Hours --}}
+                                        @foreach ($partner->resthour as $restHour)
+                                            <li><strong>Rest Hours:</strong>{{ $restHour->start_time }} to
+                                                {{ $restHour->end_time }}
+                                            </li>
+                                        @endforeach
+                                        {{-- End Rest Hours --}}
                                     </ul>
                                 </div>
                             </div>

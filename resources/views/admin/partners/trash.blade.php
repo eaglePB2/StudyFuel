@@ -8,14 +8,17 @@
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Partner', 'page_title' => 'Trashed Partners List'])
+    @include('layouts.shared/page-title', [
+        'sub_title' => 'Partner',
+        'page_title' => 'Trashed Partners List',
+    ])
 
     <div class="row">
         <div class="col-12">
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <a href="{{route('partner.index')}}" class="btn btn-primary float-end">
+                    <a href="{{ route('partner.index') }}" class="btn btn-primary float-end">
                         Return to the Partner Page
                     </a>
                 </div>
@@ -46,18 +49,22 @@
                                     <tbody>
                                         @foreach ($partners as $partner)
                                             <tr class="w-100">
-                                                <td style="vertical-align: middle">{{ $partner->id ?? '---'}}</td>
-                                                <td style="vertical-align: middle">{{ $partner->partner_name ?? '---'}}</td>
-                                                <td style="vertical-align: middle">{{ $partner->email ?? '---'}}</td>
+                                                <td style="vertical-align: middle">{{ $partner->id ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->partner_name ?? '---' }}
+                                                </td>
+                                                <td style="vertical-align: middle">{{ $partner->email ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->shop_name ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->shop_email ?? '---'}}</td>
-                                                <td style="vertical-align: middle">{{ $partner->created_at ?? '---'}}</td>
-                                                <td style="vertical-align: middle">{{ $partner->updated_at ?? '---'}}</td>
-                                                <td style="vertical-align: middle">{{ $partner->deleted_at ?? '---'}}</td>
+                                                <td style="vertical-align: middle">{{ $partner->shop_email ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->created_at ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->deleted_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="restoreButton" type="button" class="btn btn-light p-1 restoreButton" data-partner-id="{{ $partner->id }}"><i class="ri-history-line"></i>
-                                                        <span class="d-none d-md-inline-block">Restore</span></button>
+                                                        <button id="restoreButton" type="button"
+                                                            class="btn btn-light p-1 restoreButton"
+                                                            data-partner-id="{{ $partner->id }}"><i
+                                                                class="ri-history-line"></i>
+                                                            <span class="d-none d-md-inline-block">Restore</span></button>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -151,9 +158,12 @@
                                             // Close the loading Swal.fire
                                             Swal.close();
                                             // Handle error and show SweetAlert2 message with all error messages
-                                            const errorMessages = xhr.responseJSON.errors;
+                                            const errorMessages = xhr
+                                                .responseJSON.errors;
                                             // console.log(errorMessages);
-                                            const formattedErrorMessages = errorMessages ? errorMessages.join('<br>') : 'Unknown error';
+                                            const formattedErrorMessages =
+                                                errorMessages ? errorMessages
+                                                .join('<br>') : 'Unknown error';
                                             Swal.fire({
                                                 icon: 'error',
                                                 title: 'Error!',

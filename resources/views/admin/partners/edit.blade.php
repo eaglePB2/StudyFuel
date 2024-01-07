@@ -40,22 +40,25 @@
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
                         <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
-                        <input class="form-control" type="text" id="edit_partner_name" name="partner_name" required placeholder="Michael Zenaty">
+                        <input class="form-control" type="text" id="edit_partner_name" name="partner_name" required
+                            placeholder="Michael Zenaty">
                         <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
                     <!-- Email(Owner Email For Login)-->
                     <div class="mb-3">
                         <label for="email" class="form-label">Partner Email (Owner Email for Login):</label>
-                        <input class="form-control" type="email" id="edit_email" name="email" required placeholder="Michael Zenaty">
+                        <input class="form-control" type="email" id="edit_email" name="email" required
+                            placeholder="Michael Zenaty">
                         <div class="invalid-feedback">Please Enter the Owner Email!</div>
                     </div>
 
                     <!-- Partner Image (file upload) -->
                     <div class="mb-3">
-
                         <label for="partner_image" class="form-label">Partner Image:</label>
-                        <img id="edit_partner_image_preview" alt="preview image" style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
-                        <input class="form-control" type="file" id="edit_partner_image" name="partner_image" accept="image/*">
+                        <img id="edit_partner_image_preview" alt="preview image"
+                            style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
+                        <input class="form-control" type="file" id="edit_partner_image" name="partner_image"
+                            accept="image/*">
                         <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
@@ -65,55 +68,38 @@
                         <div id="tagsContainerEdit" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
-                        <input type="text" id="tagsInputEdit" class="form-control" placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
+                        <input type="text" id="tagsInputEdit" class="form-control"
+                            placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
                         <small class="form-text text-muted">Example: Malay food, Western food</small>
                     </div>
 
                     <!-- Shop Name -->
                     <div class="mb-3">
                         <label for="shop_name" class="form-label">Shop Name:</label>
-                        <input class="form-control" type="text" id="edit_shop_name" name="shop_name" required placeholder="Michael's Cafe">
+                        <input class="form-control" type="text" id="edit_shop_name" name="shop_name" required
+                            placeholder="Michael's Cafe">
                         <div class="invalid-feedback">Please Enter the Shop Name!</div>
                     </div>
 
                     <!-- Shop Email -->
                     <div class="mb-3">
                         <label for="shop_email" class="form-label">Shop Email:</label>
-                        <input class="form-control" type="email" id="edit_shop_email" name="shop_email" required placeholder="michael@ixora.com">
+                        <input class="form-control" type="email" id="edit_shop_email" name="shop_email" required
+                            placeholder="michael@ixora.com">
                     </div>
 
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="edit_phone" name="phone" minlength="10" maxlength="11" required placeholder="0123456789">
+                        <input class="form-control" type="tel" id="edit_phone" name="phone" minlength="10"
+                            maxlength="11" required placeholder="0123456789">
                     </div>
-
-                    {{-- <!-- Owner ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_owner_id" class="form-label">Shop Name:</label>
-                        <select class="form-control" id="edit_owner_id" name="edit_owner_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="101">Owner 1</option>
-                            <option value="102">Owner 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
-
-                    {{-- <!-- Business Hour ID (select box) -->
-                    <div class="mb-3">
-                        <label for="edit_business_hour_id" class="form-label">Business Hour ID:</label>
-                        <select class="form-control" id="edit_business_hour_id" name="edit_business_hour_id" required>
-                            <!-- Add options dynamically based on your data -->
-                            <option value="201">Business Hour 1</option>
-                            <option value="202">Business Hour 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
 
                     <!-- Address (Example: G1, Plaza Siswa) -->
                     <div class="mb-3">
                         <label for="address" class="form-label">Address:</label>
-                        <input class="form-control" type="text" id="edit_address" name="address" required placeholder="G1, Plaza Siswa, MMU">
+                        <input class="form-control" type="text" id="edit_address" name="address" required
+                            placeholder="G1, Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1, Plaza Siswa</small>
                     </div>
 
@@ -123,16 +109,19 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="business_start_time">
-                                    <input class="form-control" type="time" id="edit_business_start_time" name="business_start_time" required placeholder="Start Time" value="08:00">
+                                    <input class="form-control" type="time" id="edit_business_start_time"
+                                        name="business_start_time" required placeholder="Start Time" value="08:00">
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group" id="business_end_time">
-                                    <input class="form-control" type="time" id="edit_business_end_time" name="business_end_time" required placeholder="End Time" value="18:00">
+                                    <input class="form-control" type="time" id="edit_business_end_time"
+                                        name="business_end_time" required placeholder="End Time" value="18:00">
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
+                            <small class="form-text text-muted" style="color: red;">Please click the clock to set
+                                time.</small>
                             <small class="form-text text-muted">Example business hour: 8:00 AM - 6:00 PM</small>
                         </div>
                     </div>
@@ -143,16 +132,19 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_start_time">
-                                    <input class="form-control" type="time" id="edit_rest_start_time" name="rest_start_time" required placeholder="Start Time" value="14:00">
+                                    <input class="form-control" type="time" id="edit_rest_start_time"
+                                        name="rest_start_time" required placeholder="Start Time" value="14:00">
                                 </div>
                                 <small class="form-text text-muted"></small>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_end_time">
-                                    <input class="form-control" type="time" id="edit_rest_end_time" name="rest_end_time" required placeholder="End Time" value="15:00">
+                                    <input class="form-control" type="time" id="edit_rest_end_time"
+                                        name="rest_end_time" required placeholder="End Time" value="15:00">
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">Please click the clock to set time.</small>
+                            <small class="form-text text-muted" style="color: red;">Please click the clock to set
+                                time.</small>
                             <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
                         </div>
                     </div>
@@ -179,31 +171,38 @@
                         <label class="form-label">Business Day :</label>
                         <div id="BusinessDay">
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_sunday" name="is_sunday" value="1">
+                                <input class="form-check-input" type="checkbox" id="edit_is_sunday" name="is_sunday"
+                                    value="1">
                                 <label class="form-check-label" for="is_sunday">Sunday</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_monday" name="is_monday" value="1">
+                                <input class="form-check-input" type="checkbox" id="edit_is_monday" name="is_monday"
+                                    value="1">
                                 <label class="form-check-label" for="is_monday">Monday</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_tuesday" name="is_tuesday" value="1">
+                                <input class="form-check-input" type="checkbox" id="edit_is_tuesday"
+                                    name="is_tuesday" value="1">
                                 <label class="form-check-label" for="is_tuesday">Tuesday</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_wednesday" name="is_wednesday" value="1">
+                                <input class="form-check-input" type="checkbox" id="edit_is_wednesday"
+                                    name="is_wednesday" value="1">
                                 <label class="form-check-label" for="is_wednesday">Wednesday</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_thursday" name="is_thursday" value="1">
+                                <input class="form-check-input" type="checkbox" id="edit_is_thursday"
+                                    name="is_thursday" value="1">
                                 <label class="form-check-label" for="is_thursday">Thursday</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_friday" name="is_friday" value="1">
+                                <input class="form-check-input" type="checkbox" id="edit_is_friday" name="is_friday"
+                                    value="1">
                                 <label class="form-check-label" for="is_friday">Friday</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_saturday" name="is_saturday" value="1">
+                                <input class="form-check-input" type="checkbox" id="edit_is_saturday"
+                                    name="is_saturday" value="1">
                                 <label class="form-check-label" for="is_saturday">Saturday</label>
                             </div>
                         </div>

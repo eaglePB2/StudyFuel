@@ -15,7 +15,8 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
+                        data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -46,7 +47,8 @@
                                         @foreach ($partners as $partner)
                                             <tr class="w-100">
                                                 <td style="vertical-align: middle">{{ $partner->id ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $partner->partner_name ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->partner_name ?? '---' }}
+                                                </td>
                                                 <td style="vertical-align: middle">{{ $partner->email ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->shop_name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->shop_email ?? '---' }}</td>
@@ -54,7 +56,10 @@
                                                 <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
+                                                        <button id="deleteButton" type="button"
+                                                            class="btn btn-light p-1 deleteButton"
+                                                            data-partner-id="{{ $partner->id }}"><i
+                                                                class=" ri-delete-bin-line"></i>
                                                         </button>
 
                                                         <button type="button" class="btn btn-light p-1 editform"
@@ -79,12 +84,13 @@
                                                             data-partner-business-hours-end-time = "{{ $partner->businesshour[0]->end_time }}"
                                                             data-partner-rest-hours-start-time = "{{ $partner->resthour[0]->start_time }}"
                                                             data-partner-rest-hours-end-time = "{{ $partner->resthour[0]->end_time }}"
-                                                            data-partner-image = "{{$partner->avatar->ori_img ?? '-'}}"
-                                                            >
+                                                            data-partner-image = "{{ $partner->avatar->ori_img ?? '-' }}">
 
                                                             <i class="ri-edit-2-line"></i>
                                                         </button>
-                                                        <a class="btn btn-light p-1" href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i class=" ri-eye-line"></i> </a>
+                                                        <a class="btn btn-light p-1"
+                                                            href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i
+                                                                class=" ri-eye-line"></i> </a>
                                                         {{-- {{dd(URL::signedRoute('partner.show',['id' => $partner->id]))}} --}}
                                                     </div>
                                                 </td>
