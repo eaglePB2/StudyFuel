@@ -117,7 +117,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context); // Close the error dialog
-                    editField('phone_number', onlyNumbers: true);
+                    editField('mobile_number', onlyNumbers: true);
                   },
                   child: const Text(
                     "OK",
