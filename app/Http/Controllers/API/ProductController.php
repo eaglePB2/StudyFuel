@@ -233,6 +233,10 @@ class ProductController extends Controller
                 if ($partner != null) {
                     //Action
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    if($product->partner_id != $partner->id){
+                        return resp([], "Product cannot be updated because it does not belong to the desired partner", false);
+                    }
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
                     $product = Product::where('partner_id', $partner->id)->find($product->id);
                     $product->product_status_id = $request->product_status_id;
                     $product->update();
