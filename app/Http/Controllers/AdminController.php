@@ -130,9 +130,9 @@ class AdminController extends Controller
                 $admin->phone = $validatedData['phone'];
 
                 // Only update password if provided
-                if (array_key_exists('password', $validatedData)) {
-                    $admin->password = $validatedData['password'];
-                }
+                // if (array_key_exists('password', $validatedData)) {
+                //     $admin->password = $validatedData['password'];
+                // }
             }
 
             // // Update Admin in MySQL
@@ -214,7 +214,7 @@ class AdminController extends Controller
     {
         try {
 
-            if ($admin->role_id == 1) {
+            if ($admin->isSuperadmin()) {
                 throw new \Exception('Password reset is not allowed for SuperAdmin accounts.');
             }
 

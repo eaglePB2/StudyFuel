@@ -89,7 +89,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Members Route
-    Route::group(['prefix' => 'members', 'middleware' => ['superadmin']], function () {
+    Route::group(['prefix' => 'members'], function () {
         Route::get('/', [MemberController::class, 'index'])->name('member.index');
         Route::get('/{member}/restore', [MemberController::class, 'restoreTrash'])->name('member.restore');
         Route::delete('/{member}', [MemberController::class, 'destroy'])->name('member.destroy');
