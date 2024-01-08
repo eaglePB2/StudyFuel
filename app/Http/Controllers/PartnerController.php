@@ -107,7 +107,6 @@ class PartnerController extends Controller
                 $partner->address = $request->input('address');
                 $partner->tags = $tags;
                 $partner->firebase_token = $createdUser->uid;
-
                 // Save partner
                 $partner->save();
 
@@ -251,6 +250,9 @@ class PartnerController extends Controller
             $partner->phone = $validatedData['phone'];
             $partner->address = $validatedData['address'];
             $partner->tags = $tags;
+
+            // Save partner
+            $partner->update();
 
             $partner = Partner::find($partner->id);
             $partner->partner_image = $partner->avatar->ori_img;

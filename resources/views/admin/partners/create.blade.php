@@ -57,7 +57,7 @@
 
                     <!-- Email(Owner Email For Login)-->
                     <div class="mb-3">
-                        <label for="mail" class="form-label">Partner Email (Owner Email for Login):</label>
+                        <label for="email" class="form-label">Partner Email (Owner Email for Login):</label>
                         <input class="form-control" type="email" id="email" name="email" required
                             placeholder="Michael Zenaty">
                     </div>
@@ -79,7 +79,7 @@
 
                     <!-- Tags -->
                     <div class="mb-3">
-                        <label for="tags" class="form-label">Tags:</label>
+                        <label for="tagsInput" class="form-label">Tags:</label>
                         <div id="tagsContainer" class="chip-container">
                             <!-- Tags will be dynamically added here -->
                         </div>
@@ -142,7 +142,7 @@
 
                     <!-- Rest Time -->
                     <div class="mb-3">
-                        <label for="rest_time" class="form-label">Rest Time:</label>
+                        <label class="form-label">Rest Time:</label>
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_start_time">
@@ -294,7 +294,7 @@
                         willOpen: () => {
                             Swal.showLoading();
 
-                            console.log(form);
+                            // console.log(form);
                             // Make the AJAX request
                             ajaxRequestCreate = $.ajax({
                                 type: 'POST',

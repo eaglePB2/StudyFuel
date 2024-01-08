@@ -136,7 +136,7 @@
                                         // Close the loading Swal.fire
                                         Swal.close();
 
-                                        console.log(response);
+                                        // console.log(response);
                                         // Display a success SweetAlert2 notification
                                         Swal.fire({
                                             icon: 'success',

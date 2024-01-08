@@ -39,14 +39,14 @@
 
                     <!-- Name (Owner Name) -->
                     <div class="mb-3">
-                        <label for="partner_name" class="form-label">Partner Name (Owner Name):</label>
+                        <label for="edit_partner_name" class="form-label">Partner Name (Owner Name):</label>
                         <input class="form-control" type="text" id="edit_partner_name" name="partner_name" required
                             placeholder="Michael Zenaty">
                         <div class="invalid-feedback">Please Enter the Owner Name!</div>
                     </div>
                     <!-- Email(Owner Email For Login)-->
                     <div class="mb-3">
-                        <label for="email" class="form-label">Partner Email (Owner Email for Login):</label>
+                        <label for="edit_email" class="form-label">Partner Email (Owner Email for Login):</label>
                         <input class="form-control" type="email" id="edit_email" name="email" required
                             placeholder="Michael Zenaty">
                         <div class="invalid-feedback">Please Enter the Owner Email!</div>
@@ -54,7 +54,7 @@
 
                     <!-- Partner Image (file upload) -->
                     <div class="mb-3">
-                        <label for="partner_image" class="form-label">Partner Image:</label>
+                        <label for="edit_partner_image" class="form-label">Partner Image:</label>
                         <img id="edit_partner_image_preview" alt="preview image"
                             style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
                         <input class="form-control" type="file" id="edit_partner_image" name="partner_image"
@@ -75,7 +75,7 @@
 
                     <!-- Shop Name -->
                     <div class="mb-3">
-                        <label for="shop_name" class="form-label">Shop Name:</label>
+                        <label for="edit_shop_name" class="form-label">Shop Name:</label>
                         <input class="form-control" type="text" id="edit_shop_name" name="shop_name" required
                             placeholder="Michael's Cafe">
                         <div class="invalid-feedback">Please Enter the Shop Name!</div>
@@ -83,21 +83,21 @@
 
                     <!-- Shop Email -->
                     <div class="mb-3">
-                        <label for="shop_email" class="form-label">Shop Email:</label>
+                        <label for="edit_shop_email" class="form-label">Shop Email:</label>
                         <input class="form-control" type="email" id="edit_shop_email" name="shop_email" required
                             placeholder="michael@ixora.com">
                     </div>
 
                     <!-- Phone -->
                     <div class="mb-3">
-                        <label for="phone" class="form-label">Phone:</label>
+                        <label for="edit_phone" class="form-label">Phone:</label>
                         <input class="form-control" type="tel" id="edit_phone" name="phone" minlength="10"
                             maxlength="11" required placeholder="0123456789">
                     </div>
 
                     <!-- Address (Example: G1, Plaza Siswa) -->
                     <div class="mb-3">
-                        <label for="address" class="form-label">Address:</label>
+                        <label for="edit_address" class="form-label">Address:</label>
                         <input class="form-control" type="text" id="edit_address" name="address" required
                             placeholder="G1, Plaza Siswa, MMU">
                         <small class="form-text text-muted">Example address: G1, Plaza Siswa</small>
@@ -128,7 +128,7 @@
 
                     <!-- Rest Time -->
                     <div class="mb-3">
-                        <label for="rest_time" class="form-label">Rest Time:</label>
+                        <label class="form-label">Rest Time:</label>
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group" id="rest_start_time">
@@ -151,7 +151,7 @@
 
                     {{-- <!-- Rating ID (select box) -->
                     <div class="mb-3">
-                        <label for="edit_rating_id" class="form-label">Rating:</label>
+                        <label for="edit_edit_rating_id" class="form-label">Rating:</label>
                         <select class="form-control" id="edit_rating_id" name="edit_rating_id" required>
                             <!-- Add options dynamically based on your data -->
                             <option value="401">Rating 1</option>
@@ -173,37 +173,37 @@
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="edit_is_sunday" name="is_sunday"
                                     value="1">
-                                <label class="form-check-label" for="is_sunday">Sunday</label>
+                                <label class="form-check-label" for="edit_is_sunday">Sunday</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="edit_is_monday" name="is_monday"
                                     value="1">
-                                <label class="form-check-label" for="is_monday">Monday</label>
+                                <label class="form-check-label" for="edit_is_monday">Monday</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="edit_is_tuesday"
                                     name="is_tuesday" value="1">
-                                <label class="form-check-label" for="is_tuesday">Tuesday</label>
+                                <label class="form-check-label" for="edit_is_tuesday">Tuesday</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="edit_is_wednesday"
                                     name="is_wednesday" value="1">
-                                <label class="form-check-label" for="is_wednesday">Wednesday</label>
+                                <label class="form-check-label" for="edit_is_wednesday">Wednesday</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="edit_is_thursday"
                                     name="is_thursday" value="1">
-                                <label class="form-check-label" for="is_thursday">Thursday</label>
+                                <label class="form-check-label" for="edit_is_thursday">Thursday</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="edit_is_friday" name="is_friday"
                                     value="1">
-                                <label class="form-check-label" for="is_friday">Friday</label>
+                                <label class="form-check-label" for="edit_is_friday">Friday</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" id="edit_is_saturday"
                                     name="is_saturday" value="1">
-                                <label class="form-check-label" for="is_saturday">Saturday</label>
+                                <label class="form-check-label" for="edit_is_saturday">Saturday</label>
                             </div>
                         </div>
                     </div>
@@ -278,7 +278,7 @@
             tagsContainerEdit.removeChild(element.parentNode);
             arrEdit.splice(index, 1);
             //debug
-            console.log(arrEdit);
+            // console.log(arrEdit);
         }
 
 
@@ -393,7 +393,6 @@
                                         if (response.success) {
                                             // Close the loading Swal.fire
                                             Swal.close();
-
                                             // Display a success SweetAlert2 notification
                                             Swal.fire({
                                                 icon: 'success',
