@@ -15,6 +15,7 @@ create the database in mysql based on the name in .env file
  php artisan key:generate
     php artisan migrate
     php artisan db:seed
+    php artisan storage:link
     php artisan serve --host {your ip address} --port {your port} 
 
 

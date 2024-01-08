@@ -49,6 +49,10 @@ class AdminController extends Controller
             ]);
 
             if ($request->ajax()) {
+                if($request->input('role_id') == 1){
+                    throw new \Exception('There is only one SuperAdmin account.');
+                }
+
                 // Create New Admin in MySQL
                 $admin = new Admin;
                 $admin->name = $request->input('name');
@@ -117,7 +121,7 @@ class AdminController extends Controller
                 'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
             ]);
 
-            if ($admin->role_id == 1) {
+            if ($admin->isSuperadmin()) {
                 throw new \Exception('Edit is not allowed for SuperAdmin accounts.');
             } else {
                 // For other roles, update all fields except role_id
@@ -126,9 +130,9 @@ class AdminController extends Controller
                 $admin->phone = $validatedData['phone'];
 
                 // Only update password if provided
-                if (array_key_exists('password', $validatedData)) {
-                    $admin->password = $validatedData['password'];
-                }
+                // if (array_key_exists('password', $validatedData)) {
+                //     $admin->password = $validatedData['password'];
+                // }
             }
 
             // // Update Admin in MySQL
@@ -164,7 +168,7 @@ class AdminController extends Controller
     {
         try {
 
-            if ($admin->role_id == 1) {
+            if ($admin->isSuperadmin()) {
                 throw new \Exception('Delete is not allowed for SuperAdmin accounts.');
             }
 
@@ -210,7 +214,7 @@ class AdminController extends Controller
     {
         try {
 
-            if ($admin->role_id == 1) {
+            if ($admin->isSuperadmin()) {
                 throw new \Exception('Password reset is not allowed for SuperAdmin accounts.');
             }
 

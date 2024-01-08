@@ -44,7 +44,7 @@ class Product extends Model implements HasMedia
                 $file = $this->getFirstMedia('productImage');
                 if ($file) {
                     $file->ori_img = $file->getUrl();
-                    $file->thumbnail = $file->getUrl('thumb');
+                    // $file->thumbnail = $file->getUrl('thumb');
                     $file->preview = $file->getUrl('preview');
                 }
                 return $file;

@@ -105,12 +105,18 @@ class PartnerController extends Controller
                 $partner->shop_email = $request->input('shop_email');
                 $partner->phone = $request->input('phone');
                 $partner->address = $request->input('address');
-                $partner->partner_image = $request->base64String;
                 $partner->tags = $tags;
                 $partner->firebase_token = $createdUser->uid;
 
                 // Save partner
                 $partner->save();
+
+                $partnerID = Partner::where('firebase_token', $createdUser->uid)->first()->id;
+                $partner = Partner::find($partnerID);
+                $partner->partner_image = $partner->avatar->ori_img;
+
+                // Save partner
+                $partner->update();
 
                 // Create a new day record in the database
                 $day = new Day;
@@ -183,7 +189,7 @@ class PartnerController extends Controller
     {
         try {
             $validator = Validator::make(['image' => $request->base64String], [
-                'image' => ['nullable','string', 'regex:/^data:image\/(?:jpeg|png|jpg|gif|svg);base64,([\w\/\+=]+)$/', 'max:600000'],
+                'image' => ['nullable', 'string', 'regex:/^data:image\/(?:jpeg|png|jpg|gif|svg);base64,([\w\/\+=]+)$/', 'max:600000'],
             ]);
 
             if ($validator->fails()) {
@@ -244,8 +250,10 @@ class PartnerController extends Controller
             $partner->shop_email = $validatedData['shop_email'];
             $partner->phone = $validatedData['phone'];
             $partner->address = $validatedData['address'];
-            $partner->partner_image = $request->base64String;
             $partner->tags = $tags;
+
+            $partner = Partner::find($partner->id);
+            $partner->partner_image = $partner->avatar->ori_img;
 
             // Save partner
             $partner->update();

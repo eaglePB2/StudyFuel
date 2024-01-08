@@ -4,11 +4,12 @@ namespace App\Http\Controllers\API;
 
 use App\Models\Order;
 use App\Models\Member;
+use App\Models\Method;
+use App\Models\Partner;
+use App\Models\Product;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\Method;
-use App\Models\Partner;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 
 class OrderController extends Controller
@@ -54,30 +55,35 @@ class OrderController extends Controller
         }
     }
 
-    // public function getIndexForPartner(Request $request){
-    //      //
-    //     try {
-    //         $firebase_token = $request->firebase_token;
-    //         if ($firebase_token != null) {
-    //             $auth = Firebase::project('Merchantfuel')->auth();
-    //             $partner = $auth->getUser($firebase_token);
-    //             if ($partner != null) {
-    //                 //Action
-    //                 $partner = Partner::where('firebase_token', $firebase_token)->first();
-    //                 $orders = Orderitem::where('member_id', $partner->id)
-    //                     ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'order_status_id', 'created_at')
-    //                     ->with(["order_status"])
-    //                     ->get()->toArray();
-    //                 return resp($orders, "Successfully");
-    //             } else {
-    //                 return resp([], "User Not Matched");
-    //             }
-    //         }
-    //         return resp([], "Unauthorized");
-    //     } catch (\Exception $e) {
-    //         return resp([], $e->getMessage(), false);
-    //     }
-    // }
+    public function getIndexForPartner(Request $request)
+    {
+        //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $partner = $auth->getUser($firebase_token);
+                if ($partner != null) {
+                    //Action
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $order_items = Orderitem::whereHas('products', function ($query) use ($partner) {
+                        $query->where('partner_id', $partner->id);
+                    })->select('id', 'order_id', 'product_id', 'product_quantity', 'product_price', 'order_status_id', 'created_at')
+                        ->with(['products', 'order', 'order_status'])
+                        ->get()
+                        ->toArray();
+
+
+                    return resp($order_items, "Successfully");
+                } else {
+                    return resp([], "User Not Matched");
+                }
+            }
+            return resp([], "Unauthorized");
+        } catch (\Exception $e) {
+            return resp([], $e->getMessage(), false);
+        }
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -148,6 +154,10 @@ class OrderController extends Controller
                             $order_items->product_price = $item['price'];
                             $order_items->product_quantity = $item['quantity'];
                             $order_items->save();
+
+                            $product = Product::where('id', $item['sku'])->first();
+                            $product->quantity -= $item['quantity'];
+                            $product->save();
                         }
                         return resp([], "Order created successfully");
                     }
@@ -209,9 +219,44 @@ class OrderController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Order $order)
+    public function update(Request $request, OrderItem $orderitem)
     {
         //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $orderitem = OrderItem::where('id', $orderitem->id)->first();
+                    if ($partner->id == $orderitem->products->partner_id) {
+                        $orderitem->order_status_id = $request->order_status_id;
+                        $orderitem->save();
+                        // Check if all order items under the order have the desired order status
+                        $allItemsProcessed = OrderItem::where('order_id', $orderitem->order_id)
+                            ->where('order_status_id', $request->order_status_id)
+                            ->count() == OrderItem::where('order_id', $orderitem->order_id)->count();
+
+                        if ($allItemsProcessed) {
+                            // Update the order status
+                            $order = Order::where('id', $orderitem->order_id)->first();
+                            $order->order_status_id = $request->order_status_id;
+                            $order->save();
+                        }
+                    } else {
+                        return resp([], "Partner Not Matched");
+                    }
+
+                    return resp([], "Order Item updated successfully");
+                } else {
+                    return resp([], "Partne Not Exist");
+                }
+            }
+            throw new \Exception("Unauthorized");
+        } catch (\Exception $e) {
+            return resp([], $e->getMessage(), false);
+        }
     }
 
     /**
