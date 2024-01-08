@@ -24,17 +24,38 @@ class OrderController extends Controller
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
                     if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $firestore = app('firebase.firestore');
+                        $database = $firestore->database();
+                        $usersFirestore = $database->collection('Users')->documents();
+
+                        // Find the corresponding Firestore document based on the email
+                        $userFirestore = null;
+                        foreach ($usersFirestore as $document) {
+                            $documentName = basename($document->name());
+
+                            // Extract email from the document name
+                            $documentEmail = basename($documentName);
+
+                            if ($documentEmail === $user->email) {
+                                $userFirestore = $document;
+                                break; // Exit the loop after finding the document
+                            }
+                        }
                         $member = new Member();
                         $member->firebase_token = $user->uid;
-                        $member->username = $user->displayName;
                         $member->email = $user->email;
-                        $member->phone = $user->phoneNumber;
-                        $member->photo_url = $user->photoUrl;
-                        $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->passwordUpdatedAt);
+                        if ($userFirestore) {
+                            $userData = $userFirestore->data();
+                            $member->phone = $userData['mobile_number'];
+                            $member->username = $userData['username'];
+                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+                        }
+                        $member->created_at($user->metadata->createdAt);
+                        $member->updated_at($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
 
@@ -62,6 +83,7 @@ class OrderController extends Controller
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
                 $auth = Firebase::project('merchantfuel')->auth();
+                //Check the partner is exist in firebase or not
                 $partner = $auth->getUser($firebase_token);
                 if ($partner != null) {
                     //Action
@@ -104,17 +126,39 @@ class OrderController extends Controller
             $firebase_token = $request->data['firebase_token'];
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
                     if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $firestore = app('firebase.firestore');
+                        $database = $firestore->database();
+                        $usersFirestore = $database->collection('Users')->documents();
+
+                        // Find the corresponding Firestore document based on the email
+                        $userFirestore = null;
+                        foreach ($usersFirestore as $document) {
+                            $documentName = basename($document->name());
+
+                            // Extract email from the document name
+                            $documentEmail = basename($documentName);
+
+                            if ($documentEmail === $user->email) {
+                                $userFirestore = $document;
+                                break; // Exit the loop after finding the document
+                            }
+                        }
                         $member = new Member();
                         $member->firebase_token = $user->uid;
                         $member->username = $user->displayName;
                         $member->email = $user->email;
-                        $member->phone = $user->phoneNumber;
-                        $member->photo_url = $user->photoUrl;
-                        $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->passwordUpdatedAt);
+                        if ($userFirestore) {
+                            $userData = $userFirestore->data();
+                            $member->phone = $userData['mobile_number'];
+                            $member->username = $userData['username'];
+                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+                        }
+                        $member->created_at($user->metadata->createdAt);
+                        $member->updated_at($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
 
@@ -181,17 +225,39 @@ class OrderController extends Controller
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
                     if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $firestore = app('firebase.firestore');
+                        $database = $firestore->database();
+                        $usersFirestore = $database->collection('Users')->documents();
+
+                        // Find the corresponding Firestore document based on the email
+                        $userFirestore = null;
+                        foreach ($usersFirestore as $document) {
+                            $documentName = basename($document->name());
+
+                            // Extract email from the document name
+                            $documentEmail = basename($documentName);
+
+                            if ($documentEmail === $user->email) {
+                                $userFirestore = $document;
+                                break; // Exit the loop after finding the document
+                            }
+                        }
                         $member = new Member();
                         $member->firebase_token = $user->uid;
                         $member->username = $user->displayName;
                         $member->email = $user->email;
-                        $member->phone = $user->phoneNumber;
-                        $member->photo_url = $user->photoUrl;
-                        $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->passwordUpdatedAt);
+                        if ($userFirestore) {
+                            $userData = $userFirestore->data();
+                            $member->phone = $userData['mobile_number'];
+                            $member->username = $userData['username'];
+                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+                        }
+                        $member->created_at($user->metadata->createdAt);
+                        $member->updated_at($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
                     $member = Member::where('firebase_token', $firebase_token)->first();
@@ -226,8 +292,9 @@ class OrderController extends Controller
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
                 $auth = Firebase::project('merchantfuel')->auth();
-                $user = $auth->getUser($firebase_token);
-                if ($user != null) {
+                //Check the partner is exist in firebase or not
+                $partnerFirebase = $auth->getUser($firebase_token);
+                if ($partnerFirebase != null) {
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
                     $orderitem = OrderItem::where('id', $orderitem->id)->first();
                     if ($partner->id == $orderitem->products->partner_id) {

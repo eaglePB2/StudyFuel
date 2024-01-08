@@ -7,58 +7,48 @@
                     <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
                 </div>
 
-                <form class="ps-3 pe-3" action="{{ route('admin.store') }}" id="addForm"
-                    enctype="multipart/form-data">
+                <form class="ps-3 pe-3" action="{{ route('admin.store') }}" id="addForm" enctype="multipart/form-data">
                     @csrf
 
                     <!-- Created (disabled, cannot edit) -->
                     <div class="mb-3">
                         <label for="created" class="form-label">Created Date:</label>
-                        <input type="text" id="created" name="created" class="form-control"
-                            value="{{ now() }}" disabled>
+                        <input type="text" id="created" name="created" class="form-control" value="{{ now() }}" disabled>
                     </div>
 
                     <!-- Name -->
                     <div class="mb-3">
                         <label for="name" class="form-label">Name:</label>
-                        <input class="form-control" type="text" id="name" name="name" required
-                            placeholder="Michael Zenaty">
+                        <input class="form-control" type="text" id="name" name="name" required placeholder="Michael Zenaty">
                     </div>
 
                     <!-- Phone -->
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone:</label>
-                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10"
-                            maxlength="11" required placeholder="1234567890">
+                        <input class="form-control" type="tel" id="phone" name="phone" minlength="10" maxlength="11" required placeholder="1234567890">
                     </div>
 
                     <!-- Email -->
                     <div class="mb-3">
                         <label for="email" class="form-label">Email:</label>
-                        <input class="form-control" type="email" id="email" name="email" required
-                            placeholder="john.doe@example.com">
+                        <input class="form-control" type="email" id="email" name="email" required placeholder="john.doe@example.com">
                     </div>
 
                     <!-- Password -->
                     <div class="mb-3">
                         <label for="password" class="form-label">Password:</label>
-                        <input class="form-control" type="text" id="password" name="password" required
-                            placeholder="StudyfuelAdmin123" value="StudyfuelAdmin123" disabled>
+                        <input class="form-control" type="text" id="password" name="password" required placeholder="StudyfuelAdmin123" value="StudyfuelAdmin123" disabled>
                     </div>
 
                     <!-- Role ID (Hidden field with default value, adjust the value accordingly) -->
                     <input type="hidden" id="role_id" name="role_id" value="2">
 
-                    {{-- <!-- Role ID (Dropdown for selecting role) -->
+                    <!-- Image -->
                     <div class="mb-3">
-                        <label for="role_id" class="form-label">Role:</label>
-                        <select class="form-select" id="role_id" name="role_id" required>
-                            <!-- Populate the dropdown options dynamically based on your roles -->
-                            <option value="1">Role 1</option>
-                            <option value="2">Role 2</option>
-                            <!-- Add more options as needed -->
-                        </select>
-                    </div> --}}
+                        <label for="image" class="form-label">Admin Image:</label>
+                        <input class="form-control" type="file" id="admin_image" name="admin_image" required>
+                        <small class="form-text text-muted">Image size should not more than 2 MB</small>
+                    </div>
 
                     <div class="mb-3 text-center">
                         <button class="btn btn-primary" type="submit">Create</button>
@@ -80,11 +70,20 @@
                 e.preventDefault();
                 // $.post(url, form, function(data) {
 
-                var form = $(this).serialize();
+                // Get the form
+                var form = new FormData();
                 var url = $(this).attr('action');
                 //debug
                 //console.log(data);
                 // });
+
+                form.append('name', $('#name').val());
+                form.append('phone', $('#phone').val());
+                form.append('email', $('#email').val());
+                form.append('password', $('#password').val());
+                form.append('role_id', $('#role_id').val());
+                form.append('admin_image', $('#admin_image')[0].files[0]);
+                form.append('_token', '{{ csrf_token() }}');
 
                 Swal.fire({
                     // icon: 'info',
@@ -104,6 +103,8 @@
                             type: 'POST',
                             url: url,
                             data: form,
+                            processData: false, // Prevent jQuery from processing the data
+                            contentType: false, // Prevent jQuery from setting contentType
                             dataType: 'json',
                             success: function(response) {
                                 // Close the loading Swal.fire

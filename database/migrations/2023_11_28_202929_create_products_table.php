@@ -19,7 +19,7 @@ return new class extends Migration
             $table->text('description');
             $table->integer('quantity');
             $table->decimal('price', 8, 2);
-            $table->longText('capsule_image')->nullable();
+            $table->string('capsule_image')->nullable();
             $table->unsignedBigInteger('product_status_id');
             $table->softDeletes();// Soft delete column
             $table->timestamps(); // 'created' and 'modified' timestamps

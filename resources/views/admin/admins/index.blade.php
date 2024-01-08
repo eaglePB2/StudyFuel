@@ -64,6 +64,7 @@
                                                                 data-admin-name="{{ $admin->name }}"
                                                                 data-admin-phone="{{ $admin->phone }}"
                                                                 data-admin-email="{{ $admin->email }}"
+                                                                data-admin-image = "{{ $admin->admin_image ?? '-' }}"
                                                                 data-admin-update-at="{{ $admin->updated_at }}">
                                                                 <i class="ri-edit-2-line"></i>
                                                             </button>
@@ -120,15 +121,17 @@
                 var adminName = button.attr('data-admin-name');
                 var adminPhone = button.attr('data-admin-phone');
                 var adminEmail = button.attr('data-admin-email');
+                var adminImage = button.attr('data-admin-image');
                 var adminUpdateAt = button.attr('data-admin-update-at');
 
                 $('#edit-modal').on('shown.bs.modal', function() {
                     var modal = $(this);
 
                     modal.find('#id').val(adminId);
-                    modal.find('#name').val(adminName);
-                    modal.find('#phone').val(adminPhone);
-                    modal.find('#email').val(adminEmail);
+                    modal.find('#edit_name').val(adminName);
+                    modal.find('#edit_phone').val(adminPhone);
+                    modal.find('#edit_email').val(adminEmail);
+                    modal.find("#edit_admin_image_preview").attr('src', adminImage);
                     modal.find("#modified").val(adminUpdateAt);
 
                     // Use Laravel Blade syntax to generate the URL

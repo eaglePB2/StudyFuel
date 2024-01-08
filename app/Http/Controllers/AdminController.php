@@ -3,12 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Admin;
-use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Validator;
-use Kreait\Laravel\Firebase\Facades\Firebase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
@@ -43,15 +41,26 @@ class AdminController extends Controller
                 'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:admins,email'],
                 'phone' => ['required', 'string', 'max:11', 'unique:admins,phone'],
                 'role_id' => ['required', 'numeric'],
+                'password' => ['required', 'string', 'min:8'],
+                'admin_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 // Add any other validation rules for additional fields
 
                 // Note: You might want to add 'confirmed' rule for password confirmation if needed
             ]);
 
             if ($request->ajax()) {
-                if($request->input('role_id') == 1){
+                if ($request->input('role_id') == 1) {
                     throw new \Exception('There is only one SuperAdmin account.');
                 }
+
+                $image = $request->file('admin_image');
+                $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+
+                // Store the image in the public/images/admin directory
+                $image->move(public_path('images\admin'), $filename);
+
+                // Store the path in the database
+                $path = 'images/admin/' . $filename;
 
                 // Create New Admin in MySQL
                 $admin = new Admin;
@@ -60,6 +69,7 @@ class AdminController extends Controller
                 $admin->phone = $request->input('phone');
                 $admin->password = "StudyfuelAdmin123";
                 $admin->role_id = $request->input('role_id');
+                $admin->admin_image = $path;
                 // Add other fields based on your admin schema
 
                 // Save admin
@@ -104,52 +114,44 @@ class AdminController extends Controller
             // if($admin->role_id = 1 ){
             //     return response()->json(['error' => 'Edit is not allowed for SuperAdmin accounts.']);
             // }
-
-            $requestData = $request->all();
-
-            $originalData = $admin->toArray();
-
-            if ($requestData == $originalData) {
-                return response()->json(['success' => 'No changes made.']);
-            }
-
             $validatedData = $request->validate([
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('admins')->ignore($admin->id)],
                 'phone' => ['required', 'string', 'max:11', Rule::unique('admins')->ignore($admin->id)],
                 'password' => ['nullable', 'string', 'min:8'],
                 'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
+                'admin_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
             ]);
+            if ($request->ajax()) {
+                if ($admin->isSuperadmin()) {
+                    throw new \Exception('Edit is not allowed for SuperAdmin accounts.');
+                } else {
+                    if ($request->file('admin_image')) {
+                        // For other roles, update all fields except role_id
+                        $image = $request->file('admin_image');
+                        $filename = uniqid() . '.' . $image->getClientOriginalExtension();
 
-            if ($admin->isSuperadmin()) {
-                throw new \Exception('Edit is not allowed for SuperAdmin accounts.');
-            } else {
-                // For other roles, update all fields except role_id
-                $admin->name = $validatedData['name'];
-                $admin->email = $validatedData['email'];
-                $admin->phone = $validatedData['phone'];
+                        if ($admin->admin_image != null) {
+                            // Delete the old image
+                            File::delete(public_path($admin->admin_image));
+                        }
 
-                // Only update password if provided
-                // if (array_key_exists('password', $validatedData)) {
-                //     $admin->password = $validatedData['password'];
-                // }
+                        // Store the image in the public/images/admin directory
+                        $image->move(public_path('images\admin'), $filename);
+
+                        // Store the path in the database
+                        $path = 'images/admin/' . $filename;
+
+                        $admin->admin_image = $path;
+                    }
+                    $admin->name = $validatedData['name'];
+                    $admin->email = $validatedData['email'];
+                    $admin->phone = $validatedData['phone'];
+                }
+                $admin->update();
+
+                return response()->json(['success' => 'Admin Updated successfully.']);
             }
-
-            // // Update Admin in MySQL
-            // $admin->name = $validatedData['name'];
-            // $admin->email = $validatedData['email'];
-            // $admin->phone = $validatedData['phone'];
-            // if (array_key_exists('password', $validatedData)) {
-            //     $admin->password = $validatedData['password'];
-            // }
-            // if (array_key_exists('role_id', $validatedData)) {
-            //     $admin->role_id = $validatedData['role_id'];
-            // }
-
-            // Save $$admin
-            $admin->update();
-
-            return response()->json(['success' => 'Admin Updated successfully.']);
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
