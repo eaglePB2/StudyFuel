@@ -59,6 +59,7 @@
                             style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
                         <input class="form-control" type="file" id="edit_partner_image" name="partner_image"
                             accept="image/*">
+                        <small class="form-text text-muted">Image size should less than 350 KB</small>
                         <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 

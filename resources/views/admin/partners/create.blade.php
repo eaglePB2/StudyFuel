@@ -75,6 +75,7 @@
                         <label for="partner_image" class="form-label">Partner Image:</label>
                         <input class="form-control" type="file" id="partner_image" name="partner_image"
                             accept="image/*" required>
+                        <small class="form-text text-muted">Image size should less than 350 KB</small>
                     </div>
 
                     <!-- Tags -->

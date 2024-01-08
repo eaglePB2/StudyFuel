@@ -129,8 +129,8 @@
                     <div class="row">
                         <div class="">
                             <div>
-                                <img src="{{ $partner->avatar->preview ?? 'logo.png' }}"
-                                    alt="partner_image" class="avatar-lg rounded-circle">
+                                <img src="{{ $partner->avatar->preview ?? 'logo.png' }}" alt="partner_image"
+                                    class="avatar-lg rounded-circle">
                             </div>
 
                             <div>
