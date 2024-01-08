@@ -73,13 +73,6 @@
                 </a>
             </li>
 
-            <li class="side-nav-item {{ request()->routeIs('orders.*') ? 'menuitem-active' : '' }}">
-                <a href="{{ route('order.index') }}" class="side-nav-link">
-                    <i class=" ri-restaurant-2-line"></i>
-                    <span> Order </span>
-                </a>
-            </li>
-
             @can('superAdmin')
                 <li class="side-nav-item {{ request()->routeIs('partner.*') ? 'menuitem-active' : '' }}">
                     <a data-bs-toggle="collapse" href="#PartnerMultiLevel" aria-expanded="false"
@@ -108,6 +101,13 @@
                     </a>
                 </li>
             @endcan
+
+            <li class="side-nav-item {{ request()->routeIs('orders.*') ? 'menuitem-active' : '' }}">
+                <a href="{{ route('order.index') }}" class="side-nav-link">
+                    <i class=" ri-restaurant-2-line"></i>
+                    <span> Order </span>
+                </a>
+            </li>
 
             {{-- <li class="side-nav-item">
                 <a href="{{ route('third', ['admin', 'payment_details', 'index']) }}" class="side-nav-link">
