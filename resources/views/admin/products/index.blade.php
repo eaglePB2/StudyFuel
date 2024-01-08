@@ -34,7 +34,9 @@
                                             {{-- <th>Partner ID</th> --}}
                                             {{-- <th>Partner Name</th> --}}
                                             <th>Product Name</th>
-                                            <th>Product Description</th>
+                                            <th>Partner Name</th>
+                                            <th>Partner Email</th>
+                                            {{-- <th>Product Description</th> --}}
                                             <th>Tags</th>
                                             <th>Price</th>
                                             {{-- <th>Address</th> --}}
@@ -53,7 +55,9 @@
                                                 {{-- <td style="vertical-align: middle">
                                                     {{ $product->partner->partner_name ?? '---' }}</td> --}}
                                                 <td style="vertical-align: middle">{{ $product->name ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td>
+                                                {{-- <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td> --}}
+                                                <td style="vertical-align: middle">{{ $product->partner->partner_name ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $product->partner->email ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->tags ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->price ?? '---' }}</td>
                                                 {{-- <td style="vertical-align: middle">{{ $product->partner->address ?? '---' }}

@@ -25,7 +25,8 @@ Or find folder inside this repository which is [Title](php_grpc-1.43.0-8.1-ts-vs
     copy and paste the php_grpc.dll to D:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\ext(just paste it into the ext folder)
 
 In php.ini which is in environment variable(user variable)
-    uncomment the extension=sodium
+    uncomment the extension=sodium(remove the ';' infront of the extension=sodium)
+    uncomment the extension=gd(remove the ';' infront of the exetension=gd)
     add line extension=php_grpc.dll
  composer install
     npm install

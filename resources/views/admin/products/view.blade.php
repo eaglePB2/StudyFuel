@@ -120,7 +120,7 @@
 @section('content')
     <div class="row">
         <div class="col-sm-12">
-            <div class="profile-bg-picture" style="background-image: url('/images/MMU.jpg')">
+            <div class="profile-bg-picture" style="background-image: url('{{$product->partner->partner_image}}')">
                 <span class="picture-bg-overlay"></span>
             </div>
 
@@ -130,7 +130,7 @@
                         <div class="">
                             <div>
                                 @if ($product->capsule_image)
-                                    <img src="{{ asset('images/products/' . $product->capsule_image) }}" alt="Capsule Image"
+                                    <img src="{{ $product->productImage->preview}}" alt="Capsule Image"
                                         class="avatar-lg rounded-circle">
                                 @else
                                     No image available
@@ -163,10 +163,14 @@
                                         <li><strong>Partner ID:</strong> {{ $product->partner_id }}</li>
                                         <li><strong>Partner Name:</strong> {{ $product->partner->partner_name ?? '---' }}
                                         </li>
+                                        <li><strong>Partner Email:</strong> {{ $product->partner->partner_email ?? '---' }}
+                                        </li>
+                                        <li><strong>Partner Phone:</strong> {{ $product->partner->phone ?? '---' }}</li>
                                         <li><strong>Shop Name:</strong> {{ $product->partner->shop_name ?? '---' }}</li>
                                         <li><strong>Shop Email:</strong> {{ $product->partner->shop_email ?? '---' }}</li>
-                                        <li><strong>Product Created At:</strong> {{ $product->created_at ?? '---' }}</li>
-                                        <li><strong>Product Updated At:</strong> {{ $product->updated_at ?? '---' }}</li>
+                                        <li><strong>Partner Created At:</strong> {{ $product->partner->created_at ?? '---' }}</li>
+                                        <li><strong>Partner Updated At:</strong> {{ $product->partner->updated_at ?? '---' }}</li>
+
                                     </ul>
                                 </div>
                                 <div>
@@ -176,7 +180,9 @@
                                         <li><strong>Description:</strong> {{ $product->description ?? '---' }}</li>
                                         <li><strong>Tags:</strong> {{ $product->tags ?? '---' }}</li>
                                         <li><strong>Price:</strong> ${{ $product->price ?? '---' }}</li>
-                                        <li><strong>Product Status:</strong> {{ $product->product_status_id ?? '---' }}</li>
+                                        <li><strong>Product Status:</strong> {{ $product->product_status->name ?? '---' }}</li>
+                                        <li><strong>Product Created At:</strong> {{ $product->created_at ?? '---' }}</li>
+                                        <li><strong>Product Updated At:</strong> {{ $product->updated_at ?? '---' }}</li>
                                     </ul>
                                 </div>
                             </div>
