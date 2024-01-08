@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_textbox.dart';
 import 'package:studyfuel/theme/colors.dart';
+import 'package:studyfuel/authentication/renew_password.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -215,6 +216,19 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                   const SizedBox(height: 10),
+
+                  CustomButton(
+                label: "Renew Password",
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const RenewPasswordForm()),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 10),
 
                   CustomButton(
                     label: "Logout your Account",
