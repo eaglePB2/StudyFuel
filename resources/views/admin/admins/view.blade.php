@@ -1,11 +1,11 @@
-@extends('layouts.vertical', ['title' => null, 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
+@extends('layouts.vertical', ['title' => 'Admin', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
 
 @section('css')
 @endsection
 
 @section('content')
-    @include('layouts.shared/page-title', ['sub_title' => 'Merchant', 'page_title' => 'View'])
+    @include('layouts.shared/page-title', ['sub_title' => 'Admin', 'page_title' => 'View'])
 
     <div class="row">
         <div class="card">
