@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:merchantfuel/api/get_partner.dart'; // Import your PartnerApi class
 import 'package:merchantfuel/authentication/forgot_password_page.dart';
 import 'package:merchantfuel/components/custom_button.dart';
 import 'package:merchantfuel/theme/colors.dart';

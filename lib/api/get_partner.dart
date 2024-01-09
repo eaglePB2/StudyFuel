@@ -29,7 +29,7 @@ class PartnerApi {
           }
         }
       } catch (e) {
-        debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
+        debugPrint("[get_partner.dart] | Primary URL got error, error code is: $e");
 
         if (retry < maxRetries) {
           // Retry after a short delay

@@ -6,7 +6,9 @@ import 'package:merchantfuel/Services/regex.dart';
 import 'package:merchantfuel/api/get_partner.dart';
 import 'package:merchantfuel/api/update_partner.dart';
 import 'package:merchantfuel/components/custom_textbox.dart';
+import 'package:merchantfuel/components/custom_time_picker.dart';
 import 'package:merchantfuel/theme/colors.dart';
+import 'package:merchantfuel/components/custom_checkbox_days.dart';
 
 class PartnerDetailsPage extends StatefulWidget {
   Map<String, dynamic> partnerData;
@@ -18,10 +20,13 @@ class PartnerDetailsPage extends StatefulWidget {
 }
 
 class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
+  List<String> tagList = [];
+
   Future<void> editField(String field, String key,
       {bool onlyNumbers = false}) async {
+    Map<String, dynamic> optimizedData = widget.partnerData['data'];
     String newValue = "";
-    final validator = RegExInputFormatter.withRegex('^\$|^([0-9]{0,11})?\$');
+    //final validator = RegExInputFormatter.withRegex('^\$|^([0-9]{0,11})?\$');
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -30,34 +35,9 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
           "Edit $field",
           style: const TextStyle(color: Colors.white),
         ),
-        content: onlyNumbers
-            ? TextField(
-                autofocus: true,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: field,
-                  hintStyle: const TextStyle(color: Colors.grey),
-                ),
-                onChanged: (value) {
-                  newValue = value;
-                },
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  validator
-                ],
-                keyboardType: TextInputType.number,
-              )
-            : TextField(
-                autofocus: true,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: "Enter new $field",
-                  hintStyle: const TextStyle(color: Colors.grey),
-                ),
-                onChanged: (value) {
-                  newValue = value;
-                },
-              ),
+        content: buildTextFormField(optimizedData[key], onlyNumbers, (value) {
+          newValue = value;
+        }),
         actions: [
           // cancel
           TextButton(
@@ -72,7 +52,10 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
 
           // save
           TextButton(
-            onPressed: () => Navigator.of(context).pop(newValue),
+            onPressed: () async {
+              Navigator.of(context).pop(newValue);
+              await handleSaveAction(newValue, optimizedData, key, field);
+            },
             child: const Text(
               "Save",
               style: TextStyle(
@@ -83,11 +66,42 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
         ],
       ),
     );
+  }
 
-    // Update firestore time!
+  Widget buildTextFormField(
+      String initialValue, bool onlyNumbers, ValueChanged<String> onChanged) {
+    return onlyNumbers
+        ? TextFormField(
+            autofocus: true,
+            initialValue: initialValue,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(
+              hintText: "Enter new value",
+              hintStyle: TextStyle(color: Colors.grey),
+            ),
+            onChanged: onChanged,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              RegExInputFormatter.withRegex('^\$|^([0-9]{0,11})?\$')
+            ],
+            keyboardType: TextInputType.number,
+          )
+        : TextFormField(
+            autofocus: true,
+            initialValue: initialValue,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(
+              hintText: "Enter new value",
+              hintStyle: TextStyle(color: Colors.grey),
+            ),
+            onChanged: onChanged,
+          );
+  }
+
+  Future<void> handleSaveAction(String newValue,
+      Map<String, dynamic> optimizedData, String key, String field) async {
     if (newValue.trim().isNotEmpty) {
       // update if changed value
-      Map<String, dynamic> optimizedData = widget.partnerData['data'];
       optimizedData[key] = newValue;
 
       //Compress to 1 layer
@@ -108,7 +122,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
       optimizedData["is_wednesday"] =
           optimizedData['days'][0]['is_wednesday'] == 1 ? true : false;
       optimizedData["is_thursday"] =
-          optimizedData['days'][0]['is_thrusday'] == 1 ? true : false;
+          optimizedData['days'][0]['is_thursday'] == 1 ? true : false;
       optimizedData["is_friday"] =
           optimizedData['days'][0]['is_friday'] == 1 ? true : false;
       optimizedData["is_saturday"] =
@@ -117,8 +131,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
       // String prunedBase64 = pruneBase64Prefix(optimizedData['partner_image']);
       //optimizedData['partner_image'] = base64EncodedImage;
 
-      print("Data is:");
-      print(optimizedData);
+      debugPrint("Data is: \n$optimizedData");
 
       var res = await UpdatePartnerApi.postData(
           'partner/${optimizedData["id"]}/update', optimizedData);
@@ -126,23 +139,121 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
       debugPrint(res);
 
       if (body['success'] == true) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content:
+                Text('Edit Successful! \nEdited data: $field -> $newValue.'),
+          ),
+        );
         // If the post is successful, refresh the data here
         await refreshData();
+      } else {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Edit Failed! \n It mostly because the network connection is instable.'),
+          ),
+        );
       }
+    }
+  }
+
+  Future<void> handleTimeAction(String startTime, String endTime,
+      Map<String, dynamic> optimizedData, String key) async {
+    String formatTime(String time) {
+      List<String> components = time.split(':');
+      return '${components[0]}:${components[1]}';
+    }
+
+    if (key == "businesshour") {
+      optimizedData["business_start_time"] = formatTime(startTime);
+      optimizedData["business_end_time"] = formatTime(endTime);
+      optimizedData["rest_start_time"] =
+          formatTime(optimizedData['resthour'][0]['start_time']);
+      optimizedData["rest_end_time"] =
+          formatTime(optimizedData['resthour'][0]['end_time']);
+    } else if (key == "resthour") {
+      optimizedData["rest_start_time"] = formatTime(startTime);
+      optimizedData["rest_end_time"] = formatTime(endTime);
+      optimizedData["business_start_time"] =
+          formatTime(optimizedData['businesshour'][0]['start_time']);
+      optimizedData["business_end_time"] =
+          formatTime(optimizedData['businesshour'][0]['end_time']);
+
+      //additional checks so rest time is within the business hour.
+    }
+
+    optimizedData["is_sunday"] =
+        optimizedData['days'][0]['is_sunday'] == 1 ? true : false;
+    optimizedData["is_monday"] =
+        optimizedData['days'][0]['is_monday'] == 1 ? true : false;
+    optimizedData["is_tuesday"] =
+        optimizedData['days'][0]['is_tuesday'] == 1 ? true : false;
+    optimizedData["is_wednesday"] =
+        optimizedData['days'][0]['is_wednesday'] == 1 ? true : false;
+    optimizedData["is_thursday"] =
+        optimizedData['days'][0]['is_thursday'] == 1 ? true : false;
+    optimizedData["is_friday"] =
+        optimizedData['days'][0]['is_friday'] == 1 ? true : false;
+    optimizedData["is_saturday"] =
+        optimizedData['days'][0]['is_saturday'] == 1 ? true : false;
+
+    var res = await UpdatePartnerApi.postData(
+        'partner/${optimizedData["id"]}/update', optimizedData);
+    var body = json.decode(res);
+    debugPrint(res);
+
+    if (body['success'] == true) {
+      // If the post is successful, refresh the data here
+      await refreshData();
+    }
+  }
+
+  Future<void> handleDayAction(Map<String, bool> selectedDays,
+      Map<String, dynamic> optimizedData) async {
+    optimizedData["rest_start_time"] =
+        formatTime(optimizedData['resthour'][0]['start_time']);
+    optimizedData["rest_end_time"] =
+        formatTime(optimizedData['resthour'][0]['end_time']);
+    optimizedData["business_start_time"] =
+        formatTime(optimizedData['businesshour'][0]['start_time']);
+    optimizedData["business_end_time"] =
+        formatTime(optimizedData['businesshour'][0]['end_time']);
+
+    optimizedData["is_sunday"] = selectedDays['sunday']! ? 1 : 0;
+    optimizedData["is_monday"] = selectedDays['monday']! ? 1 : 0;
+    optimizedData["is_tuesday"] = selectedDays['tuesday']! ? 1 : 0;
+    optimizedData["is_wednesday"] = selectedDays['wednesday']! ? 1 : 0;
+    optimizedData["is_thursday"] = selectedDays['thursday']! ? 1 : 0;
+    optimizedData["is_friday"] = selectedDays['friday']! ? 1 : 0;
+    optimizedData["is_saturday"] = selectedDays['saturday']! ? 1 : 0;
+
+    debugPrint("Data is: \n$optimizedData");
+
+    var res = await UpdatePartnerApi.postData(
+        'partner/${optimizedData["id"]}/update', optimizedData);
+    var body = json.decode(res);
+    debugPrint(res);
+
+    if (body['success'] == true) {
+      // If the post is successful, refresh the data here
+      await refreshData();
     }
   }
 
   Future<void> refreshData() async {
     try {
-      var refreshedData = await PartnerApi.getPartnerData('your_api_url');
+      widget.partnerData = await PartnerApi.getPartnerData('partner/show');
       // Handle the refreshed data as needed
       // For example, update the state with the new data
       setState(() {
-        widget.partnerData = refreshedData;
+        widget.partnerData;
       });
     } catch (e) {
       // Handle the error if refreshing the data fails
-      print('Error refreshing data: $e');
+      debugPrint('Error refreshing data: $e');
     }
   }
 
@@ -156,6 +267,16 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   String formatTime(String time) {
     List<String> timeParts = time.split(':');
     return '${timeParts[0]}:${timeParts[1]}';
+  }
+
+  void _removeTag(String tag) {
+    tagList.remove(tag);
+    String tagsString = tagList.join(', ');
+    Map<String, dynamic> optimizedData = widget.partnerData['data'];
+    handleSaveAction(tagsString, optimizedData, "tags", "tags");
+
+    print(tagList);
+    setState(() {});
   }
 
   bool validateMobileInput(String value, bool onlyNumbers) {
@@ -202,108 +323,106 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
             ));
   }
 
-  Future<void> editDaysAvailability(Map<String, dynamic> optimizedData) async {
-    bool monday = optimizedData['days'][0]['is_monday'] == 1 ? true : false;
-    bool tuesday = optimizedData['days'][0]['is_tuesday'] == 1 ? true : false;
-    bool wednesday =
-        optimizedData['days'][0]['is_wednesday'] == 1 ? true : false;
-    bool thursday = optimizedData['days'][0]['is_thursday'] == 1 ? true : false;
-    bool friday = optimizedData['days'][0]['is_friday'] == 1 ? true : false;
-    bool saturday = optimizedData['days'][0]['is_saturday'] == 1 ? true : false;
-    bool sunday = optimizedData['days'][0]['is_sunday'] == 1 ? true : false;
-
-    await showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: const Text(
-          "Edit Days Availability",
-          style: TextStyle(color: Colors.white),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            buildDayCheckbox('Monday', monday, (value) => monday = value!),
-            buildDayCheckbox('Tuesday', tuesday, (value) => tuesday = value!),
-            buildDayCheckbox(
-                'Wednesday', wednesday, (value) => wednesday = value!),
-            buildDayCheckbox(
-                'Thursday', thursday, (value) => thursday = value!),
-            buildDayCheckbox('Friday', friday, (value) => friday = value!),
-            buildDayCheckbox(
-                'Saturday', saturday, (value) => saturday = value!),
-            buildDayCheckbox('Sunday', sunday, (value) => sunday = value!),
-          ],
-        ),
-        actions: [
-          // cancel
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              "Cancel",
-              style: TextStyle(
-                color: Colors.white,
-              ),
-            ),
-          ),
-
-          // save
-          TextButton(
-            onPressed: () {
-              // Save the selected days here
-              Navigator.pop(context);
-            },
-            child: const Text(
-              "Save",
-              style: TextStyle(
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _buildDaysAvailabilityEditor(
-      Map<String, dynamic> optimizedData) async {
-    await editDaysAvailability(optimizedData);
-  }
-
   Future<void> pickTime(
       BuildContext context, String field, String timeField) async {
-    TimeOfDay? startTime = await showTimePicker(
+    TimeOfDay? selectedStartTime, selectedEndTime;
+    String label = "";
+    Map<String, dynamic> optimizedData = widget.partnerData['data'];
+
+    if (field == "businesshour") {
+      label = "Business";
+    } else if (field == "resthour") {
+      label = "Rest";
+    }
+    await showDialog(
       context: context,
-      initialTime: TimeOfDay.now(),
+      builder: (context) => CustomTimePickerDialog(
+        title: '$label Start Time',
+        childrenText: 'Select your ${label.toLowerCase()} start time:',
+        initialTime: TimeOfDay.now(),
+        onSelected: (selectedTime) {
+          selectedStartTime = selectedTime;
+        },
+      ),
     );
 
-    if (startTime != null) {
-      TimeOfDay? endTime = await showTimePicker(
-        context: context,
-        initialTime: startTime,
-      );
+    if (!context.mounted || selectedStartTime == null) return;
 
-      if (endTime != null) {
-        DateTime startDateTime =
-            DateTime(1, 1, 1, startTime.hour, startTime.minute);
-        DateTime endDateTime = DateTime(1, 1, 1, endTime.hour, endTime.minute);
+    // ignore: use_build_context_synchronously
+    await showDialog(
+      context: context,
+      builder: (context) => CustomTimePickerDialog(
+        title: '$label End Time',
+        childrenText: 'Select your ${label.toLowerCase()} end time:',
+        initialTime: selectedStartTime!,
+        onSelected: (selectedTime) {
+          selectedEndTime = selectedTime;
+        },
+      ),
+    );
 
-        if (endDateTime.isAfter(startDateTime)) {
-          String formattedStartTime =
-              "${startTime.hour}:${startTime.minute}:00";
-          String formattedEndTime = "${endTime.hour}:${endTime.minute}:00";
+    if (selectedEndTime != null) {
+      DateTime startDateTime =
+          DateTime(2, 2, selectedStartTime!.hour, selectedStartTime!.minute);
+      DateTime endDateTime =
+          DateTime(2, 2, selectedEndTime!.hour, selectedEndTime!.minute);
 
-          // Update your data here based on 'field', 'timeField', 'formattedStartTime', and 'formattedEndTime'
-          // For example, if field is 'businesshour', update optimizedData['businesshour'][0]['start_time'] and ['end_time']
-        } else {
-          // Show an error message or handle the case where the end time is earlier than the start time
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                  'Error editing your time: End time should be later than start time.'),
-            ),
-          );
+      if (endDateTime.isAfter(startDateTime)) {
+        String formattedStartTime =
+            "${selectedStartTime!.hour.toString().padLeft(2, '0')}:${selectedStartTime!.minute.toString().padLeft(2, '0')}";
+
+        String formattedEndTime =
+            "${selectedEndTime!.hour.toString().padLeft(2, '0')}:${selectedEndTime!.minute.toString().padLeft(2, '0')}";
+
+        String businessStartTimeString =
+            optimizedData['businesshour'][0]['start_time'];
+
+        String businessEndTimeString =
+            optimizedData['businesshour'][0]['end_time'];
+
+        if (field == "resthour") {
+          DateTime businessStartTime =
+              DateTime.parse('1970-01-01 $businessStartTimeString');
+          DateTime businessEndTime =
+              DateTime.parse('1970-01-01 $businessEndTimeString');
+
+          DateTime restStartTime =
+              DateTime.parse('1970-01-01 $formattedStartTime');
+          DateTime restEndTime = DateTime.parse('1970-01-01 $formattedEndTime');
+
+          if (restStartTime.isBefore(businessStartTime) ||
+              restEndTime.isAfter(businessEndTime)) {
+            // Show an error message or handle the case where the rest time is not within business time
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content:
+                    Text('Error: Rest time should be within business time.'),
+              ),
+            );
+            return;
+          }
         }
+
+        handleTimeAction(
+            formattedStartTime, formattedEndTime, optimizedData, field);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content:
+                Text('Your time is: $formattedStartTime ~ $formattedEndTime'),
+          ),
+        );
+
+        // Update your data here based on 'field', 'timeField', 'formattedStartTime', and 'formattedEndTime'
+        // For example, if field is 'businesshour', update optimizedData['businesshour'][0]['start_time'] and ['end_time']
+      } else {
+        // Show an error message or handle the case where the end time is earlier than the start time
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Error editing your time: End time should be later than start time.'),
+          ),
+        );
       }
     }
   }
@@ -311,151 +430,149 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   @override
   Widget build(BuildContext context) {
     Map<String, dynamic> optimizedData = widget.partnerData['data'];
+    debugPrint("First loaded data:");
+    print(optimizedData);
     return Scaffold(
       appBar: AppBar(
         title: const Text("Your profile"),
         backgroundColor: primaryColorAlt,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // user details
-            Padding(
-              padding: const EdgeInsets.only(left: 25.0),
-              child: Text(
-                "Personal Accounts",
-                style: GoogleFonts.bebasNeue(
-                  fontSize: 24,
+      body: RefreshIndicator(
+        onRefresh: refreshData,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // user details
+              Padding(
+                padding: const EdgeInsets.only(left: 25.0),
+                child: Text(
+                  "Personal Accounts",
+                  style: GoogleFonts.bebasNeue(
+                    fontSize: 24,
+                  ),
                 ),
               ),
-            ),
 
-            CustomTextBox(
-              text: optimizedData['partner_name'],
-              sectionName: "Your name",
-              onPressed: () => editField('partner name', 'partner_name'),
-            ),
+              CustomTextBox(
+                text: optimizedData['partner_name'],
+                sectionName: "Your name",
+                onPressed: () => editField('partner name', 'partner_name'),
+              ),
 
-            CustomTextBox(
-              text: optimizedData['phone'],
-              sectionName: "Your mobile phone",
-              onPressed: () =>
-                  editField('mobile phone', 'phone', onlyNumbers: true),
-            ),
+              CustomTextBox(
+                text: optimizedData['phone'],
+                sectionName: "Your mobile phone",
+                onPressed: () =>
+                    editField('mobile phone', 'phone', onlyNumbers: true),
+              ),
 
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            // user details
-            Padding(
-              padding: const EdgeInsets.only(left: 25.0),
-              child: Text(
-                "Business Information",
-                style: GoogleFonts.bebasNeue(
-                  fontSize: 24,
+              // user details
+              Padding(
+                padding: const EdgeInsets.only(left: 25.0),
+                child: Text(
+                  "Business Information",
+                  style: GoogleFonts.bebasNeue(
+                    fontSize: 24,
+                  ),
                 ),
               ),
-            ),
 
-            CustomTextBox(
-              text: optimizedData['shop_name'],
-              sectionName: "Your shop name",
-              onPressed: () => editField('shop name', 'shop_name'),
-            ),
+              CustomTextBox(
+                text: optimizedData['shop_name'],
+                sectionName: "Your shop name",
+                onPressed: () => editField('shop name', 'shop_name'),
+              ),
 
-            CustomTextBox(
-              text: optimizedData['shop_email'],
-              sectionName: "Your business email",
-              onPressed: () => editField('business email', 'shop_email'),
-            ),
+              CustomTextBox(
+                text: optimizedData['shop_email'],
+                sectionName: "Your business email",
+                onPressed: () => editField('business email', 'shop_email'),
+              ),
 
-            CustomTextBox(
-              text: optimizedData['address'],
-              sectionName: "Your shop address",
-              onPressed: () => editField('shop address', 'address'),
-            ),
+              CustomTextBox(
+                text: optimizedData['address'],
+                sectionName: "Your shop address",
+                onPressed: () => editField('shop address', 'address'),
+              ),
 
-            CustomTextBox(
-              text: optimizedData['tags'],
-              sectionName: "Your shop tags",
-              onPressed: () => editField('shop tags', 'tags'),
-            ),
+              CustomTextBox(
+                text: "",
+                sectionName: "Your shop tags",
+                onPressed: () => editField('shop tags', 'tags'),
+                child: buildTagsChips(optimizedData['tags']),
+              ),
 
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            // user details
-            Padding(
-              padding: const EdgeInsets.only(left: 25.0),
-              child: Text(
-                "Business Hours",
-                style: GoogleFonts.bebasNeue(
-                  fontSize: 24,
+              // user details
+              Padding(
+                padding: const EdgeInsets.only(left: 25.0),
+                child: Text(
+                  "Business Hours",
+                  style: GoogleFonts.bebasNeue(
+                    fontSize: 24,
+                  ),
                 ),
               ),
-            ),
 
-            CustomTextBox(
-              text:
-                  "${optimizedData['businesshour'][0]['start_time']} - ${optimizedData['businesshour'][0]['end_time']}",
-              sectionName: "Business range",
-              onPressed: () => pickTime(context, 'businesshour', 'start_time'),
-            ),
-
-            CustomTextBox(
-              text:
-                  "${optimizedData['resthour'][0]['start_time']} - ${optimizedData['resthour'][0]['end_time']}",
-              sectionName: "Rest range",
-              onPressed: () => pickTime(context, 'resthour', 'start_time'),
-            ),
-
-            CustomTextBox(
-              text: "",
-              sectionName: "Days Availability",
-              onPressed: () => _buildDaysAvailabilityEditor(optimizedData),
-              child: Column(
-                children: [
-                  buildDayAvailability(
-                      'Monday', optimizedData['days'][0]['is_monday']),
-                  buildDayAvailability(
-                      'Tuesday', optimizedData['days'][0]['is_tuesday']),
-                  buildDayAvailability(
-                      'Wednesday', optimizedData['days'][0]['is_wednesday']),
-                  buildDayAvailability(
-                      'Thursday', optimizedData['days'][0]['is_thursday']),
-                  buildDayAvailability(
-                      'Friday', optimizedData['days'][0]['is_friday']),
-                  buildDayAvailability(
-                      'Saturday', optimizedData['days'][0]['is_saturday']),
-                  buildDayAvailability(
-                      'Sunday', optimizedData['days'][0]['is_sunday']),
-                ],
+              CustomTextBox(
+                text:
+                    "${optimizedData['businesshour'][0]['start_time']} - ${optimizedData['businesshour'][0]['end_time']}",
+                sectionName: "Business range",
+                onPressed: () =>
+                    pickTime(context, 'businesshour', 'start_time'),
               ),
-            ),
-          ],
+
+              CustomTextBox(
+                text:
+                    "${optimizedData['resthour'][0]['start_time']} - ${optimizedData['resthour'][0]['end_time']}",
+                sectionName: "Rest range",
+                onPressed: () => pickTime(context, 'resthour', 'start_time'),
+              ),
+
+              CustomTextBox(
+                text: "",
+                sectionName: "Days Availability",
+                onPressed: () async {
+                  Map<String, bool>? selectedDays = await showDialog(
+                    context: context,
+                    builder: (context) => DaysAvailabilityDialog(
+                      partnerData: optimizedData,
+                    ),
+                  );
+
+                  if(selectedDays != null) {
+                    handleDayAction(selectedDays, optimizedData);
+                    print("Ho?");
+                  }
+                },
+                child: Column(
+                  children: [
+                    buildDayAvailability(
+                        'Monday', optimizedData['days'][0]['is_monday']),
+                    buildDayAvailability(
+                        'Tuesday', optimizedData['days'][0]['is_tuesday']),
+                    buildDayAvailability(
+                        'Wednesday', optimizedData['days'][0]['is_wednesday']),
+                    buildDayAvailability(
+                        'Thursday', optimizedData['days'][0]['is_thursday']),
+                    buildDayAvailability(
+                        'Friday', optimizedData['days'][0]['is_friday']),
+                    buildDayAvailability(
+                        'Saturday', optimizedData['days'][0]['is_saturday']),
+                    buildDayAvailability(
+                        'Sunday', optimizedData['days'][0]['is_sunday']),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget buildDayCheckbox(
-      String day, bool value, ValueChanged<bool?> onChanged) {
-    return CheckboxListTile(
-      title: Text(
-        day,
-        style: const TextStyle(
-          color: Colors.white,
-        ),
-      ),
-      value: value,
-      onChanged: (newValue) {
-        setState(() {
-          onChanged(newValue);
-        });
-      },
-      controlAffinity: ListTileControlAffinity.leading,
-      tileColor: Colors.grey[800],
-      checkColor: Colors.white,
     );
   }
 
@@ -466,6 +583,22 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
         Icon(availability == 1 ? Icons.check : Icons.close),
         const SizedBox(width: 8),
       ],
+    );
+  }
+
+  Widget buildTagsChips(String tags) {
+    tagList = tags.split(',').map((tag) => tag.trim()).toList();
+
+    return Wrap(
+      spacing: 8.0,
+      children: tagList
+          .map(
+            (tag) => Chip(
+              label: Text(tag),
+              onDeleted: () => _removeTag(tag),
+            ),
+          )
+          .toList(),
     );
   }
 }

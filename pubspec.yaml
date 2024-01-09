@@ -48,6 +48,7 @@ dependencies:
   http:
   qr_code_scanner: ^1.0.1
   intl: ^0.17.0
+  image_cropper: ^5.0.1
 
 
 dev_dependencies:
@@ -112,9 +113,6 @@ flutter:
   assets:
     - assets/
     - assets/products/
-    - assets/products/alpha.png
-    - assets/products/beta.png
-    - assets/favors/alfa.png
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

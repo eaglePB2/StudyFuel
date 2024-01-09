@@ -52,7 +52,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
           // save
           TextButton(
-            onPressed: () => Navigator.of(context).pop(newValue),
+            onPressed: () async {
+              Navigator.of(context).pop(newValue);
+              //await refreshData();
+              },
             child: const Text(
               "Save",
               style: TextStyle(

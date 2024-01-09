@@ -28,7 +28,7 @@ class GetProductApi {
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
     } catch (e) {
-      print("Primary URL got error: ");
+      print("Primary URL got error???: ");
       print(e);
       return [];
     }

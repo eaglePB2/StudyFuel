@@ -2,11 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'dart:io';
+import 'dart:async';
 
 import 'package:merchantfuel/Services/regex.dart';
 import 'package:merchantfuel/api/create_product.dart';
 import 'package:merchantfuel/api/edit_product.dart';
+import 'package:merchantfuel/theme/colors.dart';
 
 class AddProductPage extends StatelessWidget {
   final bool isEditMode;
@@ -14,6 +17,7 @@ class AddProductPage extends StatelessWidget {
   final String? defaultName;
   final List<String>? defaultTags;
   final String? defaultDescription;
+  final int? defaultQuantity;
   final double? defaultPrice;
   final String? base64Image;
 
@@ -24,6 +28,7 @@ class AddProductPage extends StatelessWidget {
     this.defaultName,
     this.defaultTags,
     this.defaultDescription,
+    this.defaultQuantity,
     this.defaultPrice,
     this.base64Image,
   });
@@ -41,6 +46,7 @@ class AddProductPage extends StatelessWidget {
         defaultName: defaultName,
         defaultTags: defaultTags,
         defaultDescription: defaultDescription,
+        defaultQuantity: defaultQuantity,
         defaultPrice: defaultPrice,
         base64Image: base64Image,
         isEditMode: isEditMode,
@@ -54,6 +60,7 @@ class AddProduct extends StatefulWidget {
   final String? defaultName;
   final List<String>? defaultTags;
   final String? defaultDescription;
+  final int? defaultQuantity;
   final double? defaultPrice;
   final String? base64Image;
   final bool isEditMode;
@@ -64,6 +71,7 @@ class AddProduct extends StatefulWidget {
     required this.defaultName,
     required this.defaultTags,
     required this.defaultDescription,
+    required this.defaultQuantity,
     required this.defaultPrice,
     required this.base64Image,
     required this.isEditMode,
@@ -78,6 +86,7 @@ class _AddProductState extends State<AddProduct> {
   late TextEditingController nameController;
   late TextEditingController tagsController;
   late TextEditingController descriptionController;
+  late TextEditingController quantityController;
   late TextEditingController priceController = TextEditingController(
       text: (widget.defaultPrice ?? 0.0).toStringAsFixed(2));
 
@@ -88,12 +97,14 @@ class _AddProductState extends State<AddProduct> {
   String? tagsErrorMessage = "";
   String? descriptionErrorMessage = "";
   String? priceErrorMessage = "";
+  String? quantityErrorMessage = "";
   String? imageErrorMessage = "";
 
   bool nameVerify = false;
   bool tagsVerify = false;
   bool descriptionVerify = false;
   bool priceVerify = false;
+  bool quantityVerify = false;
   bool imageVerify = false;
   bool isEditModeLocal = false;
 
@@ -110,6 +121,12 @@ class _AddProductState extends State<AddProduct> {
     tagsController = TextEditingController();
     descriptionController =
         TextEditingController(text: widget.defaultDescription);
+    quantityController = TextEditingController(
+      text: widget.defaultQuantity != null
+          ? widget.defaultQuantity.toString()
+          : '0',
+    );
+
     priceController = TextEditingController(
         text: (widget.defaultPrice ?? 0.0).toStringAsFixed(2));
 
@@ -122,6 +139,7 @@ class _AddProductState extends State<AddProduct> {
     validateTags();
     validateDescription(descriptionController.text);
     validatePrice(priceController.text);
+    validateQuantity(quantityController.text);
 
     base64Image = "";
 
@@ -141,15 +159,40 @@ class _AddProductState extends State<AddProduct> {
         await ImagePicker().pickImage(source: ImageSource.gallery);
 
     if (pickedFile != null) {
-      final bytes = await pickedFile.readAsBytes();
-      base64Image = base64Encode(bytes);
-      imageVerify = true;
-      imageErrorMessage = null;
-      setState(() {
-        uploadedImagePath = pickedFile;
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: pickedFile.path,
+        aspectRatioPresets: [
+          CropAspectRatioPreset.square,
+        ],
+        aspectRatio: const CropAspectRatio(
+            ratioX: 1, ratioY: 1), // Fixed square aspect ratio
+        uiSettings: [
+          AndroidUiSettings(
+              toolbarTitle: 'Crop the image to 1:1.',
+              toolbarColor: primaryColor,
+              toolbarWidgetColor: Colors.white,
+              initAspectRatio: CropAspectRatioPreset.square,
+              lockAspectRatio: true),
+          IOSUiSettings(
+            title: 'Crop the image to 1:1.',
+          ),
+        ],
+        compressFormat:
+            ImageCompressFormat.jpg, // You can change this based on your needs
+      );
+
+      if (croppedFile != null) {
+        final bytes = await croppedFile.readAsBytes();
+        base64Image = base64Encode(bytes);
         imageVerify = true;
         imageErrorMessage = null;
-      });
+        setState(() {
+          uploadedImagePath = XFile(croppedFile.path);
+        });
+      } else {
+        imageVerify = false;
+        imageErrorMessage = 'Image cropping canceled';
+      }
     } else {
       imageVerify = false;
       imageErrorMessage = 'Please upload an image.';
@@ -263,11 +306,36 @@ class _AddProductState extends State<AddProduct> {
     });
   }
 
+  void validateQuantity(String qty) {
+    setState(() {
+      // Validate price
+      if (quantityController.text.isEmpty) {
+        quantityErrorMessage = "quantity cannot be empty.";
+        quantityVerify = false;
+      } else if (int.parse(quantityController.text) == 0) {
+        quantityErrorMessage = "quantity cannot be 0.";
+        quantityVerify = false;
+      } else {
+        // Clear error message if price is provided
+        quantityErrorMessage = null;
+        quantityVerify = true;
+      }
+    });
+  }
+
   void formatPrice() {
     if (priceController.text.isNotEmpty) {
       String formattedPrice =
           double.parse(priceController.text).toStringAsFixed(2);
       priceController.text = formattedPrice;
+    }
+  }
+
+  void formatQty() {
+    if (quantityController.text.isNotEmpty) {
+      String formattedPrice =
+          quantityController.text.replaceAll(RegExp(r'^0+'), '');
+      quantityController.text = formattedPrice.isEmpty ? '0' : formattedPrice;
     }
   }
 
@@ -397,6 +465,38 @@ class _AddProductState extends State<AddProduct> {
             ),
 
             TextField(
+              controller: quantityController,
+              decoration: const InputDecoration(
+                labelText: 'Quantity',
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: false,
+                signed: false,
+              ),
+              onChanged: validateQuantity,
+              onEditingComplete: formatQty,
+            ),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Icon(
+                  quantityErrorMessage != null ? Icons.close : null,
+                  color: Colors.red,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  quantityErrorMessage != null
+                      ? 'Please enter a valid quantity.'
+                      : '',
+                  style: const TextStyle(
+                    color: Colors.red,
+                  ),
+                ),
+              ],
+            ),
+
+            TextField(
               controller: priceController,
               decoration: const InputDecoration(
                 labelText: 'Price',
@@ -485,7 +585,7 @@ class _AddProductState extends State<AddProduct> {
                                 ),
                               ),
                               child: Image.network(
-                                    base64Image, // Decode base64 to Uint8List
+                                base64Image, // Decode base64 to Uint8List
                                 width: 128,
                                 height: 128,
                                 fit: BoxFit.cover,
@@ -498,7 +598,13 @@ class _AddProductState extends State<AddProduct> {
 
             // Submit button
             ElevatedButton(
-              onPressed: (nameVerify && tagsVerify && descriptionVerify && priceVerify && imageVerify) ? () async {
+              onPressed: (nameVerify &&
+                      tagsVerify &&
+                      descriptionVerify &&
+                      quantityVerify &&
+                      priceVerify &&
+                      imageVerify)
+                  ? () async {
                       // Add logic to handle form submission
                       // Create JSON body
                       Map<String, dynamic> requestBody = {
@@ -507,6 +613,7 @@ class _AddProductState extends State<AddProduct> {
                             ', '), // Convert list to a comma-separated string
                         "price": priceController.text,
                         "description": descriptionController.text,
+                        "quantity": quantityController.text,
                         "capsule_image":
                             base64Image, // Assuming you want the image path
                       };
@@ -535,8 +642,7 @@ class _AddProductState extends State<AddProduct> {
                           // Display failed Snackbar with error code
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content:
-                                  Text('Food Edited Failed! Error: $res'),
+                              content: Text('Food Edited Failed! Error: $res'),
                             ),
                           );
                         }

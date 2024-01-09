@@ -5,6 +5,7 @@ class Product {
   final String defaultDescription;
   final double defaultPrice;
   final String defaultImage;
+  final int defaultQuantity;
 
   const Product({
     required this.id,
@@ -13,6 +14,7 @@ class Product {
     required this.defaultDescription,
     required this.defaultPrice,
     required this.defaultImage,
+    required this.defaultQuantity,
   });
 
   // Named constructor to create an Product object from a JSON map
@@ -21,6 +23,9 @@ class Product {
         defaultName = json['name'],
         defaultTags = json['tags'],
         defaultDescription = json['description'],
+        defaultQuantity = json['quantity'] is String
+          ? int.tryParse(json['quantity'] ?? '0') ?? 0
+          : json['quantity'] ?? 0,
         defaultPrice = double.tryParse(json['price']) ?? 0.0,
         defaultImage = json['capsule_image']; 
 
@@ -31,6 +36,7 @@ class Product {
       'name': defaultName,
       'tags': defaultTags,
       'description': defaultDescription,
+      'quantity': defaultQuantity,
       'price': defaultPrice,
       'image': defaultImage
     };

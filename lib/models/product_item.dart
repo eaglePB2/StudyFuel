@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:merchantfuel/pages/add_product_page.dart';
 
@@ -46,7 +43,7 @@ class ContainerBuilder {
 
 class ImageContainerBuilder {
   static Widget buildContainerWithImage(
-      BuildContext context, String foodName, double price, String imagePath, String tags, String description, String imageBase64, int id) {
+      BuildContext context, String foodName, double price, String imagePath, String tags, String description, String imageBase64, int quantity, int id) {
 
       List<String> tagList = tags.split(',').map((tag) => tag.trim()).toList();
 
@@ -111,6 +108,7 @@ class ImageContainerBuilder {
                         defaultTags: tagList,
                         defaultDescription: description,
                         defaultPrice: price,
+                        defaultQuantity: quantity,
                         isEditMode: true,
                         base64Image: imageBase64, 
                         id: id,

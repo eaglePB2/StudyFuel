@@ -59,75 +59,81 @@ class _ProductListPageState extends State<ProductListPage> {
         body: SafeArea(
           child: RefreshIndicator(
             onRefresh: refreshData,
-            child: FutureBuilder<List<Product>>(
-              future: GetProductApi.postData('partner/show'),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return SingleChildScrollView(
-                    child: Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.start,
-                        spacing: 8.0,
-                        runSpacing: 8.0,
-                        children: [
-                          ContainerBuilder.buildContainer(
-                              context), // Default container
-                          const Center(
-                              child: Text(
-                                  'You have not added any product yet. Add one now!')),
-                          GestureDetector(
-                            onTap: () {
-                              refreshData(); // Call your refresh function
-                            },
-                            child: const Center(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.refresh),
-                                  SizedBox(width: 15.0),
-                                ],
+            child: Stack(
+              children: <Widget>[
+                ListView(),
+                FutureBuilder<List<Product>>(
+                  future: GetProductApi.postData('partner/show'),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (snapshot.hasError) {
+                      return Center(child: Text('Error: ${snapshot.error}'));
+                    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                      return SingleChildScrollView(
+                        child: Center(
+                          child: Wrap(
+                            alignment: WrapAlignment.start,
+                            spacing: 8.0,
+                            runSpacing: 8.0,
+                            children: [
+                              ContainerBuilder.buildContainer(
+                                  context), // Default container
+                              const Center(
+                                  child: Text(
+                                      'You have not added any product yet. Add one now!')),
+                              GestureDetector(
+                                onTap: () {
+                                  refreshData(); // Call your refresh function
+                                },
+                                child: const Center(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.refresh),
+                                      SizedBox(width: 15.0),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                } else {
-                  List<Product>? products = snapshot.data;
-                  // Build the UI with the actual product data and default container
-                  return SingleChildScrollView(
-                    child: Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.start,
-                        spacing: 8.0,
-                        runSpacing: 8.0,
-                        children: [
-                          ContainerBuilder.buildContainer(
-                              context), // Default container
-                          ...products!.map((product) {
-                            return ImageContainerBuilder
-                                .buildContainerWithImage(
-                              context,
-                              product.defaultName,
-                              product.defaultPrice,
-                              product.defaultImage,
-                              product.defaultTags,
-                              product.defaultDescription,
-                              product.defaultImage,
-                              product.id,
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-              },
+                        ),
+                      );
+                    } else {
+                      List<Product>? products = snapshot.data;
+                      // Build the UI with the actual product data and default container
+                      return SingleChildScrollView(
+                        child: Center(
+                          child: Wrap(
+                            alignment: WrapAlignment.start,
+                            spacing: 8.0,
+                            runSpacing: 8.0,
+                            children: [
+                              ContainerBuilder.buildContainer(
+                                  context), // Default container
+                              ...products!.map((product) {
+                                return ImageContainerBuilder
+                                    .buildContainerWithImage(
+                                  context,
+                                  product.defaultName,
+                                  product.defaultPrice,
+                                  product.defaultImage,
+                                  product.defaultTags,
+                                  product.defaultDescription,
+                                  product.defaultImage,
+                                  product.defaultQuantity,
+                                  product.id,
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ],
             ),
           ),
         ),
