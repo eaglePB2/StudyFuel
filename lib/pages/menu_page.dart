@@ -1,13 +1,10 @@
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:merchantfuel/api/get_partner.dart";
 import "package:merchantfuel/graphs/bar_chart.dart";
 import "package:merchantfuel/graphs/pie_chart.dart";
-import "package:merchantfuel/models/food.dart";
-import "package:merchantfuel/pages/food_details_page.dart";
 import "package:merchantfuel/theme/colors.dart";
-import 'dart:convert';
-import 'package:flutter/services.dart';
 import "package:merchantfuel/graphs/line_chart.dart";
 
 class MenuPage extends StatefulWidget {
@@ -19,28 +16,9 @@ class MenuPage extends StatefulWidget {
 
 class _MenuPageState extends State<MenuPage> {
   //navigation
-  void navigateToFoodDetails(int index) async {
-    // Load the list of foods from JSON
-    List<Food> foods = await loadFoodsFromJson();
-
-    // Check if the index is valid
-    if (index >= 0 && index < foods.length) {
-      if (!context.mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => FoodDetailsPage(
-            food: foods[index],
-          ),
-        ),
-      );
-    } else {
-      print("Invalid index: $index");
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: Colors.grey[300],
       resizeToAvoidBottomInset: true,
@@ -83,98 +61,104 @@ class _MenuPageState extends State<MenuPage> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // banner
-            Container(
-              decoration: BoxDecoration(
-                color: primaryColor,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              margin: const EdgeInsets.symmetric(horizontal: 25),
-              padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // message
-                      Text('Welcome back, Merchant Name!',
-                          style: GoogleFonts.bebasNeue(fontSize: 20)),
-                      Text('Your current earnings: RM XX.XX',
-                          style: GoogleFonts.bebasNeue(fontSize: 15)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: PartnerApi.getPartnerData('partner/show'),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          } else if (snapshot.hasError) {
+            return Center(
+              child: Text('Error: ${snapshot.error}'),
+            );
+          } else if (!snapshot.hasData || snapshot.data == null) {
+            return const Center(
+              child: Text('User data not found'),
+            );
+          }
 
-            const SizedBox(height: 20),
+          final userData = snapshot.data!;
+          String name = userData["data"]["partner_name"];
 
-            Center(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 25),
-                width: double.infinity,
-                height: 300,
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // banner
+              Container(
                 decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(20),
-              ),
-                child: const LineChartSS(),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            Center(
-              child: Container(
+                  color: primaryColor,
+                  borderRadius: BorderRadius.circular(20),
+                ),
                 margin: const EdgeInsets.symmetric(horizontal: 25),
-                width: double.infinity,
-                height: 300,
-                decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(20),
+                padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // message
+                        Text('Welcome back, $name!',
+                            style: GoogleFonts.bebasNeue(fontSize: 20)),
+                        Text('Your current earnings: RM XX.XX',
+                            style: GoogleFonts.bebasNeue(fontSize: 15)),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-                child: const PieChartSS(),
+      
+              const SizedBox(height: 20),
+      
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 25),
+                  width: double.infinity,
+                  height: 300,
+                  decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                  child: const LineChartSS(),
+                ),
               ),
-            ),
-
-            const SizedBox(height: 20),
-
-            Center(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 25),
-                width: double.infinity,
-                height: 300,
-                decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(20),
+      
+              const SizedBox(height: 20),
+      
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 25),
+                  width: double.infinity,
+                  height: 300,
+                  decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                  child: const PieChartSS(),
+                ),
               ),
-                child: const BarChartSS(),
+      
+              const SizedBox(height: 20),
+      
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 25),
+                  width: double.infinity,
+                  height: 300,
+                  decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                  child: const BarChartSS(),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        );
+        }
       ),
     );
-  }
-
-  Future<List<Food>> loadFoodsFromJson() async {
-    // Load the JSON file
-    String jsonString = await rootBundle.loadString('assets/json/item.json');
-
-    // Parse the JSON
-    final jsonData = json.decode(jsonString);
-
-    // Extract the list of foods from the JSON
-    List<dynamic> jsonFoods = jsonData['foods'];
-
-    // Convert the JSON data to a list of Food objects
-    List<Food> foods = jsonFoods.map((json) => Food.fromJson(json)).toList();
-
-    return foods;
   }
 }

@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -181,8 +183,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
           formatTime(optimizedData['businesshour'][0]['start_time']);
       optimizedData["business_end_time"] =
           formatTime(optimizedData['businesshour'][0]['end_time']);
-
-      //additional checks so rest time is within the business hour.
     }
 
     optimizedData["is_sunday"] =
@@ -246,13 +246,10 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   Future<void> refreshData() async {
     try {
       widget.partnerData = await PartnerApi.getPartnerData('partner/show');
-      // Handle the refreshed data as needed
-      // For example, update the state with the new data
       setState(() {
         widget.partnerData;
       });
     } catch (e) {
-      // Handle the error if refreshing the data fails
       debugPrint('Error refreshing data: $e');
     }
   }
@@ -274,17 +271,13 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
     String tagsString = tagList.join(', ');
     Map<String, dynamic> optimizedData = widget.partnerData['data'];
     handleSaveAction(tagsString, optimizedData, "tags", "tags");
-
-    print(tagList);
     setState(() {});
   }
 
   bool validateMobileInput(String value, bool onlyNumbers) {
     if (onlyNumbers) {
-      // Validation for mobile number using the provided regex
       RegExp mobileNumberRegex = RegExp(r'0(1[0-9]{1,2})?[0-9]{9,10}$');
       if (!mobileNumberRegex.hasMatch(value)) {
-        // Show error message
         showErrorMessage("Mobile number is incorrect");
         return false;
       }
@@ -306,7 +299,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                 style: const TextStyle(color: Colors.red),
               ),
               actions: [
-                // OK button
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context); // Close the error dialog
@@ -348,7 +340,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
 
     if (!context.mounted || selectedStartTime == null) return;
 
-    // ignore: use_build_context_synchronously
     await showDialog(
       context: context,
       builder: (context) => CustomTimePickerDialog(
@@ -430,8 +421,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   @override
   Widget build(BuildContext context) {
     Map<String, dynamic> optimizedData = widget.partnerData['data'];
-    debugPrint("First loaded data:");
-    print(optimizedData);
     return Scaffold(
       appBar: AppBar(
         title: const Text("Your profile"),
@@ -547,7 +536,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
 
                   if(selectedDays != null) {
                     handleDayAction(selectedDays, optimizedData);
-                    print("Ho?");
                   }
                 },
                 child: Column(

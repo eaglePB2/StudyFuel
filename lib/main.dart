@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:merchantfuel/models/shop.dart';
 import 'package:merchantfuel/pages/base_page.dart';
 import 'package:merchantfuel/pages/checkout_page.dart';
 import 'package:merchantfuel/pages/menu_page.dart';
@@ -18,21 +17,18 @@ void main() async {
   );
 
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => Shop(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'Poppins'),
-        home: const AuthPage(),
-        routes: {
-          '/authpage': (context) => const AuthPage(),
-          '/intropage': (context) => const IntroPage(),
-          '/menupage': (context) => const MenuPage(),
-          '/profilepage': (context) => const ProfilePage(),
-          '/basepage': (context) => const BasePage(),
-          '/checkoutpage': (context) => const CheckoutPage(),
-        },
-      ),
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(fontFamily: 'Poppins'),
+      home: const AuthPage(),
+      routes: {
+        '/authpage': (context) => const AuthPage(),
+        '/intropage': (context) => const IntroPage(),
+        '/menupage': (context) => const MenuPage(),
+        '/profilepage': (context) => const ProfilePage(),
+        '/basepage': (context) => const BasePage(),
+        '/checkoutpage': (context) => const CheckoutPage(),
+      },
     ),
   );
 

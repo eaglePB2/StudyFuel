@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:merchantfuel/Services/api_url.dart';
 import 'package:merchantfuel/api/get_usertoken.dart';
 import 'package:http/http.dart' as http;
@@ -28,8 +29,7 @@ class GetProductApi {
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
     } catch (e) {
-      print("Primary URL got error???: ");
-      print(e);
+      debugPrint("[get_product.dart] | Primary URL got error: $e");
       return [];
     }
   }
