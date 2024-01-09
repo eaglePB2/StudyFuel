@@ -23,9 +23,22 @@ class PartnerDetailsPage extends StatefulWidget {
 
 class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   List<String> tagList = [];
+  
+  String descriptionText(String key) {
+    if (key == "phone") {
+      return "Your phone number should start from 01X, no dashes needed.";
+    }
+    else if (key == "address") {
+      return "Your address format should be like: \n<Venue>, <Room Code>, <MMU?>";
+    }
+    else if (key == "tags") {
+      return "The tags is separated with comma (,).";
+    } 
+    else return "";
+  }
 
   Future<void> editField(String field, String key,
-      {bool onlyNumbers = false}) async {
+      {bool onlyNumbers = false, bool isEmail = false}) async {
     Map<String, dynamic> optimizedData = widget.partnerData['data'];
     String newValue = "";
     //final validator = RegExInputFormatter.withRegex('^\$|^([0-9]{0,11})?\$');
@@ -37,9 +50,22 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
           "Edit $field",
           style: const TextStyle(color: Colors.white),
         ),
-        content: buildTextFormField(optimizedData[key], onlyNumbers, (value) {
-          newValue = value;
-        }),
+        content: SingleChildScrollView(
+          child: Column(
+            children: [
+              buildTextFormField(optimizedData[key], onlyNumbers, isEmail,
+                  (value) {
+                newValue = value;
+              }),
+              Text(
+                descriptionText(key),
+                style: const TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
         actions: [
           // cancel
           TextButton(
@@ -55,8 +81,11 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
           // save
           TextButton(
             onPressed: () async {
-              Navigator.of(context).pop(newValue);
-              await handleSaveAction(newValue, optimizedData, key, field);
+              if (validateMobileInput(newValue, onlyNumbers) &&
+                  validateEmail(newValue, isEmail)) {
+                Navigator.of(context).pop();
+                await handleSaveAction(newValue, optimizedData, key, field);
+              }
             },
             child: const Text(
               "Save",
@@ -70,8 +99,8 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
     );
   }
 
-  Widget buildTextFormField(
-      String initialValue, bool onlyNumbers, ValueChanged<String> onChanged) {
+  Widget buildTextFormField(String initialValue, bool onlyNumbers, bool isEmail,
+      ValueChanged<String> onChanged) {
     return onlyNumbers
         ? TextFormField(
             autofocus: true,
@@ -88,16 +117,27 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
             ],
             keyboardType: TextInputType.number,
           )
-        : TextFormField(
-            autofocus: true,
-            initialValue: initialValue,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
-              hintText: "Enter new value",
-              hintStyle: TextStyle(color: Colors.grey),
-            ),
-            onChanged: onChanged,
-          );
+        : isEmail
+            ? TextFormField(
+                autofocus: true,
+                initialValue: initialValue,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  hintText: "Enter new email",
+                  hintStyle: TextStyle(color: Colors.grey),
+                ),
+                onChanged: onChanged,
+              )
+            : TextFormField(
+                autofocus: true,
+                initialValue: initialValue,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  hintText: "Enter new value",
+                  hintStyle: TextStyle(color: Colors.grey),
+                ),
+                onChanged: onChanged,
+              );
   }
 
   Future<void> handleSaveAction(String newValue,
@@ -148,17 +188,17 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                 Text('Edit Successful! \nEdited data: $field -> $newValue.'),
           ),
         );
-        // If the post is successful, refresh the data here
-        await refreshData();
       } else {
+        String eMessage = body['message'];
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Edit Failed! \n It mostly because the network connection is instable.'),
+          SnackBar(
+            content: Text('Edit Failed! \n$eMessage'),
           ),
         );
       }
+
+      await refreshData();
     }
   }
 
@@ -274,11 +314,23 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
     setState(() {});
   }
 
+  bool validateEmail(String value, bool isEmail) {
+    if (isEmail) {
+      RegExp regex = RegExp(r'^[\w\.-]+@[a-zA-Z\d\.-]+\.[a-zA-Z]{2,}$');
+      if (!regex.hasMatch(value)) {
+        showErrorMessage('Email address format is incorrect.');
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   bool validateMobileInput(String value, bool onlyNumbers) {
     if (onlyNumbers) {
       RegExp mobileNumberRegex = RegExp(r'0(1[0-9]{1,2})?[0-9]{9,10}$');
       if (!mobileNumberRegex.hasMatch(value)) {
-        showErrorMessage("Mobile number is incorrect");
+        showErrorMessage("Mobile number format is incorrect.");
         return false;
       }
     }
@@ -302,7 +354,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context); // Close the error dialog
-                    editField('phone number', "phone", onlyNumbers: true);
                   },
                   child: const Text(
                     "OK",
@@ -399,8 +450,8 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content:
-                Text('Your time is: $formattedStartTime ~ $formattedEndTime'),
+            content: Text(
+                'Edit Successful! \nYour $label time is set to $formattedStartTime ~ $formattedEndTime'),
           ),
         );
 
@@ -479,7 +530,8 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
               CustomTextBox(
                 text: optimizedData['shop_email'],
                 sectionName: "Your business email",
-                onPressed: () => editField('business email', 'shop_email'),
+                onPressed: () =>
+                    editField('business email', 'shop_email', isEmail: true),
               ),
 
               CustomTextBox(
@@ -511,7 +563,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
               CustomTextBox(
                 text:
                     "${optimizedData['businesshour'][0]['start_time']} - ${optimizedData['businesshour'][0]['end_time']}",
-                sectionName: "Business range",
+                sectionName: "Business Time",
                 onPressed: () =>
                     pickTime(context, 'businesshour', 'start_time'),
               ),
@@ -519,13 +571,13 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
               CustomTextBox(
                 text:
                     "${optimizedData['resthour'][0]['start_time']} - ${optimizedData['resthour'][0]['end_time']}",
-                sectionName: "Rest range",
+                sectionName: "Rest Time",
                 onPressed: () => pickTime(context, 'resthour', 'start_time'),
               ),
 
               CustomTextBox(
                 text: "",
-                sectionName: "Days Availability",
+                sectionName: "Open Days",
                 onPressed: () async {
                   Map<String, bool>? selectedDays = await showDialog(
                     context: context,
@@ -534,12 +586,15 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                     ),
                   );
 
-                  if(selectedDays != null) {
+                  if (selectedDays != null) {
                     handleDayAction(selectedDays, optimizedData);
                   }
                 },
                 child: Column(
                   children: [
+                    buildDayAvailability(
+                        'Days', optimizedData['days'][0]['is_monday'],
+                        isHeader: true),
                     buildDayAvailability(
                         'Monday', optimizedData['days'][0]['is_monday']),
                     buildDayAvailability(
@@ -564,12 +619,37 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
     );
   }
 
-  Widget buildDayAvailability(String day, int availability) {
-    return Row(
+  Widget buildDayAvailability(String day, int availability,
+      {bool isHeader = false}) {
+    return Table(
+      columnWidths: const {
+        0: FlexColumnWidth(2),
+        1: FlexColumnWidth(1),
+      },
       children: [
-        Text(day),
-        Icon(availability == 1 ? Icons.check : Icons.close),
-        const SizedBox(width: 8),
+        TableRow(
+          children: [
+            TableCell(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Text(
+                  isHeader ? 'Day' : day,
+                  style: isHeader
+                      ? const TextStyle(fontWeight: FontWeight.bold)
+                      : null,
+                ),
+              ),
+            ),
+            TableCell(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: isHeader
+                    ? Text((availability == 0) ? "Available" : "Available")
+                    : Icon(availability == 1 ? Icons.check : Icons.close),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

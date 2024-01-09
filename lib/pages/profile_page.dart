@@ -1,6 +1,11 @@
+import 'dart:convert';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:merchantfuel/api/upload_partner_image.dart';
 import 'package:merchantfuel/authentication/renew_password.dart';
 import 'package:merchantfuel/components/custom_button.dart';
 import 'package:merchantfuel/pages/view_profile_page.dart';
@@ -16,6 +21,54 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final currentUser = FirebaseAuth.instance.currentUser!;
+
+  late XFile uploadedImagePath = XFile('');
+  String base64Image = "";
+
+  Future<void> _pickImage(int id) async {
+    final pickedFile =
+        await ImagePicker().pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: pickedFile.path,
+        aspectRatioPresets: [
+          CropAspectRatioPreset.square,
+        ],
+        aspectRatio: const CropAspectRatio(
+            ratioX: 1, ratioY: 1), // Fixed square aspect ratio
+        uiSettings: [
+          AndroidUiSettings(
+              toolbarTitle: 'Crop the image to 1:1.',
+              toolbarColor: primaryColor,
+              toolbarWidgetColor: Colors.white,
+              initAspectRatio: CropAspectRatioPreset.square,
+              lockAspectRatio: true),
+          IOSUiSettings(
+            title: 'Crop the image to 1:1.',
+          ),
+        ],
+        compressFormat:
+            ImageCompressFormat.jpg, // You can change this based on your needs
+      );
+
+      if (croppedFile != null) {
+        final bytes = await croppedFile.readAsBytes();
+        base64Image = base64Encode(bytes);
+        var res = await UploadPartnerImageApi.postData(
+            'partner/$id/uploadImage', base64Image);
+        var body = json.decode(res);
+        debugPrint(res);
+
+        if (body['success'] == true) {
+          // If the post is successful, refresh the data here
+          setState(() {
+            uploadedImagePath = XFile(croppedFile.path);
+          });
+        }
+      }
+    }
+  }
 
   Future<void> editField(String field) async {
     String newValue = "";
@@ -55,7 +108,7 @@ class _ProfilePageState extends State<ProfilePage> {
             onPressed: () async {
               Navigator.of(context).pop(newValue);
               //await refreshData();
-              },
+            },
             child: const Text(
               "Save",
               style: TextStyle(
@@ -109,18 +162,63 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 50),
 
               // profile image
-              Container(
-                child: userData["data"]["partner_image"] != null
-                    ? Image.network(
-                        userData["data"]["partner_image"],
-                        width: 72,
-                        height: 72,
-                        // Add other image-related properties as needed
-                      )
-                    : const Icon(
-                        Icons.person,
-                        size: 72,
-                      ),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  // profile image
+                  Container(
+                    child: userData["data"]["partner_image"] != null
+                        ? Image.network(
+                            userData["data"]["partner_image"],
+                            width: 72,
+                            height: 72,
+                            // Add other image-related properties as needed
+                          )
+                        : const Icon(
+                            Icons.person,
+                            size: 72,
+                          ),
+                  ),
+                  // edit icon
+                  Positioned(
+                    top: MediaQuery.of(context).orientation ==
+                            Orientation.portrait
+                        ? MediaQuery.of(context).size.height * -0.02
+                        : MediaQuery.of(context).size.height * -0.04,
+                    right: MediaQuery.of(context).orientation ==
+                            Orientation.portrait
+                        ? MediaQuery.of(context).size.width * 0.35
+                        : MediaQuery.of(context).size.width * 0.43,
+                    child: IconButton(
+                      icon: const Icon(Icons.edit),
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Upload Image'),
+                            content: const Text(
+                                'Do you want to upload a new image?'),
+                            actions: [
+                              TextButton(
+                                onPressed: () {
+                                  _pickImage(userData["data"]["id"]);
+                                  Navigator.pop(context); // Close the dialog
+                                },
+                                child: const Text('Yes'),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context); // Close the dialog
+                                },
+                                child: const Text('No'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 10),
