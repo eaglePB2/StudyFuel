@@ -130,7 +130,7 @@
                         <div class="">
                             <div>
                                 <img src="{{ $partner->avatar->preview ?? 'logo.png' }}" alt="partner_image"
-                                    class="avatar-lg rounded-circle">
+                                    class="avatar-lg rounded-circle img-fluid">
                             </div>
 
                             <div>
