@@ -85,18 +85,18 @@
             left: 0;
         }
 
-        .partner-details-box {
+        .admin-details-box {
             display: flex;
             justify-content: space-around;
             margin-top: 20px;
         }
 
-        .partner-details-box div {
+        .admin-details-box div {
             width: 45%;
             margin: 0 5px;
         }
 
-        .partner-details li {
+        .admin-details li {
             font-size: 15px;
             line-height: 1.5;
             margin-bottom: 10px;
@@ -105,7 +105,7 @@
             padding: 10px;
         }
 
-        .partner-details li strong {
+        .admin-details li strong {
             font-weight: bold;
             margin-right: 10px;
         }
@@ -152,9 +152,9 @@
                                 'page_title' => 'View',
                             ])
 
-                            <div class="partner-details-box">
+                            <div class="admin-details-box">
                                 <div>
-                                    <ul class="partner-details">
+                                    <ul class="admin-details">
                                         <li><strong>ID:</strong> {{ $admin->id }}</li>
                                         <li><strong>Name:</strong> {{ $admin->name ?? '---' }}</li>
                                         <li><strong>Phone:</strong> {{ $admin->phone ?? '---' }}</li>
