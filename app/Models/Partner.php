@@ -18,7 +18,7 @@ class Partner extends Model implements HasMedia
     {
 
         //Only Select the id and name in the product table
-        return $this->hasMany(Product::class, 'partner_id')->select('id', 'name', 'description', 'price', 'tags','capsule_image', 'product_status_id', 'partner_id', 'created_at', 'updated_at', 'deleted_at')
+        return $this->hasMany(Product::class, 'partner_id')->select('id', 'name', 'description', 'quantity','price', 'tags','capsule_image', 'product_status_id', 'partner_id', 'created_at', 'updated_at', 'deleted_at')
         ->withTrashed()
         ->with([
             'product_status:id,name', // Select the columns you want from the product_status table
@@ -28,6 +28,11 @@ class Partner extends Model implements HasMedia
     public function orders()
     {
         return $this->hasManyThrough(Order::class, Product::class, 'partner_id', 'product_id', 'id', 'id');
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class, 'partner_id');
     }
 
     public function days()

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Models\Order;
+use App\Models\ToPay;
 use App\Models\Member;
 use App\Models\Method;
 use App\Models\Partner;
@@ -11,6 +12,8 @@ use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
+use Illuminate\Validation\ValidationException;
+use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -103,7 +106,16 @@ class OrderController extends Controller
             }
             return resp([], "Unauthorized");
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(), false);
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
         }
     }
 
@@ -121,7 +133,6 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         // 看这个
-        // return resp($request->data['firebase_token'], "firebase_token");
         try {
             $firebase_token = $request->data['firebase_token'];
             if ($firebase_token != null) {
@@ -162,6 +173,12 @@ class OrderController extends Controller
                         $member->save();
                     }
 
+                    $Product = Product::where('id', $request->data['transactions'][0]['item_list']['items'][0]['sku'])->get();
+                    foreach($Product as $product){
+                        if($product->quantity < $request->data['transactions'][0]['item_list']['items'][0]['quantity']){
+                            return resp([], "Product Quantity Not Enough");
+                        }
+                    }
                     //Check the payment method
                     if ($request->data['payer']['payment_method'] == 'paypal') {
                         //To read the data in the Second level of the Json file
@@ -194,14 +211,28 @@ class OrderController extends Controller
                             $order_items = new OrderItem();
                             $order_items->order_id = $order->id;
                             $order_items->product_id = $item['sku'];
-                            $order_items->product_name = $item['name'];
-                            $order_items->product_price = $item['price'];
+                            $order_items->product_name = $order_items->products->name;
+                            $order_items->product_price = $order_items->products->price;
                             $order_items->product_quantity = $item['quantity'];
-                            $order_items->save();
 
                             $product = Product::where('id', $item['sku'])->first();
-                            $product->quantity -= $item['quantity'];
-                            $product->save();
+                            // $product->quantity -= $item['quantity'];
+
+                            $topay = ToPay::where('product_id', $item['sku'])
+                                ->where('member_id', $member->id)
+                                ->where('status', null)
+                                ->where('is_paid', false)
+                                ->where('created_at', '>=', Carbon::now()->subMinutes(5))
+                                ->first();
+                            if($topay != null){
+                                $topay->is_paid = true;
+                                $topay->status = true;
+                                $topay->save();
+                            }
+                                $order_items->partner_id = $product->partner_id;
+                                $order_items->save();
+
+                                $product->save();
                         }
                         return resp([], "Order created successfully");
                     }
@@ -212,7 +243,16 @@ class OrderController extends Controller
                 return resp([], "Unauthorized");
             }
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(), false);
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
         }
     }
 
@@ -270,7 +310,16 @@ class OrderController extends Controller
             }
             throw new \Exception("Unauthorized");
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(), false);
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
         }
     }
 
@@ -289,6 +338,9 @@ class OrderController extends Controller
     {
         //
         try {
+            $request->validate([
+                'order_status_id' => 'required',
+            ]);
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
                 $auth = Firebase::project('merchantfuel')->auth();
@@ -322,7 +374,16 @@ class OrderController extends Controller
             }
             throw new \Exception("Unauthorized");
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(), false);
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
         }
     }
 

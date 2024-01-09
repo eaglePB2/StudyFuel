@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Models\BusinessHours;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
+use Exception;
 use Illuminate\Support\Facades\Validator;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +19,7 @@ class PartnerController extends Controller
 {
     /**
      * Display a listing of the resource.
+     * Display all the partner
      */
     public function index()
     {
@@ -37,6 +39,53 @@ class PartnerController extends Controller
             'deleted_at'
         )->with(['days', 'businesshour', 'resthour'])->withTrashed()->get()->all();
         return resp($partners, "Successfully");
+    }
+
+    //Show the partner is not break
+    public function partnerIndex()
+    {
+        //bypass without column email and firebase_token
+        $partners = Partner::select(
+            'id',
+            'partner_name',
+            'phone',
+            'shop_email',
+            'partner_image',
+            'shop_name',
+            'address',
+            'tags',
+            'created_at',
+            'updated_at',
+            'deleted_at'
+        )->with(['days', 'businesshour', 'resthour'])
+            ->whereHas('businesshour', function ($query) {
+                $currentTime = now('Asia/Kuala_Lumpur'); // Malaysia time zone
+
+                $query->where('is_break', 0)
+                    ->where(function ($subQuery) use ($currentTime) {
+                        // Check if the current time is within the business hours
+                        $subQuery->where('start_time', '<=', $currentTime->format('H:i:s'))
+                            ->where('end_time', '>=', $currentTime->format('H:i:s'));
+                    });
+            })
+            ->whereDoesntHave('resthour', function ($restQuery) {
+                $currentTime = now('Asia/Kuala_Lumpur');
+
+                // Access the business hour start and end times within the closure
+                $restQuery->where('start_time', '<=', $currentTime->format('H:i:s'))
+                    ->where('end_time', '>=', $currentTime->format('H:i:s'));
+            })
+            ->whereHas('days', function ($dayQuery) {
+                $currentTime = now('Asia/Kuala_Lumpur');
+                $dayOfWeek = strtolower($currentTime->format('l')); // Get the lowercase day name (e.g., monday)
+
+                $dayQuery->where('is_' . $dayOfWeek, 1);
+            })
+            ->whereHas('products')  // Only show partners with products
+            ->get()->toArray();
+
+        return resp($partners, "Successfully");
+
     }
 
     /**
@@ -159,18 +208,14 @@ class PartnerController extends Controller
                     $partner->phone = $validatedData['phone'];
                     $partner->address = $validatedData['address'];
                     $partner->tags = $validatedData['tags'];
-
-                    $partner = Partner::find($partner->id);
                     if (trim($partner->partner_image) != trim($request->partner_image)) {
                         if (isset($partner->avatar)) {
                             $partner->clearMediaCollection('avatar');
                         }
                         $partner->addMediaFromBase64($request->partner_image)->toMediaCollection('avatar');
                     }
-
                     // Save partner
                     $partner->update();
-
 
                     $partner = Partner::find($partner->id);
                     $partner->partner_image = $partner->avatar->ori_img;
@@ -226,6 +271,119 @@ class PartnerController extends Controller
             return resp([], $errorMessage, false);
         }
     }
+
+    public function updateIsbreak(Request $request, Partner $partner)
+    {
+        //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $uid = $partner->firebase_token;
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    if ($uid != $firebase_token) {
+                        return resp([], "Partner Not Matched", false);
+                    }
+                    $validatedData = $request->validate([
+                        'is_break' => ['required', 'boolean'],
+                    ]);
+
+                    $partner = Partner::find($partner->id);
+                    // Update the business hours record in the database
+                    $businesshour = BusinessHours::where('partner_id', $partner->id)->first();
+                    // Check if all order items have the status "Customer Received Order"
+                    $allOrderItemsReceived = $partner->orderItems()
+                        ->whereHas('order_status', function ($query) {
+                            $query->where('name', 'Customer Received Order');
+                        })
+                        ->count() == $partner->orderItems()->count();
+
+                    if ($allOrderItemsReceived) {
+                        // Update the business hours record in the database
+                        $businesshour->is_break = $validatedData['is_break'];
+
+                        // Save partner business's business hours
+                        $businesshour->update();
+                        if ($allOrderItemsReceived) {
+                            // Update the business hours record in the database
+                            $businesshour->is_break = $validatedData['is_break'];
+
+                            // Save partner business's business hours
+                            $businesshour->update();
+
+                            return resp([], "Partner Is Break Update Successfully");
+                        }
+                    } else {
+                        return resp([], "Partner cannot go on break until all orders are received", false);
+                    }
+                } else {
+                    return resp([], "Partner Not Matched", false);
+                }
+            } else {
+                throw new \Exception("Unauthorized");
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
+    public function uploadImage(Request $request, Partner $partner)
+    {
+        //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $uid = $partner->firebase_token;
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    if ($uid != $firebase_token) {
+                        return resp([], "Partner Not Matched", false);
+                    }
+                    if (trim($partner->partner_image) != trim($request->partner_image)) {
+                        if (isset($partner->avatar)) {
+                            $partner->clearMediaCollection('avatar');
+                        }
+                        $partner->addMediaFromBase64($request->partner_image)->toMediaCollection('avatar');
+                    }
+                    // Save partner
+                    $partner->update();
+
+                    $partner = Partner::find($partner->id);
+                    $partner->partner_image = $partner->avatar->ori_img;
+                    // Save partner
+                    $partner->update();
+
+
+                    return resp([], "Upload Partner Image Successfully");
+                } else {
+                    return resp([], "Partner Not Matched", false);
+                }
+            } else {
+                throw new \Exception("Unauthorized");
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
 
     /**
      * Remove the specified resource from storage.

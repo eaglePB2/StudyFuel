@@ -26,6 +26,21 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
+    public function productIndex()
+    {
+        $products = Product::with('product_status')
+            ->whereHas('product_status', function ($query) {
+                $query->where('name', 'active');
+            })
+            ->whereHas('activatedPartner') // Only get the products which have an activated partner
+            ->get()
+            ->all();
+
+        // Return the data which matches the condition
+        return resp($products, "Successfully");
+    }
+
+
     public function productStatus()
     {
         //

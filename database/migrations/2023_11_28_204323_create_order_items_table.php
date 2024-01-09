@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('partner_id');
             $table->unsignedBigInteger('product_id');
             $table->string('product_name');
             $table->decimal('product_price', 8, 2);

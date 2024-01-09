@@ -26,7 +26,34 @@ class Product extends Model implements HasMedia
 
         //Only Select the id and name in the partner table
         return $this->belongsTo(Partner::class,'partner_id');
+    }
 
+    public function activatedPartner(){
+            //Only Select the id and name in the partner table
+            return $this->belongsTo(Partner::class,'partner_id')->with(['days', 'businesshour', 'resthour'])
+            ->whereHas('businesshour', function ($query) {
+                $currentTime = now('Asia/Kuala_Lumpur'); // Assuming Malaysia time zone
+
+                $query->where('is_break', 0)
+                    ->where(function ($subQuery) use ($currentTime) {
+                        // Check if the current time is within the business hours
+                        $subQuery->where('start_time', '<=', $currentTime->format('H:i:s'))
+                            ->where('end_time', '>=', $currentTime->format('H:i:s'));
+                    });
+            })
+            ->whereDoesntHave('resthour', function ($restQuery) {
+                $currentTime = now('Asia/Kuala_Lumpur');
+
+                // Access the business hour start and end times within the closure
+                $restQuery->where('start_time', '<=', $currentTime->format('H:i:s'))
+                    ->where('end_time', '>=', $currentTime->format('H:i:s'));
+            })
+            ->whereHas('days', function ($dayQuery) {
+                $currentTime = now('Asia/Kuala_Lumpur');
+                $dayOfWeek = strtolower($currentTime->format('l')); // Get the lowercase day name (e.g., monday)
+
+                $dayQuery->where('is_' . $dayOfWeek, 1);
+            });
     }
 
     public function registerMediaConversions(Media $media = null): void

@@ -253,7 +253,7 @@
                                                 title: 'Success!',
                                                 text: response
                                                     .success,
-                                                timer: 5000,
+                                                timer: 30000,
                                             }).then((result) => {
                                                 // Reload the page
                                                 location.reload();
@@ -274,7 +274,7 @@
                                                 icon: 'error',
                                                 title: 'Error!',
                                                 html: formattedErrorMessages,
-                                                timer: 5000,
+                                                timer: 30000,
                                                 showCloseButton: true,
                                             });
                                         }

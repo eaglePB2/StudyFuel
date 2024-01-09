@@ -81,6 +81,36 @@ class PartnerController extends Controller
                 //Convert the array into string with comma separated
                 $tags = Arr::join($tags, ',');
 
+                //Validate the time
+                $exceptions = [];
+                if ($request->business_start_time >= $request->business_end_time) {
+                    $exceptions[] = 'Business start time must be earlier than business end time';
+                }
+
+                if ($request->rest_start_time >= $request->rest_end_time) {
+                    $exceptions[] = 'Rest start time must be earlier than rest end time';
+                }
+
+                if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
+                    $exceptions[] = 'Business start time must be earlier than rest start time';
+                }
+
+                if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
+                    $exceptions[] = 'Business end time must be later than business start time and rest start time';
+                }
+
+                if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
+                    $exceptions[] = 'Rest start time must be later than business start time and earlier than business end time';
+                }
+
+                if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
+                    $exceptions[] = 'Rest end time must be later than business start time and same or earlier than business end time';
+                }
+
+                if (!empty($exceptions)) {
+                    throw new \Exception(implode(PHP_EOL, $exceptions));
+                }
+
                 // Create New Partner in MySQL
                 $partner = new Partner;
 
@@ -221,6 +251,36 @@ class PartnerController extends Controller
                 $tags = $request->input('tags');
                 //Convert the array into string with comma separated
                 $tags = Arr::join($tags, ',');
+
+                // Validate the time
+                $exceptions = [];
+                if ($request->business_start_time >= $request->business_end_time) {
+                    $exceptions[] = 'Business start time must be earlier than business end time';
+                }
+
+                if ($request->rest_start_time >= $request->rest_end_time) {
+                    $exceptions[] = 'Rest start time must be earlier than rest end time';
+                }
+
+                if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
+                    $exceptions[] = 'Business start time must be earlier than rest start time';
+                }
+
+                if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
+                    $exceptions[] = 'Business end time must be later than business start time and rest start time';
+                }
+
+                if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
+                    $exceptions[] = 'Rest start time must be later than business start time and earlier than business end time';
+                }
+
+                if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
+                    $exceptions[] = 'Rest end time must be later than business start time and same or earlier than business end time';
+                }
+
+                if (!empty($exceptions)) {
+                    throw new \Exception(implode(PHP_EOL, $exceptions));
+                }
 
                 //Update Partner in Firebase
                 $auth = Firebase::project('merchantfuel')->auth();

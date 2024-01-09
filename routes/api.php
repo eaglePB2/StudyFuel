@@ -6,6 +6,7 @@ use App\Http\Controllers\API\MemberController;
 use App\Http\Controllers\API\OrderStatusController;
 use App\Http\Controllers\API\PartnerController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\API\ToPayController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,10 +24,12 @@ use App\Http\Controllers\Api\ProductController;
 Route::group(['prefix' => 'studyfuel'], function () {
     Route::group(['prefix' => 'products'], function () {
         Route::get('/view', [ProductController::class, 'index']);    //studyfuel/products/view
+        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //studyfuel/products/view
         Route::get('{product}/show', [ProductController::class, 'show']); //studyfuel/products/{product}/show
     });
     Route::group(['prefix' => 'partner'], function () {
         Route::get('/view', [PartnerController::class, 'index']);     //studyfuel/partner/view
+        Route::get('/viewactivated', [PartnerController::class, 'partnerIndex']);     //studyfuel/partner/view
         Route::get('{partner}/show', [PartnerController::class, 'show']); //studyfuel/partner/{partner}/show
     });
 
@@ -41,12 +44,19 @@ Route::group(['prefix' => 'studyfuel'], function () {
         Route::post('/{order}/show', [OrderController::class, 'show']); //studyfuel/order/{order}/show
         Route::post('/create', [OrderController::class, 'store']); //studyfuel/order/create
     });
+
+    Route::group(['prefix' => 'topay'], function(){
+        Route::post('/store', [ToPayController::class, 'store']); //studyfuel/topay/store
+        Route::post('/update', [ToPayController::class, 'update']); //studyfuel/topay/update
+    });
+
 });
 
 
 Route::group(['prefix' => 'merchantfuel'], function () {
     Route::group(['prefix' => 'products'], function () {
         Route::get('/view', [ProductController::class, 'index']);   //merchantfuel/products/view
+        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //merchantfuel/products/viewactivated
         Route::get('/viewproductstatus', [ProductController::class, 'productStatus']);   //merchantfuel/products/viewproductstatus
         Route::get('{product}/show', [ProductController::class, 'show']); //merchantfuel/products/{product}/show
         Route::post('/create', [ProductController::class, 'store']); //merchantfuel/products/create
@@ -60,6 +70,8 @@ Route::group(['prefix' => 'merchantfuel'], function () {
     Route::group(['prefix' => 'partner'], function () {
         Route::post('/show', [PartnerController::class, 'show']); //merchantfuel/partner/show
         Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
+        Route::post('{partner}/updateIsbreak', [PartnerController::class, 'updateIsbreak']); //merchantfuel/partner/{partner}/updateIsbreak
+        Route::post('{partner}/uploadImage', [PartnerController::class, 'uploadImage']); //merchantfuel/partner/{partner}/uploadImage
     });
 
     Route::group(['prefix' => 'order'], function(){
