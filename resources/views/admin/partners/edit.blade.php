@@ -59,7 +59,8 @@
                             style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
                         <input class="form-control" type="file" id="edit_partner_image" name="partner_image"
                             accept="image/*">
-                        <small class="form-text text-muted">Image size should less than 350 KB</small>
+                        <small class="form-text text-muted">*Image size should less than 350 KB.</small>
+                        <br><small class="form-text text-muted">*Square size image is more suitable.</small>
                         <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
@@ -101,7 +102,7 @@
                         <label for="edit_address" class="form-label">Address:</label>
                         <input class="form-control" type="text" id="edit_address" name="address" required
                             placeholder="G1, Plaza Siswa, MMU">
-                        <small class="form-text text-muted">Example address: G1, Plaza Siswa</small>
+                        <small class="form-text text-muted">Example address: G1, Plaza Siswa, MMU</small>
                     </div>
 
                     <!-- Business Hour -->
@@ -121,7 +122,7 @@
                                         name="business_end_time" required placeholder="End Time" value="18:00">
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">Please click the clock to set
+                            <small class="form-text text-muted" style="color: red;">*Please click the clock to set
                                 time.</small>
                             <small class="form-text text-muted">Example business hour: 8:00 AM - 6:00 PM</small>
                         </div>
@@ -144,7 +145,7 @@
                                         name="rest_end_time" required placeholder="End Time" value="15:00">
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">Please click the clock to set
+                            <small class="form-text text-muted" style="color: red;">*Please click the clock to set
                                 time.</small>
                             <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
                         </div>

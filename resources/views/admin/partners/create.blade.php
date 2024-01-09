@@ -59,7 +59,7 @@
                     <div class="mb-3">
                         <label for="email" class="form-label">Partner Email (Owner Email for Login):</label>
                         <input class="form-control" type="email" id="email" name="email" required
-                            placeholder="Michael Zenaty">
+                            placeholder="michaelzenaty@gmail.com">
                     </div>
 
                     <!-- Password -->
@@ -75,8 +75,10 @@
                         <label for="partner_image" class="form-label">Partner Image:</label>
                         <input class="form-control" type="file" id="partner_image" name="partner_image"
                             accept="image/*" required>
-                        <small class="form-text text-muted">Image size should less than 350 KB</small>
+                        <small class="form-text text-muted">*Image size should less than 350 KB.</small>
+                        <br><small class="form-text text-muted">*Square size image is more suitable.</small>
                     </div>
+
 
                     <!-- Tags -->
                     <div class="mb-3">
@@ -100,7 +102,7 @@
                     <div class="mb-3">
                         <label for="shop_email" class="form-label">Shop Email:</label>
                         <input class="form-control" type="email" id="shop_email" name="shop_email" required
-                            placeholder="michael@ixora.com">
+                            placeholder="michaelcafe@gmail.com">
                     </div>
 
                     <!-- Phone -->
@@ -115,7 +117,7 @@
                         <label for="address" class="form-label">Address:</label>
                         <input class="form-control" type="text" id="address" name="address" required
                             placeholder="G1 ,Plaza Siswa, MMU">
-                        <small class="form-text text-muted">Example address: G1 ,Plaza Siswa</small>
+                        <small class="form-text text-muted">Example address: G1, Plaza Siswa, MMU</small>
                     </div>
 
                     <!-- Business Hour -->
@@ -135,7 +137,7 @@
                                         name="business_end_time" required placeholder="End Time" value="18:00">
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">Please click the clock to set
+                            <small class="form-text text-muted" style="color: red;">*Please click the clock to set
                                 time.</small>
                             <small class="form-text text-muted">Example business hour: 8:00 AM - 6:00 PM</small>
                         </div>
@@ -158,7 +160,7 @@
                                         name="rest_end_time" required placeholder="End Time" value="15:00">
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">Please click the clock to set
+                            <small class="form-text text-muted" style="color: red;">*Please click the clock to set
                                 time.</small>
                             <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
                         </div>

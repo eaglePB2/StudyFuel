@@ -47,7 +47,7 @@
                     <div class="mb-3">
                         <label for="image" class="form-label">Admin Image:</label>
                         <input class="form-control" type="file" id="admin_image" name="admin_image" required>
-                        <small class="form-text text-muted">Image size should not more than 2 MB</small>
+                        <small class="form-text text-muted">*Image size should not more than 2 MB</small>
                     </div>
 
                     <div class="mb-3 text-center">

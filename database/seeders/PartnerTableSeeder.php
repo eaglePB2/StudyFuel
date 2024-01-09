@@ -91,12 +91,28 @@ class PartnerTableSeeder extends Seeder
                 'address' => 'Plaza Siswa, MXMR 1004',
             ],
             [
+                'email' => 'rhodaharber@gmail.com',
+                'shop_email' => 'dlightbakery@gmail.com',
+                'partner_name' => 'Rhoda Harber',
+                'phone' => '0137856621',
+                'tags' => 'Halal, Bread, CupCakes, Beverage, Various',
+                'address' => 'Plaza Siswa, MXMR 0010',
+            ],
+            [
                 'email' => 'mohamadazwan@gmail.com',
                 'shop_email' => 'hbhberkatenteprise@gmail.com',
                 'partner_name' => 'Mohamad Azwan',
                 'phone' => '0123456782',
                 'tags' => 'Halal Food, Malay Food, Beverages',
                 'address' => 'Plaza Siswa, MXMR 1005',
+            ],
+            [
+                'email' => 'emilyyap@gmail.com',
+                'shop_email' => 'thefoodstation@gmail.com',
+                'partner_name' => 'Emily Yap Jing Rou',
+                'phone' => '01110968858',
+                'tags' => 'Halal, Beverage, Coffee, Snacks, Bread',
+                'address' => 'Leraning Point, MEMR 0013',
             ],
             [
                 'email' => 'mohamadisa@gmail.com',
@@ -137,22 +153,6 @@ class PartnerTableSeeder extends Seeder
                 'phone' => '0123456787',
                 'tags' => 'Halal Food, Malay Food, Beverages',
                 'address' => 'Plaza Siswa, MXMR 1006',
-            ],
-            [
-                'email' => 'rhodaharber@gmail.com',
-                'shop_email' => 'dlightbakery@gmail.com',
-                'partner_name' => 'Rhoda Harber',
-                'phone' => '0137856621',
-                'tags' => 'Halal, Bread, CupCakes, Beverage, Various',
-                'address' => 'Plaza Siswa, MXMR 0010',
-            ],
-            [
-                'email' => 'emilyyap@gmail.com',
-                'shop_email' => 'thefoodstation@gmail.com',
-                'partner_name' => 'Emily Yap Jing Rou',
-                'phone' => '01110968858',
-                'tags' => 'Halal, Beverage, Coffee, Snacks, Bread',
-                'address' => 'Leraning Point, MEMR 0013',
             ]
         ];
 

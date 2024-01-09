@@ -161,7 +161,7 @@
                                         <li><strong>Email:</strong> {{ $admin->email ?? '---' }}</li>
                                         <li><strong>Admin Created At:</strong> {{ $admin->created_at ?? '---' }}</li>
                                         <li><strong>Admin Updated At:</strong> {{ $admin->updated_at ?? '---' }}</li>
-                                        <li><strong>Role:</strong> {{ $admin->role->id ?? '---' }}</li>
+                                        {{-- <li><strong>Role ID:</strong> {{ $admin->role->id ?? '---' }}</li> --}}
                                     </ul>
                                 </div>
                             </div>
