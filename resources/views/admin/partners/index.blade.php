@@ -36,6 +36,7 @@
                                             <th>Partner Email</th>
                                             <th>Shop Name</th>
                                             <th>Shop Email</th>
+                                            <th>Shop Phone</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
                                             <th class="no-sort text-center" style="width: 10rem">Action</th>
@@ -52,6 +53,7 @@
                                                 <td style="vertical-align: middle">{{ $partner->email ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->shop_name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->shop_email ?? '---' }}</td>
+                                                <td style="vertical-align: middle">{{ $partner->shop_phone ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; width: 10rem; display: block">
@@ -71,6 +73,7 @@
                                                             data-partner-phone="{{ $partner->phone }}"
                                                             data-partner-email="{{ $partner->email }}"
                                                             data-partner-shop-email="{{ $partner->shop_email }}"
+                                                            data-partner-shop-phone="{{ $partner->shop_phone }}"
                                                             data-partner-address="{{ $partner->address }}"
                                                             data-partner-update-at="{{ $partner->updated_at }}"
                                                             data-partner-is-sunday = "{{ $partner->days[0]->is_sunday }}"
@@ -128,6 +131,7 @@
                 var partnerPhone = button.attr('data-partner-phone');
                 var partnerShopEmail = button.attr('data-partner-shop-email');
                 var partnerShopName = button.attr('data-partner-shop-name');
+                var partnerShopPhone = button.attr('data-partner-shop-phone');
                 var partnerAddress = button.attr('data-partner-address');
                 var partnerUpdateAt = button.attr('data-partner-update-at');
                 var partnerIsSunday = button.attr('data-partner-is-sunday');
@@ -154,6 +158,7 @@
                     modal.find('#edit_phone').val(partnerPhone);
                     modal.find('#edit_shop_email').val(partnerShopEmail);
                     modal.find('#edit_shop_name').val(partnerShopName);
+                    modal.find('#edit_shop_phone').val(partnerShopPhone);
                     modal.find('#edit_address').val(partnerAddress);
                     modal.find("#modified").val(partnerUpdateAt);
                     modal.find("#edit_is_sunday").prop('checked', partnerIsSunday == 1 ? true : false);

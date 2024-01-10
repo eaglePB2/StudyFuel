@@ -102,7 +102,7 @@
                 </li>
             @endcan
 
-            <li class="side-nav-item {{ request()->routeIs('orders.*') ? 'menuitem-active' : '' }}">
+            <li class="side-nav-item {{ request()->routeIs('order.*') ? 'menuitem-active' : '' }}">
                 <a href="{{ route('order.index') }}" class="side-nav-link">
                     <i class=" ri-restaurant-2-line"></i>
                     <span> Order </span>

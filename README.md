@@ -8,6 +8,7 @@ This project is about admin side of studyfuel and hold the api for the mobile ap
 
 ## Installation
 
+create an temp folder inside the D:\laragon\www\studyfuel-laravel\public\images become D:\laragon\www\studyfuel-laravel\public\images\temp
 copy and paste the .env.example to .env
 create the database in mysql based on the name in .env file
     DB_DATABASE=studyfuel (if you want to change the database name, you need to change the name in .env file)
