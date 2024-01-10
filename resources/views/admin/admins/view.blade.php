@@ -129,7 +129,7 @@
                     <div class="row">
                         <div class="">
                             <div>
-                                <img src="{{ $admin->avatar->preview ?? 'logo.png' }}" alt="admin_image"
+                                <img src="{{ asset($admin->admin_image ?? 'images/logo.png')}}" alt="admin_image"
                                     class="avatar-lg rounded-circle">
                             </div>
 

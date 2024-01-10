@@ -1,6 +1,10 @@
 @extends('layouts.vertical', ['title' => 'Order', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
 @section('css')
+    @vite(['node_modules/admin-resources/rwd-table/rwd-table.min.css', 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css', 'node_modules/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css', 'node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.bootstrap5.min.css', 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css', 'node_modules/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css', 'node_modules/datatables.net-select-bs5/css/select.bootstrap5.min.css'])
+
+    <!--Custom CSS to design the pagination layout -->
+    <link href="{{ asset('css/datatables-pagination.css') }}" rel="stylesheet">
     <style>
         .profile-bg-picture {
             height: 300px;
@@ -141,7 +145,7 @@
                                 <div>
                                     <ul class="order-details">
                                         <li><strong>Order ID:</strong> {{ $order->id }}</li>
-                                        <li><strong>Order Status:</strong> {{ $order->order_status_id }}</li>
+                                        <li><strong>Order Status:</strong> {{ $order->order_status->name }}</li>
                                         <li><strong>Amount:</strong> {{ $order->quantity }}</li>
                                         <li><strong>Total Price:</strong> {{ $order->total_price }}</li>
                                         <li><strong>Order Created At:</strong> {{ $order->created_at ?? '---' }}</li>
@@ -152,21 +156,86 @@
                                 <div>
                                     <ul class="order-details">
                                         <li><strong>Member ID:</strong> {{ $order->member_id }}</li>
-                                        <li><strong>Member Name:</strong> {{ $order->member->name }}</li>
+                                        <li><strong>Member Name:</strong> {{ $order->member->username }}</li>
                                         <li><strong>Member Email:</strong> {{ $order->member->email }}</li>
                                         <li><strong>Member Phone:</strong> {{ $order->member->phone }}</li>
-                                        <li><strong>Payment Type:</strong> {{ $order->method_id}}</li>
+                                        <li><strong>Payment Type:</strong> {{ $order->payment_method->name }}</li>
                                         <li><strong>Payment ID:</strong> {{ $order->payment_id ?? '---' }}</li>
                                     </ul>
                                 </div>
                             </div>
 
-                                <div class="row mt-3">
-                                    <div class="col-12">
-                                        <a href="{{ route('order.index') }}" class="btn btn-primary float-end">
-                                            <span> Return to the Order Page </span>
-                                        </a>
+                            @include('layouts.shared/page-title', [
+                                'sub_title' => 'Order',
+                                'page_title' => 'Order Items Table',
+                            ])
+
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="responsive-table-plugin">
+                                        <div class="table-rep-plugin">
+                                            <div class="table-responsive" data-pattern="priority-columns">
+                                                <table id="basic-datatable"
+                                                    class="table table-striped dt-responsive nowrap w-100">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Order Item ID</th>
+                                                            <th>Product ID</th>
+                                                            <th>Product Image</th>
+                                                            <th>Product Name</th>
+                                                            <th>Product Price</th>
+                                                            <th>Product Quantity</th>
+                                                            <th>Order Status</th>
+                                                            <th>Partner ID</th>
+                                                            <th>Shop Name (Partner)</th>
+                                                            <th>Order Item Created At</th>
+                                                            <th>Order Item Updated At</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+                                                        @foreach ($order->order_items as $order)
+                                                            <tr class="w-100">
+                                                                <td style="vertical-align: middle">{{ $order->id }}</td>
+                                                                <td style="vertical-align: middle">
+                                                                    {{ $order->product_id }}
+                                                                </td>
+                                                                <td style="vertical-align: middle">
+                                                                    <img src="{{ $order->products->productImage->preview ?? asset('images/logo.png')}}"
+                                                                        alt="product image" width="50px" height="50px">
+                                                                </td>
+                                                                <td style="vertical-align: middle">
+                                                                    {{ $order->product_name }}
+                                                                </td>
+                                                                <td style="vertical-align: middle">
+                                                                    {{ $order->product_price }}</td>
+                                                                <td style="vertical-align: middle">
+                                                                    {{ $order->product_quantity }}</td>
+                                                                <td style="vertical-align: middle">
+                                                                    {{ $order->order_status->name }}</td>
+                                                                <td style="vertical-align: middle">
+                                                                    {{ $order->partner_id }}</td>
+                                                                <td style="vertical-align: middle">
+                                                                    {{ $order->partner->shop_name }}</td>
+                                                                <td style="vertical-align: middle">{{ $order->created_at }}
+                                                                </td>
+                                                                <td style="vertical-align: middle">{{ $order->updated_at }}
+                                                                </td>
+                                                            </tr>
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
                                     </div>
+                                </div> <!-- end card body-->
+                            </div> <!-- end card -->
+
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <a href="{{ route('order.index') }}" class="btn btn-primary float-end">
+                                        <span> Return to the Order Page </span>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -174,8 +243,9 @@
                 </div>
             </div>
         </div>
-    @endsection
+    </div>
+@endsection
 
-    @section('script')
-        <!-- Add your custom scripts here -->
-    @endsection
+@section('script')
+    <!-- Add your custom scripts here -->
+@endsection

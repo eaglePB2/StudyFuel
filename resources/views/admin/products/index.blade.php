@@ -31,15 +31,12 @@
                                     <thead>
                                         <tr>
                                             <th>Product ID</th>
-                                            {{-- <th>Partner ID</th> --}}
-                                            {{-- <th>Partner Name</th> --}}
+                                            <th>Product Image</th>
                                             <th>Product Name</th>
                                             <th>Partner Name</th>
                                             <th>Partner Email</th>
-                                            {{-- <th>Product Description</th> --}}
                                             <th>Tags</th>
                                             <th>Price</th>
-                                            {{-- <th>Address</th> --}}
                                             <th>Status</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
@@ -51,9 +48,10 @@
                                         @foreach ($products as $product)
                                             <tr>
                                                 <td style="vertical-align: middle">{{ $product->id ?? '---' }}</td>
-                                                {{-- <td style="vertical-align: middle">{{ $product->partner_id ?? '---' }}</td> --}}
-                                                {{-- <td style="vertical-align: middle">
-                                                    {{ $product->partner->partner_name ?? '---' }}</td> --}}
+                                                <td style="vertical-align: middle">
+                                                    <img src="{{ $product->productImage->preview ?? asset('images/logo.png') }}"
+                                                        alt="product image" width="50px" height="50px">
+                                                </td>
                                                 <td style="vertical-align: middle">{{ $product->name ?? '---' }}</td>
                                                 {{-- <td style="vertical-align: middle">{{ $product->description ?? '---' }}</td> --}}
                                                 <td style="vertical-align: middle">{{ $product->partner->partner_name ?? '---' }}</td>

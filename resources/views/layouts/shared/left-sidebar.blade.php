@@ -52,9 +52,9 @@
                         <span> Admin </span>
                         <span class="menu-arrow"></span>
                     </a>
-                    <div class="collapse" id="AdminMultiLevel">
+                    <div class="collapse {{ request()->routeIs('admin.*') ? 'show' : '' }}" id="AdminMultiLevel">
                         <ul class="side-nav-second-level">
-                            <li class="{{ request()->routeIs('admin.index') ? 'active' : '' }}">
+                            <li class="{{ request()->routeIs('admin.index') ? 'active' : '' }} {{ request()->routeIs('admin.show') ? 'active' : '' }}">
                                 <a href="{{ route('admin.index') }}">Admin</a>
                             </li>
                             <li class="{{ request()->routeIs('admin.trashed') ? 'active' : '' }}">
@@ -81,9 +81,9 @@
                         <span> Partner </span>
                         <span class="menu-arrow"></span>
                     </a>
-                    <div class="collapse" id="PartnerMultiLevel">
+                    <div class="collapse {{ request()->routeIs('partner.*') ? 'show' : '' }}" id="PartnerMultiLevel">
                         <ul class="side-nav-second-level">
-                            <li class="{{ request()->routeIs('partner.index') ? 'active' : '' }}">
+                            <li class="{{ request()->routeIs('partner.index') ? 'active' : '' }} {{ request()->routeIs('partner.show') ? 'active' : '' }}">
                                 <a href="{{ route('partner.index') }}">Partner</a>
                             </li>
                             <li class="{{ request()->routeIs('partner.trashed') ? 'active' : '' }}">
@@ -132,10 +132,10 @@
                         <span> Product </span>
                         <span class="menu-arrow"></span>
                     </a>
-                    <div class="collapse" id="ProductMultiLevel">
+                    <div class="collapse {{ request()->routeIs('product.*') ? 'show' : '' }}" id="ProductMultiLevel">
                         <ul class="side-nav-second-level">
                             <li class="{{ request()->routeIs('product.index') ? 'active' : '' }}">
-                                <a href="{{ route('product.index') }}">Product</a>
+                                <a href="{{ route('product.index') }} {{ request()->routeIs('product.show') ? 'active' : '' }}">Product</a>
                             </li>
                             <li class="{{ request()->routeIs('product.trashed') ? 'active' : '' }}">
                                 <a href="{{ route('product.trashed') }}">Product Deleted</a>
@@ -146,7 +146,7 @@
                 </li>
             @else
                 <li class="side-nav-item {{ request()->routeIs('product.*') ? 'menuitem-active' : '' }}">
-                    <a href="{{ route('product.index') }}"class="side-nav-link">
+                    <a href="{{ route('product.index') }} {{ request()->routeIs('product.show') ? 'active' : '' }}"class="side-nav-link">
                         <i class="ri-user-line"></i>
                         <span> Product </span>
                     </a>
