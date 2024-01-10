@@ -58,6 +58,7 @@ class PartnerController extends Controller
                 'shop_name' => ['required', 'string', 'max:255', 'unique:partners,shop_name'],
                 'shop_email' => ['required', 'email', 'max:255', 'unique:partners,shop_email'],
                 'phone' => ['required', 'string', 'max:11', 'unique:partners,phone'],
+                'shop_phone' => ['required', 'string', 'max:11', 'unique:partners,shop_phone'],
                 'address' => ['required', 'string'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
                 'is_sunday' => ['sometimes', 'boolean'],
@@ -134,6 +135,7 @@ class PartnerController extends Controller
                 $partner->email = $request->input('email');
                 $partner->shop_email = $request->input('shop_email');
                 $partner->phone = $request->input('phone');
+                $partner->shop_phone = $request->input('shop_phone');
                 $partner->address = $request->input('address');
                 $partner->tags = $tags;
                 $partner->firebase_token = $createdUser->uid;
@@ -234,6 +236,7 @@ class PartnerController extends Controller
                 'shop_name' => ['required', 'string', 'max:255', Rule::unique('partners')->ignore($partner->id)],
                 'shop_email' => ['required', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
                 'phone' => ['required', 'string', 'max:11', Rule::unique('partners')->ignore($partner->id)],
+                'shop_phone' => ['required', 'string', 'max:11', Rule::unique('partners')->ignore($partner->id)],
                 'address' => ['required', 'string'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
                 'is_sunday' => ['sometimes', 'boolean'],
@@ -308,6 +311,7 @@ class PartnerController extends Controller
             $partner->email = $validatedData['email'];
             $partner->shop_email = $validatedData['shop_email'];
             $partner->phone = $validatedData['phone'];
+            $partner->shop_phone = $validatedData['shop_phone'];
             $partner->address = $validatedData['address'];
             $partner->tags = $tags;
 

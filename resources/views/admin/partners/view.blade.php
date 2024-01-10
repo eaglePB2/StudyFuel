@@ -129,8 +129,7 @@
                     <div class="row">
                         <div class="">
                             <div>
-                                <img src="{{ $partner->avatar->preview ?? asset('images/logo.png') }}" alt="partner_image"
-                                    class="avatar-lg rounded-circle img-fluid">
+                                <img src="{{ $partner->avatar->preview ?? asset('images/logo.png') }}" alt="partner_image" class="avatar-lg rounded-circle img-fluid">
                             </div>
 
                             <div>
@@ -157,12 +156,11 @@
                                 <div>
                                     <ul class="partner-details">
                                         <li><strong>Partner ID:</strong> {{ $partner->id }}</li>
-                                        <li><strong>Partner Name:</strong> {{ $partner->partner_name ?? '---' }}</li>
-                                        <li><strong>Phone:</strong> {{ $partner->phone ?? '---' }}</li>
+                                        <li><strong>Partner Name(Owner):</strong> {{ $partner->partner_name ?? '---' }}</li>
+                                        <li><strong>Partner Phone(Owner):</strong> {{ $partner->phone ?? '---' }}</li>
                                         <li><strong>Email:</strong> {{ $partner->email ?? '---' }}</li>
                                         <li><strong>Partner Created At:</strong> {{ $partner->created_at ?? '---' }}</li>
                                         <li><strong>Partner Updated At:</strong> {{ $partner->updated_at ?? '---' }}</li>
-
                                     </ul>
                                 </div>
                                 <div>
@@ -171,6 +169,7 @@
                                         <li><strong>Tags:</strong> {{ $partner->tags ?? '---' }}</li>
                                         <li><strong>Address:</strong> {{ $partner->address ?? '---' }}</li>
                                         <li><strong>Shop Email:</strong> {{ $partner->shop_email ?? '---' }}</li>
+                                        <li><strong>Business Contact No(Shop Phone):</strong> {{ $partner->shop_phone ?? '---' }}</li>
                                         {{-- Display Business Hours --}}
                                         @foreach ($partner->businesshour as $businessHour)
                                             <li><strong>Business Hours:</strong> {{ $businessHour->start_time }} to
@@ -186,6 +185,16 @@
                                             </li>
                                         @endforeach
                                         {{-- End Rest Hours --}}
+                                            <li>
+                                                <strong>Working Days:</strong>
+                                                <i class="{{ $partner->days[0]->is_sunday ? 'ri-checkbox-circle-line' : ''}}"></i>{{ $partner->days[0]->is_sunday ? 'Sunday' : ''}}
+                                                <i class="{{ $partner->days[0]->is_monday ? 'ri-checkbox-circle-line' : ''}}"></i>{{ $partner->days[0]->is_monday ? 'Monday' : ''}}
+                                                <i class="{{ $partner->days[0]->is_tuesday ? 'ri-checkbox-circle-line' : ''}}"></i>{{ $partner->days[0]->is_tuesday ? 'Tuesday' : ''}}
+                                                <i class="{{ $partner->days[0]->is_wednesday ? 'ri-checkbox-circle-line' : ''}}"></i>{{ $partner->days[0]->is_wednesday ? 'Wednesday' : ''}}
+                                                <i class="{{ $partner->days[0]->is_thursday ? 'ri-checkbox-circle-line' : ''}}"></i>{{ $partner->days[0]->is_thursday ? 'Thursday' : ''}}
+                                                <i class="{{ $partner->days[0]->is_friday ? 'ri-checkbox-circle-line' : ''}}"></i>{{ $partner->days[0]->is_friday ? 'Friday' : ''}}
+                                                <i class="{{ $partner->days[0]->is_saturday ? 'ri-checkbox-circle-line' : ''}}"></i>{{ $partner->days[0]->is_saturday ? 'Saturday' : ''}}
+                                            </li>
                                     </ul>
                                 </div>
                             </div>
