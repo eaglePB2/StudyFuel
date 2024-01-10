@@ -84,27 +84,27 @@ class PartnerController extends Controller
                 //Validate the time
                 $exceptions = [];
                 if ($request->business_start_time >= $request->business_end_time) {
-                    $exceptions[] = 'Business start time must be earlier than business end time';
+                    $exceptions[] = '<br>*Business start time must be earlier than business end time.';
                 }
 
                 if ($request->rest_start_time >= $request->rest_end_time) {
-                    $exceptions[] = 'Rest start time must be earlier than rest end time';
+                    $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
                 }
 
                 if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
-                    $exceptions[] = 'Business start time must be earlier than rest start time';
+                    $exceptions[] = '<br>*Business start time must be earlier than rest start time.';
                 }
 
                 if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
-                    $exceptions[] = 'Business end time must be later than business start time and rest start time';
+                    $exceptions[] = '<br>*Business end time must be later than business start time and rest start time.';
                 }
 
                 if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
-                    $exceptions[] = 'Rest start time must be later than business start time and earlier than business end time';
+                    $exceptions[] = '<br>*Rest start time must be later than business start time and earlier than business end time.';
                 }
 
                 if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
-                    $exceptions[] = 'Rest end time must be later than business start time and same or earlier than business end time';
+                    $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
                 }
 
                 if (!empty($exceptions)) {
@@ -255,27 +255,27 @@ class PartnerController extends Controller
                 // Validate the time
                 $exceptions = [];
                 if ($request->business_start_time >= $request->business_end_time) {
-                    $exceptions[] = 'Business start time must be earlier than business end time';
+                    $exceptions[] = '<br>*Business start time must be earlier than business end time.';
                 }
 
                 if ($request->rest_start_time >= $request->rest_end_time) {
-                    $exceptions[] = 'Rest start time must be earlier than rest end time';
+                    $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
                 }
 
                 if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
-                    $exceptions[] = 'Business start time must be earlier than rest start time';
+                    $exceptions[] = '<br>*Business start time must be earlier than rest start time.';
                 }
 
                 if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
-                    $exceptions[] = 'Business end time must be later than business start time and rest start time';
+                    $exceptions[] = '<br>*Business end time must be later than business start time and rest start time.';
                 }
 
                 if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
-                    $exceptions[] = 'Rest start time must be later than business start time and earlier than business end time';
+                    $exceptions[] = '<br>*Rest start time must be later than business start time and earlier than business end time.';
                 }
 
                 if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
-                    $exceptions[] = 'Rest end time must be later than business start time and same or earlier than business end time';
+                    $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
                 }
 
                 if (!empty($exceptions)) {
