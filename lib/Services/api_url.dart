@@ -1,1 +1,1 @@
-var url = "http://192.168.1.68:802/api/merchantfuel/";
+var url = "http://10.193.17.189:802/api/merchantfuel/";

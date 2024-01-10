@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:merchantfuel/api/delete_product.dart';
 import 'package:merchantfuel/models/product.dart';
 import 'package:merchantfuel/api/get_product.dart';
 import 'package:merchantfuel/models/product_item.dart';
@@ -21,6 +24,7 @@ class _ProductListPageState extends State<ProductListPage> {
 
     setState(() {
       products = refreshedProducts;
+      print(products);
     });
   }
 
@@ -124,6 +128,12 @@ class _ProductListPageState extends State<ProductListPage> {
                                   product.defaultImage,
                                   product.defaultQuantity,
                                   product.id,
+                                  () async {
+                                    await apiDeleteProduct(product
+                                        .id); // Call the API to delete the product
+                                    refreshData(); // Refresh the data after deletion
+                                  },
+                                  products,
                                 );
                               }),
                             ],
@@ -139,5 +149,28 @@ class _ProductListPageState extends State<ProductListPage> {
         ),
       ),
     );
+  }
+
+  Future<void> apiDeleteProduct(int productId) async {
+    var res = await DeleteProductApi.postData('products/$productId/delete');
+    var body = json.decode(res);
+    if (body['success']) {
+      // Display success Snackbar
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Food Deleted Successfully!'),
+        ),
+      );
+      // Implement your logic to make an API call to delete the product
+      // This is just a placeholder, replace it with your actual API call logic
+      // await YourApiService.deleteProduct(productId);
+      print('Product with ID $productId deleted.');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to delete the food, error code is: '),
+        ),
+      );
+    }
   }
 }
