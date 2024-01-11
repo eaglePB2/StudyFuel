@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Models\ToPay;
 use App\Models\Partner;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -67,6 +68,7 @@ class ProductController extends Controller
                     }),
                 ],
                 'tags' => ['required', 'string', 'present', 'max:255'],
+                'quantity' => ['required', 'numeric'], // Add quantity to the validation
                 'description' => ['required', 'string'],
                 'price' => ['required', 'numeric'],
             ]);
@@ -183,6 +185,7 @@ class ProductController extends Controller
                     })->ignore($request->input('product_id')), // Ignore the current product by ID
                 ],
                 'tags' => ['required', 'string', 'present', 'max:255'],
+                'quantity' => ['required', 'numeric'], // Add quantity to the validation
                 'description' => ['required', 'string'],
                 'price' => ['required', 'numeric'],
             ]);
@@ -199,8 +202,21 @@ class ProductController extends Controller
                         return resp([], "Product cannot be updated because it does not belong to the desired partner", false);
                     }
                     $product = Product::where('partner_id', $partner->id)->find($product->id);
+                    $topay = ToPay::where('product_id', $product->id)->where('is_paid', false)->where('status', null)->get();
+                    if ($topay != null) {
+                        $holdquantity = 0;
+                        foreach($topay as $topay) {
+                            $holdquantity  += $topay->product_quantity;
+                        }
+                        if ($request->quantity < $holdquantity) {
+                            $messages = "Quantity of Product cant be lower than ". $holdquantity. " because it has been on hold to pay";
+                            return resp([], $messages , false);
+                        }
+                    }
+
                     $product->name = $request->name;
                     $product->tags = $request->tags;
+                    $product->quantity = $request->quantity;
                     $product->description = $request->description;
                     $product->price = $request->price;
                     if (trim($product->capsule_image ) != trim($request->capsule_image)) {
@@ -209,6 +225,7 @@ class ProductController extends Controller
                         }
                         $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
                     }
+                    $product->update();
 
                     $product = Product::where('partner_id', $partner->id)->find($product->id);
                     $product->capsule_image = $product->productImage->ori_img;

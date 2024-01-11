@@ -173,10 +173,18 @@ class OrderController extends Controller
                         $member->save();
                     }
 
-                    $Product = Product::where('id', $request->data['transactions'][0]['item_list']['items'][0]['sku'])->get();
-                    foreach($Product as $product){
-                        if($product->quantity < $request->data['transactions'][0]['item_list']['items'][0]['quantity']){
-                            return resp([], "Product Quantity Not Enough");
+                    //To read the data in the third level of the Json file
+                    $items = $request->data['transactions'][0]['item_list']['items'];
+                    foreach ($items as $item) {
+                        $product = Product::where('id', $item['sku'])->first();
+                        if ($product == null) {
+                            $messages[] = "Product " . $item['name'] . " Not Exist";
+                        } elseif ($product->quantity < $item['quantity']) {
+                            $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                        }
+                        if (isset($messages)) {
+                            $messages = implode(', ', $messages);
+                            return resp([], $messages, false);
                         }
                     }
                     //Check the payment method
@@ -189,9 +197,6 @@ class OrderController extends Controller
 
                         $order = new Order();
                         $order->member_id = $member->id;
-
-                        //To read the data in the third level of the Json file
-                        $items = $request->data['transactions'][0]['item_list']['items'];
 
                         //An method to convert the Json file to array
                         // if (!is_array($items)) {
@@ -224,15 +229,15 @@ class OrderController extends Controller
                                 ->where('is_paid', false)
                                 ->where('created_at', '>=', Carbon::now()->subMinutes(5))
                                 ->first();
-                            if($topay != null){
+                            if ($topay != null) {
                                 $topay->is_paid = true;
                                 $topay->status = true;
                                 $topay->save();
                             }
-                                $order_items->partner_id = $product->partner_id;
-                                $order_items->save();
+                            $order_items->partner_id = $product->partner_id;
+                            $order_items->save();
 
-                                $product->save();
+                            $product->save();
                         }
                         return resp([], "Order created successfully");
                     }

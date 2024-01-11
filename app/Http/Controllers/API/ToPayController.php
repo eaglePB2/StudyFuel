@@ -81,8 +81,25 @@ class ToPayController extends Controller
                         $member->save();
                     }
 
+                    if($request->product == null){
+                        return resp([], "Product Not Found");
+                    }
+
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $productsToPurchase = $request->product;
+
+                    foreach( $productsToPurchase as $product){
+                        $products = Product::find($product['product_id']);
+                        if($products == null){
+                            $productNull = $product['product_name'];
+                            $messages[] = 'Product '.$productNull.' Not Found';
+                        }
+                    }
+                    if(isset($messages)){
+                        $messages = implode(', ', $messages);
+                        return resp([], $messages, false);
+                    }
+
                     foreach ($productsToPurchase as $product) {
                         $products = Product::find($product['product_id']);
                         if ($products->quantity == 0) {
