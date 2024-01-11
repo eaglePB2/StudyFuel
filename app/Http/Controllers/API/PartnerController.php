@@ -32,6 +32,7 @@ class PartnerController extends Controller
             'shop_email',
             'partner_image',
             'shop_name',
+            'shop_phone',
             'address',
             'tags',
             'created_at',
@@ -54,6 +55,7 @@ class PartnerController extends Controller
             'shop_name',
             'address',
             'tags',
+            'is_break',
             'created_at',
             'updated_at',
             'deleted_at'
@@ -61,19 +63,19 @@ class PartnerController extends Controller
             ->whereHas('businesshour', function ($query) {
                 $currentTime = now('Asia/Kuala_Lumpur'); // Malaysia time zone
 
-                $query->where('is_break', 0)
-                    ->where(function ($subQuery) use ($currentTime) {
-                        // Check if the current time is within the business hours
-                        $subQuery->where('start_time', '<=', $currentTime->format('H:i:s'))
-                            ->where('end_time', '>=', $currentTime->format('H:i:s'));
-                    });
+                $query->where(function ($subQuery) use ($currentTime) {
+                    // Check if the current time is within the business hours
+                    $subQuery->where('start_time', '<=', $currentTime->format('H:i:s'))
+                        ->where('end_time', '>=', $currentTime->format('H:i:s'));
+                });
             })
             ->whereDoesntHave('resthour', function ($restQuery) {
                 $currentTime = now('Asia/Kuala_Lumpur');
 
                 // Access the business hour start and end times within the closure
                 $restQuery->where('start_time', '<=', $currentTime->format('H:i:s'))
-                    ->where('end_time', '>=', $currentTime->format('H:i:s'));
+                    ->where('end_time', '>=', $currentTime->format('H:i:s'))
+                    ->where('is_break', true); // Check if there is no break within business hours
             })
             ->whereHas('days', function ($dayQuery) {
                 $currentTime = now('Asia/Kuala_Lumpur');
@@ -82,10 +84,10 @@ class PartnerController extends Controller
                 $dayQuery->where('is_' . $dayOfWeek, 1);
             })
             ->whereHas('products')  // Only show partners with products
+            ->where('is_break', false) // Check if the manual is_break status is false
             ->get()->toArray();
 
         return resp($partners, "Successfully");
-
     }
 
     /**
@@ -182,9 +184,39 @@ class PartnerController extends Controller
                         'is_saturday' => ['sometimes', 'boolean'],
                         'business_start_time' => ['required', 'date_format:H:i'],
                         'business_end_time' => ['required', 'date_format:H:i'],
-                        'rest_start_time' => ['required', 'date_format:H:i'],
-                        'rest_end_time' => ['required', 'date_format:H:i'],
                     ]);
+
+                    if ($request->is_break == true) {
+                        // Validate the time
+                        $exceptions = [];
+                        if ($request->business_start_time >= $request->business_end_time) {
+                            $exceptions[] = '<br>*Business start time must be earlier than business end time.';
+                        }
+
+                        if ($request->rest_start_time >= $request->rest_end_time) {
+                            $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
+                        }
+
+                        if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
+                            $exceptions[] = '<br>*Business start time must be earlier than rest start time.';
+                        }
+
+                        if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
+                            $exceptions[] = '<br>*Business end time must be later than business start time and rest start time.';
+                        }
+
+                        if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
+                            $exceptions[] = '<br>*Rest start time must be later than business start time and earlier than business end time.';
+                        }
+
+                        if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
+                            $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
+                        }
+
+                        if (!empty($exceptions)) {
+                            throw new \Exception(implode(PHP_EOL, $exceptions));
+                        }
+                    }
 
                     // //Get the tags request
                     // $tags = $request->input('tags');
@@ -244,11 +276,16 @@ class PartnerController extends Controller
                     // Save partner business's business hours
                     $businesshour->update();
 
-                    // Update the rest hours record in the database
-                    $resthour = RestHours::where('partner_id', $partner->id)->first();
-                    $resthour->start_time = $validatedData['rest_start_time'];
-                    $resthour->end_time = $validatedData['rest_end_time'];
-
+                    if ($request->is_break == true) {
+                        // Update the rest hours record in the database
+                        $resthour = RestHours::where('partner_id', $partner->id)->first();
+                        $resthour->start_time = $request->rest_start_time;
+                        $resthour->end_time = $request->rest_end_time;
+                        $resthour->is_break = $request->is_break;
+                        // Save partner business's rest hours
+                        $resthour->update();
+                    }
+                    $resthour->is_break = false;
                     // Save partner business's rest hours
                     $resthour->update();
 
@@ -272,7 +309,7 @@ class PartnerController extends Controller
         }
     }
 
-    public function updateIsbreak(Request $request, Partner $partner)
+    public function updatePartnerStatus(Request $request, Partner $partner)
     {
         //
         try {
@@ -290,8 +327,6 @@ class PartnerController extends Controller
                     ]);
 
                     $partner = Partner::find($partner->id);
-                    // Update the business hours record in the database
-                    $businesshour = BusinessHours::where('partner_id', $partner->id)->first();
                     // Check if all order items have the status "Customer Received Order"
                     $allOrderItemsReceived = $partner->orderItems()
                         ->whereHas('order_status', function ($query) {
@@ -300,20 +335,11 @@ class PartnerController extends Controller
                         ->count() == $partner->orderItems()->count();
 
                     if ($allOrderItemsReceived) {
-                        // Update the business hours record in the database
-                        $businesshour->is_break = $validatedData['is_break'];
 
-                        // Save partner business's business hours
-                        $businesshour->update();
-                        if ($allOrderItemsReceived) {
-                            // Update the business hours record in the database
-                            $businesshour->is_break = $validatedData['is_break'];
+                        $partner->is_break = $validatedData['is_break'];
+                        $partner->update();
 
-                            // Save partner business's business hours
-                            $businesshour->update();
-
-                            return resp([], "Partner Is Break Update Successfully");
-                        }
+                        return resp([], "Partner Is Break Update Successfully");
                     } else {
                         return resp([], "Partner cannot go on break until all orders are received", false);
                     }

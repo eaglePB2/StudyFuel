@@ -150,9 +150,8 @@
                                     <input class="form-control" type="time" id="rest_end_time" name="rest_end_time" required placeholder="End Time" value="15:00" disabled>
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">*Please click the clock to set
-                                time.</small>
                             <small class="form-text text-muted">Default rest hour: 2:00 PM - 3:00 PM</small>
+                            <small class="form-text text-muted">*Rest Hour can based on partner's choice to activate or not.</small>
                         </div>
                     </div>
 

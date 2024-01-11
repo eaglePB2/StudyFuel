@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('shop_email')->unique()->nullable();//for display the business_email to member
             $table->string('shop_phone')->unique()->nullable();//for display the business_phone to member
             $table->string('address')->nullable(); //change to address location like unit, name (eg:G1 ,Plaza Siswa)
+            $table->boolean('is_break')->default(false);
             // $table->decimal('rating', 3, 2)->default(0);
             $table->softDeletes();// Soft delete column
             $table->timestamps(); // 'created' and 'modified' timestamps

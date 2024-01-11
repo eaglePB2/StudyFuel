@@ -16,7 +16,6 @@ return new class extends Migration
             $table->unsignedBigInteger('partner_id');
             $table->time('start_time');
             $table->time('end_time');
-            $table->boolean('is_break')->default(false);
             $table->timestamps(); // 'created' and 'modified' timestamps
         });
     }

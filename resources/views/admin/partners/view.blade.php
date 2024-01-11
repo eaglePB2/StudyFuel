@@ -180,8 +180,13 @@
 
                                         {{-- Display Rest Hours --}}
                                         @foreach ($partner->resthour as $restHour)
-                                            <li><strong>Rest Hours:</strong>{{ $restHour->start_time }} to
+                                            <li><strong>Rest Hours:</strong>
+                                                @if($restHour->is_break == 1)
+                                                {{ $restHour->start_time }} to
                                                 {{ $restHour->end_time }}
+                                                @else
+                                                {{ 'No Rest Hour' }}
+                                                @endif
                                             </li>
                                         @endforeach
                                         {{-- End Rest Hours --}}

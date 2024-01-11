@@ -209,7 +209,7 @@ class ProductController extends Controller
                             $holdquantity  += $topay->product_quantity;
                         }
                         if ($request->quantity < $holdquantity) {
-                            $messages = "Quantity of Product cant be lower than ". $holdquantity. " because it has been on hold to pay";
+                            $messages = "Quantity of Product cant be lower than ". $holdquantity. " because it has been on hold to pay by customer";
                             return resp([], $messages , false);
                         }
                     }
@@ -310,6 +310,11 @@ class ProductController extends Controller
                         if ($product->trashed()) {
                             return resp([], "Product already deleted");
                         } else {
+                            $topay = ToPay::where('product_id', $product->id)->where('is_paid', false)->where('status', null)->get();
+                            if ($topay != null) {
+                                $messages = "Product cant be deleted because it has been on hold to pay by customer";
+                                return resp([], $messages , false);
+                            }
                             // Delete Product in MySQL using the DELETE method
                             $product->delete();
                             return resp([], "Product deleted successfully");

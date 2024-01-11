@@ -123,28 +123,32 @@
                         </div>
                     </div>
 
-                    <!-- Rest Time -->
-                    <div class="mb-3">
-                        <label class="form-label">Rest Time:</label>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="input-group" id="rest_start_time">
-                                    <input class="form-control" type="time" id="edit_rest_start_time" name="rest_start_time" required placeholder="Start Time" value="14:00">
+                    @foreach ($partner->resthour as $resthour)
+                        @if ($resthour->is_break == 1)
+                            <!-- Rest Time -->
+                            <div class="mb-3">
+                                <label class="form-label">Rest Time:</label>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="input-group" id="rest_start_time">
+                                            <input class="form-control" type="time" id="edit_rest_start_time" name="rest_start_time" required placeholder="Start Time" value="14:00">
+                                        </div>
+                                        <small class="form-text text-muted"></small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-group" id="rest_end_time">
+                                            <input class="form-control" type="time" id="edit_rest_end_time" name="rest_end_time" required placeholder="End Time" value="15:00">
+                                        </div>
+                                    </div>
+                                    <small class="form-text text-muted" style="color: red;">*Please click the clock to set
+                                        time.</small>
+                                    <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
                                 </div>
-                                <small class="form-text text-muted"></small>
                             </div>
-                            <div class="col-md-6">
-                                <div class="input-group" id="rest_end_time">
-                                    <input class="form-control" type="time" id="edit_rest_end_time" name="rest_end_time" required placeholder="End Time" value="15:00">
-                                </div>
-                            </div>
-                            <small class="form-text text-muted" style="color: red;">*Please click the clock to set
-                                time.</small>
-                            <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
-                        </div>
-                    </div>
+                        @endif
+                        @endforeach
 
-                    {{-- <!-- Rating ID (select box) -->
+                        {{-- <!-- Rating ID (select box) -->
                     <div class="mb-3">
                         <label for="edit_edit_rating_id" class="form-label">Rating:</label>
                         <select class="form-control" id="edit_rating_id" name="edit_rating_id" required>
@@ -155,50 +159,50 @@
                         </select>
                     </div> --}}
 
-                    <!-- Modified (disabled, cannot edit) -->
-                    <div class="mb-3">
-                        <label for="modified" class="form-label"> Last Modified:</label>
-                        <input type="text" id="modified" name="modified" class="form-control" disabled>
-                    </div>
+                        <!-- Modified (disabled, cannot edit) -->
+                        <div class="mb-3">
+                            <label for="modified" class="form-label"> Last Modified:</label>
+                            <input type="text" id="modified" name="modified" class="form-control" disabled>
+                        </div>
 
-                    <!--Business Day -->
-                    <div class="mb-3">
-                        <label class="form-label">Business Day :</label>
-                        <div id="BusinessDay">
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_sunday" name="is_sunday" value="1">
-                                <label class="form-check-label" for="edit_is_sunday">Sunday</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_monday" name="is_monday" value="1">
-                                <label class="form-check-label" for="edit_is_monday">Monday</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_tuesday" name="is_tuesday" value="1">
-                                <label class="form-check-label" for="edit_is_tuesday">Tuesday</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_wednesday" name="is_wednesday" value="1">
-                                <label class="form-check-label" for="edit_is_wednesday">Wednesday</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_thursday" name="is_thursday" value="1">
-                                <label class="form-check-label" for="edit_is_thursday">Thursday</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_friday" name="is_friday" value="1">
-                                <label class="form-check-label" for="edit_is_friday">Friday</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="edit_is_saturday" name="is_saturday" value="1">
-                                <label class="form-check-label" for="edit_is_saturday">Saturday</label>
+                        <!--Business Day -->
+                        <div class="mb-3">
+                            <label class="form-label">Business Day :</label>
+                            <div id="BusinessDay">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="edit_is_sunday" name="is_sunday" value="1">
+                                    <label class="form-check-label" for="edit_is_sunday">Sunday</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="edit_is_monday" name="is_monday" value="1">
+                                    <label class="form-check-label" for="edit_is_monday">Monday</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="edit_is_tuesday" name="is_tuesday" value="1">
+                                    <label class="form-check-label" for="edit_is_tuesday">Tuesday</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="edit_is_wednesday" name="is_wednesday" value="1">
+                                    <label class="form-check-label" for="edit_is_wednesday">Wednesday</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="edit_is_thursday" name="is_thursday" value="1">
+                                    <label class="form-check-label" for="edit_is_thursday">Thursday</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="edit_is_friday" name="is_friday" value="1">
+                                    <label class="form-check-label" for="edit_is_friday">Friday</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="edit_is_saturday" name="is_saturday" value="1">
+                                    <label class="form-check-label" for="edit_is_saturday">Saturday</label>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="mb-3 text-center">
-                        <button class="btn btn-primary" type="submit">Update</button>
-                    </div>
+                        <div class="mb-3 text-center">
+                            <button class="btn btn-primary" type="submit">Update</button>
+                        </div>
 
                 </form>
 

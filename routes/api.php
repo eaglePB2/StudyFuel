@@ -70,7 +70,7 @@ Route::group(['prefix' => 'merchantfuel'], function () {
     Route::group(['prefix' => 'partner'], function () {
         Route::post('/show', [PartnerController::class, 'show']); //merchantfuel/partner/show
         Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
-        Route::post('{partner}/updateIsbreak', [PartnerController::class, 'updateIsbreak']); //merchantfuel/partner/{partner}/updateIsbreak
+        Route::post('{partner}/updatePartnerStatus', [PartnerController::class, 'updatePartnerStatus']); //merchantfuel/partner/{partner}/updateIsbreak
         Route::post('{partner}/uploadImage', [PartnerController::class, 'uploadImage']); //merchantfuel/partner/{partner}/uploadImage
     });
 

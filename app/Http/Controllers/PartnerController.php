@@ -255,36 +255,37 @@ class PartnerController extends Controller
                 //Convert the array into string with comma separated
                 $tags = Arr::join($tags, ',');
 
-                // Validate the time
-                $exceptions = [];
-                if ($request->business_start_time >= $request->business_end_time) {
-                    $exceptions[] = '<br>*Business start time must be earlier than business end time.';
-                }
+                if ($partner->resthour->is_break == true) {
+                    // Validate the time
+                    $exceptions = [];
+                    if ($request->business_start_time >= $request->business_end_time) {
+                        $exceptions[] = '<br>*Business start time must be earlier than business end time.';
+                    }
 
-                if ($request->rest_start_time >= $request->rest_end_time) {
-                    $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
-                }
+                    if ($request->rest_start_time >= $request->rest_end_time) {
+                        $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
+                    }
 
-                if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
-                    $exceptions[] = '<br>*Business start time must be earlier than rest start time.';
-                }
+                    if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
+                        $exceptions[] = '<br>*Business start time must be earlier than rest start time.';
+                    }
 
-                if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
-                    $exceptions[] = '<br>*Business end time must be later than business start time and rest start time.';
-                }
+                    if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
+                        $exceptions[] = '<br>*Business end time must be later than business start time and rest start time.';
+                    }
 
-                if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
-                    $exceptions[] = '<br>*Rest start time must be later than business start time and earlier than business end time.';
-                }
+                    if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
+                        $exceptions[] = '<br>*Rest start time must be later than business start time and earlier than business end time.';
+                    }
 
-                if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
-                    $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
-                }
+                    if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
+                        $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
+                    }
 
-                if (!empty($exceptions)) {
-                    throw new \Exception(implode(PHP_EOL, $exceptions));
+                    if (!empty($exceptions)) {
+                        throw new \Exception(implode(PHP_EOL, $exceptions));
+                    }
                 }
-
                 //Update Partner in Firebase
                 $auth = Firebase::project('merchantfuel')->auth();
                 $uid = $partner->firebase_token;
@@ -343,12 +344,14 @@ class PartnerController extends Controller
             $businessHour->end_time = $request->input('business_end_time');
             $businessHour->update();
 
+            $partner = Partner::find($partner->id);
+            if ($partner->resthour->is_break == true) {
             // Update rest hours
             $restHour = RestHours::where('partner_id', $partner->id)->first();
             $restHour->start_time = $request->input('rest_start_time');
             $restHour->end_time = $request->input('rest_end_time');
             $restHour->update();
-
+            }
             return response()->json(['success' => 'Partner Updated successfully.']);
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)
