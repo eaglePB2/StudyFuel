@@ -42,25 +42,34 @@ class AdminController extends Controller
                 'phone' => ['required', 'string', 'max:11', 'unique:admins,phone'],
                 'role_id' => ['required', 'numeric'],
                 'password' => ['required', 'string', 'min:8'],
-                'admin_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
                 // Add any other validation rules for additional fields
 
                 // Note: You might want to add 'confirmed' rule for password confirmation if needed
             ]);
+
+            if ($request->file('admin_image')) {
+                $request->validate([
+                    'admin_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048']
+                ]);
+            }
 
             if ($request->ajax()) {
                 if ($request->input('role_id') == 1) {
                     throw new \Exception('There is only one SuperAdmin account.');
                 }
 
-                $image = $request->file('admin_image');
-                $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+                if ($request->file('admin_image')) {
+                    $image = $request->file('admin_image');
+                    $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+                    // Store the image in the public/images/admin directory
+                    $image->move(public_path('images\admin'), $filename);
 
-                // Store the image in the public/images/admin directory
-                $image->move(public_path('images\admin'), $filename);
+                    // Store the path in the database
+                    $path = 'images/admin/' . $filename;
+                } else {
+                    $path = 'images/default/profile_icon.png';
+                }
 
-                // Store the path in the database
-                $path = 'images/admin/' . $filename;
 
                 // Create New Admin in MySQL
                 $admin = new Admin;

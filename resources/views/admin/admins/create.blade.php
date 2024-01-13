@@ -46,7 +46,8 @@
                     <!-- Image -->
                     <div class="mb-3">
                         <label for="image" class="form-label">Admin Image:</label>
-                        <input class="form-control" type="file" id="admin_image" name="admin_image" required>
+                        <img id="admin_image_preview" src="{{asset('images/default/profile_icon.png')}}" alt="preview image" style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
+                        <input class="form-control" type="file" id="admin_image" name="admin_image">
                         <small class="form-text text-muted">*Image size should not more than 2 MB</small>
                     </div>
 
@@ -146,5 +147,16 @@
                 });
             });
         });
+    </script>
+@endpush
+
+@push('script')
+    <script>
+        admin_image.onchange = evt => {
+            const [file] = admin_image.files
+            if (file) {
+                admin_image_preview.src = URL.createObjectURL(file)
+            }
+        }
     </script>
 @endpush

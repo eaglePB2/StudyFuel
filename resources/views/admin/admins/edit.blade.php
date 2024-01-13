@@ -161,3 +161,14 @@
         });
     </script>
 @endpush
+
+@push('script')
+    <script>
+        edit_admin_image.onchange = evt => {
+            const [file] = edit_admin_image.files
+            if (file) {
+                edit_admin_image_preview.src = URL.createObjectURL(file)
+            }
+        }
+    </script>
+@endpush

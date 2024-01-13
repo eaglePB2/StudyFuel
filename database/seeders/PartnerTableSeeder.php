@@ -186,6 +186,8 @@ class PartnerTableSeeder extends Seeder
             File::copy(public_path('images/Seeder/Partner/' . $partner->id . '.png'), public_path('images/temp/' . $partner->id . '.png'));
             $partner->addMedia(public_path('images/temp/' . $partner->id . '.png'))->toMediaCollection('avatar');
 
+            $partner->random_code =md5($partner->id.$partner->firebase_token.now()->timestamp.'Jiasheng_fuel');
+
             $partner->partner_image = $partner->avatar->ori_img;
             $partner->update();
     }

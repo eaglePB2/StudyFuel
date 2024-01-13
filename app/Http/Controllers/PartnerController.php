@@ -42,13 +42,13 @@ class PartnerController extends Controller
 
         try {
             $validator = Validator::make(['image' => $request->base64String], [
-                'image' => ['required', 'string', 'regex:/^data:image\/(?:jpeg|png|jpg|gif|svg);base64,([\w\/\+=]+)$/', 'max:600000'],
+                'image' => ['nullable','string', 'regex:/^data:image\/(?:jpeg|png|jpg|gif|svg);base64,([\w\/\+=]+)$/', 'max:600000'],
             ]);
 
             if ($validator->fails()) {
                 // if validate failed, throw an exception
                 $errors = $validator->errors()->all();
-                $errors = implode(',', $errors);
+                $errors = implode('<br>', $errors);
                 throw new \Exception($errors);
             }
 
@@ -68,10 +68,10 @@ class PartnerController extends Controller
                 'is_thursday' => ['sometimes', 'boolean'],
                 'is_friday' => ['sometimes', 'boolean'],
                 'is_saturday' => ['sometimes', 'boolean'],
-                'business_start_time' => ['required', 'date_format:H:i'],
-                'business_end_time' => ['required', 'date_format:H:i'],
-                'rest_start_time' => ['required', 'date_format:H:i'],
-                'rest_end_time' => ['required', 'date_format:H:i'],
+                // 'business_start_time' => ['required', 'date_format:H:i'],
+                // 'business_end_time' => ['required', 'date_format:H:i'],
+                // 'rest_start_time' => ['required', 'date_format:H:i'],
+                // 'rest_end_time' => ['required', 'date_format:H:i'],
             ]);
 
             if ($request->ajax()) {
@@ -83,40 +83,42 @@ class PartnerController extends Controller
                 $tags = Arr::join($tags, ',');
 
                 //Validate the time
-                $exceptions = [];
-                if ($request->business_start_time >= $request->business_end_time) {
-                    $exceptions[] = '<br>*Business start time must be earlier than business end time.';
-                }
+                // $exceptions = [];
+                // if ($request->business_start_time >= $request->business_end_time) {
+                //     $exceptions[] = '<br>*Business start time must be earlier than business end time.';
+                // }
 
-                if ($request->rest_start_time >= $request->rest_end_time) {
-                    $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
-                }
+                // if ($request->rest_start_time >= $request->rest_end_time) {
+                //     $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
+                // }
 
-                if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
-                    $exceptions[] = '<br>*Business start time must be earlier than rest start time.';
-                }
+                // if ($request->business_start_time >= $request->rest_start_time && $request->business_start_time >= $request->rest_end_time) {
+                //     $exceptions[] = '<br>*Business start time must be earlier than rest start time.';
+                // }
 
-                if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
-                    $exceptions[] = '<br>*Business end time must be later than business start time and rest start time.';
-                }
+                // if ($request->business_end_time <= $request->business_start_time || $request->business_end_time <= $request->rest_start_time) {
+                //     $exceptions[] = '<br>*Business end time must be later than business start time and rest start time.';
+                // }
 
-                if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
-                    $exceptions[] = '<br>*Rest start time must be later than business start time and earlier than business end time.';
-                }
+                // if ($request->rest_start_time >= $request->business_end_time || $request->rest_start_time <= $request->business_start_time) {
+                //     $exceptions[] = '<br>*Rest start time must be later than business start time and earlier than business end time.';
+                // }
 
-                if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
-                    $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
-                }
+                // if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
+                //     $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
+                // }
 
-                if (!empty($exceptions)) {
-                    throw new \Exception(implode(PHP_EOL, $exceptions));
-                }
+                // if (!empty($exceptions)) {
+                //     throw new \Exception(implode(PHP_EOL, $exceptions));
+                // }
 
                 // Create New Partner in MySQL
                 $partner = new Partner;
 
                 if (isset($request->base64String)) {
                     $partner->addMediaFromBase64($request->base64String)->toMediaCollection('avatar');
+                }else{
+                    $partner->addMedia(public_path('images/default/Ecommerce-Shop-icon.png'))->toMediaCollection('avatar');
                 }
 
                 // Create New Partner in Firebase
@@ -145,6 +147,7 @@ class PartnerController extends Controller
                 $partnerID = Partner::where('firebase_token', $createdUser->uid)->first()->id;
                 $partner = Partner::find($partnerID);
                 $partner->partner_image = $partner->avatar->ori_img;
+                $partner->random_code = md5($partner->id.$partner->firebase_token.now()->timestamp.'Jiasheng_fuel');
 
                 // Save partner
                 $partner->update();
@@ -166,8 +169,8 @@ class PartnerController extends Controller
 
                 // Create business hours
                 $businessHour = new BusinessHours;
-                $businessHour->start_time = $request->input('business_start_time');
-                $businessHour->end_time = $request->input('business_end_time');
+                $businessHour->start_time = "08:00:00";
+                $businessHour->end_time = "18:00:00";
 
                 $businessHour->partner_id = $partner->id;
 
@@ -175,8 +178,8 @@ class PartnerController extends Controller
 
                 // Create rest hours
                 $restHour = new RestHours;
-                $restHour->start_time = $request->input('rest_start_time');
-                $restHour->end_time = $request->input('rest_end_time');
+                $restHour->start_time = "14:00:00";
+                $restHour->end_time = "15:00:00";
 
                 $restHour->partner_id = $partner->id;
 
@@ -255,13 +258,13 @@ class PartnerController extends Controller
                 //Convert the array into string with comma separated
                 $tags = Arr::join($tags, ',');
 
-                if ($partner->resthour->is_break == true) {
                     // Validate the time
                     $exceptions = [];
                     if ($request->business_start_time >= $request->business_end_time) {
                         $exceptions[] = '<br>*Business start time must be earlier than business end time.';
                     }
 
+                    if ($partner->resthour[0]->is_break == true) {
                     if ($request->rest_start_time >= $request->rest_end_time) {
                         $exceptions[] = '<br>*Rest start time must be earlier than rest end time.';
                     }
@@ -281,10 +284,9 @@ class PartnerController extends Controller
                     if ($request->rest_end_time <= $request->business_start_time || $request->rest_end_time > $request->business_end_time) {
                         $exceptions[] = '<br>*Rest end time must be later than business start time and same or earlier than business end time.';
                     }
-
-                    if (!empty($exceptions)) {
-                        throw new \Exception(implode(PHP_EOL, $exceptions));
-                    }
+                }
+                if (!empty($exceptions)) {
+                    throw new \Exception(implode(PHP_EOL, $exceptions));
                 }
                 //Update Partner in Firebase
                 $auth = Firebase::project('merchantfuel')->auth();
@@ -345,7 +347,7 @@ class PartnerController extends Controller
             $businessHour->update();
 
             $partner = Partner::find($partner->id);
-            if ($partner->resthour->is_break == true) {
+            if ($partner->resthour[0]->is_break == true) {
             // Update rest hours
             $restHour = RestHours::where('partner_id', $partner->id)->first();
             $restHour->start_time = $request->input('rest_start_time');

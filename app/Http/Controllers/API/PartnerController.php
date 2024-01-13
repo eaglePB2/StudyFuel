@@ -284,10 +284,13 @@ class PartnerController extends Controller
                         $resthour->is_break = $request->is_break;
                         // Save partner business's rest hours
                         $resthour->update();
+                    } else {
+                        $resthour = RestHours::where('partner_id', $partner->id)->first();
+                        $resthour->is_break = false;
+                        // Save partner business's rest hours
+                        $resthour->update();
                     }
-                    $resthour->is_break = false;
-                    // Save partner business's rest hours
-                    $resthour->update();
+
 
                     return resp([], "Partner Update Successfully");
                 } else {
@@ -318,10 +321,7 @@ class PartnerController extends Controller
                 $auth = Firebase::project('merchantfuel')->auth();
                 $uid = $partner->firebase_token;
                 $user = $auth->getUser($firebase_token);
-                if ($user != null) {
-                    if ($uid != $firebase_token) {
-                        return resp([], "Partner Not Matched", false);
-                    }
+                if ($user != $firebase_token) {
                     $validatedData = $request->validate([
                         'is_break' => ['required', 'boolean'],
                     ]);
@@ -333,15 +333,13 @@ class PartnerController extends Controller
                             $query->where('name', 'Customer Received Order');
                         })
                         ->count() == $partner->orderItems()->count();
+                    $partner->is_break = $validatedData['is_break'];
+                    $partner->update();
 
                     if ($allOrderItemsReceived) {
-
-                        $partner->is_break = $validatedData['is_break'];
-                        $partner->update();
-
                         return resp([], "Partner Is Break Update Successfully");
                     } else {
-                        return resp([], "Partner cannot go on break until all orders are received", false);
+                        return resp([], "Partner Is Break Update Successfully, But Some Order Items Are Not Received By Customer");
                     }
                 } else {
                     return resp([], "Partner Not Matched", false);

@@ -428,3 +428,14 @@
         });
     </script>
 @endpush
+
+@push('script')
+    <script>
+        edit_partner_image.onchange = evt => {
+            const [file] = edit_partner_image.files
+            if (file) {
+                edit_partner_image_preview.src = URL.createObjectURL(file)
+            }
+        }
+    </script>
+@endpush

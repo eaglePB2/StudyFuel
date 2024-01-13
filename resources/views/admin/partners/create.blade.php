@@ -73,7 +73,8 @@
                     <!-- Partner Image (file upload) -->
                     <div class="mb-3">
                         <label for="partner_image" class="form-label">Shop Image(Partner):</label>
-                        <input class="form-control" type="file" id="partner_image" name="partner_image" accept="image/*" required>
+                        <img id="partner_image_preview" src="{{asset('images/default/Ecommerce-Shop-icon.png')}}" alt="preview image" style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
+                        <input class="form-control" type="file" id="partner_image" name="partner_image" accept="image/*">
                         <small class="form-text text-muted">*Image size should less than 350 KB.</small>
                         <br><small class="form-text text-muted">*Square size image is more suitable.</small>
                     </div>
@@ -242,7 +243,7 @@
             }
         }
 
-        $(document).ready(function() {
+        $(document).ready(function() { 
             $('#addForm').on('submit', function(e) {
 
                 e.preventDefault();
@@ -262,10 +263,75 @@
                 var form = $(this).serialize() + '&' + tagsString;
                 var url = $(this).attr('action');
 
-                reader.onload = function(e) {
-                    base64String = e.target.result;
-                    form += '&base64String=' + encodeURIComponent(base64String);
+                if (fileInput.files.length > 0) {
+                    reader.onload = function(e) {
+                        base64String = e.target.result;
+                        form += '&base64String=' + encodeURIComponent(base64String);
 
+                        Swal.fire({
+                            // icon: 'info',
+                            title: 'Processing...',
+                            text: 'Please wait while we are processing your request.',
+                            showCloseButton: false,
+                            showCancelButton: false,
+                            showConfirmButton: false, // Hide the OK button
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            allowEnterKey: false,
+                            timerProgressBar: true,
+                            willOpen: () => {
+                                Swal.showLoading();
+
+                                // console.log(form);
+                                // Make the AJAX request
+                                ajaxRequestCreate = $.ajax({
+                                    type: 'POST',
+                                    url: url,
+                                    data: form,
+                                    dataType: 'json',
+                                    success: function(response) {
+                                        if (response.success) {
+                                            // Close the loading Swal.fire
+                                            Swal.close();
+
+                                            // Display a success SweetAlert2 notification
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Success!',
+                                                text: response.success,
+                                                showCloseButton: true,
+                                                timer: 30000,
+                                            }).then((result) => {
+                                                // Reload the page
+                                                location.reload();
+                                            });
+                                        }
+                                    },
+                                    error: function(xhr, status, error) {
+                                        // Close the loading Swal.fire
+                                        Swal.close();
+
+                                        // Handle error and show SweetAlert2 message with all error messages
+                                        const errorMessages = xhr.responseJSON
+                                            .errors;
+                                        const formattedErrorMessages =
+                                            errorMessages ?
+                                            errorMessages.join('<br>') :
+                                            'Unknown error';
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error!',
+                                            html: formattedErrorMessages,
+                                            timer: 30000,
+                                            showCloseButton: true,
+                                        });
+                                    }
+                                });
+                            },
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                } else {
                     Swal.fire({
                         // icon: 'info',
                         title: 'Processing...',
@@ -327,9 +393,19 @@
                             });
                         },
                     });
-                };
-                reader.readAsDataURL(file);
+                }
             });
         });
+    </script>
+@endpush
+
+@push('script')
+    <script>
+        partner_image.onchange = evt => {
+            const [file] = partner_image.files
+            if (file) {
+                partner_image_preview.src = URL.createObjectURL(file)
+            }
+        }
     </script>
 @endpush
