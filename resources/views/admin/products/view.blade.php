@@ -2,13 +2,6 @@
 
 @section('css')
     <style>
-        .profile-bg-picture {
-            height: 300px;
-            background-size: cover;
-            background-position: center;
-            position: relative;
-        }
-
         .profile-bg-picture .picture-bg-overlay {
             background: rgba(0, 0, 0, 0.5);
             position: absolute;
@@ -120,7 +113,7 @@
 @section('content')
     <div class="row">
         <div class="col-sm-12">
-            <div class="profile-bg-picture" style="background-image: url('{{$product->partner->partner_image}}')">
+            <div class="profile-bg-picture" style="background-image: url('/images/bg-profile.jpg')">
                 <span class="picture-bg-overlay"></span>
             </div>
 
