@@ -18,6 +18,7 @@ create the database in mysql based on the name in .env file
     php artisan migrate
     php artisan db:seed
     php artisan storage:link
+    php artisan sweetalert:publish
     php artisan schedule:work
 
     php artisan serve --host {your ip address} --port {your port} (if you want to run the project in your local machine)

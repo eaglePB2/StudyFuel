@@ -113,7 +113,7 @@
 @section('content')
     <div class="row">
         <div class="col-sm-12">
-            <div class="profile-bg-picture" style="background-image: url('/images/bg-profile.jpg')">
+            <div class="profile-bg-picture" style="background-image: url('/images/logo/partnerfuel/partnerfuel-logo-profile.png')">
                 <span class="picture-bg-overlay"></span>
             </div>
 

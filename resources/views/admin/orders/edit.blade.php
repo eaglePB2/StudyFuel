@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-body">
                 <div class="auth-brand text-center mt-2 mb-4 position-relative top-0">
-                    <span><img src="{{ asset('images/logo.png') }}" height="128px"></span>
+                    <span><img src="{{ asset('images/logo/adminfuel/logo-large-removebg-preview.png') }}" height="128px"></span>
                 </div>
 
                 <form class="ps-3 pe-3" action="" id="editForm" enctype="multipart/form-data">

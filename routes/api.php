@@ -19,35 +19,35 @@ use App\Http\Controllers\API\ToPayController;
 |
 */
 
-// https://studyfuel-laravel.test/api/{prefix}/{prefix}/{route}
+// https://adminfuel-laravel.test/api/{prefix}/{prefix}/{route}
 
 Route::group(['prefix' => 'studyfuel'], function () {
     Route::group(['prefix' => 'products'], function () {
-        Route::get('/view', [ProductController::class, 'index']);    //studyfuel/products/view
-        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //studyfuel/products/view
-        Route::get('{product}/show', [ProductController::class, 'show']); //studyfuel/products/{product}/show
+        Route::get('/view', [ProductController::class, 'index']);    //AdminFuel/products/view
+        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //AdminFuel/products/view
+        Route::get('{product}/show', [ProductController::class, 'show']); //AdminFuel/products/{product}/show
     });
     Route::group(['prefix' => 'partner'], function () {
-        Route::get('/view', [PartnerController::class, 'index']);     //studyfuel/partner/view
-        Route::get('/viewactivated', [PartnerController::class, 'partnerIndex']);     //studyfuel/partner/view
-        Route::get('{partner}/show', [PartnerController::class, 'show']); //studyfuel/partner/{partner}/show
+        Route::get('/view', [PartnerController::class, 'index']);     //AdminFuel/partner/view
+        Route::get('/viewactivated', [PartnerController::class, 'partnerIndex']);     //AdminFuel/partner/view
+        Route::get('{partner}/show', [PartnerController::class, 'show']); //AdminFuel/partner/{partner}/show
     });
 
 
     Route::group(['prefix' => 'member'], function () {
-        Route::post('/register', [MemberController::class, 'store']); //studyfuel/member/register
+        Route::post('/register', [MemberController::class, 'store']); //AdminFuel/member/register
     });
-    //studyfuel/member/register
+    //AdminFuel/member/register
 
     Route::group(['prefix' => 'order'], function () {
-        Route::post('/index', [OrderController::class, 'index']); //studyfuel/order/index
-        Route::post('/{order}/show', [OrderController::class, 'show']); //studyfuel/order/{order}/show
-        Route::post('/create', [OrderController::class, 'store']); //studyfuel/order/create
+        Route::post('/index', [OrderController::class, 'index']); //AdminFuel/order/index
+        Route::post('/{order}/show', [OrderController::class, 'show']); //AdminFuel/order/{order}/show
+        Route::post('/create', [OrderController::class, 'store']); //AdminFuel/order/create
     });
 
     Route::group(['prefix' => 'topay'], function(){
-        Route::post('/store', [ToPayController::class, 'store']); //studyfuel/topay/store
-        Route::post('/update', [ToPayController::class, 'update']); //studyfuel/topay/update
+        Route::post('/store', [ToPayController::class, 'store']); //AdminFuel/topay/store
+        Route::post('/update', [ToPayController::class, 'update']); //AdminFuel/topay/update
     });
 
 });
@@ -63,7 +63,6 @@ Route::group(['prefix' => 'merchantfuel'], function () {
         Route::post('/{product}/update', [ProductController::class, 'update']); //merchantfuel/products/{product}/update
         Route::post('/{product}/updateStatus', [ProductController::class, 'updateStatus']); //merchantfuel/products/{product}/updateStatus
         Route::post('/Trashed', [ProductController::class, 'showTrash']); //merchantfuel/products/Trashed
-        // Route::post('/{product}/restore', [ProductController::class, 'restore']); //merchantfuel/products/{product}/restore
         Route::post('{product}/delete', [ProductController::class, 'destroy']); //merchantfuel/products/{product}/delete
     });
 
@@ -72,6 +71,8 @@ Route::group(['prefix' => 'merchantfuel'], function () {
         Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
         Route::post('{partner}/updatePartnerStatus', [PartnerController::class, 'updatePartnerStatus']); //merchantfuel/partner/{partner}/updateIsbreak
         Route::post('{partner}/uploadImage', [PartnerController::class, 'uploadImage']); //merchantfuel/partner/{partner}/uploadImage
+        Route::post('{partner}/getRandomCode', [PartnerController::class, 'getRandomCode']); //merchantfuel/partner/{partner}/getRandomCode
+        Route::post('{partner}/regenerateCode', [PartnerController::class, 'regenerateQRcode']); //merchantfuel/partner/regenerateCode
     });
 
     Route::group(['prefix' => 'order'], function(){

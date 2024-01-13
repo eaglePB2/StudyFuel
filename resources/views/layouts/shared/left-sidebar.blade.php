@@ -2,29 +2,15 @@
 <div class="leftside-menu">
 
     <!-- Brand Logo Light -->
-    <a href="{{ route('any', 'index') }}" class="logo logo-light">
+    <a href="{{ route('dashboard') }}" class="logo logo-light p-0">
 
         <!--This is the image logo part start -->
 
         <span class="logo-lg">
-            <img src="{{ asset('images/logo.png') }}" alt="logo">
+            <img src="{{ asset('images/logo/adminfuel/logo-large-removebg-preview.png') }}" class="w-100 h-100" alt="logo">
         </span>
-        <span class="logo-sm">
-            <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
-        </span>
-
-        <!--This is the image logo part ended -->
-    </a>
-
-    <!-- Brand Logo Dark -->
-    <a href="{{ route('any', 'index') }}" class="logo logo-dark">
-        <!--This is the image logo part start -->
-
-        <span class="logo-lg">
-            <img src="{{ asset('images/logo-dark.png') }}" alt="dark logo">
-        </span>
-        <span class="logo-sm">
-            <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
+        <span class="logo-sm" style="margin: -1px;">
+            <img src="{{ asset('images/logo/adminfuel/logo-removebg-preview.png') }}" class="w-100 h-100" alt="small logo">
         </span>
 
         <!--This is the image logo part ended -->
@@ -40,7 +26,6 @@
             <li class="side-nav-item">
                 <a href="{{ route('dashboard') }}" class="side-nav-link">
                     <i class="ri-dashboard-3-line"></i>
-                    <span class="badge bg-success float-end">9+</span>
                     <span> Dashboard </span>
                 </a>
             </li>
@@ -125,7 +110,7 @@
 
             {{-- Product --}}
             @can('superAdmin')
-                <li class="side-nav-item {{ request()->routeIs('products.*') ? 'menuitem-active' : '' }}">
+                <li class="side-nav-item {{ request()->routeIs('product.*') ? 'menuitem-active' : '' }}">
                     <a data-bs-toggle="collapse" href="#ProductMultiLevel" aria-expanded="false"
                         aria-controls="ProductMultiLevel" class="side-nav-link">
                         <i class="ri-menu-unfold-line"></i>
@@ -134,8 +119,8 @@
                     </a>
                     <div class="collapse {{ request()->routeIs('product.*') ? 'show' : '' }}" id="ProductMultiLevel">
                         <ul class="side-nav-second-level">
-                            <li class="{{ request()->routeIs('product.index') ? 'active' : '' }}">
-                                <a href="{{ route('product.index') }} {{ request()->routeIs('product.show') ? 'active' : '' }}">Product</a>
+                            <li class="{{ request()->routeIs('product.index') ? 'active' : '' }} {{ request()->routeIs('product.show') ? 'active' : '' }}">
+                                <a href="{{ route('product.index') }}">Product</a>
                             </li>
                             <li class="{{ request()->routeIs('product.trashed') ? 'active' : '' }}">
                                 <a href="{{ route('product.trashed') }}">Product Deleted</a>
@@ -145,8 +130,8 @@
                     </div>
                 </li>
             @else
-                <li class="side-nav-item {{ request()->routeIs('product.*') ? 'menuitem-active' : '' }}">
-                    <a href="{{ route('product.index') }} {{ request()->routeIs('product.show') ? 'active' : '' }}"class="side-nav-link">
+                <li class="side-nav-item {{ request()->routeIs('product.*') ? 'menuitem-active' : '' }} {{ request()->routeIs('product.show') ? 'active' : '' }}">
+                    <a href="{{ route('product.index') }}"class="side-nav-link">
                         <i class="ri-user-line"></i>
                         <span> Product </span>
                     </a>

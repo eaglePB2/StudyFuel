@@ -49,7 +49,7 @@
                                             <tr>
                                                 <td style="vertical-align: middle">{{ $product->id ?? '---' }}</td>
                                                 <td style="vertical-align: middle">
-                                                    <img src="{{ $product->productImage->preview ?? asset('images/logo.png') }}"
+                                                    <img src="{{ $product->productImage->preview ?? asset('images/logo/adminfuel/logo-large-removebg-preview.png') }}"
                                                         alt="product image" width="50px" height="50px">
                                                 </td>
                                                 <td style="vertical-align: middle">{{ $product->name ?? '---' }}</td>

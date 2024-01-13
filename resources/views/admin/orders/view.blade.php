@@ -124,7 +124,7 @@
 @section('content')
     <div class="row">
         <div class="col-sm-12">
-            <div class="profile-bg-picture" style="background-image: url('/images/bg-profile.jpg')">
+            <div class="profile-bg-picture" style="background-image: url('/images/logo/studyfuel/studyfuel-logo-large.png')">
                 <span class="picture-bg-overlay"></span>
             </div>
 
@@ -138,7 +138,7 @@
                         <div class="tab-pane fade show active" id="aboutme">
                             @include('layouts.shared/page-title', [
                                 'sub_title' => 'Order',
-                                'page_title' => 'View',
+                                'page_title' => 'Order Summary',
                             ])
 
                             <div class="order-details-box">
@@ -201,7 +201,7 @@
                                                                     {{ $order->product_id }}
                                                                 </td>
                                                                 <td style="vertical-align: middle">
-                                                                    <img src="{{ $order->products->productImage->preview ?? asset('images/logo.png')}}"
+                                                                    <img src="{{ $order->products->productImage->preview ?? asset('images/logo-removebg-preview')}}"
                                                                         alt="product image" width="50px" height="50px">
                                                                 </td>
                                                                 <td style="vertical-align: middle">

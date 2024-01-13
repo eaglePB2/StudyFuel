@@ -35,6 +35,7 @@ class PartnerController extends Controller
             'shop_phone',
             'address',
             'tags',
+            'is_break',
             'created_at',
             'updated_at',
             'deleted_at'
@@ -88,6 +89,69 @@ class PartnerController extends Controller
             ->get()->toArray();
 
         return resp($partners, "Successfully");
+    }
+
+    //Get Random code for partner
+    public function getRandomCode(Request $request, Partner $partner)
+    {
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    $partner = Partner::select('random_code')->where('firebase_token', $firebase_token)->first()->toArray();
+                    return resp($partner, "Successfully");
+                } else {
+                    return resp([], "Partner Not Matched", false);
+                }
+            } else {
+                throw new \Exception("Unauthorized");
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
+    public function regenerateQRcode(Request $request, Partner $partner){
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $partner->random_code = md5($partner->id.$partner->firebase_token.now()->timestamp.'Jiasheng_fuel');
+                    $partner->update();
+
+                    $partner = Partner::select('random_code')->where('firebase_token', $firebase_token)->first()->toArray();
+
+                    return resp($partner, "Successfully");
+                } else {
+                    return resp([], "Partner Not Matched", false);
+                }
+            } else {
+                throw new \Exception("Unauthorized");
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
     }
 
     /**

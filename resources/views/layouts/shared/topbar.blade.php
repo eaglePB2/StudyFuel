@@ -6,22 +6,12 @@
             <!-- Topbar Brand Logo -->
             <div class="logo-topbar">
                 <!-- Logo light -->
-                <a href="{{route('any', 'index')}}" class="logo-light">
+                <a href="{{ route('dashboard') }}" class="logo-light">
                     <span class="logo-lg">
-                        <img src="{{ asset('images/logo.png') }}" alt="logo">
+                        <img src="{{ asset('images/logo/adminfuel/logo-large-removebg-preview.png') }}" alt="logo">
                     </span>
                     <span class="logo-sm">
-                        <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
-                    </span>
-                </a>
-
-                <!-- Logo Dark -->
-                <a href="{{route('any', 'index')}}" class="logo-dark">
-                    <span class="logo-lg">
-                        <img src="{{ asset('images/logo-dark.png') }}" alt="dark logo">
-                    </span>
-                    <span class="logo-sm">
-                        <img src="{{ asset('images/logo-sm.png') }}" alt="small logo">
+                        <img src="{{ asset('images/logo/adminfuel/logo-removebg-preview.png') }}" alt="small logo">
                     </span>
                 </a>
             </div>
@@ -71,7 +61,7 @@
                 <a class="nav-link dropdown-toggle arrow-none nav-user" data-bs-toggle="dropdown" href="#" role="button"
                     aria-haspopup="false" aria-expanded="false">
                     <span class="account-user-avatar">
-                        <img src="/images/users/avatar-1.jpg" alt="user-image" width="32" class="rounded-circle">
+                        <img src="{{asset(Auth::user()->admin_image)}}" alt="user-image" width="32" class="rounded-circle">
                     </span>
                     <span class="d-lg-block d-none">
                         <h5 class="my-0 fw-normal">{{ Auth::user()->name }}<i
@@ -81,11 +71,11 @@
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-animated profile-dropdown">
                     <!-- item-->
                     <div class=" dropdown-header noti-title">
-                        <h6 class="text-overflow m-0">Welcome !</h6>
+                        <h6 class="text-overflow m-0">Welcome {{ Auth::user()->name }}!</h6>
                     </div>
 
                     <!-- item-->
-                    <a href="{{ route('second', ['pages', 'profile']) }}" class="dropdown-item">
+                    <a href="{{ route('profile.index') }}" class="dropdown-item">
                         <i class="ri-account-circle-line fs-18 align-middle me-1"></i>
                         <span>My Account</span>
                     </a>
@@ -97,10 +87,10 @@
                     </a> --}}
 
                     <!-- item-->
-                    <a href="{{ route('second', ['pages', 'faq']) }}" class="dropdown-item">
+                    {{-- <a href="{{ route('second', ['pages', 'faq']) }}" class="dropdown-item">
                         <i class="ri-customer-service-2-line fs-18 align-middle me-1"></i>
                         <span>Support</span>
-                    </a>
+                    </a> --}}
 
                     <!-- item-->
                     {{-- <a href="auth-lock-screen.html" class="dropdown-item">

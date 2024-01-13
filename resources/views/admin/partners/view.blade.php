@@ -120,7 +120,7 @@
 @section('content')
     <div class="row">
         <div class="col-sm-12">
-            <div class="profile-bg-picture" style="background-image: url('/images/bg-profile.jpg')">
+            <div class="profile-bg-picture" style="background-image: url('/images/logo/partnerfuel/partnerfuel-logo-profile.png')">
                 <span class="picture-bg-overlay"></span>
             </div>
 
@@ -129,7 +129,7 @@
                     <div class="row">
                         <div class="">
                             <div>
-                                <img src="{{ $partner->avatar->preview ?? asset('images/logo.png') }}" alt="partner_image" class="avatar-lg rounded-circle img-fluid">
+                                <img src="{{ $partner->avatar->preview ?? asset('images/logo-removebg-preview') }}" alt="partner_image" class="avatar-lg rounded-circle img-fluid">
                             </div>
 
                             <div>
