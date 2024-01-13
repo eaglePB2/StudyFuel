@@ -1,11 +1,12 @@
 <?php
 
-use App\Models\Partner;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\OrderController;
+use App\Http\Controllers\API\MemberController;
+use App\Http\Controllers\API\OrderStatusController;
 use App\Http\Controllers\API\PartnerController;
 use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\API\OrderController;
+use App\Http\Controllers\API\ToPayController;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,37 +19,68 @@ use App\Http\Controllers\API\OrderController;
 |
 */
 
-// https://studyfuel-laravel.test/api/{prefix}/{prefix}/{route}
+// https://adminfuel-laravel.test/api/{prefix}/{prefix}/{route}
 
-Route::group(['prefix' => 'studyfuel'],function () {
-    Route::group(['prefix' => 'products'],function () {
-        Route::get('/view',[ProductController::class, 'index']);
+Route::group(['prefix' => 'studyfuel'], function () {
+    Route::group(['prefix' => 'products'], function () {
+        Route::get('/view', [ProductController::class, 'index']);    //AdminFuel/products/view
+        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //AdminFuel/products/view
+        Route::get('{product}/show', [ProductController::class, 'show']); //AdminFuel/products/{product}/show
     });
-    Route::group(['prefix' => 'partner'],function () {
-        Route::get('/view',[PartnerController::class, 'index']);
+    Route::group(['prefix' => 'partner'], function () {
+        Route::get('/view', [PartnerController::class, 'index']);     //AdminFuel/partner/view
+        Route::get('/viewactivated', [PartnerController::class, 'partnerIndex']);     //AdminFuel/partner/view
+        Route::get('{partner}/show', [PartnerController::class, 'show']); //AdminFuel/partner/{partner}/show
     });
 
-    Route::group(['prefix'=>'order'],function (){
-        Route::post('/create',[OrderController::class,'store']);
-        Route::post('{id}/show',[OrderController::class,'show']);
-        Route::post('/index',[OrderController::class,'index']);
+
+    Route::group(['prefix' => 'member'], function () {
+        Route::post('/register', [MemberController::class, 'store']); //AdminFuel/member/register
     });
+    //AdminFuel/member/register
+
+    Route::group(['prefix' => 'order'], function () {
+        Route::post('/index', [OrderController::class, 'index']); //AdminFuel/order/index
+        Route::post('/{order}/show', [OrderController::class, 'show']); //AdminFuel/order/{order}/show
+        Route::post('/create', [OrderController::class, 'store']); //AdminFuel/order/create
+    });
+
+    Route::group(['prefix' => 'topay'], function(){
+        Route::post('/store', [ToPayController::class, 'store']); //AdminFuel/topay/store
+        Route::post('/update', [ToPayController::class, 'update']); //AdminFuel/topay/update
+    });
+
 });
 
 
-Route::group(['prefix' => 'merchantfuel'],function () {
-    Route::group(['prefix' => 'products'],function () {
-        Route::get('/view/{id}',[ProductController::class,'show']);
-        Route::post('create',[ProductController::class,'store']);
-        Route::put('update/{id}',[ProductController::class,'update']);
-        Route::delete('delete/{id}',[ProductController::class,'destroy']);
+Route::group(['prefix' => 'merchantfuel'], function () {
+    Route::group(['prefix' => 'products'], function () {
+        Route::get('/view', [ProductController::class, 'index']);   //merchantfuel/products/view
+        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //merchantfuel/products/viewactivated
+        Route::get('/viewproductstatus', [ProductController::class, 'productStatus']);   //merchantfuel/products/viewproductstatus
+        Route::get('{product}/show', [ProductController::class, 'show']); //merchantfuel/products/{product}/show
+        Route::post('/create', [ProductController::class, 'store']); //merchantfuel/products/create
+        Route::post('/{product}/update', [ProductController::class, 'update']); //merchantfuel/products/{product}/update
+        Route::post('/{product}/updateStatus', [ProductController::class, 'updateStatus']); //merchantfuel/products/{product}/updateStatus
+        Route::post('/Trashed', [ProductController::class, 'showTrash']); //merchantfuel/products/Trashed
+        Route::post('{product}/delete', [ProductController::class, 'destroy']); //merchantfuel/products/{product}/delete
     });
 
-    Route::group(['prefix' => 'partner'],function () {
-        Route::get('/view/{id}',[PartnerController::class,'show']);
-        Route::post('create',[PartnerController::class,'store']);
-        Route::put('update/{id}',[PartnerController::class,'update']);
-        Route::delete('delete/{id}',[PartnerController::class,'destroy']);
+    Route::group(['prefix' => 'partner'], function () {
+        Route::post('/show', [PartnerController::class, 'show']); //merchantfuel/partner/show
+        Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
+        Route::post('{partner}/updatePartnerStatus', [PartnerController::class, 'updatePartnerStatus']); //merchantfuel/partner/{partner}/updateIsbreak
+        Route::post('{partner}/uploadImage', [PartnerController::class, 'uploadImage']); //merchantfuel/partner/{partner}/uploadImage
+        Route::post('{partner}/getRandomCode', [PartnerController::class, 'getRandomCode']); //merchantfuel/partner/{partner}/getRandomCode
+        Route::post('{partner}/regenerateCode', [PartnerController::class, 'regenerateQRcode']); //merchantfuel/partner/regenerateCode
     });
 
+    Route::group(['prefix' => 'order'], function(){
+        Route::post('/index', [OrderController::class, 'getIndexForPartner']); //merchantfuel/orders/index
+        Route::post('/{orderitem}/update', [OrderController::class, 'update']); //merchantfuel/orders/{order}/update
+    });
+
+    Route::group(['prefix' => 'orderstatus'], function () {
+        Route::get('/list', [OrderStatusController::class, 'index']); //merchantfuel/orderstatus/list
+    });
 });

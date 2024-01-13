@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\API;
 
 use App\Models\Order;
+use App\Models\ToPay;
 use App\Models\Member;
+use App\Models\Method;
+use App\Models\Partner;
+use App\Models\Product;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\Method;
-use Illuminate\Support\Facades\File;
 use Kreait\Laravel\Firebase\Facades\Firebase;
+use Illuminate\Validation\ValidationException;
+use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -23,33 +27,96 @@ class OrderController extends Controller
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
                     if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $firestore = app('firebase.firestore');
+                        $database = $firestore->database();
+                        $usersFirestore = $database->collection('Users')->documents();
+
+                        // Find the corresponding Firestore document based on the email
+                        $userFirestore = null;
+                        foreach ($usersFirestore as $document) {
+                            $documentName = basename($document->name());
+
+                            // Extract email from the document name
+                            $documentEmail = basename($documentName);
+
+                            if ($documentEmail === $user->email) {
+                                $userFirestore = $document;
+                                break; // Exit the loop after finding the document
+                            }
+                        }
                         $member = new Member();
                         $member->firebase_token = $user->uid;
-                        $member->username = $user->displayName;
                         $member->email = $user->email;
-                        $member->phone = $user->phoneNumber;
-                        $member->photo_url = $user->photoUrl;
-                        $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->lastRefreshAt);
+                        if ($userFirestore) {
+                            $userData = $userFirestore->data();
+                            $member->phone = $userData['mobile_number'];
+                            $member->username = $userData['username'];
+                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+                        }
+                        $member->created_at($user->metadata->createdAt);
+                        $member->updated_at($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
 
                     //Action
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $orders = Order::where('member_id', $member->id)
-                    ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'status','created_at')
+                        ->select('id', 'quantity', 'total_price', 'method_id', 'payment_id', 'order_status_id', 'created_at')
+                        ->with(["order_status"])
                         ->get()->toArray();
                     return resp($orders, "Successfully");
+                } else {
+                    return resp([], "User Not Matched");
                 }
             }
-            throw new \Exception("Unauthorized");
+            return resp([], "Unauthorized");
         } catch (\Exception $e) {
             return resp([], $e->getMessage(), false);
         }
+    }
 
+    public function getIndexForPartner(Request $request)
+    {
+        //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                //Check the partner is exist in firebase or not
+                $partner = $auth->getUser($firebase_token);
+                if ($partner != null) {
+                    //Action
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $order_items = Orderitem::whereHas('products', function ($query) use ($partner) {
+                        $query->where('partner_id', $partner->id);
+                    })->select('id', 'order_id', 'product_id', 'product_quantity', 'product_price', 'order_status_id', 'created_at')
+                        ->with(['products', 'order', 'order_status'])
+                        ->get()
+                        ->toArray();
+
+
+                    return resp($order_items, "Successfully");
+                } else {
+                    return resp([], "User Not Matched");
+                }
+            }
+            return resp([], "Unauthorized");
+        } catch (\Exception $e) {
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
     }
 
     /**
@@ -66,60 +133,114 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         // 看这个
-        // return resp($request->data['firebase_token'], "firebase_token");
         try {
             $firebase_token = $request->data['firebase_token'];
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
                     if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $firestore = app('firebase.firestore');
+                        $database = $firestore->database();
+                        $usersFirestore = $database->collection('Users')->documents();
+
+                        // Find the corresponding Firestore document based on the email
+                        $userFirestore = null;
+                        foreach ($usersFirestore as $document) {
+                            $documentName = basename($document->name());
+
+                            // Extract email from the document name
+                            $documentEmail = basename($documentName);
+
+                            if ($documentEmail === $user->email) {
+                                $userFirestore = $document;
+                                break; // Exit the loop after finding the document
+                            }
+                        }
                         $member = new Member();
                         $member->firebase_token = $user->uid;
                         $member->username = $user->displayName;
                         $member->email = $user->email;
-                        $member->phone = $user->phoneNumber;
-                        $member->photo_url = $user->photoUrl;
-                        $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->lastRefreshAt);
+                        if ($userFirestore) {
+                            $userData = $userFirestore->data();
+                            $member->phone = $userData['mobile_number'];
+                            $member->username = $userData['username'];
+                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+                        }
+                        $member->created_at($user->metadata->createdAt);
+                        $member->updated_at($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
-                    //To read the data in the Second level of the Json file
-                    $getmethodid = $request->data['payer']['payment_method'];
-
-                    $member = Member::where('firebase_token', $firebase_token)->first();
-                    $method = Method::where('name', ucfirst($getmethodid))->first();
-
-                    $order = new Order();
-                    $order->member_id = $member->id;
 
                     //To read the data in the third level of the Json file
                     $items = $request->data['transactions'][0]['item_list']['items'];
-
-                    //An method to convert the Json file to array
-                    // if (!is_array($items)) {
-                    //     $json_items = $items;
-                    //     $items = json_decode($json_items, true);
-                    // }
-
                     foreach ($items as $item) {
-                        $order->quantity += $item['quantity'];
+                        $product = Product::where('id', $item['sku'])->first();
+                        if ($product == null) {
+                            $messages[] = "Product " . $item['name'] . " Not Exist";
+                        } elseif ($product->quantity < $item['quantity']) {
+                            $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                        }
+                        if (isset($messages)) {
+                            $messages = implode(', ', $messages);
+                            return resp([], $messages, false);
+                        }
                     }
-                    $order->total_price = $request->data['transactions'][0]['amount']['total'];
-                    $order->method_id = $method->id;
-                    $order->payment_id = $request->data['id'];
-                    $order->save();
+                    //Check the payment method
+                    if ($request->data['payer']['payment_method'] == 'paypal') {
+                        //To read the data in the Second level of the Json file
+                        $getmethodid = $request->data['payer']['payment_method'];
 
-                    foreach ($items as $item) {
-                        $order_items = new OrderItem();
-                        $order_items->order_id = $order->id;
-                        $order_items->product_id = $item['sku'];
-                        $order_items->product_name = $item['name'];
-                        $order_items->product_price = $item['price'];
-                        $order_items->product_quantity = $item['quantity'];
-                        $order_items->save();
+                        $member = Member::where('firebase_token', $firebase_token)->first();
+                        $method = Method::where('name', ucfirst($getmethodid))->first();
+
+                        $order = new Order();
+                        $order->member_id = $member->id;
+
+                        //An method to convert the Json file to array
+                        // if (!is_array($items)) {
+                        //     $json_items = $items;
+                        //     $items = json_decode($json_items, true);
+                        // }
+
+                        foreach ($items as $item) {
+                            $order->quantity += $item['quantity'];
+                        }
+                        $order->total_price = $request->data['transactions'][0]['amount']['total'];
+                        $order->method_id = $method->id;
+                        $order->payment_id = $request->data['id'];
+                        $order->save();
+
+                        foreach ($items as $item) {
+                            $order_items = new OrderItem();
+                            $order_items->order_id = $order->id;
+                            $order_items->product_id = $item['sku'];
+                            $order_items->product_name = $order_items->products->name;
+                            $order_items->product_price = $order_items->products->price;
+                            $order_items->product_quantity = $item['quantity'];
+
+                            $product = Product::where('id', $item['sku'])->first();
+                            // $product->quantity -= $item['quantity'];
+
+                            $topay = ToPay::where('product_id', $item['sku'])
+                                ->where('member_id', $member->id)
+                                ->where('status', null)
+                                ->where('is_paid', false)
+                                ->where('created_at', '>=', Carbon::now()->subMinutes(5))
+                                ->first();
+                            if ($topay != null) {
+                                $topay->is_paid = true;
+                                $topay->status = true;
+                                $topay->save();
+                            }
+                            $order_items->partner_id = $product->partner_id;
+                            $order_items->save();
+
+                            $product->save();
+                        }
+                        return resp([], "Order created successfully");
                     }
-                    return resp([], "Order created successfully");
                 } else {
                     return resp([], "User Not Matched");
                 }
@@ -127,7 +248,16 @@ class OrderController extends Controller
                 return resp([], "Unauthorized");
             }
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(), false);
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
         }
     }
 
@@ -140,28 +270,61 @@ class OrderController extends Controller
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
                     if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $firestore = app('firebase.firestore');
+                        $database = $firestore->database();
+                        $usersFirestore = $database->collection('Users')->documents();
+
+                        // Find the corresponding Firestore document based on the email
+                        $userFirestore = null;
+                        foreach ($usersFirestore as $document) {
+                            $documentName = basename($document->name());
+
+                            // Extract email from the document name
+                            $documentEmail = basename($documentName);
+
+                            if ($documentEmail === $user->email) {
+                                $userFirestore = $document;
+                                break; // Exit the loop after finding the document
+                            }
+                        }
                         $member = new Member();
                         $member->firebase_token = $user->uid;
                         $member->username = $user->displayName;
                         $member->email = $user->email;
-                        $member->phone = $user->phoneNumber;
-                        $member->photo_url = $user->photoUrl;
-                        $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->lastRefreshAt);
+                        if ($userFirestore) {
+                            $userData = $userFirestore->data();
+                            $member->phone = $userData['mobile_number'];
+                            $member->username = $userData['username'];
+                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+                        }
+                        $member->created_at($user->metadata->createdAt);
+                        $member->updated_at($user->metadata->passwordUpdatedAt);
                         $member->save();
                     }
                     $member = Member::where('firebase_token', $firebase_token)->first();
 
-                    $orders = Order::where('member_id', $member->id)->where('id',$order->id)->with(["order_items"])->get()->all();
+                    $orders = Order::where('member_id', $member->id)->where('id', $order->id)->with(["order_items", "order_status"])->get()->all();
                     return resp($orders, "Successfully");
+                } else {
+                    return resp([], "User Not Matched");
                 }
             }
             throw new \Exception("Unauthorized");
         } catch (\Exception $e) {
-            return resp([], $e->getMessage(), false);
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
         }
     }
 
@@ -176,9 +339,57 @@ class OrderController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Order $order)
+    public function update(Request $request, OrderItem $orderitem)
     {
         //
+        try {
+            $request->validate([
+                'order_status_id' => 'required',
+            ]);
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                //Check the partner is exist in firebase or not
+                $partnerFirebase = $auth->getUser($firebase_token);
+                if ($partnerFirebase != null) {
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $orderitem = OrderItem::where('id', $orderitem->id)->first();
+                    if ($partner->id == $orderitem->products->partner_id) {
+                        $orderitem->order_status_id = $request->order_status_id;
+                        $orderitem->save();
+                        // Check if all order items under the order have the desired order status
+                        $allItemsProcessed = OrderItem::where('order_id', $orderitem->order_id)
+                            ->where('order_status_id', $request->order_status_id)
+                            ->count() == OrderItem::where('order_id', $orderitem->order_id)->count();
+
+                        if ($allItemsProcessed) {
+                            // Update the order status
+                            $order = Order::where('id', $orderitem->order_id)->first();
+                            $order->order_status_id = $request->order_status_id;
+                            $order->save();
+                        }
+                    } else {
+                        return resp([], "Partner Not Matched");
+                    }
+
+                    return resp([], "Order Item updated successfully");
+                } else {
+                    return resp([], "Partne Not Exist");
+                }
+            }
+            throw new \Exception("Unauthorized");
+        } catch (\Exception $e) {
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
     }
 
     /**

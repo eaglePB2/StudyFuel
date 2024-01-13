@@ -2,10 +2,12 @@
 <html lang="en" data-sidenav-size="{{ $sidenav ?? 'default' }}" data-layout-mode="{{ $layoutMode ?? 'fluid' }}" data-layout-position="{{ $position ?? 'fixed' }}" data-menu-color="{{ $menuColor ?? 'dark' }}" data-topbar-color="{{ $topbarColor ?? 'light' }}">
 
 <head>
-    @include('layouts.shared/title-meta', ['title' => $title ?? 'studyfuel'])
+    @include('layouts.shared/title-meta', ['title' => $title ?? 'AdminFuel'])
     @yield('css')
     @stack('css')
     @include('layouts.shared/head-css', ['mode' => $mode ?? '', 'demo' => $demo ?? ''])
+
+    <!--Include jquery for ajax -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 
     <!-- Include SweetAlert2 CSS -->
@@ -30,6 +32,7 @@
 
             </div>
             <!-- content -->
+            @include('sweetalert::alert')
 
             @include('layouts.shared/footer')
         </div>

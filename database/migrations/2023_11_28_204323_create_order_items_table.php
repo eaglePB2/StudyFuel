@@ -14,11 +14,13 @@ return new class extends Migration
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('partner_id');
             $table->unsignedBigInteger('product_id');
             $table->string('product_name');
             $table->decimal('product_price', 8, 2);
             $table->integer('product_quantity');
-            $table->softDeletes();// Soft delete column
+            $table->unsignedBigInteger('order_status_id')->default(1);
+            // $table->softDeletes();// Soft delete column
             $table->timestamps(); // 'created' and 'modified' timestamps
         });
     }

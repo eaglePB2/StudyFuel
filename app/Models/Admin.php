@@ -45,4 +45,14 @@ class Admin extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function isSuperadmin()
+    {
+        return $this->role->role_name === 'administrator';
+    }
 }
