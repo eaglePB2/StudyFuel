@@ -1,90 +1,8 @@
 @extends('layouts.vertical', ['title' => 'Admin', 'mode' => $mode ?? '', 'demo' => $demo ?? ''])
 
 @section('css')
+    <link href="{{ asset('css/viewpage.css') }}" rel="stylesheet" />
     <style>
-        .profile-bg-picture {
-            height: 300px;
-            background-size: cover;
-            background-position: center;
-            position: relative;
-        }
-
-        .profile-bg-picture .picture-bg-overlay {
-            background: rgba(0, 0, 0, 0.5);
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            right: 0;
-        }
-
-        .profile-user-box {
-            position: relative;
-            z-index: 1;
-            margin-top: -150px;
-            padding: 30px;
-            border-radius: 15px;
-            background: #fff;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-            text-align: center;
-        }
-
-        .profile-user-box img.avatar-lg {
-            width: 120px;
-            height: 120px;
-            border: 5px solid #fff;
-            border-radius: 50%;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-        }
-
-        .profile-user-box h4 {
-            color: #333;
-            font-size: 20px;
-            font-weight: bold;
-            margin-top: 15px;
-        }
-
-        .profile-user-box p {
-            color: #555;
-            font-size: 18px;
-            margin-top: 10px;
-        }
-
-        .profile-content {
-            margin-top: 30px;
-            border-radius: 15px;
-            background: #fff;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-            padding: 20px;
-        }
-
-        .nav-underline {
-            background: none;
-            border: none;
-        }
-
-        .nav-underline .nav-link {
-            color: #333;
-            font-size: 18px;
-            font-weight: bold;
-            border: none;
-            margin-right: 20px;
-            padding: 10px 0;
-            position: relative;
-            cursor: default;
-        }
-
-        /* Blue line */
-        .nav-underline .nav-link.active::before {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 3px;
-            background: #007bff;
-            bottom: 0;
-            left: 0;
-        }
-
         .admin-details-box {
             display: flex;
             justify-content: space-around;
@@ -100,7 +18,6 @@
             font-size: 15px;
             line-height: 1.5;
             margin-bottom: 10px;
-            border: 1px solid #000;
             border-radius: 20px;
             padding: 10px;
         }
@@ -129,8 +46,7 @@
                     <div class="row">
                         <div class="">
                             <div>
-                                <img src="{{ asset($admin->admin_image ?? 'images/logo-removebg-preview')}}" alt="admin_image"
-                                    class="avatar-lg rounded-circle">
+                                <img src="{{ asset($admin->admin_image ?? 'images/logo-removebg-preview') }}" alt="admin_image" class="avatar-lg rounded-circle">
                             </div>
 
                             <div>
@@ -141,7 +57,7 @@
                 </div>
 
                 <div class="profile-content">
-                    <ul class="nav nav-underline nav-justified gap-0">
+                    <ul class="nav nav-tabs nav-bordered nav-underline nav-justified gap-0">
                         <li class="nav-item"><span class="nav-link active">Admin Profile</span></li>
                     </ul>
 
@@ -155,13 +71,13 @@
                             <div class="admin-details-box">
                                 <div>
                                     <ul class="admin-details">
-                                        <li><strong>ID:</strong> {{ $admin->id }}</li>
-                                        <li><strong>Name:</strong> {{ $admin->name ?? '---' }}</li>
-                                        <li><strong>Phone:</strong> {{ $admin->phone ?? '---' }}</li>
-                                        <li><strong>Email:</strong> {{ $admin->email ?? '---' }}</li>
-                                        <li><strong>Admin Created At:</strong> {{ $admin->created_at ?? '---' }}</li>
-                                        <li><strong>Admin Updated At:</strong> {{ $admin->updated_at ?? '---' }}</li>
-                                        {{-- <li><strong>Role ID:</strong> {{ $admin->role->id ?? '---' }}</li> --}}
+                                        <li class="bg-light bg-opacity-50 border border-5"><strong>ID:</strong> {{ $admin->id }}</li>
+                                        <li class="bg-light bg-opacity-50 border border-5"><strong>Name:</strong> {{ $admin->name ?? '---' }}</li>
+                                        <li class="bg-light bg-opacity-50 border border-5"><strong>Phone:</strong> {{ $admin->phone ?? '---' }}</li>
+                                        <li class="bg-light bg-opacity-50 border border-5"><strong>Email:</strong> {{ $admin->email ?? '---' }}</li>
+                                        <li class="bg-light bg-opacity-50 border border-5"><strong>Admin Created At:</strong> {{ $admin->created_at ?? '---' }}</li>
+                                        <li class="bg-light bg-opacity-50 border border-5"><strong>Admin Updated At:</strong> {{ $admin->updated_at ?? '---' }}</li>
+                                        <li class="bg-light bg-opacity-50 border border-5"><strong>Role ID:</strong> {{ ucfirst($admin->role->role_name) ?? '---' }}</li>
                                     </ul>
                                 </div>
                             </div>

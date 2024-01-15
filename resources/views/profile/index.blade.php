@@ -31,7 +31,7 @@
             <div class="card p-0">
                 <div class="card-body p-0">
                     <div class="profile-content">
-                        <ul class="nav nav-underline nav-justified gap-0">
+                        <ul class="nav nav-tabs nav-bordered nav-underline nav-justified gap-0">
                             <li class="nav-item"><span class="nav-link active">SuperAdmin Profile</span></li>
                         </ul>
 
