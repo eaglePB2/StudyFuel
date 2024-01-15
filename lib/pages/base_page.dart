@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:merchantfuel/components/custom_footer.dart';
+import 'package:merchantfuel/pages/order_page.dart';
 import 'package:merchantfuel/pages/product_list_page.dart';
 import 'package:merchantfuel/pages/menu_page.dart';
 import 'package:merchantfuel/pages/profile_page.dart';
@@ -28,6 +29,10 @@ class _BasePageState extends State<BasePage> {
           Offstage(
             offstage: currentIndex != 0,
             child: const MenuPage(),
+          ),
+          Offstage(
+            offstage: currentIndex != 1,
+            child: const OrderPage(),
           ),
           Offstage(
             offstage: currentIndex != 2,

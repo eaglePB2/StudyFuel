@@ -17,6 +17,8 @@ class DeleteProductApi {
         headers: setHeaders(),
       );
 
+      debugPrint(response.body);
+
       if (response.statusCode == 200) {
         return response.body;
       } else {

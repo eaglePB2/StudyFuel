@@ -15,12 +15,12 @@ class CustomBottomNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: primaryColor,
+      color: primaryColorAlt,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 20),
         child: GNav(
           selectedIndex: selectedIndex,
-          backgroundColor: primaryColor,
+          backgroundColor: primaryColorAlt,
           tabBackgroundColor: Colors.grey.shade300,
           gap: 8,
           onTabChange: onTabChange,
@@ -29,18 +29,26 @@ class CustomBottomNavigationBar extends StatelessWidget {
             GButton(
               icon: Icons.mobile_friendly,
               text: 'Dashboard',
+              iconColor: Colors.black,
+              textColor: Colors.black,
             ),
             GButton(
               icon: Icons.shopping_basket,
               text: 'Orders',
+              iconColor: Colors.black,
+              textColor: Colors.black,
             ),
             GButton(
               icon: Icons.add_box,
               text: 'Products',
+              iconColor: Colors.black,
+              textColor: Colors.black,
             ),
             GButton(
               icon: Icons.settings,
               text: 'Settings',
+              iconColor: Colors.black,
+              textColor: Colors.black,
             ),
           ],
         ),

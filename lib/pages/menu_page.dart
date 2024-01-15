@@ -31,7 +31,7 @@ class _MenuPageState extends State<MenuPage> {
           text: TextSpan(
             children: [
               TextSpan(
-                text: 'Merchant',
+                text: 'Partner',
                 style:
                     GoogleFonts.bebasNeue(fontSize: 32, color: primaryColorAlt),
               ),

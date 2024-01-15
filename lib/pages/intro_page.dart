@@ -21,7 +21,7 @@ class IntroPage extends StatelessWidget {
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: 'Merchant',
+                  text: 'Partner',
                   style: GoogleFonts.bebasNeue(
                       fontSize: 32, color: primaryColorAlt),
                 ),
