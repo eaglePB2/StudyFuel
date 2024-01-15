@@ -356,7 +356,7 @@ class OrderController extends Controller
                     $orderitem = OrderItem::where('id', $orderitem->id)->first();
                     if ($partner->id == $orderitem->products->partner_id) {
                         $orderitem->order_status_id = $request->order_status_id;
-                        $orderitem->save();
+                        $orderitem->update();
                         // Check if all order items under the order have the desired order status
                         $allItemsProcessed = OrderItem::where('order_id', $orderitem->order_id)
                             ->where('order_status_id', $request->order_status_id)
@@ -366,10 +366,105 @@ class OrderController extends Controller
                             // Update the order status
                             $order = Order::where('id', $orderitem->order_id)->first();
                             $order->order_status_id = $request->order_status_id;
-                            $order->save();
+                            $order->update();
+                        }
+
+
+                        $allPartnerItemsCompleted = OrderItem::where('order_id', $orderitem->order_id)
+                            ->where('order_status_id', 4)
+                            ->where('partner_id', $partner->id)
+                            ->count() == OrderItem::where('order_id', $orderitem->order_id)->where('partner_id', $partner->id)->count();
+                        if ($allPartnerItemsCompleted) {
+                            // Update the order status
+                            $orderCompleted = OrderItem::where('order_id', $orderitem->order_id)->where('order_status_id', 4)
+                                ->where('partner_id', $partner->id)->get()->all();
+                            foreach ($orderCompleted as $item) {
+                                $item->order_status_id = 5;
+                                $item->update();
+                            }
+                        }
+
+                        $orderitem = OrderItem::where('id',$orderitem->id)->first();
+                        $allItemsCompleted = OrderItem::where('order_id', $orderitem->order_id)
+                        ->where('order_status_id', 5)
+                        ->count() == OrderItem::where('order_id', $orderitem->order_id)->count();
+                        if($allItemsCompleted){
+                            $order = Order::where('id', $orderitem->order_id)->first();
+                            $order->order_status_id =5;
+                            $order->update();
                         }
                     } else {
                         return resp([], "Partner Not Matched");
+                    }
+
+                    return resp([], "Order Item updated successfully");
+                } else {
+                    return resp([], "Partne Not Exist");
+                }
+            }
+            throw new \Exception("Unauthorized");
+        } catch (\Exception $e) {
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function updateQR(Request $request)
+    {
+        //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
+                $user = $auth->getUser($firebase_token);
+                $member = Member::where('firebase_token', $firebase_token)->first();
+                if ($user->uid == $member->firebase_token) {
+                    $partner = Partner::where('random_code', $request->random_code)->first();
+                    if ($partner != null) {
+
+                        $PendingToReceiveditem = OrderItem::where('partner_id', $partner->id)
+                        ->where('order_status_id', 5)
+                        ->whereHas('order', function ($query) use ($member) {
+                            $query->where('member_id', $member->id);
+                        })
+                        ->get()->all();
+
+                        if ($PendingToReceiveditem == null) {
+                            return resp([], "Your Pending To Received Order Not Found", false);
+                        }
+
+                        foreach ($PendingToReceiveditem as $item) {
+
+                            $item->order_status_id = 6;
+                            $item->update();
+
+                            // Check if all order items under the order have the desired order status
+                            $allItemsProcessed = OrderItem::where('order_id', $item->order_id)
+                                ->where('order_status_id', 6)
+                                ->count() == OrderItem::where('order_id', $item->order_id)->count();
+
+                            if ($allItemsProcessed) {
+                                // Update the order status
+                                $order = Order::where('id', $item->order_id)->first();
+                                $order->order_status_id = 6;
+                                $order->update();
+                            }
+                        }
+
+                    } else {
+                        return resp([], "QR Code Not Available");
                     }
 
                     return resp([], "Order Item updated successfully");

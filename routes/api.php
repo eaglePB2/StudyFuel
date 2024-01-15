@@ -43,6 +43,7 @@ Route::group(['prefix' => 'studyfuel'], function () {
         Route::post('/index', [OrderController::class, 'index']); //AdminFuel/order/index
         Route::post('/{order}/show', [OrderController::class, 'show']); //AdminFuel/order/{order}/show
         Route::post('/create', [OrderController::class, 'store']); //AdminFuel/order/create
+        Route::post('/qrorder/update', [OrderController::class, 'updateQR']); //AdminFuel/order/{order}/update
     });
 
     Route::group(['prefix' => 'topay'], function(){

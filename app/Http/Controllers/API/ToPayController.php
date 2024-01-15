@@ -81,42 +81,52 @@ class ToPayController extends Controller
                         $member->save();
                     }
 
-                    if($request->product == null){
+                    if ($request->product == null) {
                         return resp([], "Product Not Found");
                     }
 
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $productsToPurchase = $request->product;
 
-                    foreach( $productsToPurchase as $product){
+                    foreach ($productsToPurchase as $product) {
                         $products = Product::find($product['product_id']);
-                        if($products == null){
+                        if ($products == null) {
                             $productNull = $product['product_name'];
-                            $messages[] = 'Product '.$productNull.' Not Found';
+                            $messages[] = 'Product ' . $productNull . ' Not Found';
+                        }
+                        if ($products->product_status_id == 2) {
+                            $productName = $products->name;
+                            $messages[] = 'Product ' . $productName . ' Not Available';
+                        }
+                        if ($products->partner->is_break == true) {
+                            $partnerName = $products->partner->name;
+                            $messages[] = 'Partner' . $partnerName . 'Not Active';
+                        }
+                        if ($products->quantity == 0) {
+                            $productName = $products->name;
+                            $messages[] = 'Product ' . $productName . ' Sold Out';
+                        }
+                        if ($products->quantity < $product['product_quantity']) {
+                            $productName = $products->name;
+                            $messages[] = 'Product ' . $productName . ' Not Enough';
                         }
                     }
-                    if(isset($messages)){
+                    if (isset($messages)) {
                         $messages = implode(', ', $messages);
                         return resp([], $messages, false);
                     }
 
                     foreach ($productsToPurchase as $product) {
                         $products = Product::find($product['product_id']);
-                        if ($products->quantity == 0) {
-                            return resp([], "The food is sold out", false);
-                        } else if ($products->quantity < $product['product_quantity']) {
-                            return resp([], "The food is not enough", false);
-                        } else {
-                            $products->quantity = $products->quantity - $product['product_quantity'];
-                            $products->update();
-                            $toPay = new ToPay();
-                            $toPay->member_id = $member->id;
-                            $toPay->product_id = $product['product_id'];
-                            $toPay->product_name = $toPay->products->name;
-                            $toPay->product_price = $toPay->products->price;
-                            $toPay->product_quantity = $product['product_quantity'];
-                            $toPay->save();
-                        }
+                        $products->quantity = $products->quantity - $product['product_quantity'];
+                        $products->update();
+                        $toPay = new ToPay();
+                        $toPay->member_id = $member->id;
+                        $toPay->product_id = $product['product_id'];
+                        $toPay->product_name = $toPay->products->name;
+                        $toPay->product_price = $toPay->products->price;
+                        $toPay->product_quantity = $product['product_quantity'];
+                        $toPay->save();
                     }
 
                     return resp([], "To Pay created successfully");
@@ -222,7 +232,7 @@ class ToPayController extends Controller
                             $topay->update();
                         }
                     }
-                    if($topay == null){
+                    if ($topay == null) {
                         return resp([], "To Pay Not Found");
                     }
 

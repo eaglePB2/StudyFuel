@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CartItem;
+use App\Models\Rating;
 use Illuminate\Http\Request;
 
-class CartItemController extends Controller
+class RatingController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -34,7 +34,7 @@ class CartItemController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(CartItem $cartItem)
+    public function show(Rating $rating)
     {
         //
     }
@@ -42,7 +42,7 @@ class CartItemController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(CartItem $cartItem)
+    public function edit(Rating $rating)
     {
         //
     }
@@ -50,7 +50,7 @@ class CartItemController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, CartItem $cartItem)
+    public function update(Request $request, Rating $rating)
     {
         //
     }
@@ -58,7 +58,7 @@ class CartItemController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(CartItem $cartItem)
+    public function destroy(Rating $rating)
     {
         //
     }
