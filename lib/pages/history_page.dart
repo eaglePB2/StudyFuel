@@ -18,7 +18,7 @@ class _HistoryPageState extends State<HistoryPage> {
         future: CallHistoryApi.postData("order")
             .then((dynamic data) => data.cast<History>().toList()),
         builder: (context, snapshot) {
-          debugPrint("ding");
+          //debugPrint("ding");
           if (snapshot.connectionState == ConnectionState.done) {
             List<History>? histories = snapshot.data;
 

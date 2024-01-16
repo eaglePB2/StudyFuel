@@ -17,9 +17,9 @@ class GetPartnerApi {
         // Extract the "data" key which contains the list
         List<dynamic> jsonList = jsonResponse['data'];
 
-        debugPrint("Partner Data is:");
-        print(jsonList);
-        debugPrint("Partner Data Done.");
+        // debugPrint("Partner Data is:");
+        // print(jsonList);
+        // debugPrint("Partner Data Done.");
 
         // Convert the JSON list to a list of Partner objects
         List<Partner> partners =
@@ -29,7 +29,7 @@ class GetPartnerApi {
         throw 'Status Code is not 200!';
       }
     } catch (e) {
-      debugPrint("[get_partner.dart] | Primary URL got error, error code is: $e");
+      //debugPrint("[get_partner.dart] | Primary URL got error, error code is: $e");
       return [];
     }
   }

@@ -19,6 +19,20 @@ class PostPaymentApi {
     }
   }
 
+  Future<http.Response> postFailData(Map<dynamic, dynamic> data, String apiUrl) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${url + apiUrl}/update'),
+        body: jsonEncode(data),
+        headers: setHeaders(),
+      );
+      return response;
+    } catch (e) {
+      debugPrint("[post_payment.dart] | Primary URL got error, error code is: $e");
+      rethrow;
+    }
+  }
+
   Map<String, String> setHeaders() {
     return {
       'Content-type': 'application/json',

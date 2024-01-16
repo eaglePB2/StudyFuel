@@ -76,7 +76,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                             shape: BoxShape.circle,
                             color: Colors.grey[300],
                             image: DecorationImage(
-                              image: AssetImage(partner['headerImage']),
+                              image: NetworkImage(partner['headerImage']),
                               fit: BoxFit.cover,
                             )),
                       ),

@@ -10,7 +10,7 @@ class CallOrderItemsApi {
     String? uid = await getUserToken.getFirebaseToken();
 
     try {
-      debugPrint("URL: " '${url + apiUrl}/$id/show');
+      //debugPrint("URL: " '${url + apiUrl}/$id/show');
 
       final response = await http.post(
         Uri.parse('${url + apiUrl}/$id/show'),
@@ -48,8 +48,7 @@ class CallOrderItemsApi {
               orderItemsList.add(orderItemObject);
 
               // Use the extracted values as needed
-              debugPrint(
-                  'Product Name: $productName, Product Price: $productPrice, Product Quantity: $productQuantity');
+              //debugPrint('Product Name: $productName, Product Price: $productPrice, Product Quantity: $productQuantity');
             }
           }
         }
@@ -60,7 +59,7 @@ class CallOrderItemsApi {
             'Failed to load data. Status code: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
+      //debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
       rethrow;
     }
   }

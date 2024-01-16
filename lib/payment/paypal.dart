@@ -41,22 +41,23 @@ class PaypalPayment {
           if (firebaseToken != null) {
             //debugPrint(firebaseToken);
             params['data']['firebase_token'] = firebaseToken;
+            params['data']['product'] = convertCartToPaypalFormat(cart);
 
             //log("onload: $params");
             var res = await PostPaymentApi().postData(params, 'order');
             var body = json.decode(res.body);
             if (body['success']) {
               print("[paypal.dart] | Payment Success!");
-              
             }
           }
         },
         onError: (e) {
-          debugPrint("[paypal.dart] | Payment failed with following errors: $e");
+          debugPrint(
+              "[paypal.dart] | Payment failed with following errors: $e");
           Navigator.pop(context);
         },
         onCancel: () {
-          debugPrint('[paypal.dart] | The payment is cancelled manually.');
+          print("\n\n\nCancelled!\n\n\n");
         },
       ),
     ));

@@ -166,17 +166,9 @@ class _MenuPageState extends State<MenuPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // message
-                        Text('First Launch on StudyFuel!',
+                        Text('Welcome to StudyFuel!',
                             style: GoogleFonts.bebasNeue(fontSize: 20)),
       
-                        const SizedBox(height: 20),
-      
-                        // redeem button
-                        CustomButton(label: "More Details", onTap: () {}),
-                        // image
-                        // Image.asset('assets/launcher.png',
-                        //   height: 1,
-                        // ),
                       ],
                     ),
                   ],

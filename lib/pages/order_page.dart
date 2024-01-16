@@ -41,7 +41,7 @@ class _OrderPageState extends State<OrderPage> {
       future: CallOrderApi.postData("order")
           .then((dynamic data) => data.cast<Order>().toList()),
       builder: (context, snapshot) {
-        debugPrint("ding");
+        //debugPrint("ding");
         if (snapshot.connectionState == ConnectionState.done) {
           List<Order>? orders = snapshot.data;
 

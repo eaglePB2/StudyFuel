@@ -249,10 +249,10 @@ class _RenewPasswordFormState extends State<RenewPasswordForm> {
                     }
 
                     // For now, let's print the entered values
-                    debugPrint('Old Password: ${oldPasswordController.text}');
-                    debugPrint('New Password: ${newPasswordController.text}');
-                    debugPrint(
-                        'Repeat Password: ${repeatPasswordController.text}');
+                    // debugPrint('Old Password: ${oldPasswordController.text}');
+                    // debugPrint('New Password: ${newPasswordController.text}');
+                    // debugPrint(
+                    //     'Repeat Password: ${repeatPasswordController.text}');
                   },
                 ),
                 // Forgot Password?

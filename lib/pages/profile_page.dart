@@ -144,10 +144,10 @@ class _ProfilePageState extends State<ProfilePage> {
               .doc(currentUser.email)
               .snapshots(),
           builder: (context, snapshot) {
-            debugPrint("[profile_page.dart] | Document ID: ${currentUser.email}");
+            // debugPrint("[profile_page.dart] | Document ID: ${currentUser.email}");
             //grab user data, if applicable
             if (snapshot.hasData) {
-              debugPrint("[profile_page.dart] | Data Found!");
+              // debugPrint("[profile_page.dart] | Data Found!");
               final userData = snapshot.data!.data() as Map<String, dynamic>;
               return ListView(
                 children: [

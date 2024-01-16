@@ -15,59 +15,11 @@ class CheckoutPage extends StatefulWidget {
 class _CheckoutPageState extends State<CheckoutPage> {
   var isExpanded = [false, false, false];
 
-  late TimeOfDay selectedTime;
-
   @override
   void initState() {
     super.initState();
-    selectedTime = TimeOfDay.now();
   }
 
-  Future<void> _selectTime(BuildContext context) async {
-    final DateTime now = DateTime.now();
-    final DateTime minTime = now.add(const Duration(minutes: 30));
-
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: selectedTime,
-    );
-
-    if (picked != null && picked != selectedTime) {
-      final DateTime selectedDateTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        picked.hour,
-        picked.minute,
-      );
-
-      if (selectedDateTime.isAfter(minTime)) {
-        setState(() {
-          selectedTime = picked;
-        });
-      } else {
-        // Show an error or handle the constraint violation as needed
-        if (!context.mounted) return;
-        showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return AlertDialog(
-                title: const Text("Invalid Time"),
-                content: const Text(
-                    "Please select a time at least 30 minutes from now."),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text("OK"),
-                  ),
-                ],
-              );
-            });
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +27,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     final List<CartItem> cart = args['cart'];
     final double total = double.parse(args['grand_total']);
+    print(cart);
     return Scaffold(
         backgroundColor: Colors.grey[300],
         appBar: AppBar(
@@ -137,20 +90,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ),
                       child: GestureDetector(
                         onTap: () {
-                          _selectTime(context);
                         },
-                        child: Column(
+                        child: const Column(
                           children: [
-                            const Text(
-                              "Select Time",
+                            Text(
+                              "Available balance: ",
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 5),
+                            SizedBox(height: 5),
                             Text(
-                              selectedTime.format(context),
-                              style: const TextStyle(
+                              "RM XX.XX",
+                              style: TextStyle(
                                 color: Colors.grey,
                                 fontSize: 14,
                               ),

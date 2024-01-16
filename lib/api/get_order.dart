@@ -18,8 +18,8 @@ class CallOrderApi {
       if (response.statusCode == 200) {
         // Decode the response body
         Map<String, dynamic> jsonResponse = json.decode(response.body);
-        debugPrint("Report:");
-        print(response.body);
+        // debugPrint("Report:");
+        // print(response.body);
         List<dynamic> jsonList = jsonResponse["data"];
 
         // Convert the JSON list to a list of Order objects
@@ -30,7 +30,7 @@ class CallOrderApi {
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
+      //debugPrint("[get_order.dart] | Primary URL got error, error code is: $e");
       return [];
     }
   }
