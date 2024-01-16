@@ -40,6 +40,7 @@ class AddProductPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(pageTitle),
+        backgroundColor: primaryColorAlt,
       ),
       body: AddProduct(
         id: id,
@@ -205,6 +206,7 @@ class _AddProductState extends State<AddProduct> {
 
       // Split the input string by commas
       List<String> newTags = inputTags.split(',');
+      newTags.removeWhere((tag) => tag.isEmpty);
 
       // Process each tag separately
       for (String newTag in newTags) {
@@ -392,7 +394,7 @@ class _AddProductState extends State<AddProduct> {
                     decoration: const InputDecoration(
                         labelText: 'Tags',
                         hintText:
-                            'halal food, indian food, drinks, rice, etc...'),
+                            'The tags is separated with comma (,).'),
                     onSubmitted: (tag) {
                       if (tag.trim().isNotEmpty) {
                         _addTag();
@@ -533,6 +535,9 @@ class _AddProductState extends State<AddProduct> {
             // Image upload button using image_picker
             ElevatedButton(
               onPressed: _pickImage,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColorAlt, // Set the background color
+              ),
               child: const Text('Upload Image'),
             ),
 

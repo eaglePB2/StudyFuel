@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:merchantfuel/api/activate_product.dart';
 import 'package:merchantfuel/api/get_partner.dart';
 import 'package:merchantfuel/api/delete_product.dart';
 import 'package:merchantfuel/models/product.dart';
@@ -131,7 +132,7 @@ class _ProductListPageState extends State<ProductListPage> {
             ContainerBuilder.buildContainer(context),
             ...products.map((product) => ProductListItem(
               product: product,
-              onDelete: refreshData,
+              onChanges: refreshData,
               products: products,
               context: context,
               )
@@ -195,11 +196,11 @@ class _ProductListPageState extends State<ProductListPage> {
 
 class ProductListItem extends StatelessWidget {
   final Product product;
-  final VoidCallback onDelete;
+  final VoidCallback onChanges;
   final List<Product> products;
   final BuildContext context;
 
-  const ProductListItem({super.key, required this.product, required this.onDelete, required this.products, required this.context});
+  const ProductListItem({super.key, required this.product, required this.onChanges, required this.products, required this.context});
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +211,7 @@ class ProductListItem extends StatelessWidget {
       onDismissed: (direction) {
         // Remove the dismissed item from the list
         products.remove(product);
-        onDelete(); // Trigger the callback to refresh data
+        onChanges(); // Trigger the callback to refresh data
 
         // Show snackbar using Builder widget
         ScaffoldMessenger.of(context).showSnackBar(
@@ -229,9 +230,14 @@ class ProductListItem extends StatelessWidget {
         product.defaultImage,
         product.defaultQuantity,
         product.id,
+        product.defaultProductStatus,
         () async {
           await apiDeleteProduct(product.id, context);
-          onDelete(); // Trigger the callback to refresh data
+          onChanges(); // Trigger the callback to refresh data
+        },
+        (status) async {
+          await apiActivateProduct(product.id, context, status);
+          onChanges(); // Trigger the callback to refresh data
         },
         products,
       ),
@@ -260,6 +266,34 @@ class ProductListItem extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('An error occurred while deleting the product.'),
+        ),
+      );
+      print('Error: $error');
+    }
+  }
+
+  Future<void> apiActivateProduct(int productId, BuildContext context, int status) async {
+    try {
+      var res = await ActivateProductApi.postData('products/$productId/updateStatus', status);
+      var body = json.decode(res);
+
+      if (body['success']) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Product Status has been changed successfully!'),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to change the product status, ${body['message']}'),
+          ),
+        );
+      }
+    } catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('An error occurred while changing the product status.'),
         ),
       );
       print('Error: $error');

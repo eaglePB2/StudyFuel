@@ -23,18 +23,18 @@ class PartnerDetailsPage extends StatefulWidget {
 
 class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   List<String> tagList = [];
-  
+
   String descriptionText(String key) {
     if (key == "phone") {
       return "Your phone number should start from 01X, no dashes needed.";
-    }
-    else if (key == "address") {
+    } else if (key == "address") {
       return "Your address format should be like: \n<Venue>, <Room Code>, <MMU?>";
-    }
-    else if (key == "tags") {
+    } else if (key == "tags") {
       return "The tags is separated with comma (,).";
-    } 
-    else return "";
+    } else {
+      return "";
+    }
+      
   }
 
   Future<void> editField(String field, String key,
@@ -169,6 +169,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
           optimizedData['days'][0]['is_friday'] == 1 ? true : false;
       optimizedData["is_saturday"] =
           optimizedData['days'][0]['is_saturday'] == 1 ? true : false;
+      optimizedData['is_break'] = optimizedData['resthour'][0]['is_break'];
       //String base64EncodedImage = base64Encode(utf8.encode(optimizedData['partner_image']));
       // String prunedBase64 = pruneBase64Prefix(optimizedData['partner_image']);
       //optimizedData['partner_image'] = base64EncodedImage;
@@ -203,7 +204,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   }
 
   Future<void> handleTimeAction(String startTime, String endTime,
-      Map<String, dynamic> optimizedData, String key) async {
+      Map<String, dynamic> optimizedData, String key, bool changes) async {
     String formatTime(String time) {
       List<String> components = time.split(':');
       return '${components[0]}:${components[1]}';
@@ -223,6 +224,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
           formatTime(optimizedData['businesshour'][0]['start_time']);
       optimizedData["business_end_time"] =
           formatTime(optimizedData['businesshour'][0]['end_time']);
+      optimizedData["is_break"] = changes;
     }
 
     optimizedData["is_sunday"] =
@@ -239,6 +241,8 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
         optimizedData['days'][0]['is_friday'] == 1 ? true : false;
     optimizedData["is_saturday"] =
         optimizedData['days'][0]['is_saturday'] == 1 ? true : false;
+
+    print(optimizedData);
 
     var res = await UpdatePartnerApi.postData(
         'partner/${optimizedData["id"]}/update', optimizedData);
@@ -261,6 +265,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
         formatTime(optimizedData['businesshour'][0]['start_time']);
     optimizedData["business_end_time"] =
         formatTime(optimizedData['businesshour'][0]['end_time']);
+    optimizedData['is_break'] = optimizedData['resthour'][0]['is_break'];
 
     optimizedData["is_sunday"] = selectedDays['sunday']! ? 1 : 0;
     optimizedData["is_monday"] = selectedDays['monday']! ? 1 : 0;
@@ -368,15 +373,43 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
 
   Future<void> pickTime(
       BuildContext context, String field, String timeField) async {
-    TimeOfDay? selectedStartTime, selectedEndTime;
+    TimeOfDay? selectedStartTime = TimeOfDay.now(), selectedEndTime = TimeOfDay.now();
     String label = "";
+    bool changes = true;
     Map<String, dynamic> optimizedData = widget.partnerData['data'];
 
     if (field == "businesshour") {
       label = "Business";
     } else if (field == "resthour") {
+      // Show a confirmation dialog for adding rest time
+      bool? addRestTime = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Add Rest Time?'),
+          content: const Text('Do you want to add rest time?'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Yes'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('No'),
+            ),
+          ],
+        ),
+      );
+
+      if (addRestTime == false) {
+        changes = false;
+        handleTimeAction(selectedStartTime.toString(), selectedEndTime.toString(), optimizedData, field, changes);
+        return; // User chose not to add rest time
+      }
+
+      changes = true;
       label = "Rest";
     }
+
     await showDialog(
       context: context,
       builder: (context) => CustomTimePickerDialog(
@@ -446,7 +479,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
         }
 
         handleTimeAction(
-            formattedStartTime, formattedEndTime, optimizedData, field);
+            formattedStartTime, formattedEndTime, optimizedData, field, changes);
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -472,6 +505,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   @override
   Widget build(BuildContext context) {
     Map<String, dynamic> optimizedData = widget.partnerData['data'];
+    print(optimizedData['resthour'][0]['is_break']);
     return Scaffold(
       appBar: AppBar(
         title: const Text("Your profile"),
@@ -569,8 +603,9 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
               ),
 
               CustomTextBox(
-                text:
-                    "${optimizedData['resthour'][0]['start_time']} - ${optimizedData['resthour'][0]['end_time']}",
+                text: (optimizedData['resthour'][0]['is_break'] == 1)
+                    ? "${optimizedData['resthour'][0]['start_time']} - ${optimizedData['resthour'][0]['end_time']}"
+                    : "No Rest Time",
                 sectionName: "Rest Time",
                 onPressed: () => pickTime(context, 'resthour', 'start_time'),
               ),

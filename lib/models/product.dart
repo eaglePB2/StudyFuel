@@ -6,6 +6,7 @@ class Product {
   final double defaultPrice;
   final String defaultImage;
   final int defaultQuantity;
+  final int defaultProductStatus;
 
   const Product({
     required this.id,
@@ -15,6 +16,7 @@ class Product {
     required this.defaultPrice,
     required this.defaultImage,
     required this.defaultQuantity,
+    required this.defaultProductStatus,
   });
 
   // Named constructor to create an Product object from a JSON map
@@ -27,7 +29,8 @@ class Product {
           ? int.tryParse(json['quantity'] ?? '0') ?? 0
           : json['quantity'] ?? 0,
         defaultPrice = double.tryParse(json['price']) ?? 0.0,
-        defaultImage = json['capsule_image']; 
+        defaultImage = json['capsule_image'],
+        defaultProductStatus = json['product_status']['id']; 
 
   // Convert Product object to JSON-serializable map
   Map<String, dynamic> toJson() {
@@ -38,7 +41,8 @@ class Product {
       'description': defaultDescription,
       'quantity': defaultQuantity,
       'price': defaultPrice,
-      'image': defaultImage
+      'image': defaultImage,
+      'status': defaultProductStatus,
     };
   }
 }
