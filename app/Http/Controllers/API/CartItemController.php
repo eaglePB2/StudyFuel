@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\API;
 
+use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use App\Models\ToPay;
 use App\Models\Member;
 use App\Models\Product;
@@ -15,11 +17,65 @@ class CartItemController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         //
-        $cartItems = CartItem::all()->toArray();
-        return resp($cartItems,'success');
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
+                        $firestore = app('firebase.firestore');
+                        $database = $firestore->database();
+                        $usersFirestore = $database->collection('Users')->documents();
+
+                        // Find the corresponding Firestore document based on the email
+                        $userFirestore = null;
+                        foreach ($usersFirestore as $document) {
+                            $documentName = basename($document->name());
+
+                            // Extract email from the document name
+                            $documentEmail = basename($documentName);
+
+                            if ($documentEmail === $user->email) {
+                                $userFirestore = $document;
+                                break; // Exit the loop after finding the document
+                            }
+                        }
+                        $member = new Member();
+                        $member->firebase_token = $user->uid;
+                        $member->email = $user->email;
+                        if ($userFirestore) {
+                            $userData = $userFirestore->data();
+                            $member->phone = $userData['mobile_number'];
+                            $member->username = $userData['username'];
+                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+                        }
+                        $member->created_at($user->metadata->createdAt);
+                        $member->updated_at($user->metadata->passwordUpdatedAt);
+                        $member->save();
+                    }
+
+                    //Action
+                    $member = Member::where('firebase_token', $firebase_token)->first();
+                    $cartItem = CartItem::where('member_id', $member->id)
+                        ->select('id', 'product_id', 'product_quantity')
+                        ->get()->toArray();
+                    if ($cartItem == null) {
+                        return resp([], "Looks like you haven't added any items to your cart yet");
+                    }
+                    return resp($cartItem, "Successfully");
+                } else {
+                    return resp([], "User Not Matched", false);
+                }
+            }
+            return resp([], "Unauthorized", false);
+        } catch (\Exception $e) {
+            return resp([], $e->getMessage(), false);
+        }
     }
 
     /**
@@ -39,9 +95,8 @@ class CartItemController extends Controller
         try {
             $request->validate([
                 'firebase_token' => ['required', 'string', 'max:255'],
-                'product' => ['required', 'array'],
-                'product.*.product_id' => ['required', 'integer'],
-                'product.*.product_quantity' => ['required', 'integer']
+                'product_id' => ['required', 'numeric'],
+                'product_quantity' => ['required', 'numeric'],
             ]);
 
             $firebase_token = $request->firebase_token;
@@ -83,53 +138,71 @@ class CartItemController extends Controller
                         $member->save();
                     }
 
-                    if ($request->product == null) {
+                    $product = Product::find($request->product_id);
+                    if ($product == null) {
                         return resp([], "Product Not Found");
                     }
 
                     $member = Member::where('firebase_token', $firebase_token)->first();
-                    $productsToPurchase = $request->product;
-
-                    foreach ($productsToPurchase as $product) {
-                        $products = Product::find($product['product_id']);
-                        if ($products == null) {
-                            $productNull = $product['product_name'];
-                            $messages[] = 'Product ' . $productNull . ' Not Found';
+                    $products = Product::find($request->product_id);
+                    if ($products->product_status_id == 2) {
+                        $productName = $products->name;
+                        $messages[] = 'Product ' . $productName . ' Not Available';
+                    }
+                    if ($products->partner->is_break == true) {
+                        $partnerName = $products->partner->name;
+                        $messages[] = 'Partner' . $partnerName . 'Not Active';
+                    }
+                    if ($products->quantity == 0) {
+                        $productName = $products->name;
+                        $messages[] = 'Product ' . $productName . ' Sold Out';
+                    }
+                    if ($products->quantity < $request->product_quantity) {
+                        $productName = $products->name;
+                        $messages[] = 'Product ' . $productName . ' Not Enough';
+                    }
+                    if ($products->product_status_id == 2) {
+                        $messages[] = "Product " . $products->name . " Is Not Active";
+                    }
+                    if ($products->trashed()) {
+                        $messages[] = "Product " . $products->name . " Is Deleted";
+                    }
+                    if ($products->partner->is_break == true) {
+                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->partner_name . "is on break";
+                    }
+                    $now = Carbon::now();
+                    $business_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->start_time);
+                    $business_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->end_time);
+                    if ($now < $business_start_time || $now > $business_end_time) {
+                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->partner_name . "is not open";
+                    }elseif ($products->partner->resthour[0]->is_break == true) {
+                        $rest_start_time =Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
+                        $rest_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->end_time);
+                        if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->partner_name . "is on rest";
                         }
-                        if ($products->product_status_id == 2) {
-                            $productName = $products->name;
-                            $messages[] = 'Product ' . $productName . ' Not Available';
-                        }
-                        if ($products->partner->is_break == true) {
-                            $partnerName = $products->partner->name;
-                            $messages[] = 'Partner' . $partnerName . 'Not Active';
-                        }
-                        if ($products->quantity == 0) {
-                            $productName = $products->name;
-                            $messages[] = 'Product ' . $productName . ' Sold Out';
-                        }
-                        if ($products->quantity < $product['product_quantity']) {
-                            $productName = $products->name;
-                            $messages[] = 'Product ' . $productName . ' Not Enough';
+                        $now = Carbon::now();
+                        $restStartTime = Carbon::parse($now->format('Y-m-d') .$products->partner->resthour[0]->start_time);
+                        // Check if current time is within 30 minutes before the start time of rest hour
+                        if ($restStartTime->subMinutes(30)->gte($now)) {
+                            $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->partner_name . ".";
                         }
                     }
+
                     if (isset($messages)) {
                         $messages = implode(', ', $messages);
                         return resp([], $messages, false);
                     }
 
-                    foreach ($productsToPurchase as $product) {
-                        $products = Product::find($product['product_id']);
-                        $cartItems = new CartItem();
-                        $cartItems->product_id = $product['product_id'];
-                        $cartItems->product_name = $products->name;
-                        $cartItems->product_price = $products->price;
-                        $cartItems->product_quantity = $product['product_quantity'];
-                        $cartItems->member_id = $member->id;
-                        $cartItems->save();
-                    }
+                    $products = Product::find($request->product_id);
+                    $cartItems = new CartItem();
+                    $cartItems->product_id = $request->product_id;
+                    $cartItems->product_quantity = $request->product_quantity;
+                    $cartItems->member_id = $member->id;
+                    $cartItems->save();
 
-                    return resp([], "To Pay created successfully");
+
+                    return resp([], "Cart Item Added successfully");
                 } else {
                     return resp([], "User Not Matched");
                 }
@@ -176,7 +249,7 @@ class CartItemController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request,CartItem $cartItem)
+    public function destroy(Request $request, CartItem $cartItem)
     {
         //
         try {
@@ -192,11 +265,6 @@ class CartItemController extends Controller
                         if ($cartItem->trashed()) {
                             return resp([], "cartItem already deleted");
                         } else {
-                            $topay = ToPay::where('cartItem_id', $cartItem->id)->where('is_paid', false)->where('status', null)->get();
-                            if ($topay != null) {
-                                $messages = "cartItem cant be deleted because it has been on hold to pay by customer";
-                                return resp([], $messages , false);
-                            }
                             // Delete cartItem in MySQL using the DELETE method
                             $cartItem->delete();
                             return resp([], "cartItem deleted successfully");
@@ -205,7 +273,7 @@ class CartItemController extends Controller
                         return resp([], "Cart Item cannot be deleted because it does not belong to the desired user", false);
                     }
                 } else {
-                    return resp([], "Partner Not Matched", false);
+                    return resp([], "User Not Matched", false);
                 }
             } else {
                 return resp([], "Firebase Token is required", false);
@@ -221,6 +289,5 @@ class CartItemController extends Controller
             }
             return resp([], $errorMessage, false);
         }
-
     }
 }

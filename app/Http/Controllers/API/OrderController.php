@@ -70,10 +70,10 @@ class OrderController extends Controller
                         ->get()->toArray();
                     return resp($orders, "Successfully");
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             }
-            return resp([], "Unauthorized");
+            return resp([], "Unauthorized", false);
         } catch (\Exception $e) {
             return resp([], $e->getMessage(), false);
         }
@@ -101,10 +101,10 @@ class OrderController extends Controller
 
                     return resp($order_items, "Successfully");
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             }
-            return resp([], "Unauthorized");
+            return resp([], "Unauthorized", false);
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
             // Check if it's a ValidationException (form validation errors)
@@ -181,11 +181,29 @@ class OrderController extends Controller
                             $messages[] = "Product " . $item['name'] . " Not Exist";
                         } elseif ($product->quantity < $item['quantity']) {
                             $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                        } elseif ($product->product_status_id == 2) {
+                            $messages[] = "Product " . $product->name . " Is Not Active";
+                        } elseif ($product->trashed()) {
+                            $messages[] = "Product " . $product->name . " Is Deleted";
+                        } elseif ($product->partner->is_break == true) {
+                            $messages[] = "Product " . $product->name . " Is Not Available. It is because the" . $product->partner->partner_name . "is on break";
                         }
-                        if (isset($messages)) {
-                            $messages = implode(', ', $messages);
-                            return resp([], $messages, false);
+                        $now = Carbon::now();
+                        $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
+                        $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
+                        if ($now < $business_start_time || $now > $business_end_time) {
+                            $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is not open";
+                        }elseif ($product->partner->resthour[0]->is_break == true) {
+                            $rest_start_time =Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
+                            $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
+                            if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is on rest";
+                            }
                         }
+                    }
+                    if (isset($messages)) {
+                        $messages = implode(', ', $messages);
+                        return resp([], $messages, false);
                     }
                     //Check the payment method
                     if ($request->data['payer']['payment_method'] == 'paypal') {
@@ -242,10 +260,10 @@ class OrderController extends Controller
                         return resp([], "Order created successfully");
                     }
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             } else {
-                return resp([], "Unauthorized");
+                return resp([], "Unauthorized", false);
             }
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
@@ -310,10 +328,10 @@ class OrderController extends Controller
                     $orders = Order::where('member_id', $member->id)->where('id', $order->id)->with(["order_items", "order_status"])->get()->all();
                     return resp($orders, "Successfully");
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             }
-            throw new \Exception("Unauthorized");
+            throw new \Exception("Unauthorized", false);
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
             // Check if it's a ValidationException (form validation errors)
@@ -384,22 +402,22 @@ class OrderController extends Controller
                             }
                         }
 
-                        $orderitem = OrderItem::where('id',$orderitem->id)->first();
+                        $orderitem = OrderItem::where('id', $orderitem->id)->first();
                         $allItemsCompleted = OrderItem::where('order_id', $orderitem->order_id)
-                        ->where('order_status_id', 5)
-                        ->count() == OrderItem::where('order_id', $orderitem->order_id)->count();
-                        if($allItemsCompleted){
+                            ->where('order_status_id', 5)
+                            ->count() == OrderItem::where('order_id', $orderitem->order_id)->count();
+                        if ($allItemsCompleted) {
                             $order = Order::where('id', $orderitem->order_id)->first();
-                            $order->order_status_id =5;
+                            $order->order_status_id = 5;
                             $order->update();
                         }
                     } else {
-                        return resp([], "Partner Not Matched");
+                        return resp([], "Partner Not Matched", false);
                     }
 
                     return resp([], "Order Item updated successfully");
                 } else {
-                    return resp([], "Partne Not Exist");
+                    return resp([], "Partne Not Exist", false);
                 }
             }
             throw new \Exception("Unauthorized");
@@ -435,11 +453,11 @@ class OrderController extends Controller
                     if ($partner != null) {
 
                         $PendingToReceiveditem = OrderItem::where('partner_id', $partner->id)
-                        ->where('order_status_id', 5)
-                        ->whereHas('order', function ($query) use ($member) {
-                            $query->where('member_id', $member->id);
-                        })
-                        ->get()->all();
+                            ->where('order_status_id', 5)
+                            ->whereHas('order', function ($query) use ($member) {
+                                $query->where('member_id', $member->id);
+                            })
+                            ->get()->all();
 
                         if ($PendingToReceiveditem == null) {
                             return resp([], "Your Pending To Received Order Not Found", false);
@@ -462,17 +480,16 @@ class OrderController extends Controller
                                 $order->update();
                             }
                         }
-
                     } else {
-                        return resp([], "QR Code Not Available");
+                        return resp([], "QR Code Not Available", false);
                     }
 
                     return resp([], "Order Item updated successfully");
                 } else {
-                    return resp([], "Partne Not Exist");
+                    return resp([], "Partne Not Exist", false);
                 }
             }
-            throw new \Exception("Unauthorized");
+            throw new \Exception("Unauthorized", false);
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
             // Check if it's a ValidationException (form validation errors)

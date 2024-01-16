@@ -87,7 +87,7 @@ class ProductController extends Controller
                     $product->tags = $request->tags;
                     $product->description = $request->description;
                     $product->price = $request->price;
-                    $product->product_status_id = 1;
+                    $product->product_status_id = 2;
                     $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
                     $product->save();
 
@@ -268,6 +268,9 @@ class ProductController extends Controller
                     if($product->partner_id != $partner->id){
                         return resp([], "Product cannot be updated because it does not belong to the desired partner", false);
                     }
+                    if($product->product_status_id == $request->product_status_id){
+                        return resp([], "Product status already updated", false);
+                    }
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
                     $product = Product::where('partner_id', $partner->id)->find($product->id);
                     $product->product_status_id = $request->product_status_id;
@@ -275,7 +278,7 @@ class ProductController extends Controller
 
                     return resp([], "Product status updated successfully");
                 } else {
-                    return resp([], "Partner Not Matched");
+                    return resp([], "Partner Not Matched", false);
                 }
             } else {
                 return resp([], "Firebase Token is required", false);

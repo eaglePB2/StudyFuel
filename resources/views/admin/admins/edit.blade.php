@@ -54,6 +54,7 @@
                         style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
                         <input class="form-control" type="file" id="edit_admin_image" name="edit_admin_image">
                         <small class="form-text text-muted">*Image size should not more than 2 MB</small>
+                        <br><small class="form-text text-muted">*Square size image is more suitable.</small>
                     </div>
 
                     <!-- Modified (disabled, cannot edit) -->

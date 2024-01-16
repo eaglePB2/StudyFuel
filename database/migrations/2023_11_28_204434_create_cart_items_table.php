@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('member_id');
             $table->unsignedBigInteger('product_id');
-            $table->string('product_name');
-            $table->decimal('product_price', 8, 2);
             $table->integer('product_quantity');
             $table->timestamps(); // 'created' and 'modified' timestamps
             $table->softDeletes(); // 'deleted_at' timestamp

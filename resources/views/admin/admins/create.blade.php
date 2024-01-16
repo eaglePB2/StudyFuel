@@ -49,6 +49,7 @@
                         <img id="admin_image_preview" src="{{asset('images/default/profile_icon.png')}}" alt="preview image" style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
                         <input class="form-control" type="file" id="admin_image" name="admin_image">
                         <small class="form-text text-muted">*Image size should not more than 2 MB</small>
+                        <br><small class="form-text text-muted">*Square size image is more suitable.</small>
                     </div>
 
                     <div class="mb-3 text-center">

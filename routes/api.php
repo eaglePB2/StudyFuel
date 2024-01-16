@@ -1,12 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\CartItemController;
 use App\Http\Controllers\API\OrderController;
+use App\Http\Controllers\API\ToPayController;
 use App\Http\Controllers\API\MemberController;
-use App\Http\Controllers\API\OrderStatusController;
 use App\Http\Controllers\API\PartnerController;
 use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\API\ToPayController;
+use App\Http\Controllers\API\OrderStatusController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,38 +20,42 @@ use App\Http\Controllers\API\ToPayController;
 |
 */
 
-// https://adminfuel-laravel.test/api/{prefix}/{prefix}/{route}
+// https://studyfuel-laravel.test/api/{prefix}/{prefix}/{route}
 
 Route::group(['prefix' => 'studyfuel'], function () {
     Route::group(['prefix' => 'products'], function () {
-        Route::get('/view', [ProductController::class, 'index']);    //AdminFuel/products/view
-        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //AdminFuel/products/view
-        Route::get('{product}/show', [ProductController::class, 'show']); //AdminFuel/products/{product}/show
+        Route::get('/view', [ProductController::class, 'index']);    //studyfuel/products/view
+        Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //studyfuel/products/view
+        Route::get('{product}/show', [ProductController::class, 'show']); //studyfuel/products/{product}/show
     });
     Route::group(['prefix' => 'partner'], function () {
-        Route::get('/view', [PartnerController::class, 'index']);     //AdminFuel/partner/view
-        Route::get('/viewactivated', [PartnerController::class, 'partnerIndex']);     //AdminFuel/partner/view
-        Route::get('{partner}/show', [PartnerController::class, 'show']); //AdminFuel/partner/{partner}/show
+        Route::get('/view', [PartnerController::class, 'index']);     //studyfuel/partner/view
+        Route::get('/viewactivated', [PartnerController::class, 'partnerIndex']);     //studyfuel/partner/view
+        Route::get('{partner}/show', [PartnerController::class, 'show']); //studyfuel/partner/{partner}/show
     });
-
 
     Route::group(['prefix' => 'member'], function () {
-        Route::post('/register', [MemberController::class, 'store']); //AdminFuel/member/register
+        Route::post('/register', [MemberController::class, 'store']); //studyfuel/member/register
     });
-    //AdminFuel/member/register
+    //studyfuel/member/register
 
     Route::group(['prefix' => 'order'], function () {
-        Route::post('/index', [OrderController::class, 'index']); //AdminFuel/order/index
-        Route::post('/{order}/show', [OrderController::class, 'show']); //AdminFuel/order/{order}/show
-        Route::post('/create', [OrderController::class, 'store']); //AdminFuel/order/create
-        Route::post('/qrorder/update', [OrderController::class, 'updateQR']); //AdminFuel/order/{order}/update
+        Route::post('/index', [OrderController::class, 'index']); //studyfuel/order/index
+        Route::post('/{order}/show', [OrderController::class, 'show']); //studyfuel/order/{order}/show
+        Route::post('/create', [OrderController::class, 'store']); //studyfuel/order/create
+        Route::post('/qrorder/update', [OrderController::class, 'updateQR']); //studyfuel/order/{order}/update
     });
 
     Route::group(['prefix' => 'topay'], function(){
-        Route::post('/store', [ToPayController::class, 'store']); //AdminFuel/topay/store
-        Route::post('/update', [ToPayController::class, 'update']); //AdminFuel/topay/update
+        Route::post('/store', [ToPayController::class, 'store']); //studyfuel/topay/store
+        Route::post('/update', [ToPayController::class, 'update']); //studyfuel/topay/update
     });
 
+    Route::group(['prefix' => 'cart'], function(){
+        Route::post('/index', [CartItemController::class, 'index']); //studyfuel/cart/index
+        Route::post('/store', [CartItemController::class, 'store']); //studyfuel/cart/store
+        Route::post('/{cartitem}/delete', [CartItemController::class, 'destroy']); //studyfuel/cart/delete
+    });
 });
 
 

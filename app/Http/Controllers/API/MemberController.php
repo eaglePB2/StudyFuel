@@ -50,7 +50,7 @@ class MemberController extends Controller
                         $member->save();
                         return resp([], "Successfully");
                     } else {
-                        return resp([], "User Already Exist");
+                        return resp([], "User Already Exist", false);
                     }
                 } else {
                     return resp([], "User Not Matched", false);

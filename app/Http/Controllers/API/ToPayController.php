@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\API;
 
+use Carbon\Carbon;
 use App\Models\ToPay;
 use App\Models\Member;
 use App\Models\Product;
+use App\Models\CartItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
@@ -39,7 +41,8 @@ class ToPayController extends Controller
                 'firebase_token' => ['required', 'string', 'max:255'],
                 'product' => ['required', 'array'],
                 'product.*.product_id' => ['required', 'integer'],
-                'product.*.product_quantity' => ['required', 'integer']
+                'product.*.product_quantity' => ['required', 'integer'],
+                'cart_item_id' => ['required', 'array']
             ]);
 
             $firebase_token = $request->firebase_token;
@@ -110,6 +113,25 @@ class ToPayController extends Controller
                             $productName = $products->name;
                             $messages[] = 'Product ' . $productName . ' Not Enough';
                         }
+                        if ($products->product_status_id == 2) {
+                            $messages[] = "Product " . $products->name . " Is Not Active";
+                        } elseif ($products->trahsed()) {
+                            $messages[] = "Product " . $products->name . " Is Deleted";
+                        } elseif ($products->partner->is_break == true) {
+                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->partner_name . "is on break";
+                        }
+                        $now = Carbon::now();
+                        $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
+                        $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
+                        if ($now < $business_start_time || $now > $business_end_time) {
+                            $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is not open";
+                        } elseif ($product->partner->resthour[0]->is_break == true) {
+                            $rest_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
+                            $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
+                            if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is on rest";
+                            }
+                        }
                     }
                     if (isset($messages)) {
                         $messages = implode(', ', $messages);
@@ -127,6 +149,11 @@ class ToPayController extends Controller
                         $toPay->product_price = $toPay->products->price;
                         $toPay->product_quantity = $product['product_quantity'];
                         $toPay->save();
+                    }
+
+                    foreach ($request->cart_item_id as $cart_item_id) {
+                        $cartItem = CartItem::find($cart_item_id);
+                        $cartItem->delete();
                     }
 
                     return resp([], "To Pay created successfully");

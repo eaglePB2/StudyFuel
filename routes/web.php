@@ -38,9 +38,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [ProfileController::class, 'index'])->name('profile.index');
     Route::patch('/updateprofile', [ProfileController::class, 'updateProfile'])->name('profile.updateprofile');
     Route::put('/updatepassword', [ProfileController::class, 'updatePassword'])->name('profile.updatepassword');
-    // Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    // Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    // Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
 
     //Partner
