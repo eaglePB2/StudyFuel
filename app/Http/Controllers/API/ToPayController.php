@@ -42,7 +42,7 @@ class ToPayController extends Controller
                 'product' => ['required', 'array'],
                 'product.*.product_id' => ['required', 'integer'],
                 'product.*.product_quantity' => ['required', 'integer'],
-                'cart_item_id' => ['required', 'array']
+                'product.*.cart_item_id' => ['required', 'integer']
             ]);
 
             $firebase_token = $request->firebase_token;
@@ -90,7 +90,6 @@ class ToPayController extends Controller
 
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $productsToPurchase = $request->product;
-
                     foreach ($productsToPurchase as $product) {
                         $products = Product::find($product['product_id']);
                         if ($products == null) {
@@ -102,7 +101,7 @@ class ToPayController extends Controller
                             $messages[] = 'Product ' . $productName . ' Not Available';
                         }
                         if ($products->partner->is_break == true) {
-                            $partnerName = $products->partner->name;
+                            $partnerName = $products['partner']->name;
                             $messages[] = 'Partner' . $partnerName . 'Not Active';
                         }
                         if ($products->quantity == 0) {
@@ -115,19 +114,19 @@ class ToPayController extends Controller
                         }
                         if ($products->product_status_id == 2) {
                             $messages[] = "Product " . $products->name . " Is Not Active";
-                        } elseif ($products->trahsed()) {
+                        } elseif ($products->trashed()) {
                             $messages[] = "Product " . $products->name . " Is Deleted";
                         } elseif ($products->partner->is_break == true) {
                             $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->partner_name . "is on break";
                         }
                         $now = Carbon::now();
-                        $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
-                        $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
+                        $business_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->start_time);
+                        $business_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->end_time);
                         if ($now < $business_start_time || $now > $business_end_time) {
                             $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is not open";
-                        } elseif ($product->partner->resthour[0]->is_break == true) {
-                            $rest_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
-                            $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
+                        } elseif ($products->partner->resthour[0]->is_break == true) {
+                            $rest_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
+                            $rest_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->end_time);
                             if ($rest_start_time <= $now && $rest_end_time >= $now) {
                                 $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is on rest";
                             }
@@ -138,6 +137,7 @@ class ToPayController extends Controller
                         return resp([], $messages, false);
                     }
 
+                    $productsToPurchase = $request->product;
                     foreach ($productsToPurchase as $product) {
                         $products = Product::find($product['product_id']);
                         $products->quantity = $products->quantity - $product['product_quantity'];
@@ -149,10 +149,8 @@ class ToPayController extends Controller
                         $toPay->product_price = $toPay->products->price;
                         $toPay->product_quantity = $product['product_quantity'];
                         $toPay->save();
-                    }
 
-                    foreach ($request->cart_item_id as $cart_item_id) {
-                        $cartItem = CartItem::find($cart_item_id);
+                        $cartItem = CartItem::find($product['cart_item_id']);
                         $cartItem->delete();
                     }
 

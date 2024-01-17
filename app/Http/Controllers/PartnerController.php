@@ -412,4 +412,28 @@ class PartnerController extends Controller
             return response()->json(['errors' => $errorMessages]);
         }
     }
+    public function resetpassword(Partner $partner)
+    {
+        try {
+
+                //Update Partner in Firebase
+                $auth = Firebase::project('merchantfuel')->auth();
+                $uid = $partner->firebase_token;
+                $properties = [
+                    'password' => 'StudyFuelPartner123',
+                ];
+                $auth->updateUser($uid, $properties);
+
+            return response()->json(['success' => 'Password Reseted Successfully.']);
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+            } else {
+                $errorMessages[] = $e->getMessage();
+            }
+            return response()->json(['errors' => $errorMessages], 500);
+        }
+    }
 }
+

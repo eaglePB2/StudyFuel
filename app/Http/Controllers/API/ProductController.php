@@ -313,7 +313,7 @@ class ProductController extends Controller
                         if ($product->trashed()) {
                             return resp([], "Product already deleted");
                         } else {
-                            $topay = ToPay::where('product_id', $product->id)->where('is_paid', false)->where('status', null)->get();
+                            $topay = ToPay::where('product_id', $product->id)->where('is_paid', false)->where('status', null)->get()->toArray();
                             if ($topay != null) {
                                 $messages = "Product cant be deleted because it has been on hold to pay by customer";
                                 return resp([], $messages , false);

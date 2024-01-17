@@ -48,6 +48,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/{partner}', [PartnerController::class, 'show'])->name('partner.show');
         // Route::get('/{partner}/edit', [PartnerController::class, 'edit'])->name('partner.edit');
         // Route::get('/create', [PartnerController::class, 'create'])->name('partner.create');
+        Route::post('/{partner}/resetpassword', [PartnerController::class, 'resetpassword'])->name('partner.reset');
         Route::post('/store', [PartnerController::class, 'store'])->name('partner.store');
         Route::post('/{partner}/update', [PartnerController::class, 'update'])->name('partner.update');
         Route::delete('/{partner}', [PartnerController::class, 'destroy'])->name('partner.destroy');

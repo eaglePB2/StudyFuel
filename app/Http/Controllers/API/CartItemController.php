@@ -175,14 +175,14 @@ class CartItemController extends Controller
                     $business_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->end_time);
                     if ($now < $business_start_time || $now > $business_end_time) {
                         $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->partner_name . "is not open";
-                    }elseif ($products->partner->resthour[0]->is_break == true) {
-                        $rest_start_time =Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
+                    } elseif ($products->partner->resthour[0]->is_break == true) {
+                        $rest_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
                         $rest_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->end_time);
                         if ($rest_start_time <= $now && $rest_end_time >= $now) {
                             $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->partner_name . "is on rest";
                         }
                         $now = Carbon::now();
-                        $restStartTime = Carbon::parse($now->format('Y-m-d') .$products->partner->resthour[0]->start_time);
+                        $restStartTime = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
                         // Check if current time is within 30 minutes before the start time of rest hour
                         if ($restStartTime->subMinutes(30)->gte($now)) {
                             $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->partner_name . ".";
@@ -195,12 +195,20 @@ class CartItemController extends Controller
                     }
 
                     $products = Product::find($request->product_id);
-                    $cartItems = new CartItem();
-                    $cartItems->product_id = $request->product_id;
-                    $cartItems->product_quantity = $request->product_quantity;
-                    $cartItems->member_id = $member->id;
-                    $cartItems->save();
-
+                    $cartItemSame = CartItem::where('product_id', $request->product_id)
+                        ->where('member_id', $member->id)
+                        ->first();
+                    if ($cartItemSame) {
+                        $cartItemSame->product_quantity = $cartItemSame->product_quantity + $request->product_quantity;
+                        $cartItemSame->save();
+                        return resp([], "Cart Item Added successfully");
+                    } else {
+                        $cartItems = new CartItem();
+                        $cartItems->product_id = $request->product_id;
+                        $cartItems->product_quantity = $request->product_quantity;
+                        $cartItems->member_id = $member->id;
+                        $cartItems->save();
+                    }
 
                     return resp([], "Cart Item Added successfully");
                 } else {
@@ -249,7 +257,7 @@ class CartItemController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, CartItem $cartItem)
+    public function destroy(Request $request, CartItem $cartitem)
     {
         //
         try {
@@ -258,18 +266,17 @@ class CartItemController extends Controller
                 $auth = Firebase::project('studyfuel')->auth();
                 $member = $auth->getUser($firebase_token);
                 $memberID = Member::where('firebase_token', $firebase_token)->first()->id;
-                $cartItem = CartItem::find($cartItem->id);
                 if ($member != null) {
-                    if ($cartItem->member_id == $memberID) {
-                        // Check if the cartItem is soft-deleted
-                        if ($cartItem->trashed()) {
-                            return resp([], "cartItem already deleted");
+                    if ($cartitem->member_id == $memberID) {
+                        // Check if the cartitem is soft-deleted
+                        if ($cartitem->trashed()) {
+                            return resp([], "Cart item already deleted");
                         } else {
-                            // Delete cartItem in MySQL using the DELETE method
-                            $cartItem->delete();
-                            return resp([], "cartItem deleted successfully");
+                            // Delete cartitem in MySQL using the DELETE method
+                            $cartitem->delete();
+                            return resp([], "Cart item deleted successfully");
                         }
-                    } elseif ($cartItem->member_id != $memberID) {
+                    } elseif ($cartitem->member_id != $memberID) {
                         return resp([], "Cart Item cannot be deleted because it does not belong to the desired user", false);
                     }
                 } else {
