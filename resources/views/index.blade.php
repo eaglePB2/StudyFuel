@@ -11,7 +11,7 @@
                         <i class="ri-eye-line widget-icon"></i>
                     </div>
                     <h6 class="text-uppercase mt-0" title="Customers">Products</h6>
-                    <h2 class="my-2">8,652</h2>
+                    <h2 class="my-2">{{$product->count()}}</h2>
                     <p class="mb-0">
                         <span class="badge bg-white bg-opacity-10 me-1">2.97%</span>
                         <span class="text-nowrap">Since last month</span>

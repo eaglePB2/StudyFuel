@@ -65,7 +65,7 @@
                         <div class="tab-pane fade show active" id="aboutme">
                             @include('layouts.shared/page-title', [
                                 'sub_title' => 'Admin',
-                                'page_title' => 'View',
+                                'page_title' => 'Profile Detail',
                             ])
 
                             <div class="admin-details-box">

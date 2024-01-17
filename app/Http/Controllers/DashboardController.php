@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Admin;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -13,7 +14,8 @@ class DashboardController extends Controller
     public function index()
     {
         //
-        return view('index');
+        $product =  Product::all();
+        return view('index', compact('product'));
     }
 
     /**
