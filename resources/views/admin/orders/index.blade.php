@@ -52,7 +52,7 @@
                                                 <td style="vertical-align: middle">{{ $order->order_status->name }}</td>
                                                 <td style="vertical-align: middle">{{ $order->created_at }}</td>
                                                 <td style="vertical-align: middle">{{ $order->updated_at }}</td>
-                                                <td style="vertical-align: middle; width: 10rem; display: block">
+                                                <td style="vertical-align: middle;">
                                                     <div class="d-flex flex-wrap gap-2">
                                                         {{-- <button type="button" class="btn btn-light p-1 deleteButton"
                                                             data-order-id="{{ $order->id }}"><i

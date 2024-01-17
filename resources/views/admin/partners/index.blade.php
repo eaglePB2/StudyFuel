@@ -55,8 +55,8 @@
                                                 <td style="vertical-align: middle">{{ $partner->shop_phone ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
-                                                <td style="vertical-align: middle; width: 10rem; display: block">
-                                                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                <td style="vertical-align: middle;">
+                                                    <div class="d-flex gap-2 justify-content-center">
                                                         <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
                                                         </button>
 

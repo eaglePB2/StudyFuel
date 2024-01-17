@@ -71,8 +71,8 @@
                                                     <label for="image" class="form-label">Admin Image:</label>
                                                     <img id="admin_image_preview" src="{{ asset($admin->admin_image) }}" alt="preview image" style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
                                                     <input class="form-control" type="file" id="admin_image" name="admin_image">
-                                                    <small class="form-text text-muted">*Image size should not more than 2 MB</small>
-                                                    <br><small class="form-text text-muted">*Square size image is more suitable.</small>
+                                                    <small class="form-text text-dark">*Image size should not more than 2 MB</small>
+                                                    <br><small class="form-text text-dark">*Square size image is more suitable.</small>
                                                 </div>
                                             </div>
                                             <button class="btn btn-primary" type="submit"><i class="ri-save-line me-1 fs-16 lh-1"></i>Save</button>

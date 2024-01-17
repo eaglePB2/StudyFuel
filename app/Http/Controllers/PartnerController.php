@@ -54,11 +54,11 @@ class PartnerController extends Controller
 
             $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:partners,email'],
+                'email' => ['required', 'lowercase', 'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/','email', 'max:255', 'unique:partners,email'],
                 'shop_name' => ['required', 'string', 'max:255', 'unique:partners,shop_name'],
                 'shop_email' => ['required', 'email', 'max:255', 'unique:partners,shop_email'],
-                'phone' => ['required', 'string', 'max:11', 'unique:partners,phone'],
-                'shop_phone' => ['required', 'string', 'max:11', 'unique:partners,shop_phone'],
+                'phone' => ['required', 'string', 'regex:/^[0-9]{1,11}$/', 'unique:partners,phone'],
+                'shop_phone' => ['required', 'string', 'regex:/^[0-9]{1,11}$/', 'unique:partners,shop_phone'],
                 'address' => ['required', 'string'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
                 'is_sunday' => ['sometimes', 'boolean'],
@@ -235,11 +235,11 @@ class PartnerController extends Controller
 
             $validatedData = $request->validate([
                 'partner_name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
+                'email' => ['required', 'lowercase','regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/','string', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
                 'shop_name' => ['required', 'string', 'max:255', Rule::unique('partners')->ignore($partner->id)],
-                'shop_email' => ['required', 'email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
-                'phone' => ['required', 'string', 'max:11', Rule::unique('partners')->ignore($partner->id)],
-                'shop_phone' => ['required', 'string', 'max:11', Rule::unique('partners')->ignore($partner->id)],
+                'shop_email' => ['required', 'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/','string','email', 'max:255', Rule::unique('partners')->ignore($partner->id)],
+                'phone' => ['required', 'string','regex:/^[0-9]{1,11}$/', Rule::unique('partners')->ignore($partner->id)],
+                'shop_phone' => ['required', 'string','regex:/^[0-9]{1,11}$/', Rule::unique('partners')->ignore($partner->id)],
                 'address' => ['required', 'string'],
                 'tags' => ['required', 'array', 'present', 'max:255'],
                 'is_sunday' => ['sometimes', 'boolean'],

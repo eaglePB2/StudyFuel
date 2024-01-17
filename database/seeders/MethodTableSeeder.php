@@ -16,11 +16,14 @@ class MethodTableSeeder extends Seeder
         //
         $methods = [
             [
-                'name' => 'EWallet',
+                'name' => 'Ewallet',
             ],
             [
                 'name' => 'Paypal',
             ],
+        //     [
+        //         'name' => 'Cash',
+        //     ],
         ];
 
         Method::insert($methods);

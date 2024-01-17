@@ -61,8 +61,8 @@
                                                     {{ $product->product_status->name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->updated_at ?? '---' }}</td>
-                                                <td style="vertical-align: middle; width: 10rem; display: block">
-                                                    <div class="d-flex flex-wrap gap-2">
+                                                <td style="vertical-align: middle;">
+                                                    <div class="d-flex gap-2 justify-content-center">
                                                         <button type="button" class="btn btn-light p-1 deleteButton"
                                                             data-product-id="{{ $product->id }}"><i
                                                                 class="ri-delete-bin-line"></i></button>

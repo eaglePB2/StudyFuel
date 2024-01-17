@@ -38,8 +38,8 @@ class AdminController extends Controller
         try {
             $request->validate([
                 'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'lowercase', 'email', 'max:255', 'unique:admins,email'],
-                'phone' => ['required', 'string', 'max:11', 'unique:admins,phone'],
+                'email' => ['required', 'lowercase', 'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/','string','email', 'max:255', 'unique:admins,email'],
+                'phone' => ['required', 'string', 'regex:/^[0-9]{1,11}$/','unique:admins,phone'],
                 'role_id' => ['required', 'numeric'],
                 'password' => ['required', 'string', 'min:8'],
                 // Add any other validation rules for additional fields
@@ -125,8 +125,8 @@ class AdminController extends Controller
             // }
             $validatedData = $request->validate([
                 'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'lowercase', 'email', 'max:255', Rule::unique('admins')->ignore($admin->id)],
-                'phone' => ['required', 'string', 'max:11', Rule::unique('admins')->ignore($admin->id)],
+                'email' => ['required', 'string' ,'lowercase', 'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/', 'email', 'max:255', Rule::unique('admins')->ignore($admin->id)],
+                'phone' => ['required', 'regex:/^[0-9]{1,11}$/', 'max:11', Rule::unique('admins')->ignore($admin->id)],
                 'password' => ['nullable', 'string', 'min:8'],
                 'role_id' => ['required', 'exists:roles,id'], // Adjust 'roles' to your actual roles table name
                 'admin_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],

@@ -97,11 +97,11 @@
                                                 <td style="vertical-align: middle">{{ $member->bio ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $member->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $member->updated_at ?? '---' }}</td>
-                                                <td style="vertical-align: middle; width: 10rem; display: block">
+                                                <td style="vertical-align: middle;">
                                                     <div class="d-flex flex-wrap gap-2">
                                                         @if ($member->deleted_at == null)
                                                             <button type="button" class="btn btn-light p-1 deleteButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock"></i>
-                                                                <span class="d-none d-md-inline-block">Disactive</span></button>
+                                                                <span class="d-none d-md-inline-block">Deactivate</span></button>
                                                         @elseif($member->deleted_at != null)
                                                             <button id="restoreButton" type="button" class="btn btn-light p-1 restoreButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock-open"></i>
                                                                 <span class="d-none d-md-inline-block">Active</span></button>

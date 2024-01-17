@@ -20,6 +20,11 @@ class Product extends Model implements HasMedia
         return $this->hasMany(Rating::class, 'product_id');
     }
 
+    public function rate()
+    {
+        return $this->ratings()->avg('value') ?? 0;
+    }
+
     public function product_status(){
 
         //Only Select the id and name in the product_status table

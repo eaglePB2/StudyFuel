@@ -50,8 +50,8 @@
                                                     {{ ucfirst($admin->role->role_name) ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $admin->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $admin->updated_at ?? '---' }}</td>
-                                                <td style="vertical-align: middle; width: 10rem; display: block">
-                                                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                <td style="vertical-align: middle;">
+                                                    <div class="d-flex gap-2 justify-content-center">
                                                         @if ($admin->role_id != 1)
                                                             <button id="deleteButton" type="button"
                                                                 class="btn btn-light p-1 deleteButton"

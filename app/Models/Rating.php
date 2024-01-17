@@ -16,7 +16,7 @@ class Rating extends Model
 
     public function members()
     {
-        return $this->belongsTo(Member::class, 'member_id');
+        return $this->belongsTo(Member::class, 'member_id')->select('username', 'email');
     }
 
     public function orderItems()

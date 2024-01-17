@@ -124,12 +124,21 @@ class ToPayController extends Controller
                         $business_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->end_time);
                         if ($now < $business_start_time || $now > $business_end_time) {
                             $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is not open";
+                            // Check if current time is within 30 minutes before the End time of business hour
+
                         } elseif ($products->partner->resthour[0]->is_break == true) {
                             $rest_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
                             $rest_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->end_time);
                             if ($rest_start_time <= $now && $rest_end_time >= $now) {
                                 $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is on rest";
                             }
+                            // Check if current time is within 30 minutes before the start time of rest hour
+                            if ($rest_start_time->subMinutes(30)->gte($now)) {
+                                $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->partner_name . ".";
+                            }
+                        }
+                        if ($business_end_time->addMinutes(30)->gte($now)) {
+                            $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the Business time of " . $product->partner->partner_name . ".";
                         }
                     }
                     if (isset($messages)) {

@@ -134,7 +134,19 @@ class OrderController extends Controller
     {
         // 看这个
         try {
-            $firebase_token = $request->data['firebase_token'];
+            if ($request->payment_method == 'ewallet') {
+                $request->validate([
+                    'firebase_token' => 'required',
+                    'items' => 'required',
+                    'total' => 'required',
+                    'id' => 'required',
+                    'payment_method' => 'required',
+                ]);
+                $firebase_token = $request->firebase_token;
+            } elseif ($request->data['payer']['payment_method'] == 'paypal') {
+                $firebase_token = $request->data['firebase_token'];
+            }
+
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
                 //Check the user is exist in firebase or not
@@ -173,40 +185,56 @@ class OrderController extends Controller
                         $member->save();
                     }
 
-                    //To read the data in the third level of the Json file
-                    $items = $request->data['transactions'][0]['item_list']['items'];
-                    foreach ($items as $item) {
-                        $product = Product::where('id', $item['sku'])->first();
-                        if ($product == null) {
-                            $messages[] = "Product " . $item['name'] . " Not Exist";
-                        } elseif ($product->quantity < $item['quantity']) {
-                            $messages[] = "Product " . $product->name . " Quantity Not Enough";
-                        } elseif ($product->product_status_id == 2) {
-                            $messages[] = "Product " . $product->name . " Is Not Active";
-                        } elseif ($product->trashed()) {
-                            $messages[] = "Product " . $product->name . " Is Deleted";
-                        } elseif ($product->partner->is_break == true) {
-                            $messages[] = "Product " . $product->name . " Is Not Available. It is because the" . $product->partner->partner_name . "is on break";
-                        }
-                        $now = Carbon::now();
-                        $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
-                        $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
-                        if ($now < $business_start_time || $now > $business_end_time) {
-                            $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is not open";
-                        }elseif ($product->partner->resthour[0]->is_break == true) {
-                            $rest_start_time =Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
-                            $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
-                            if ($rest_start_time <= $now && $rest_end_time >= $now) {
-                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is on rest";
+                    if ($request->data != null) {
+                        $method = 'paypal';
+                    } elseif ($request->payment_method == 'ewallet') {
+                        $method = 'ewallet';
+                    } else {
+                        return resp([], "Payment Method Not Matched", false);
+                    }
+
+                    //Check the payment method
+                    if ($method == 'paypal') {
+                        //To read the data in the third level of the Json file
+                        $items = $request->data['transactions'][0]['item_list']['items'];
+                        foreach ($items as $item) {
+                            $product = Product::where('id', $item['sku'])->withTrashed()->first();
+                            if ($product == null) {
+                                $messages[] = "Product " . $item['name'] . " Not Exist";
+                            } elseif ($product->quantity < $item['quantity']) {
+                                $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                            } elseif ($product->product_status_id == 2) {
+                                $messages[] = "Product " . $product->name . " Is Not Active";
+                            } elseif ($product->trashed()) {
+                                $messages[] = "Product " . $product->name . " Is Deleted";
+                            } elseif ($product->partner->is_break == true) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the" . $product->partner->shop_name . "is on break";
+                            }
+                            $now = Carbon::now();
+                            $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
+                            $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
+                            if ($now < $business_start_time || $now > $business_end_time) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is not open";
+                            } elseif ($product->partner->resthour[0]->is_break == true) {
+                                $rest_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
+                                $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
+                                if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                                    $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is on rest";
+                                }
+                                // Check if current time is within 30 minutes before the start time of rest hour
+                                if ($rest_start_time->subMinutes(30)->gte($now)) {
+                                    $messages[] = "Product " . $product->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
+                                }
+                            }
+                            if ($business_end_time->addMinutes(30)->gte($now)) {
+                                $messages[] = "Product " . $product->name . " is not available. It is because the last order was placed within 30 minutes before the Business time of " . $product->partner->shop_name . ".";
                             }
                         }
-                    }
-                    if (isset($messages)) {
-                        $messages = implode(', ', $messages);
-                        return resp([], $messages, false);
-                    }
-                    //Check the payment method
-                    if ($request->data['payer']['payment_method'] == 'paypal') {
+                        if (isset($messages)) {
+                            $messages = implode(', ', $messages);
+                            return resp([], $messages, false);
+                        }
+
                         //To read the data in the Second level of the Json file
                         $getmethodid = $request->data['payer']['payment_method'];
 
@@ -252,6 +280,77 @@ class OrderController extends Controller
                                 $topay->status = true;
                                 $topay->save();
                             }
+                            $order_items->partner_id = $product->partner_id;
+                            $order_items->save();
+
+                            $product->save();
+                        }
+                        return resp([], "Order created successfully");
+                    } elseif ($method == 'ewallet') {
+                        $items = $request->items;
+                        foreach ($items as $item) {
+                            $product = Product::where('id', $item['sku'])->withTrashed()->first();
+                            if ($product == null) {
+                                $messages[] = "Product " . $item['name'] . " Not Exist";
+                            } elseif ($product->quantity < $item['quantity']) {
+                                $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                            } elseif ($product->product_status_id == 2) {
+                                $messages[] = "Product " . $product->name . " Is Not Active";
+                            } elseif ($product->trashed()) {
+                                $messages[] = "Product " . $product->name . " Is Deleted";
+                            } elseif ($product->partner->is_break == true) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the" . $product->partner->shop_name . "is on break";
+                            }
+                            $now = Carbon::now();
+                            $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
+                            $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
+                            if ($now < $business_start_time || $now > $business_end_time) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is not open";
+                            } elseif ($product->partner->resthour[0]->is_break == true) {
+                                $rest_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
+                                $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
+                                if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                                    $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is on rest";
+                                }
+                                // Check if current time is within 30 minutes before the start time of rest hour
+                                if ($rest_start_time->subMinutes(30)->gte($now)) {
+                                    $messages[] = "Product " . $product->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
+                                }
+                                if ($business_end_time->addMinutes(30)->gte($now)) {
+                                    $messages[] = "Product " . $product->name . " is not available. It is because the last order was placed within 30 minutes before the Business time of " . $product->partner->shop_name . ".";
+                                }
+                            }
+                        }
+                        if (isset($messages)) {
+                            $messages = implode(', ', $messages);
+                            return resp([], $messages, false);
+                        }
+                        //To read the data in the Second level of the Json file
+                        $getmethodid = $request->payment_method;
+
+                        $member = Member::where('firebase_token', $firebase_token)->first();
+                        $method = Method::where('name', ucfirst($getmethodid))->first();
+
+                        $order = new Order();
+                        $order->member_id = $member->id;
+
+                        foreach ($items as $item) {
+                            $order->quantity += $item['quantity'];
+                        }
+                        $order->total_price = $request->total;
+                        $order->method_id = $method->id;
+                        $order->payment_id = $request->id;
+                        $order->save();
+
+                        foreach ($items as $item) {
+                            $order_items = new OrderItem();
+                            $order_items->order_id = $order->id;
+                            $order_items->product_id = $item['sku'];
+                            $order_items->product_name = $order_items->products->name;
+                            $order_items->product_price = $order_items->products->price;
+                            $order_items->product_quantity = $item['quantity'];
+
+                            $product = Product::where('id', $item['sku'])->first();
                             $order_items->partner_id = $product->partner_id;
                             $order_items->save();
 

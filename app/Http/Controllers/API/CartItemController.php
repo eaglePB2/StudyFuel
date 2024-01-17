@@ -168,25 +168,25 @@ class CartItemController extends Controller
                         $messages[] = "Product " . $products->name . " Is Deleted";
                     }
                     if ($products->partner->is_break == true) {
-                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->partner_name . "is on break";
+                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->shop_name . "is on break";
                     }
                     $now = Carbon::now();
                     $business_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->start_time);
                     $business_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->end_time);
                     if ($now < $business_start_time || $now > $business_end_time) {
-                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->partner_name . "is not open";
+                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . "is not open";
                     } elseif ($products->partner->resthour[0]->is_break == true) {
                         $rest_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
                         $rest_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->end_time);
                         if ($rest_start_time <= $now && $rest_end_time >= $now) {
-                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->partner_name . "is on rest";
+                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . "is on rest";
                         }
-                        $now = Carbon::now();
-                        $restStartTime = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
-                        // Check if current time is within 30 minutes before the start time of rest hour
-                        if ($restStartTime->subMinutes(30)->gte($now)) {
-                            $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->partner_name . ".";
+                        if ($rest_start_time->subMinutes(30)->gte($now)) {
+                            $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
                         }
+                    }
+                    if ($business_end_time->addMinutes(30)->gte($now)) {
+                        $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the Business time of " . $product->partner->shop_name . ".";
                     }
 
                     if (isset($messages)) {

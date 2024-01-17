@@ -46,7 +46,7 @@
                                                 <td style="vertical-align: middle">{{ $method->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $method->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $method->deleted_at ?? '---' }}</td>
-                                                <td style="vertical-align: middle; width: 10rem; display: block">
+                                                <td style="vertical-align: middle;">
                                                     <div class="d-flex flex-wrap gap-2">
                                                         @if ($method->deleted_at == null)
                                                             <button type="button" class="btn btn-light p-1 deleteButton" data-method-id="{{ $method->id }}"><i class="mdi mdi-lock"></i>
