@@ -15,6 +15,7 @@ class OrderPage extends StatefulWidget {
 class _OrderPageState extends State<OrderPage>
     with SingleTickerProviderStateMixin {
   late TabController tabController;
+  List<Order> orders = [];
 
   @override
   void initState() {
@@ -28,6 +29,19 @@ class _OrderPageState extends State<OrderPage>
     // Dispose of the TabController when the widget is disposed
     tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> refreshData() async {
+    try {
+      List<Order>? refreshedOrders =
+          await CallOrderApi.postDataWithRetries("order");
+
+      setState(() {
+        orders = refreshedOrders ?? [];
+      });
+    } catch (error) {
+      // Handle errors...
+    }
   }
 
   @override
@@ -57,8 +71,7 @@ class _OrderPageState extends State<OrderPage>
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => QrCodePage(
-                                  id: partnerId),
+                              builder: (context) => QrCodePage(id: partnerId),
                             ),
                           );
                         },
@@ -133,36 +146,34 @@ class _OrderPageState extends State<OrderPage>
       ),
     );
   }
-}
 
-Widget buildOrderTab(AsyncSnapshot<List<Order>> snapshot) {
-  if (snapshot.connectionState == ConnectionState.done) {
-    List<Order>? orders = snapshot.data;
+  Widget buildOrderTab(AsyncSnapshot<List<Order>> snapshot) {
+    if (snapshot.connectionState == ConnectionState.done) {
+      List<Order>? orders = snapshot.data;
 
-    if (orders != null && orders.isNotEmpty) {
-      return Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.only(top: 15),
-              scrollDirection: Axis.vertical,
-              itemCount: orders.length,
-              itemBuilder: (context, index) => OrderTile(
-                order: orders[index],
-                onOrderStatusUpdated: () {
-                  (context as Element).reassemble();
-                },
+      if (orders != null && orders.isNotEmpty) {
+        return Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.only(top: 15),
+                scrollDirection: Axis.vertical,
+                itemCount: orders.length,
+                itemBuilder: (context, index) => OrderTile(
+                  order: orders[index],
+                  onOrderStatusUpdated: refreshData,
+                ),
               ),
             ),
-          ),
-        ],
-      );
+          ],
+        );
+      } else {
+        return const Center(child: Text('No data available.'));
+      }
+    } else if (snapshot.hasError) {
+      return Center(child: Text('Error loading data: ${snapshot.error}'));
     } else {
-      return const Center(child: Text('No data available.'));
+      return const Center(child: CircularProgressIndicator());
     }
-  } else if (snapshot.hasError) {
-    return Center(child: Text('Error loading data: ${snapshot.error}'));
-  } else {
-    return const Center(child: CircularProgressIndicator());
   }
 }
