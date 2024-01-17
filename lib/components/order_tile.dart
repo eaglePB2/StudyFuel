@@ -71,7 +71,7 @@ class _OrderTileState extends State<OrderTile> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryColor,
                         ),
-                        child: const Text('Press to complete order'),
+                        child: const Text('Complete order'),
                       ),
                     if (widget.order.status == 5)
                       ElevatedButton(

@@ -50,7 +50,7 @@ class _OrderPageState extends State<OrderPage>
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text("My orders"),
+          title: const Text("Incoming orders"),
           backgroundColor: primaryColorAlt,
           automaticallyImplyLeading: false,
           actions: [
@@ -97,9 +97,9 @@ class _OrderPageState extends State<OrderPage>
             unselectedLabelColor: const Color.fromARGB(255, 128, 128, 128),
             controller: tabController,
             tabs: const [
-              Tab(text: "current"),
-              Tab(text: "pending"),
-              Tab(text: "history")
+              Tab(text: "Ongoing Order"),
+              Tab(text: "Ready to Pick Up"),
+              Tab(text: "Completed")
             ],
           ),
         ),
