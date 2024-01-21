@@ -133,12 +133,12 @@ class ToPayController extends Controller
                                 $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is on rest";
                             }
                             // Check if current time is within 30 minutes before the start time of rest hour
-                            if ($rest_start_time->subMinutes(30)->gte($now)) {
-                                $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->partner_name . ".";
+                            if ($now->gte($rest_start_time->subMinutes(30))) {
+                                $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->partner_name . ".";
                             }
                         }
-                        if ($business_end_time->addMinutes(30)->gte($now)) {
-                            $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the Business time of " . $product->partner->partner_name . ".";
+                        if ($now->gte($business_end_time->subMinutes(30))) {
+                            $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->partner_name . ".";
                         }
                     }
                     if (isset($messages)) {

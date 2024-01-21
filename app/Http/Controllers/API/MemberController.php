@@ -38,13 +38,19 @@ class MemberController extends Controller
                 $auth = Firebase::project('studyfuel')->auth();
                 $user = $auth->getUser($firebase_token);
                 if ($user != null) {
+                    $firestore = app('firebase.firestore');
+                    $database = $firestore->database();
+                    $userFirestore = $database->collection('Users')->documents($user->email);
+                    $userData = $userFirestore->data();
+                    $newBio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
+
                     if (Member::where('firebase_token', $firebase_token)->doesntExist()) {
                         $member = new Member();
                         $member->firebase_token = $user->uid;
-                        $member->username = $request->username;
+                        $member->username = $userData['username'];
                         $member->email = $user->email;
-                        $member->phone = $request->mobile_number;
-                        $member->photo_url = $user->photoUrl;
+                        $member->phone = $userData['mobile_number'] ?? null;
+                        $member->bio = $newBio;
                         $member->created($user->metadata->createdAt);
                         $member->updated($user->metadata->passwordUpdatedAt);
                         $member->save();
@@ -56,7 +62,7 @@ class MemberController extends Controller
                     return resp([], "User Not Matched", false);
                 }
             } else {
-                return resp([], "Unauthorized",false);
+                return resp([], "Unauthorized", false);
             }
         } catch (\Exception $e) {
             // Check if it's a ValidationException (form validation errors)

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\API;
 
-use App\Http\Controllers\Controller;
+use Exception;
 use Carbon\Carbon;
-use App\Models\ToPay;
 use App\Models\Member;
 use App\Models\Product;
 use App\Models\CartItem;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
 
@@ -181,12 +181,12 @@ class CartItemController extends Controller
                         if ($rest_start_time <= $now && $rest_end_time >= $now) {
                             $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . "is on rest";
                         }
-                        if ($rest_start_time->subMinutes(30)->gte($now)) {
-                            $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
+                        if ($now->gte($rest_start_time->subMinutes(30))) {
+                            $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
                         }
                     }
-                    if ($business_end_time->addMinutes(30)->gte($now)) {
-                        $messages[] = "Product " . $products->name . " is not available. It is because the last order was placed within 30 minutes before the Business time of " . $product->partner->shop_name . ".";
+                    if ($now->gte($business_end_time->subMinutes(30))) {
+                        $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name . ".";
                     }
 
                     if (isset($messages)) {
@@ -217,7 +217,7 @@ class CartItemController extends Controller
             } else {
                 return resp([], "Unauthorized");
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Check if it's a ValidationException (form validation errors)
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();

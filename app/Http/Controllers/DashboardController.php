@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Admin;
+use App\Models\Order;
+use App\Models\Member;
 use App\Models\Product;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
+
 
 class DashboardController extends Controller
 {
@@ -14,8 +18,16 @@ class DashboardController extends Controller
     public function index()
     {
         //
-        $product =  Product::all();
-        return view('index', compact('product'));
+        $totalproduct =  Product::count();
+        $totalorder = Order::count();
+        $totaluser = Member::count();
+        $revenue = Order::sum('total_price');
+        return view('index', compact(
+            'totalproduct',
+            'totalorder',
+            'totaluser',
+            'revenue'
+        ));
     }
 
     /**

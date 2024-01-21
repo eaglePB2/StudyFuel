@@ -1,12 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\CartItemController;
+use App\Http\Controllers\API\RatingController;
 use App\Http\Controllers\API\OrderController;
 use App\Http\Controllers\API\ToPayController;
 use App\Http\Controllers\API\MemberController;
 use App\Http\Controllers\API\PartnerController;
-use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\API\ProductController;
+use App\Http\Controllers\API\CartItemController;
 use App\Http\Controllers\API\OrderStatusController;
 
 /*
@@ -26,6 +27,7 @@ Route::group(['prefix' => 'studyfuel'], function () {
     Route::group(['prefix' => 'products'], function () {
         Route::get('/view', [ProductController::class, 'index']);    //studyfuel/products/view
         Route::get('/viewactivated', [ProductController::class, 'productIndex']);   //studyfuel/products/view
+        Route::get('/top10tags', [ProductController::class, 'getTopTags']);   //studyfuel/products/top10tags
         Route::get('{product}/show', [ProductController::class, 'show']); //studyfuel/products/{product}/show
     });
     Route::group(['prefix' => 'partner'], function () {
@@ -55,6 +57,11 @@ Route::group(['prefix' => 'studyfuel'], function () {
         Route::post('/index', [CartItemController::class, 'index']); //studyfuel/cart/index
         Route::post('/store', [CartItemController::class, 'store']); //studyfuel/cart/store
         Route::post('/{cartitem}/delete', [CartItemController::class, 'destroy']); //studyfuel/cart/delete
+    });
+
+    Route::group(['prefix' => 'rating'], function () {
+        Route::post('/store', [RatingController::class, 'store']); //studyfuel/rating/store
+        Route::post('{rating}/update', [RatingController::class, 'update']); //studyfuel/rating/update
     });
 });
 

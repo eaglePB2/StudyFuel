@@ -10,10 +10,10 @@
                     <div class="float-end">
                         <i class="ri-eye-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Products</h6>
-                    <h2 class="my-2">{{$product->count()}}</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Products</h6>
+                    <h2 class="my-2">{{$totalproduct}}</h2>
                     <p class="mb-0">
-                        <span class="badge bg-white bg-opacity-10 me-1">2.97%</span>
+                        <span class="badge bg-white bg-opacity-10 me-1"></span>
                         <span class="text-nowrap">Since last month</span>
                     </p>
                 </div>
@@ -26,8 +26,8 @@
                     <div class="float-end">
                         <i class="ri-wallet-2-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Revenue</h6>
-                    <h2 class="my-2">$9,254.62</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Revenue</h6>
+                    <h2 class="my-2">MYR {{$revenue}}</h2>
                     <p class="mb-0">
                         <span class="badge bg-white bg-opacity-10 me-1">18.25%</span>
                         <span class="text-nowrap">Since last month</span>
@@ -42,8 +42,8 @@
                     <div class="float-end">
                         <i class="ri-shopping-basket-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Orders</h6>
-                    <h2 class="my-2">753</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Orders</h6>
+                    <h2 class="my-2">{{$totalorder}}</h2>
                     <p class="mb-0">
                         <span class="badge bg-white bg-opacity-25 me-1">-5.75%</span>
                         <span class="text-nowrap">Since last month</span>
@@ -58,8 +58,8 @@
                     <div class="float-end">
                         <i class="ri-group-2-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Members</h6>
-                    <h2 class="my-2">63,154</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Members</h6>
+                    <h2 class="my-2">{{$totaluser}}</h2>
                     <p class="mb-0">
                         <span class="badge bg-white bg-opacity-10 me-1">8.21%</span>
                         <span class="text-nowrap">Since last month</span>
