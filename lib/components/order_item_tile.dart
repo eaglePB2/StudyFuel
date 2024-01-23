@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/api/get_status_name.dart';
 import 'package:studyfuel/theme/colors.dart';
 
-class OrderTile extends StatelessWidget {
+class OrderTile extends StatefulWidget {
   final order;
   final void Function()? onTap;
+
   const OrderTile({
     super.key,
     required this.order,
     required this.onTap,
   });
 
+  @override
+  State<OrderTile> createState() => _OrderTileState();
+}
+
+class _OrderTileState extends State<OrderTile> {
+  double rating = 0;
+  bool isRatingSaved = false;
   @override
   Widget build(BuildContext context) {
     Future<String> getStatusName(int statusId) async {
@@ -21,7 +30,7 @@ class OrderTile extends StatelessWidget {
     }
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: widget.onTap,
       child: Container(
         decoration: BoxDecoration(
           color: Colors.grey[100],
@@ -44,11 +53,12 @@ class OrderTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       FutureBuilder<String>(
-                        future: getStatusName(order.productStatus),
+                        future: getStatusName(widget.order.productStatus),
                         builder: (context, snapshot) {
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
-                            return const Text("Loading..."); // Or a loading indicator
+                            return const Text(
+                                "Loading..."); // Or a loading indicator
                           } else if (snapshot.hasError) {
                             return Text("Error: ${snapshot.error}");
                           } else {
@@ -60,9 +70,9 @@ class OrderTile extends StatelessWidget {
                         },
                       ),
                       Text(
-                        order.productName.length > 20
-                            ? '${order.productName.substring(0, 20)}...' // Display up to 20 characters
-                            : order.productName,
+                        widget.order.productName.length > 20
+                            ? '${widget.order.productName.substring(0, 20)}...' // Display up to 20 characters
+                            : widget.order.productName,
                         style: GoogleFonts.notoSansMono(fontSize: 14),
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
@@ -80,6 +90,7 @@ class OrderTile extends StatelessWidget {
               children: [
                 const Icon(Icons.countertops),
                 const SizedBox(width: 5),
+
                 // Quantity
                 Column(
                   mainAxisSize: MainAxisSize.min,
@@ -89,10 +100,11 @@ class OrderTile extends StatelessWidget {
                       "Quantity",
                       style: TextStyle(color: Colors.grey[700]),
                     ),
-                    Text(order.productQuantity.toString()),
+                    Text(widget.order.productQuantity.toString()),
                   ],
                 ),
                 const SizedBox(width: 100),
+
                 const Icon(Icons.price_change),
                 const SizedBox(width: 5),
 
@@ -105,14 +117,77 @@ class OrderTile extends StatelessWidget {
                       "Price",
                       style: TextStyle(color: Colors.grey[700]),
                     ),
-                    Text("RM ${order.productPrice.toStringAsFixed(2)}"),
+                    Text("RM ${widget.order.productPrice.toStringAsFixed(2)}"),
                   ],
                 ),
               ],
             ),
+
+            // Rating System (if productStatus is 6)
+            if (widget.order.productStatus == 6) ...[
+              const SizedBox(height: 20),
+              Text(
+                "Rate this product",
+                style: TextStyle(color: Colors.grey[700]),
+              ),
+              const SizedBox(height: 5),
+              RatingBarWidget(
+                ignoreGestures: isRatingSaved,
+                initialRating: rating,
+                onRatingUpdate: isRatingSaved
+                    ? (rating){} // Disable the callback if the rating is saved
+                    : (newRating) {
+                        setState(() {
+                          rating = newRating;
+                        });
+                      },
+                
+              ),
+              const SizedBox(height: 10),
+              !isRatingSaved ? ElevatedButton(
+                onPressed: () {
+                  print("Rating saved: $rating");
+                  setState(() {
+                    isRatingSaved = true;
+                  });
+                },
+                child: const Text("Save Rating"),
+              ) : const SizedBox(height: 0),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class RatingBarWidget extends StatelessWidget {
+  final double initialRating;
+  final bool ignoreGestures;
+  final ValueChanged<double> onRatingUpdate;
+
+  const RatingBarWidget({
+    super.key,
+    required this.initialRating,
+    required this.ignoreGestures,
+    required this.onRatingUpdate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return RatingBar.builder(
+      ignoreGestures: ignoreGestures,
+      initialRating: initialRating,
+      minRating: 1,
+      direction: Axis.horizontal,
+      allowHalfRating: false,
+      itemCount: 5,
+      itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
+      itemBuilder: (context, _) => const Icon(
+        Icons.star,
+        color: Colors.amber,
+      ),
+      onRatingUpdate: onRatingUpdate,
     );
   }
 }

@@ -13,7 +13,6 @@ class GetStatusApi {
         return orderItemsList;
       } catch (e) {
         if (retry == maxRetries) {
-          // If this is the last retry, print the error and rethrow
           debugPrint('Error after $maxRetries retries: $e');
           rethrow;
         } else {
