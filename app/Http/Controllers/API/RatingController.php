@@ -43,13 +43,14 @@ class RatingController extends Controller
             ]);
 
             $orderitems = OrderItem::where('id', $request->order_item_id)->first();
+            $rating = Rating::where('order_item_id', $request->order_item_id)->first();
             if ($orderitems->order_status_id != 6) {
                 throw new \Exception("Order Not Completed");
             } elseif ($orderitems == null) {
                 throw new \Exception("Order Item Not Found");
             }elseif($orderitems->product_id != $request->product_id){
                 throw new \Exception("Product Not Matched");
-            }elseif($orderitems->id == $request->order_item_id){
+            }elseif($rating!= null){
                 throw new \Exception("Rating only can be done once");
             }
 

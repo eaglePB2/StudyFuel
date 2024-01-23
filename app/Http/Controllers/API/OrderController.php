@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use Carbon\Carbon;
 use App\Models\Order;
 use App\Models\ToPay;
 use App\Models\Member;
@@ -11,9 +12,10 @@ use App\Models\Product;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Kreait\Firebase\Messaging\CloudMessage;
+use Kreait\Firebase\Messaging\Notification;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
-use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -249,6 +251,13 @@ class OrderController extends Controller
                         //     $json_items = $items;
                         //     $items = json_decode($json_items, true);
                         // }
+
+                        // $messaging = app('firebase.messaging');
+                        // $message = CloudMessage::withTarget('token', $order->member->firebase_token)
+                        //     ->withNotification(Notification::create($order->member->username.' Your Order '.$order->id.' is completed', 'Please go to the shop and take away your food.' ));
+                        //     // ->withData(['key' => 'value']);
+
+                        // $messaging->send($message);
 
                         foreach ($items as $item) {
                             $order->quantity += $item['quantity'];
@@ -508,6 +517,14 @@ class OrderController extends Controller
                         if ($allItemsCompleted) {
                             $order = Order::where('id', $orderitem->order_id)->first();
                             $order->order_status_id = 5;
+
+                            // $messaging = app('firebase.messaging');
+                            // $message = CloudMessage::withTarget('token', $order->member->firebase_token)
+                            //     ->withNotification(Notification::create($order->member->username.' Your Order '.$order->id.' is completed', 'Please go to the shop and take away your food.' ));
+                            //     // ->withData(['key' => 'value']);
+
+                            // $messaging->send($message);
+
                             $order->update();
                         }
                     } else {

@@ -22,7 +22,7 @@ class Product extends Model implements HasMedia
 
     public function rate()
     {
-        return $this->ratings()->avg('value') ?? 0;
+        return (double)$this->ratings()->avg('value') ?? 0.0;
     }
 
     public function product_status(){
