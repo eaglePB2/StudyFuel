@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart';
 import 'package:studyfuel/api/get_status_name.dart';
+import 'package:studyfuel/api/update_rating.dart';
 import 'package:studyfuel/theme/colors.dart';
 
 class OrderTile extends StatefulWidget {
@@ -19,8 +21,14 @@ class OrderTile extends StatefulWidget {
 }
 
 class _OrderTileState extends State<OrderTile> {
-  double rating = 0;
-  bool isRatingSaved = false;
+  double userRating = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    userRating = widget.order.ratingValue.toDouble();
+  }
+
   @override
   Widget build(BuildContext context) {
     Future<String> getStatusName(int statusId) async {
@@ -28,6 +36,8 @@ class _OrderTileState extends State<OrderTile> {
       Map<int, String> statusMap = await GetStatusApi.getData();
       return statusMap[statusId] ?? "Unknown Status";
     }
+
+    print(widget.order.ratingValue);
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -132,27 +142,46 @@ class _OrderTileState extends State<OrderTile> {
               ),
               const SizedBox(height: 5),
               RatingBarWidget(
-                ignoreGestures: isRatingSaved,
-                initialRating: rating,
-                onRatingUpdate: isRatingSaved
-                    ? (rating){} // Disable the callback if the rating is saved
+                ignoreGestures: (userRating != 0),
+                initialRating: userRating,
+                onRatingUpdate: (userRating != 0)
+                    ? (rating) {} // Disable the callback if the rating is saved
                     : (newRating) {
                         setState(() {
-                          rating = newRating;
+                          userRating = newRating;
                         });
                       },
-                
               ),
               const SizedBox(height: 10),
-              !isRatingSaved ? ElevatedButton(
-                onPressed: () {
-                  print("Rating saved: $rating");
-                  setState(() {
-                    isRatingSaved = true;
-                  });
-                },
-                child: const Text("Save Rating"),
-              ) : const SizedBox(height: 0),
+              (userRating == 0)
+                  ? ElevatedButton(
+                      onPressed: () async {
+                        try {
+                          print(userRating);
+                          UpdateRatingApi updateRatingApi = UpdateRatingApi();
+                          Response response = await updateRatingApi.postData(
+                              "rating/store",
+                              widget.order.productID,
+                              widget.order.OrderID,
+                              userRating);
+
+                          if (response.statusCode == 200) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'You had successfully rated this product!'),
+                              ),
+                            );
+                            setState(() {});
+                          }
+                        } catch (e) {
+                          print("Error: $e");
+                          // Handle the error as needed
+                        }
+                      },
+                      child: const Text("Save Rating"),
+                    )
+                  : const SizedBox(height: 0),
             ],
           ],
         ),

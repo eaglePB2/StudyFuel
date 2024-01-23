@@ -27,7 +27,6 @@ class OrderDetailsPage extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 15),
                 scrollDirection: Axis.vertical,
                 itemCount: orderItems.length, 
-                //itemBuilder: (context, index) => const Placeholder()
                 itemBuilder: (context, index) => OrderTile(
                   order: orderItems[index],
                   onTap: () {},
