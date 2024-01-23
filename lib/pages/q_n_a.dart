@@ -58,15 +58,6 @@ class QnaSection extends StatelessWidget {
           ],
         ),
         QNATile(
-          title: Text('Do you accommodate dietary restrictions or special requests for reservations?'),
-          children: [
-            Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text('Yes, we are happy to accommodate dietary restrictions or special requests. Please inform us of any specific requirements when making your reservation, and we will do our best to meet your needs.'),
-            ),
-          ],
-        ),
-        QNATile(
           title: Text('Can I cancel the order after I had ordered the food?'),
           children: [
             Padding(
@@ -81,6 +72,27 @@ class QnaSection extends StatelessWidget {
             Padding(
               padding: EdgeInsets.all(8.0),
               child: Text('The primary source of customers are from students, teachers or workers in MMU, with only supporting the stalls around the university itself.'),
+            ),
+          ],
+        ),
+        QNATile(
+          title: Text('How to complete the order?'),
+          children: [
+            Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text('Go to History -> Click the QR icon on right top corner, then scan the QR provided by partners to complete the order.'),
+            ),
+          ],
+        ),
+        QNATile(
+          title: Text('What kind of payment is supported?'),
+          children: [
+            Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Text('Currently we are only support Paypal as payment.')
+                ),
             ),
           ],
         ),

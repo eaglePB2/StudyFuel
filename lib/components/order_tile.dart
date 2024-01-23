@@ -4,7 +4,7 @@ import 'package:studyfuel/pages/order_details_page.dart';
 
 class OrderTile extends StatelessWidget {
   final Order order;
-  
+
   const OrderTile({
     super.key,
     required this.order,
@@ -12,14 +12,36 @@ class OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    int calculateETA(DateTime orderDate) {
+      // Add 30 minutes to the order date to get estimated arrival time
+      DateTime estimatedArrivalTime = orderDate.add(const Duration(minutes: 30));
+
+      // Get the current time
+      DateTime currentTime = DateTime.now();
+
+      // Calculate time difference between estimated arrival time and current time
+      Duration timeDifference = estimatedArrivalTime.difference(currentTime);
+
+      // Extract the minutes from the time difference
+      int etaMinutes = timeDifference.inMinutes;
+
+      return etaMinutes;
+    }
+
+    String etaDateString = order.date;
+    DateTime etaDate = DateTime.parse(etaDateString);
+    int etaMinutes = calculateETA(etaDate);
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => OrderDetailsPage(orderId: order.id.toString()),
-        ),
-      );
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                OrderDetailsPage(orderId: order.id.toString()),
+          ),
+        );
       },
       child: Container(
         decoration: BoxDecoration(
@@ -30,38 +52,65 @@ class OrderTile extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            // Display payment_id in the top-left corner
-            Align(
-              alignment: Alignment.topLeft,
-              child: Text(
-                order.paymentCode,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ), 
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        order.paymentCode,
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        order.date,
+                        style: const TextStyle(fontSize: 15),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            // Display quantity in the bottom-left corner
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Text(
-                order.date,
-                style: const TextStyle(fontSize: 15),
-              ),
-            ),
-            // Display created_at in the top-right corner
-            Align(
-              alignment: Alignment.topRight,
-              child: Text(
-                'Quantity: ${order.totalQuantity}',
-                style: const TextStyle(fontSize: 15),
-              ),
-            ),
-            // Display total_price in the bottom-right corner
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Text(
-                'RM${order.totalPrice.toStringAsFixed(2)}',
-                style: const TextStyle(fontSize: 20),
-              ),
-            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 30),
+                      (order.status == 1 && etaMinutes > 0) ?
+                      Text(
+                        'ETC: $etaMinutes minutes',
+                        style: const TextStyle(fontSize: 15),
+                      ) : (order.status == 1) ?
+                      const Text(
+                        'Refer Food Status',
+                        style: TextStyle(fontSize: 15),
+                      ) : Container()
+                      ,
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'Quantity: ${order.totalQuantity}',
+                        style: const TextStyle(fontSize: 15),
+                      ),
+                      Text(
+                        'RM${order.totalPrice.toStringAsFixed(2)}',
+                        style: const TextStyle(fontSize: 20),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            )
           ],
         ),
       ),
