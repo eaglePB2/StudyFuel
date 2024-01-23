@@ -75,6 +75,15 @@ class QnaSection extends StatelessWidget {
             ),
           ],
         ),
+         QNATile(
+          title: Text('What is the primary customers for using this application?'),
+          children: [
+            Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text('The primary source of customers are from students, teachers or workers in MMU, with only supporting the stalls around the university itself.'),
+            ),
+          ],
+        ),
       ],
     );
   }

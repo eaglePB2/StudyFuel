@@ -44,6 +44,6 @@ class History {
   }
 
   bool shouldInclude() {
-    return status == 2;
+    return status == 4;
   }
 }

@@ -6,6 +6,7 @@ class Food {
   String imagePath;
   String rating;
   String description;
+  String tags;
 
   Food({
     required this.id,
@@ -15,6 +16,7 @@ class Food {
     required this.imagePath,
     required this.rating,
     required this.description,
+    required this.tags,
   });
 
   int quantity = 1;
@@ -25,9 +27,11 @@ class Food {
         partnerId = json['partner_id'],
         name = json['name'],
         price = json['price'].toString(),
-        imagePath = "assets/products/alpha.png",
+        imagePath = json['capsule_image'],
         rating = "0.0",
-        description = json['description'] ?? "";
+        description = json['description'] ?? "",
+        tags = json['tags'];
+
         
   // Convert Food object to JSON-serializable map
   Map<String, dynamic> toJson() {
@@ -38,6 +42,7 @@ class Food {
       'imagePath': imagePath,
       'rating': double.parse(rating),
       'description': description,
+      'tags': tags,
     };
   }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:studyfuel/Services/notification.dart';
 import 'package:studyfuel/models/shop.dart';
 import 'package:studyfuel/pages/base_page.dart';
 import 'package:studyfuel/pages/cart_page.dart';
 import 'package:studyfuel/pages/checkout_page.dart';
-import 'package:studyfuel/pages/history_page.dart';
 import 'package:studyfuel/pages/menu_page.dart';
 import 'package:studyfuel/pages/profile_page.dart';
 import 'package:studyfuel/pages/q_n_a.dart';
@@ -19,6 +19,7 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await Notificate.initialize(flutterLocalNotificationsPlugin);
 
   runApp(
     ChangeNotifierProvider(
@@ -33,7 +34,6 @@ void main() async {
           '/menupage': (context) => const MenuPage(),
           '/cartpage': (context) => const CartPage(),
           '/profilepage': (context) => const ProfilePage(),
-          '/historypage': (context) => const HistoryPage(),
           '/basepage': (context) => const BasePage(currentIndex: 0),
           '/activitypage': (context) => const BasePage(currentIndex: 1),
           '/checkoutpage': (context) => const CheckoutPage(),

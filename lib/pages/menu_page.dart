@@ -2,14 +2,15 @@ import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import 'package:studyfuel/api/get_food.dart';
 import 'package:studyfuel/api/get_partner.dart';
-import "package:studyfuel/components/custom_button.dart";
 import "package:studyfuel/components/food_tile.dart";
 import "package:studyfuel/components/partner_tile.dart";
 import "package:studyfuel/models/food.dart";
 import "package:studyfuel/models/partners.dart";
 import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/pages/partner_details_page.dart";
+import "package:studyfuel/pages/search_page.dart";
 import "package:studyfuel/theme/colors.dart";
+import "package:studyfuel/Services/notification.dart";
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -19,10 +20,9 @@ class MenuPage extends StatefulWidget {
 }
 
 class _MenuPageState extends State<MenuPage> {
-  
   //init partners, foods
-    List<Partner> partners = []; // Assume partners is a list of Partner
-    List<Food> foods = []; // Assume foods is a list of Food
+  List<Partner> partners = []; // Assume partners is a list of Partner
+  List<Food> foods = []; // Assume foods is a list of Food
 
   //navigation
   void navigateToFoodDetails(int index) async {
@@ -68,13 +68,26 @@ class _MenuPageState extends State<MenuPage> {
     }
   }
 
-  Future<void> refreshData() async {
+  Widget buildRefreshButton() {
+    return GestureDetector(
+      onTap: refreshData,
+      child: const Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.refresh),
+            SizedBox(width: 15.0),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Future<void> refreshData() async {
     List<Partner>? refreshedPartners =
         await GetPartnerApi.getPublicData("partner");
 
-    List<Food>? refreshedFoods =
-        await GetFoodApi.getPublicData("products");
+    List<Food>? refreshedFoods = await GetFoodApi.getPublicData("products");
 
     // Update the state with the new data
     setState(() {
@@ -86,6 +99,12 @@ class _MenuPageState extends State<MenuPage> {
       partners = refreshedPartners ?? [];
       foods = refreshedFoods ?? [];
     });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    Notificate.initialize(flutterLocalNotificationsPlugin);
   }
 
   @override
@@ -115,31 +134,33 @@ class _MenuPageState extends State<MenuPage> {
         ),
         actions: [
           // Logout Button For Bug Test
-          /*
+
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
-              // Sign out the user
               try {
-                await FirebaseAuth.instance.signOut();
-                // Navigate to the cart page after successful logout
-                if (!context.mounted) return;
-                Navigator.pushNamed(context, '/authpage');
+                await Notificate.showBigTextNotification(
+                  id: 1,
+                  title: "New message title",
+                  body: "Your long body",
+                  fln: flutterLocalNotificationsPlugin,
+                );
               } catch (e) {
-                print("Error logging out: $e");
-                // Handle error, if any
+                print("Error showing notification: $e");
               }
             },
           ),
-          */
+
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () async {
               List<Food>? foods = await GetFoodApi.getPublicData("products");
               if (!context.mounted) return;
-              showSearch(
-                context: context,
-                delegate: CustomSearchDelegate(foods),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SearchPage(foodList: foods),
+                ),
               );
             },
           ),
@@ -158,7 +179,8 @@ class _MenuPageState extends State<MenuPage> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 margin: const EdgeInsets.symmetric(horizontal: 25),
-                padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -168,15 +190,14 @@ class _MenuPageState extends State<MenuPage> {
                         // message
                         Text('Welcome to StudyFuel!',
                             style: GoogleFonts.bebasNeue(fontSize: 20)),
-      
                       ],
                     ),
                   ],
                 ),
               ),
-      
+
               const SizedBox(height: 20),
-      
+
               // menu list
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,20 +213,21 @@ class _MenuPageState extends State<MenuPage> {
                   ),
                 ],
               ),
-      
+
               const SizedBox(height: 10),
-      
+
               //Partner List
               SizedBox(
-                height: MediaQuery.of(context).orientation == Orientation.portrait
-                    ? MediaQuery.of(context).size.height * 0.3
-                    : MediaQuery.of(context).size.height * 0.45,
+                height:
+                    MediaQuery.of(context).orientation == Orientation.portrait
+                        ? MediaQuery.of(context).size.height * 0.3
+                        : MediaQuery.of(context).size.height * 0.45,
                 child: FutureBuilder<List<Partner>>(
                   future: GetPartnerApi.getPublicData("partner"),
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.done) {
                       List<Partner>? partners = snapshot.data;
-      
+
                       if (partners != null && partners.isNotEmpty) {
                         return ListView.builder(
                           padding: const EdgeInsets.only(right: 25),
@@ -217,7 +239,17 @@ class _MenuPageState extends State<MenuPage> {
                           ),
                         );
                       } else {
-                        return const Center(child: Text('No data available.'));
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'The data is empty. Press the button to refresh.',
+                              textAlign: TextAlign.center,
+                            ),
+                            buildRefreshButton(),
+                          ],
+                        );
                       }
                     } else if (snapshot.hasError) {
                       return Center(
@@ -228,9 +260,9 @@ class _MenuPageState extends State<MenuPage> {
                   },
                 ),
               ),
-      
+
               const SizedBox(height: 25),
-      
+
               // menu list
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,17 +278,17 @@ class _MenuPageState extends State<MenuPage> {
                   ),
                 ],
               ),
-      
+
               const SizedBox(height: 10),
-      
+
               // popular food
-      
+
               FutureBuilder<List<Food>>(
                 future: GetFoodApi.getPublicData("products"),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.done) {
                     List<Food>? foods = snapshot.data;
-      
+
                     if (foods != null && foods.isNotEmpty) {
                       CustomSearchDelegate(foods).updateSearchTerms(foods);
                       return SizedBox(
@@ -272,7 +304,17 @@ class _MenuPageState extends State<MenuPage> {
                         ),
                       );
                     } else {
-                      return const Center(child: Text('No data available.'));
+                      return Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'The data is empty. Press the button to refresh.',
+                            textAlign: TextAlign.center,
+                          ),
+                          buildRefreshButton(),
+                        ],
+                      );
                     }
                   } else if (snapshot.hasError) {
                     return Center(

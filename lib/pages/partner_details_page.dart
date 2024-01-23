@@ -2,7 +2,6 @@ import 'package:studyfuel/api/get_food.dart';
 import 'package:flutter/material.dart';
 import 'package:studyfuel/components/food_tile.dart';
 import 'package:studyfuel/models/food.dart';
-import 'package:studyfuel/models/partners.dart';
 import 'package:studyfuel/pages/food_details_page.dart';
 import 'package:studyfuel/theme/colors.dart';
 
@@ -46,7 +45,6 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
   @override
   Widget build(BuildContext context) {
     print(partner);
-    print("partner idea successfully.");
     return Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.transparent,

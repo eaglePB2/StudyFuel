@@ -24,8 +24,7 @@ class CallOrderApi {
 
         // Convert the JSON list to a list of Order objects
         List<Order> orders = jsonList.map((json) => Order.fromJson(json)).toList();
-        List<Order> filteredOrders = orders.where((order) => order.shouldInclude()).toList();
-        return filteredOrders;
+        return orders;
       } else { 
         throw Exception('Failed to load data. Status code: ${response.statusCode}');
       }

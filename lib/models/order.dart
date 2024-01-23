@@ -43,8 +43,8 @@ class Order {
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(dateTime);
   }
 
-  bool shouldInclude() {
-    return status == 1;
+  bool shouldInclude(int code) {
+    return status == code;
   }
 }
 

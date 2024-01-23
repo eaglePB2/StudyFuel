@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:studyfuel/components/custom_footer.dart';
-import 'package:studyfuel/pages/activity_page.dart';
 import 'package:studyfuel/pages/cart_page.dart';
 import 'package:studyfuel/pages/menu_page.dart';
+import 'package:studyfuel/pages/order_page.dart';
 import 'package:studyfuel/pages/profile_page.dart';
 
 class BasePage extends StatefulWidget {
@@ -34,7 +34,7 @@ class _BasePageState extends State<BasePage> {
           ),
           Offstage( 
             offstage: currentIndex != 1,
-            child: const ActivityPage(),
+            child: const OrderPage(),
           ),
           Offstage(
             offstage: currentIndex != 2,

@@ -92,9 +92,13 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
             child: ListView(
               children: [
                 // image
-                Image.asset(
+                Image.network(
                   food.imagePath,
                   height: 200,
+                  errorBuilder: (BuildContext context, Object exception,
+                      StackTrace? stackTrace) {
+                    return Image.asset("assets/products/cooking.png", height: 60,);
+                  },
                 ),
 
                 const SizedBox(height: 25),

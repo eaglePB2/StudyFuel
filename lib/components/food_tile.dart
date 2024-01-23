@@ -28,7 +28,14 @@ class FoodTile extends StatelessWidget {
             Row(
               children: [
                 // image
-                Image.asset(food.imagePath, height: 60),
+                Image.network(
+                  food.imagePath,
+                  height: 60,
+                  errorBuilder: (BuildContext context, Object exception,
+                      StackTrace? stackTrace) {
+                    return Image.asset("assets/products/cooking.png", height: 60,);
+                  },
+                ),
                 const SizedBox(width: 20),
                 // name, price
                 Column(
@@ -37,7 +44,7 @@ class FoodTile extends StatelessWidget {
                     // name
                     Text(
                       food.name.length > 20
-                          ? '${food.name.substring(0, 18)}...' // Display up to 20 characters
+                          ? '${food.name.substring(0, 13)}...' // Display up to 20 characters
                           : food.name,
                       style: GoogleFonts.notoSansMono(fontSize: 14),
                       overflow: TextOverflow.ellipsis,
@@ -50,7 +57,7 @@ class FoodTile extends StatelessWidget {
                 ),
               ],
             ),
-            // heart
+            // rating
             Column(
               children: [
                 Text(food.rating),

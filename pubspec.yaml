@@ -48,6 +48,7 @@ dependencies:
   collection: ^1.15.0
   intl: ^0.17.0
   qr_code_scanner: ^1.0.1
+  flutter_local_notifications: 
 
 
 dev_dependencies:
@@ -62,6 +63,7 @@ dev_dependencies:
   flutter_lints: ^3.0.0
   flutter_native_splash: ^2.3.4
   flutter_launcher_icons: ^0.13.1 
+  flutter_local_notifications: 
 
 flutter_launcher_icons:
   android: "launcher_icon"

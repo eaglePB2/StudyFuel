@@ -14,7 +14,7 @@ class ResultPage extends StatelessWidget {
       body: Center(
         child: Text(
           'Captured QR Code Value: $data',
-          style: const TextStyle(fontSize: 20.0),
+          style: const TextStyle(fontSize: 20.0), 
         ),
       ),
     );
