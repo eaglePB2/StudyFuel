@@ -5,7 +5,31 @@ import 'package:http/http.dart' as http;
 import 'package:studyfuel/models/order_item.dart';
 
 class CallOrderItemsApi {
+  static const int maxRetries = 5;
+
   static Future<List<OrderItem>> postData(String apiUrl, int id) async {
+    for (int retry = 1; retry <= maxRetries; retry++) {
+      try {
+        List<OrderItem> orderItemsList = await postDataWithRetries(apiUrl, id);
+        return orderItemsList;
+      } catch (e) {
+        if (retry == maxRetries) {
+          // If this is the last retry, print the error and rethrow
+          print('Error after $maxRetries retries: $e');
+          rethrow;
+        } else {
+          print('Retry $retry failed: $e');
+        }
+      }
+    }
+
+    // This line should not be reached, as either data is returned or an error is rethrown
+    throw Exception('Unexpected error occurred');
+  }
+
+
+
+  static Future<List<OrderItem>> postDataWithRetries(String apiUrl, int id) async {
     String? uid = await getUserToken.getFirebaseToken();
 
     try {

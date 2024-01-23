@@ -49,12 +49,14 @@ class _MenuPageState extends State<MenuPage> {
     // Load the list of foods from JSON
     List<Partner> partners = await GetPartnerApi.getPublicData("partner");
 
+    
+
     // Check if the index is valid
     if (index >= 0 && index < partners.length) {
       if (!context.mounted) return;
 
       Map<String, dynamic> partnersMap = partners[index].toJson();
-
+      print(partnersMap);
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -290,7 +292,6 @@ class _MenuPageState extends State<MenuPage> {
                     List<Food>? foods = snapshot.data;
 
                     if (foods != null && foods.isNotEmpty) {
-                      CustomSearchDelegate(foods).updateSearchTerms(foods);
                       return SizedBox(
                         height: 125.00 * snapshot.data!.length.toDouble(),
                         child: ListView.builder(
@@ -329,105 +330,5 @@ class _MenuPageState extends State<MenuPage> {
         ),
       ),
     );
-  }
-}
-
-class CustomSearchDelegate extends SearchDelegate {
-  List<String> searchTerms = [];
-
-  CustomSearchDelegate(List<Food>? foods) {
-    updateSearchTerms(foods);
-  }
-
-  void updateSearchTerms(List<Food>? foods) {
-    if (foods != null && foods.isNotEmpty) {
-      searchTerms = foods.map((food) => food.name).toList();
-      print("found!");
-      print(searchTerms);
-    }
-  }
-
-  @override
-  List<Widget> buildActions(BuildContext context) {
-    return [
-      IconButton(
-        icon: const Icon(Icons.clear),
-        onPressed: () {
-          query = '';
-        },
-      ),
-    ];
-  }
-
-  @override
-  Widget buildLeading(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
-      onPressed: () {
-        close(context, null);
-      },
-    );
-  }
-
-  @override
-  Widget buildResults(BuildContext context) {
-    List<String> matchQuery = searchTerms
-        .where((food) => food.toLowerCase().contains(query.toLowerCase()))
-        .toList();
-
-    // print("Search Terms: $searchTerms");
-    // print("Query: $query");
-    // print("Matched Query: $matchQuery");
-
-    return ListView.builder(
-      itemCount: matchQuery.length,
-      itemBuilder: (context, index) {
-        String matchedFood = matchQuery[index];
-        return ListTile(
-          title: Text(matchedFood),
-          onTap: () => navigateToFoodDetails(context, index, matchQuery),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    // Implement the suggestions based on the query
-    return ListView.builder(
-      itemCount: searchTerms.length,
-      itemBuilder: (context, index) {
-        return ListTile(
-          title: Text(searchTerms[index]),
-          onTap: () => navigateToFoodDetails(context, index, searchTerms),
-        );
-      },
-    );
-  }
-
-  void navigateToFoodDetails(
-      context, int index, List<String> searchTerms) async {
-    List<Food> foods = await GetFoodApi.getPublicData("products");
-
-    List<Food> matchingFoods = foods
-        .where((food) => searchTerms.contains(food.name.toLowerCase()))
-        .toList();
-
-    if (matchingFoods.isNotEmpty) {
-      Food selectedFood = matchingFoods.first;
-
-      if (context != null && context.mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => FoodDetailsPage(
-              food: selectedFood,
-            ),
-          ),
-        );
-      }
-    } else {
-      print("Selected food not found");
-    }
   }
 }

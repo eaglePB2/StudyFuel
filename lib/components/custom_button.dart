@@ -23,7 +23,13 @@ class CustomButton extends StatelessWidget {
         padding: const EdgeInsets.all(25),
         margin: const EdgeInsets.symmetric(horizontal: 25),
         decoration: BoxDecoration(
-            color: disabled ? Colors.grey : primaryColorAlt,
+            gradient: !disabled ? const LinearGradient(
+              begin: Alignment.centerRight,
+              end: Alignment.centerLeft,
+              colors: [Color(0xFF1B59AD), Color(0xFF004AAD)],
+              tileMode: TileMode.repeated,
+            ) : null,
+            color: disabled ? Colors.grey : null,
             borderRadius: BorderRadius.circular(12)),
         child: Center(
           child: Text(

@@ -10,6 +10,8 @@ class Partner {
   String address;
   String tags;
   List<Day> days;
+  List<BusinessHour> businessHours;
+  List<RestHour> restHours;
 
   Partner({
     required this.id,
@@ -21,6 +23,8 @@ class Partner {
     required this.address,
     required this.tags,
     required this.days,
+    required this.businessHours,
+    required this.restHours,
   });
 
   factory Partner.fromJson(Map<String, dynamic> json) {
@@ -34,6 +38,8 @@ class Partner {
       address: json['address'] ?? "Location Not found",
       tags: json['tags'] ?? "Tags Not found",
       days: List<Day>.from(json['days'].map((day) => Day.fromJson(day))),
+      businessHours: List<BusinessHour>.from(json['businesshour'].map((hour) => BusinessHour.fromJson(hour))),
+      restHours: List<RestHour>.from(json['resthour'].map((hour) => RestHour.fromJson(hour))),
     );
   }
 
@@ -49,6 +55,8 @@ class Partner {
       'owner' : partnerName,
       'location' : address,
       'days': days.map((day) => day.toJson()).toList(),
+      'businesshour': businessHours.map((hour) => hour.toJson()).toList(),
+      'resthour': restHours.map((hour) => hour.toJson()).toList(),
     };
   }
 }
@@ -101,6 +109,74 @@ class Day {
       'isThursday': isThursday,
       'isFriday': isFriday,
       'isSaturday': isSaturday,
+    };
+  }
+}
+
+class BusinessHour {
+  int id;
+  int partnerId;
+  String startTime;
+  String endTime;
+
+  BusinessHour({
+    required this.id,
+    required this.partnerId,
+    required this.startTime,
+    required this.endTime,
+  });
+
+  factory BusinessHour.fromJson(Map<String, dynamic> json) {
+    return BusinessHour(
+      id: json['id'],
+      partnerId: json['partner_id'],
+      startTime: json['start_time'],
+      endTime: json['end_time'],
+    );
+  }
+
+  Map<String, dynamic> toJson(){
+    return {
+      'id': id,
+      'partnerId': partnerId,
+      'start_time': startTime,
+      'end_time': endTime,
+    };
+  }
+}
+
+class RestHour {
+  int id;
+  int partnerId;
+  String startTime;
+  String endTime;
+  int isBreak;
+
+  RestHour({
+    required this.id,
+    required this.partnerId,
+    required this.startTime,
+    required this.endTime,
+    required this.isBreak,
+  });
+
+  factory RestHour.fromJson(Map<String, dynamic> json) {
+    return RestHour(
+      id: json['id'],
+      partnerId: json['partner_id'],
+      startTime: json['start_time'],
+      endTime: json['end_time'],
+      isBreak: json['is_break'],
+    );
+  }
+
+  Map<String, dynamic> toJson(){
+    return {
+      'id': id,
+      'partnerId': partnerId,
+      'start_time': startTime,
+      'end_time': endTime,
+      'is_break': isBreak,
     };
   }
 }
