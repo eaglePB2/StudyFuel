@@ -98,8 +98,8 @@ class _MenuPageState extends State<MenuPage> {
       // update them with the new data
 
       // Example:
-      partners = refreshedPartners ?? [];
-      foods = refreshedFoods ?? [];
+      partners = refreshedPartners;
+      foods = refreshedFoods;
     });
   }
 
@@ -295,7 +295,7 @@ class _MenuPageState extends State<MenuPage> {
                       return SizedBox(
                         height: 125.00 * snapshot.data!.length.toDouble(),
                         child: ListView.builder(
-                          physics: const FixedExtentScrollPhysics(),
+                          physics: const ClampingScrollPhysics(),
                           scrollDirection: Axis.vertical,
                           itemCount: foods.length,
                           itemBuilder: (context, index) => FoodTile(

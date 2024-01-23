@@ -73,7 +73,7 @@ class _ActivityPageState extends State<OrderPage>
             FutureBuilder<List<Order>>(
               future: CallOrderApi.postData("order").then((data) => data
                   .cast<Order>()
-                  .where((order) => order.status == 4)
+                  .where((order) => order.status == 6)
                   .toList()),
               builder: (context, snapshot) {
                 return buildOrderTab(snapshot);
@@ -124,14 +124,12 @@ class _ActivityPageState extends State<OrderPage>
       List<Order>? orders = snapshot.data;
 
       if (orders != null && orders.isNotEmpty) {
-        return Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.only(top: 15),
-            scrollDirection: Axis.vertical,
-            itemCount: orders.length,
-            itemBuilder: (context, index) => OrderTile(
-              order: orders[index],
-            ),
+        return ListView.builder(
+          padding: const EdgeInsets.only(top: 15),
+          scrollDirection: Axis.vertical,
+          itemCount: orders.length,
+          itemBuilder: (context, index) => OrderTile(
+            order: orders[index],
           ),
         );
       } else {

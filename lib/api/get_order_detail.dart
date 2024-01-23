@@ -45,6 +45,8 @@ class CallOrderItemsApi {
         Map<String, dynamic> jsonResponse = json.decode(response.body);
         List<dynamic> jsonList = jsonResponse["data"];
 
+        //print(jsonList);
+
         // Create a list to store OrderItem objects
         List<OrderItem> orderItemsList = [];
 
@@ -59,12 +61,14 @@ class CallOrderItemsApi {
               String productName = orderItem['product_name'];
               String productPrice = orderItem['product_price'];
               int productQuantity = orderItem['product_quantity'];
+              int productStatus = orderItem['order_status_id'];
 
               // Create an OrderItem object
               OrderItem orderItemObject = OrderItem.fromJson({
                 'product_name': productName,
                 'product_price': productPrice,
                 'product_quantity': productQuantity,
+                'order_status_id': productStatus
               });
  
               // Add the OrderItem object to the list
@@ -75,6 +79,8 @@ class CallOrderItemsApi {
             }
           }
         }
+
+        print(orderItemsList);
 
         return orderItemsList;
       } else {

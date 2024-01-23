@@ -47,7 +47,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       );
     } catch (e) {
       // Show an error message
-      print('Error sending password reset email: $e');
+      debugPrint('Error sending password reset email: $e');
     }
   }
 
