@@ -17,6 +17,7 @@
                             <h4 class="mt-4 fs-17 ellipsis">{{ Auth::user()->name }}</h4>
                             <p class="font-13"> Phone : {{ Auth::user()->phone }}</p>
                             <p class="font-13"> Email : {{ Auth::user()->email }}</p>
+                            <p class="font-13"> Role : {{ ucfirst(Auth::user()->role->role_name) }}</p>
                         </div>
                     </div>
                 </div>
@@ -31,7 +32,7 @@
             <div class="card p-0">
                 <div class="card-body p-0">
                     <div class="profile-content">
-                        <ul class="nav nav-underline nav-justified gap-0">
+                        <ul class="nav nav-tabs nav-bordered nav-underline nav-justified gap-0">
                             <li class="nav-item"><span class="nav-link active">SuperAdmin Profile</span></li>
                         </ul>
 
@@ -47,7 +48,7 @@
                                         <p class="mt-1">
                                             {{ __("Update your account's profile information and email address.") }}
                                         </p>
-                                        <form id="updateProfile" method="post" action="{{ route('profile.updateprofile') }}">
+                                        <form id="updateProfile" method="post" action="{{ route('profile.updateprofile') }}" enctype="multipart/form-data">
                                             @csrf
                                             @method('patch')
                                             <div class="row row-cols-1">
@@ -64,6 +65,14 @@
                                                 <div class="mb-2">
                                                     <label for="phone" class="form-label">Phone:</label>
                                                     <input class="form-control" value="{{ $admin->phone }}" type="tel" id="phone" name="phone" minlength="10" maxlength="11" required placeholder="0123456789">
+                                                </div>
+                                                <!-- Image -->
+                                                <div class="mb-3">
+                                                    <label for="image" class="form-label">Admin Image:</label>
+                                                    <img id="admin_image_preview" src="{{ asset($admin->admin_image) }}" alt="preview image" style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
+                                                    <input class="form-control" type="file" id="admin_image" name="admin_image">
+                                                    <small class="form-text text-dark">*Image size should not more than 2 MB</small>
+                                                    <br><small class="form-text text-dark">*Square size image is more suitable.</small>
                                                 </div>
                                             </div>
                                             <button class="btn btn-primary" type="submit"><i class="ri-save-line me-1 fs-16 lh-1"></i>Save</button>
@@ -149,5 +158,16 @@
                 });
             });
         });
+    </script>
+@endpush
+
+@push('script')
+    <script>
+        admin_image.onchange = evt => {
+            const [file] = admin_image.files
+            if (file) {
+                admin_image_preview.src = URL.createObjectURL(file)
+            }
+        }
     </script>
 @endpush

@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use Dotenv\Validator;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Redirect;
 use RealRashid\SweetAlert\Facades\Alert;
 use App\Http\Requests\ProfileUpdateRequest;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 
 class ProfileController extends Controller
@@ -30,13 +32,36 @@ class ProfileController extends Controller
 
         try {
             $request->validate([
-                'name' => ['required', 'string', 'max:255', 'unique:admins,name'],
-                'phone' => ['required', 'string', 'max:255', 'unique:admins,phone'],
+                'name' => ['required', 'string', 'max:255', Rule::unique('admins')->ignore(Auth::user()->id)],
+                'phone' => ['required', 'string', 'max:255', Rule::unique('admins')->ignore(Auth::user()->id)],
             ]);
+            if ($request->admin_image != null ) {
+                $request->validate([
+                    'admin_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048']
+                ]);
+            }
             $admin = Auth::user();
             $admin->name = $request->name;
+            if ($request->admin_image != null ) {
+                // For other roles, update all fields except role_id
+                $image = $request->admin_image;
+                $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+
+                if ($admin->admin_image != null) {
+                    // Delete the old image
+                    File::delete(public_path($admin->admin_image));
+                }
+
+                // Store the image in the public/images/admin directory
+                $image->move(public_path('images\admin'), $filename);
+
+                // Store the path in the database
+                $path = 'images/admin/' . $filename;
+
+                $admin->admin_image = $path;
+            }
             $admin->phone = $request->phone;
-            $request->user()->save();
+            $request->user()->update();
 
             Alert::success('Success', 'Profile updated successfully');
 

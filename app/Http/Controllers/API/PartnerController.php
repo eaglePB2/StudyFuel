@@ -99,9 +99,9 @@ class PartnerController extends Controller
             if ($firebase_token != null) {
                 $auth = Firebase::project('merchantfuel')->auth();
                 $user = $auth->getUser($firebase_token);
-                if ($user != null) {
-                    $partner = Partner::select('random_code')->where('firebase_token', $firebase_token)->first()->toArray();
-                    return resp($partner, "Successfully");
+                if ($user->uid == $partner->firebase_token) {
+                        $partner = Partner::select('shop_name','random_code')->where('firebase_token', $firebase_token)->first()->toArray();
+                        return resp($partner, "Successfully");
                 } else {
                     return resp([], "Partner Not Matched", false);
                 }
@@ -127,7 +127,7 @@ class PartnerController extends Controller
             if ($firebase_token != null) {
                 $auth = Firebase::project('merchantfuel')->auth();
                 $user = $auth->getUser($firebase_token);
-                if ($user != null) {
+                if ($user->uid == $partner->firebase_token) {
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
                     $partner->random_code = md5($partner->id.$partner->firebase_token.now()->timestamp.'Jiasheng_fuel');
                     $partner->update();

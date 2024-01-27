@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('member_id');
             $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('order_item_id');
             $table->text('comment');
             $table->integer('value');
             $table->timestamps(); // 'created' and 'modified' timestamps

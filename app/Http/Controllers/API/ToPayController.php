@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\API;
 
+use Carbon\Carbon;
 use App\Models\ToPay;
 use App\Models\Member;
 use App\Models\Product;
+use App\Models\CartItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Kreait\Laravel\Firebase\Facades\Firebase;
@@ -39,7 +41,8 @@ class ToPayController extends Controller
                 'firebase_token' => ['required', 'string', 'max:255'],
                 'product' => ['required', 'array'],
                 'product.*.product_id' => ['required', 'integer'],
-                'product.*.product_quantity' => ['required', 'integer']
+                'product.*.product_quantity' => ['required', 'integer'],
+                'product.*.cart_item_id' => ['required', 'integer']
             ]);
 
             $firebase_token = $request->firebase_token;
@@ -81,42 +84,83 @@ class ToPayController extends Controller
                         $member->save();
                     }
 
-                    if($request->product == null){
+                    if ($request->product == null) {
                         return resp([], "Product Not Found");
                     }
 
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $productsToPurchase = $request->product;
-
-                    foreach( $productsToPurchase as $product){
+                    foreach ($productsToPurchase as $product) {
                         $products = Product::find($product['product_id']);
-                        if($products == null){
+                        if ($products == null) {
                             $productNull = $product['product_name'];
-                            $messages[] = 'Product '.$productNull.' Not Found';
+                            $messages[] = 'Product ' . $productNull . ' Not Found';
+                        }
+                        if ($products->product_status_id == 2) {
+                            $productName = $products->name;
+                            $messages[] = 'Product ' . $productName . ' Not Available';
+                        }
+                        if ($products->partner->is_break == true) {
+                            $partnerName = $products['partner']->name;
+                            $messages[] = 'Partner' . $partnerName . 'Not Active';
+                        }
+                        if ($products->quantity == 0) {
+                            $productName = $products->name;
+                            $messages[] = 'Product ' . $productName . ' Sold Out';
+                        }
+                        if ($products->quantity < $product['product_quantity']) {
+                            $productName = $products->name;
+                            $messages[] = 'Product ' . $productName . ' Not Enough';
+                        }
+                        if ($products->product_status_id == 2) {
+                            $messages[] = "Product " . $products->name . " Is Not Active";
+                        } elseif ($products->trashed()) {
+                            $messages[] = "Product " . $products->name . " Is Deleted";
+                        } elseif ($products->partner->is_break == true) {
+                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->partner_name . "is on break";
+                        }
+                        $now = Carbon::now();
+                        $business_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->start_time);
+                        $business_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->end_time);
+                        if ($now < $business_start_time || $now > $business_end_time) {
+                            $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is not open";
+                            // Check if current time is within 30 minutes before the End time of business hour
+
+                        } elseif ($products->partner->resthour[0]->is_break == true) {
+                            $rest_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
+                            $rest_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->end_time);
+                            if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->partner_name . "is on rest";
+                            }
+                            // Check if current time is within 30 minutes before the start time of rest hour
+                            if ($now->gte($rest_start_time->subMinutes(30))) {
+                                $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->partner_name;
+                            }
+                        }
+                        if ($now->gte($business_end_time->subMinutes(30))) {
+                            $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->partner_name;
                         }
                     }
-                    if(isset($messages)){
+                    if (isset($messages)) {
                         $messages = implode(', ', $messages);
                         return resp([], $messages, false);
                     }
 
+                    $productsToPurchase = $request->product;
                     foreach ($productsToPurchase as $product) {
                         $products = Product::find($product['product_id']);
-                        if ($products->quantity == 0) {
-                            return resp([], "The food is sold out", false);
-                        } else if ($products->quantity < $product['product_quantity']) {
-                            return resp([], "The food is not enough", false);
-                        } else {
-                            $products->quantity = $products->quantity - $product['product_quantity'];
-                            $products->update();
-                            $toPay = new ToPay();
-                            $toPay->member_id = $member->id;
-                            $toPay->product_id = $product['product_id'];
-                            $toPay->product_name = $toPay->products->name;
-                            $toPay->product_price = $toPay->products->price;
-                            $toPay->product_quantity = $product['product_quantity'];
-                            $toPay->save();
-                        }
+                        $products->quantity = $products->quantity - $product['product_quantity'];
+                        $products->update();
+                        $toPay = new ToPay();
+                        $toPay->member_id = $member->id;
+                        $toPay->product_id = $product['product_id'];
+                        $toPay->product_name = $toPay->products->name;
+                        $toPay->product_price = $toPay->products->price;
+                        $toPay->product_quantity = $product['product_quantity'];
+                        $toPay->save();
+
+                        $cartItem = CartItem::find($product['cart_item_id']);
+                        $cartItem->delete();
                     }
 
                     return resp([], "To Pay created successfully");
@@ -222,7 +266,7 @@ class ToPayController extends Controller
                             $topay->update();
                         }
                     }
-                    if($topay == null){
+                    if ($topay == null) {
                         return resp([], "To Pay Not Found");
                     }
 

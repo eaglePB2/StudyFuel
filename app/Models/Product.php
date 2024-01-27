@@ -15,6 +15,16 @@ class Product extends Model implements HasMedia
 {
     use HasFactory, SoftDeletes, InteractsWithMedia;
 
+    public function ratings()
+    {
+        return $this->hasMany(Rating::class, 'product_id');
+    }
+
+    public function rate()
+    {
+        return (double)$this->ratings()->avg('value') ?? 0.0;
+    }
+
     public function product_status(){
 
         //Only Select the id and name in the product_status table
@@ -23,8 +33,6 @@ class Product extends Model implements HasMedia
     }
 
     public function partner(){
-
-        //Only Select the id and name in the partner table
         return $this->belongsTo(Partner::class,'partner_id');
     }
 
@@ -78,4 +86,5 @@ class Product extends Model implements HasMedia
             },
         );
     }
+
 }

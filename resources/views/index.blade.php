@@ -10,10 +10,16 @@
                     <div class="float-end">
                         <i class="ri-eye-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Products</h6>
-                    <h2 class="my-2">8,652</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Products</h6>
+                    <h2 class="my-2">
+                        @if ($totalproduct > 1000)
+                            <span>{{ number_format($totalproduct / 1000, 2) }}K</span>
+                        @else
+                            {{ $totalproduct }}
+                        @endif
+                    </h2>
                     <p class="mb-0">
-                        <span class="badge bg-white bg-opacity-10 me-1">2.97%</span>
+                        <span class="badge bg-white bg-opacity-10 me-1">{{ $percentageProduct }}%</span>
                         <span class="text-nowrap">Since last month</span>
                     </p>
                 </div>
@@ -26,10 +32,16 @@
                     <div class="float-end">
                         <i class="ri-wallet-2-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Revenue</h6>
-                    <h2 class="my-2">$9,254.62</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Revenue</h6>
+                    <h2 class="my-2">MYR
+                        @if ($revenue > 1000)
+                            <span>{{ number_format($revenue / 1000, 2) }}K</span>
+                        @else
+                            {{ $revenue }}
+                        @endif
+                    </h2>
                     <p class="mb-0">
-                        <span class="badge bg-white bg-opacity-10 me-1">18.25%</span>
+                        <span class="badge bg-white bg-opacity-10 me-1">{{ $percentageRevenue }}%</span>
                         <span class="text-nowrap">Since last month</span>
                     </p>
                 </div>
@@ -42,10 +54,16 @@
                     <div class="float-end">
                         <i class="ri-shopping-basket-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Orders</h6>
-                    <h2 class="my-2">753</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Orders</h6>
+                    <h2 class="my-2">
+                        @if ($totalorder > 1000)
+                            <span>{{ number_format($totalorder / 1000, 2) }}K</span>
+                        @else
+                            {{ $totalorder }}
+                        @endif
+                    </h2>
                     <p class="mb-0">
-                        <span class="badge bg-white bg-opacity-25 me-1">-5.75%</span>
+                        <span class="badge bg-white bg-opacity-25 me-1">{{ $percentageOrder }}%</span>
                         <span class="text-nowrap">Since last month</span>
                     </p>
                 </div>
@@ -58,8 +76,14 @@
                     <div class="float-end">
                         <i class="ri-group-2-line widget-icon"></i>
                     </div>
-                    <h6 class="text-uppercase mt-0" title="Customers">Members</h6>
-                    <h2 class="my-2">63,154</h2>
+                    <h6 class="text-uppercase mt-0" title="Customers">Total Members</h6>
+                    <h2 class="my-2">
+                        @if ($totaluser > 1000)
+                            <span>{{ number_format($totaluser / 1000, 2) }}K</span>
+                        @else
+                            {{ $totaluser }}
+                        @endif
+                    </h2>
                     <p class="mb-0">
                         <span class="badge bg-white bg-opacity-10 me-1">8.21%</span>
                         <span class="text-nowrap">Since last month</span>
@@ -70,184 +94,221 @@
     </div>
 
     <div class="row">
-        <div class="col-lg-8">
+        <div class="col-lg-12">
             <div class="card">
                 <div class="card-body">
                     <div class="card-widgets">
-                        <a href="javascript:;" data-bs-toggle="reload"><i class="ri-refresh-line"></i></a>
-                        <a data-bs-toggle="collapse" href="#weeklysales-collapse" role="button" aria-expanded="false"
-                            aria-controls="weeklysales-collapse"><i class="ri-subtract-line"></i></a>
+                        <a data-bs-toggle="collapse" href="#weeklysales-collapse" role="button" aria-expanded="false" aria-controls="weeklysales-collapse"><i class="ri-subtract-line"></i></a>
                         <a href="#" data-bs-toggle="remove"><i class="ri-close-line"></i></a>
                     </div>
                     <h5 class="header-title mb-0">Weekly Sales Report</h5>
 
                     <div id="weeklysales-collapse" class="collapse pt-3 show">
                         <div dir="ltr">
-                            <div id="revenue-chart" class="apex-charts" data-colors="#3bc0c3,#1a2942,#d1d7d973"></div>
+                            <div id="revenue-chart" class="apex-charts" data-url="{{ route('dashboard.weeklyChartData') }}" data-colors="#3bc0c3,#1a2942,#d1d7d973"></div>
                         </div>
+                    </div>
 
                         <div class="row text-center">
                             <div class="col">
                                 <p class="text-muted mt-3">Current Week</p>
-                                <h3 class=" mb-0">
-                                    <span>$506.54</span>
+                                <h3 class="mb-0">
+                                    @if ($currentWeekTotal > 1000)
+                                        <span>${{ number_format($currentWeekTotal / 1000, 2) }}K</span>
+                                    @else
+                                        <span>${{ number_format($currentWeekTotal, 2) }}</span>
+                                    @endif
+                                </h3>
+                            </div>
+                            <div class="col">
+                                <p class="text-muted mt-3">Profit for Current Week</p>
+                                <h3 class="mb-0">
+                                    @if ($currentWeekProfit > 1000)
+                                        <span>${{ number_format($currentWeekProfit / 1000, 2) }}K</span>
+                                    @else
+                                        <span>${{ number_format($currentWeekProfit, 2) }}</span>
+                                    @endif
                                 </h3>
                             </div>
                             <div class="col">
                                 <p class="text-muted mt-3">Previous Week</p>
-                                <h3 class=" mb-0">
-                                    <span>$305.25 </span>
+                                <h3 class="mb-0">
+                                    @if ($previousWeekTotal > 1000)
+                                        <span>${{ number_format($previousWeekTotal / 1000, 2) }}K</span>
+                                    @else
+                                        <span>${{ number_format($previousWeekTotal, 2) }}</span>
+                                    @endif
                                 </h3>
                             </div>
                             <div class="col">
-                                <p class="text-muted mt-3">Conversation</p>
-                                <h3 class=" mb-0">
-                                    <span>3.27%</span>
+                                <p class="text-muted mt-3">Profit for Previous Week</p>
+                                <h3 class="mb-0">
+                                    @if ($previousWeekProfit > 1000)
+                                        <span>${{ number_format($previousWeekProfit / 1000, 2) }}K</span>
+                                    @else
+                                        <span>${{ number_format($previousWeekProfit, 2) }}</span>
+                                    @endif
                                 </h3>
                             </div>
                             <div class="col">
-                                <p class="text-muted mt-3">Customers</p>
-                                <h3 class=" mb-0">
-                                    <span>3k</span>
+                                <p class="text-muted mt-3">Weekly Growth</p>
+                                <h3 class="mb-0">
+                                    <span>{{ $weeklyGrowthRate }}%</span>
+                                </h3>
+                            </div>
+                            <div class="col">
+                                <p class="text-muted mt-3">Weekly Orders</p>
+                                <h3 class="mb-0">
+                                    <span>{{ $weeklyOrderCount }}</span>
                                 </h3>
                             </div>
                         </div>
-                    </div>
-
                 </div> <!-- end card-body-->
             </div> <!-- end card-->
         </div> <!-- end col-->
-        <div class="col-lg-4">
+
+        <div class="col-lg-12">
             <div class="card">
                 <div class="card-body">
                     <div class="card-widgets">
-                        <a href="javascript:;" data-bs-toggle="reload"><i class="ri-refresh-line"></i></a>
-                        <a data-bs-toggle="collapse" href="#yearly-sales-collapse" role="button" aria-expanded="false"
-                            aria-controls="yearly-sales-collapse"><i class="ri-subtract-line"></i></a>
+                        <a data-bs-toggle="collapse" href="#monthly-sales-collapse" role="button" aria-expanded="false" aria-controls="monthly-sales-collapse"><i class="ri-subtract-line"></i></a>
                         <a href="#" data-bs-toggle="remove"><i class="ri-close-line"></i></a>
                     </div>
-                    <h5 class="header-title mb-0">Yearly Sales Report</h5>
+                    <h5 class="header-title mb-0">Monthly Sales Report</h5>
 
-                    <div id="yearly-sales-collapse" class="collapse pt-3 show">
+                    <div id="monthly-sales-collapse" class="collapse pt-3 show">
                         <div dir="ltr">
-                            <div id="yearly-sales-chart" class="apex-charts" data-colors="#3bc0c3,#1a2942,#d1d7d973">
-                            </div>
-                        </div>
-                        <div class="row text-center">
-                            <div class="col">
-                                <p class="text-muted mt-3 mb-2">Quarter 1</p>
-                                <h4 class="mb-0">$56.2k</h4>
-                            </div>
-                            <div class="col">
-                                <p class="text-muted mt-3 mb-2">Quarter 2</p>
-                                <h4 class="mb-0">$42.5k</h4>
-                            </div>
-                            <div class="col">
-                                <p class="text-muted mt-3 mb-2">All Time</p>
-                                <h4 class="mb-0">$102.03k</h4>
-                            </div>
+                            <div id="monthly-bar" class="apex-charts" data-url="{{ route('dashboard.monthlyChartData') }}" data-colors="#4489e4"></div>
                         </div>
                     </div>
+                    <div class="row text-center">
+                        <div class="col">
+                            <p class="text-muted mt-3">Current Month</p>
+                            <h3 class="mb-0">
+                                @if ($currentMonthTotal > 1000)
+                                    <span>${{ number_format($currentMonthTotal / 1000, 2) }}K</span>
+                                @else
+                                    <span>${{ number_format($currentMonthTotal, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Profit for Current Month</p>
+                            <h3 class="mb-0">
+                                @if ($currentMonthProfit > 1000)
+                                    <span>${{ number_format($currentMonthProfit / 1000, 2) }}K</span>
+                                @else
+                                    <span>${{ number_format($currentMonthProfit, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Previous Month</p>
+                            <h3 class="mb-0">
+                                @if ($previousMonthTotal > 1000)
+                                    <span>${{ number_format($previousMonthTotal / 1000, 2) }}K</span>
+                                @else
+                                    <span>${{ number_format($previousMonthTotal, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Profit for Previous Month</p>
+                            <h3 class="mb-0">
+                                @if ($previousMonthProfit > 1000)
+                                    <span>${{ number_format($previousMonthProfit / 1000, 2) }}K</span>
+                                @else
+                                    <span>${{ number_format($previousMonthProfit, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Monthly Growth</p>
+                            <h3 class="mb-0">
+                                <span>{{ $monthlyGrowthRate }}%</span>
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Monthly Orders</p>
+                            <h3 class="mb-0">
+                                <span>{{ $monthlyOrderCount }}</span>
+                            </h3>
+                        </div>
+                    </div>
+            </div> <!-- end card-body-->
+        </div> <!-- end card-->
+    </div> <!-- end col-->
 
-                </div> <!-- end card-body-->
-            </div> <!-- end card-->
-        </div> <!-- end col--> --
-    </div>
-    <!-- end row -->
-
-    <div class="col-xl-8">
-        <!-- Todo-->
+    <div class="col-lg-12">
         <div class="card">
-            <div class="card-body p-0">
-                <div class="p-3">
-                    <div class="card-widgets">
-                        <a href="javascript:;" data-bs-toggle="reload"><i class="ri-refresh-line"></i></a>
-                        <a data-bs-toggle="collapse" href="#yearly-sales-collapse" role="button" aria-expanded="false"
-                            aria-controls="yearly-sales-collapse"><i class="ri-subtract-line"></i></a>
-                        <a href="#" data-bs-toggle="remove"><i class="ri-close-line"></i></a>
-                    </div>
-                    <h5 class="header-title mb-0">Projects</h5>
+            <div class="card-body">
+                <div class="card-widgets">
+                    <a data-bs-toggle="collapse" href="#yearly-sales-collapse" role="button" aria-expanded="false" aria-controls="yearly-sales-collapse"><i class="ri-subtract-line"></i></a>
+                    <a href="#" data-bs-toggle="remove"><i class="ri-close-line"></i></a>
                 </div>
+                <h5 class="header-title mb-0">Yearly Sales Report</h5>
 
-                <div id="yearly-sales-collapse" class="collapse show">
-
-                    <div class="table-responsive">
-                        <table class="table table-nowrap table-hover mb-0">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Project Name</th>
-                                    <th>Start Date</th>
-                                    <th>Due Date</th>
-                                    <th>Status</th>
-                                    <th>Assign</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>Velonic Admin v1</td>
-                                    <td>01/01/2015</td>
-                                    <td>26/04/2015</td>
-                                    <td><span class="badge bg-info-subtle text-info">Released</span></td>
-                                    <td>Techzaa Studio</td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>Velonic Frontend v1</td>
-                                    <td>01/01/2015</td>
-                                    <td>26/04/2015</td>
-                                    <td><span class="badge bg-info-subtle text-info">Released</span></td>
-                                    <td>Techzaa Studio</td>
-                                </tr>
-                                <tr>
-                                    <td>3</td>
-                                    <td>Velonic Admin v1.1</td>
-                                    <td>01/05/2015</td>
-                                    <td>10/05/2015</td>
-                                    <td><span class="badge bg-pink-subtle text-pink">Pending</span></td>
-                                    <td>Techzaa Studio</td>
-                                </tr>
-                                <tr>
-                                    <td>4</td>
-                                    <td>Velonic Frontend v1.1</td>
-                                    <td>01/01/2015</td>
-                                    <td>31/05/2015</td>
-                                    <td><span class="badge bg-purple-subtle text-purple">Work in Progress</span></td>
-                                    <td>Techzaa Studio</td>
-                                </tr>
-                                <tr>
-                                    <td>5</td>
-                                    <td>Velonic Admin v1.3</td>
-                                    <td>01/01/2015</td>
-                                    <td>31/05/2015</td>
-                                    <td><span class="badge bg-warning-subtle text-warning">Coming soon</span></td>
-                                    <td>Techzaa Studio</td>
-                                </tr>
-
-                                <tr>
-                                    <td>6</td>
-                                    <td>Velonic Admin v1.3</td>
-                                    <td>01/01/2015</td>
-                                    <td>31/05/2015</td>
-                                    <td><span class="badge bg-primary-subtle text-primary">Coming soon</span></td>
-                                    <td>Techzaa Studio</td>
-                                </tr>
-
-                                <tr>
-                                    <td>7</td>
-                                    <td>Velonic Admin v1.3</td>
-                                    <td>01/01/2015</td>
-                                    <td>31/05/2015</td>
-                                    <td><span class="badge bg-danger-subtle text-danger">Cool</span></td>
-                                    <td>Techzaa Studio</td>
-                                </tr>
-
-                            </tbody>
-                        </table>
+                <div id="yearly-sales-collapse" class="collapse pt-3 show">
+                    <div dir="ltr">
+                        <div id="yearly-sales-chart" class="apex-charts" data-url="{{ route('dashboard.yearlyChartData') }}" data-colors="#3bc0c3,#1a2942,#d1d7d973">
+                        </div>
                     </div>
                 </div>
-            </div>
+                <div class="row text-center">
+                    <div class="col">
+                        <p class="text-muted mt-3">Current Year</p>
+                        <h3 class="mb-0">
+                            @if ($currentYearTotal > 1000)
+                                <span>${{ number_format($currentYearTotal / 1000, 2) }}K</span>
+                            @else
+                                <span>${{ number_format($currentYearTotal, 2) }}</span>
+                            @endif
+                        </h3>
+                    </div>
+                    <div class="col">
+                        <p class="text-muted mt-3">Profit for Current Year</p>
+                        <h3 class="mb-0">
+                            @if ($currentYearProfit > 1000)
+                                <span>${{ number_format($currentYearProfit / 1000, 2) }}K</span>
+                            @else
+                                <span>${{ number_format($currentYearProfit, 2) }}</span>
+                            @endif
+                        </h3>
+                    </div>
+                    <div class="col">
+                        <p class="text-muted mt-3">Previous Year</p>
+                        <h3 class="mb-0">
+                            @if ($previousYearTotal > 1000)
+                                <span>${{ number_format($previousYearTotal / 1000, 2) }}K</span>
+                            @else
+                                <span>${{ number_format($previousYearTotal, 2) }}</span>
+                            @endif
+                        </h3>
+                    </div>
+                    <div class="col">
+                        <p class="text-muted mt-3">Profit for Previous Year</p>
+                        <h3 class="mb-0">
+                            @if ($previousYearProfit > 1000)
+                                <span>${{ number_format($previousYearProfit / 1000, 2) }}K</span>
+                            @else
+                                <span>${{ number_format($previousYearProfit, 2) }}</span>
+                            @endif
+                        </h3>
+                    </div>
+                    <div class="col">
+                        <p class="text-muted mt-3">Yearly Growth</p>
+                        <h3 class="mb-0">
+                            <span>{{ $yearlyGrowthRate }}%</span>
+                        </h3>
+                    </div>
+                    <div class="col">
+                        <p class="text-muted mt-3">Yearly Orders</p>
+                        <h3 class="mb-0">
+                            <span>{{ $yearlyOrderCount }}</span>
+                        </h3>
+                    </div>
+                </div>
+            </div> <!-- end card-body-->
         </div> <!-- end card-->
     </div> <!-- end col-->
     </div>

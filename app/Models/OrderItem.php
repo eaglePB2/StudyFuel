@@ -28,4 +28,9 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Partner::class, 'partner_id');
     }
+
+    public function rating()
+    {
+        return $this->hasMany(Rating::class, 'order_item_id');
+    }
 }

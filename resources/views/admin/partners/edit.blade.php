@@ -61,8 +61,8 @@
                         <label for="edit_partner_image" class="form-label">Shop Image(Partner):</label>
                         <img id="edit_partner_image_preview" alt="preview image" style="max-width: 100px; max-height: 100px;" class="d-flex mx-auto mb-1">
                         <input class="form-control" type="file" id="edit_partner_image" name="partner_image" accept="image/*">
-                        <small class="form-text text-muted">*Image size should less than 350 KB.</small>
-                        <br><small class="form-text text-muted">*Square size image is more suitable.</small>
+                        <small class="form-text text-dark">*Image size should less than 350 KB.</small>
+                        <br><small class="form-text text-dark">*Square size image is more suitable.</small>
                         <div class="invalid-feedback">Example invalid form file feedback</div>
                     </div>
 
@@ -73,7 +73,7 @@
                             <!-- Tags will be dynamically added here -->
                         </div>
                         <input type="text" id="tagsInputEdit" class="form-control" placeholder="Type and press ',' to create new tags." data-ub-tag-separator=",">
-                        <small class="form-text text-muted">Example: Malay food, Western food</small>
+                        <small class="form-text text-dark">Example: Malay food, Western food</small>
                     </div>
 
                     <!-- Shop Name -->
@@ -99,7 +99,7 @@
                     <div class="mb-3">
                         <label for="edit_address" class="form-label">Address:</label>
                         <input class="form-control" type="text" id="edit_address" name="address" required placeholder="G1, Plaza Siswa, MMU">
-                        <small class="form-text text-muted">Example address: G1, Plaza Siswa, MMU</small>
+                        <small class="form-text text-dark">Example address: G1, Plaza Siswa, MMU</small>
                     </div>
 
                     <!-- Business Hour -->
@@ -110,16 +110,16 @@
                                 <div class="input-group" id="business_start_time">
                                     <input class="form-control" type="time" id="edit_business_start_time" name="business_start_time" required placeholder="Start Time" value="08:00">
                                 </div>
-                                <small class="form-text text-muted"></small>
+                                <small class="form-text text-dark"></small>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group" id="business_end_time">
                                     <input class="form-control" type="time" id="edit_business_end_time" name="business_end_time" required placeholder="End Time" value="18:00">
                                 </div>
                             </div>
-                            <small class="form-text text-muted" style="color: red;">*Please click the clock to set
+                            <small class="form-text text-dark" style="color: red;">*Please click the clock to set
                                 time.</small>
-                            <small class="form-text text-muted">Example business hour: 8:00 AM - 6:00 PM</small>
+                            <small class="form-text text-dark">Example business hour: 8:00 AM - 6:00 PM</small>
                         </div>
                     </div>
 
@@ -133,16 +133,16 @@
                                         <div class="input-group" id="rest_start_time">
                                             <input class="form-control" type="time" id="edit_rest_start_time" name="rest_start_time" required placeholder="Start Time" value="14:00">
                                         </div>
-                                        <small class="form-text text-muted"></small>
+                                        <small class="form-text text-dark"></small>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="input-group" id="rest_end_time">
                                             <input class="form-control" type="time" id="edit_rest_end_time" name="rest_end_time" required placeholder="End Time" value="15:00">
                                         </div>
                                     </div>
-                                    <small class="form-text text-muted" style="color: red;">*Please click the clock to set
+                                    <small class="form-text text-dark" style="color: red;">*Please click the clock to set
                                         time.</small>
-                                    <small class="form-text text-muted">Example rest hour: 2:00 PM - 3:00 PM</small>
+                                    <small class="form-text text-dark">Example rest hour: 2:00 PM - 3:00 PM</small>
                                 </div>
                             </div>
                         @endif

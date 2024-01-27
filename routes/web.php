@@ -32,15 +32,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     //Dashboard
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::group(['prefix' => 'dashboard'], function () {
+        Route::get('/chart-data-weekly', [DashboardController::class, 'getWeeklyChartData'])->name('dashboard.weeklyChartData');
+        Route::get('/chart-data-monthly', [DashboardController::class, 'getMonthlyChartData'])->name('dashboard.monthlyChartData');
+        Route::get('/chart-data-yearly', [DashboardController::class, 'getYearlyChartData'])->name('dashboard.yearlyChartData');
+    });
+
+
 
     //Profile
     Route::group(['prefix' => 'profile'], function () {
     Route::get('/', [ProfileController::class, 'index'])->name('profile.index');
     Route::patch('/updateprofile', [ProfileController::class, 'updateProfile'])->name('profile.updateprofile');
     Route::put('/updatepassword', [ProfileController::class, 'updatePassword'])->name('profile.updatepassword');
-    // Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    // Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    // Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
 
     //Partner
@@ -51,6 +55,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/{partner}', [PartnerController::class, 'show'])->name('partner.show');
         // Route::get('/{partner}/edit', [PartnerController::class, 'edit'])->name('partner.edit');
         // Route::get('/create', [PartnerController::class, 'create'])->name('partner.create');
+        Route::post('/{partner}/resetpassword', [PartnerController::class, 'resetpassword'])->name('partner.reset');
         Route::post('/store', [PartnerController::class, 'store'])->name('partner.store');
         Route::post('/{partner}/update', [PartnerController::class, 'update'])->name('partner.update');
         Route::delete('/{partner}', [PartnerController::class, 'destroy'])->name('partner.destroy');

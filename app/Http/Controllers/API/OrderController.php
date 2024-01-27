@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use Carbon\Carbon;
 use App\Models\Order;
 use App\Models\ToPay;
 use App\Models\Member;
@@ -11,9 +12,10 @@ use App\Models\Product;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Kreait\Firebase\Messaging\CloudMessage;
+use Kreait\Firebase\Messaging\Notification;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
-use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -70,10 +72,10 @@ class OrderController extends Controller
                         ->get()->toArray();
                     return resp($orders, "Successfully");
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             }
-            return resp([], "Unauthorized");
+            return resp([], "Unauthorized", false);
         } catch (\Exception $e) {
             return resp([], $e->getMessage(), false);
         }
@@ -87,10 +89,10 @@ class OrderController extends Controller
             if ($firebase_token != null) {
                 $auth = Firebase::project('merchantfuel')->auth();
                 //Check the partner is exist in firebase or not
-                $partner = $auth->getUser($firebase_token);
-                if ($partner != null) {
+                $firebasepartner = $auth->getUser($firebase_token);
+                $partner = Partner::where('firebase_token', $firebase_token)->first();
+                if ($firebasepartner->uid == $partner->firebase_token) {
                     //Action
-                    $partner = Partner::where('firebase_token', $firebase_token)->first();
                     $order_items = Orderitem::whereHas('products', function ($query) use ($partner) {
                         $query->where('partner_id', $partner->id);
                     })->select('id', 'order_id', 'product_id', 'product_quantity', 'product_price', 'order_status_id', 'created_at')
@@ -101,10 +103,10 @@ class OrderController extends Controller
 
                     return resp($order_items, "Successfully");
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             }
-            return resp([], "Unauthorized");
+            return resp([], "Unauthorized", false);
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
             // Check if it's a ValidationException (form validation errors)
@@ -134,7 +136,19 @@ class OrderController extends Controller
     {
         // 看这个
         try {
-            $firebase_token = $request->data['firebase_token'];
+            if ($request->payment_method == 'ewallet') {
+                $request->validate([
+                    'firebase_token' => 'required',
+                    'items' => 'required',
+                    'total' => 'required',
+                    'id' => 'required',
+                    'payment_method' => 'required',
+                ]);
+                $firebase_token = $request->firebase_token;
+            } elseif ($request->data['payer']['payment_method'] == 'paypal') {
+                $firebase_token = $request->data['firebase_token'];
+            }
+
             if ($firebase_token != null) {
                 $auth = Firebase::project('studyfuel')->auth();
                 //Check the user is exist in firebase or not
@@ -173,22 +187,56 @@ class OrderController extends Controller
                         $member->save();
                     }
 
-                    //To read the data in the third level of the Json file
-                    $items = $request->data['transactions'][0]['item_list']['items'];
-                    foreach ($items as $item) {
-                        $product = Product::where('id', $item['sku'])->first();
-                        if ($product == null) {
-                            $messages[] = "Product " . $item['name'] . " Not Exist";
-                        } elseif ($product->quantity < $item['quantity']) {
-                            $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                    if ($request->data != null) {
+                        $method = 'paypal';
+                    } elseif ($request->payment_method == 'ewallet') {
+                        $method = 'ewallet';
+                    } else {
+                        return resp([], "Payment Method Not Matched", false);
+                    }
+
+                    //Check the payment method
+                    if ($method == 'paypal') {
+                        //To read the data in the third level of the Json file
+                        $items = $request->data['transactions'][0]['item_list']['items'];
+                        foreach ($items as $item) {
+                            $product = Product::where('id', $item['sku'])->withTrashed()->first();
+                            if ($product == null) {
+                                $messages[] = "Product " . $item['name'] . " Not Exist";
+                            } elseif ($product->quantity < $item['quantity']) {
+                                $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                            } elseif ($product->product_status_id == 2) {
+                                $messages[] = "Product " . $product->name . " Is Not Active";
+                            } elseif ($product->trashed()) {
+                                $messages[] = "Product " . $product->name . " Is Deleted";
+                            } elseif ($product->partner->is_break == true) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the" . $product->partner->shop_name . "is on break";
+                            }
+                            $now = Carbon::now();
+                            $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
+                            $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
+                            if ($now < $business_start_time || $now > $business_end_time) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is not open";
+                            } elseif ($product->partner->resthour[0]->is_break == true) {
+                                $rest_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
+                                $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
+                                if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                                    $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is on rest";
+                                }
+                                // Check if current time is within 30 minutes before the start time of rest hour
+                                if ($now->gte($rest_start_time->subMinutes(30))) {
+                                    $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name;
+                                }
+                            }
+                            if ($now->gte($business_end_time->subMinutes(30))) {
+                                $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name;
+                            }
                         }
                         if (isset($messages)) {
                             $messages = implode(', ', $messages);
                             return resp([], $messages, false);
                         }
-                    }
-                    //Check the payment method
-                    if ($request->data['payer']['payment_method'] == 'paypal') {
+
                         //To read the data in the Second level of the Json file
                         $getmethodid = $request->data['payer']['payment_method'];
 
@@ -203,6 +251,13 @@ class OrderController extends Controller
                         //     $json_items = $items;
                         //     $items = json_decode($json_items, true);
                         // }
+
+                        // $messaging = app('firebase.messaging');
+                        // $message = CloudMessage::withTarget('token', $order->member->firebase_token)
+                        //     ->withNotification(Notification::create($order->member->username.' Your Order '.$order->id.' is completed', 'Please go to the shop and take away your food.' ));
+                        //     // ->withData(['key' => 'value']);
+
+                        // $messaging->send($message);
 
                         foreach ($items as $item) {
                             $order->quantity += $item['quantity'];
@@ -240,12 +295,83 @@ class OrderController extends Controller
                             $product->save();
                         }
                         return resp([], "Order created successfully");
+                    } elseif ($method == 'ewallet') {
+                        $items = $request->items;
+                        foreach ($items as $item) {
+                            $product = Product::where('id', $item['sku'])->withTrashed()->first();
+                            if ($product == null) {
+                                $messages[] = "Product " . $item['name'] . " Not Exist";
+                            } elseif ($product->quantity < $item['quantity']) {
+                                $messages[] = "Product " . $product->name . " Quantity Not Enough";
+                            } elseif ($product->product_status_id == 2) {
+                                $messages[] = "Product " . $product->name . " Is Not Active";
+                            } elseif ($product->trashed()) {
+                                $messages[] = "Product " . $product->name . " Is Deleted";
+                            } elseif ($product->partner->is_break == true) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the" . $product->partner->shop_name . "is on break";
+                            }
+                            $now = Carbon::now();
+                            $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
+                            $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
+                            if ($now < $business_start_time || $now > $business_end_time) {
+                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is not open";
+                            } elseif ($product->partner->resthour[0]->is_break == true) {
+                                $rest_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
+                                $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
+                                if ($rest_start_time <= $now && $rest_end_time >= $now) {
+                                    $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is on rest";
+                                }
+                                // Check if current time is within 30 minutes before the start time of rest hour
+                                if ($now->gte($rest_start_time->subMinutes(30))) {
+                                    $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name;
+                                }
+                            }
+                            if ($now->gte($business_end_time->subMinutes(30))) {
+                                $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name;
+                            }
+                        }
+                        if (isset($messages)) {
+                            $messages = implode(', ', $messages);
+                            return resp([], $messages, false);
+                        }
+                        //To read the data in the Second level of the Json file
+                        $getmethodid = $request->payment_method;
+
+                        $member = Member::where('firebase_token', $firebase_token)->first();
+                        $method = Method::where('name', ucfirst($getmethodid))->first();
+
+                        $order = new Order();
+                        $order->member_id = $member->id;
+
+                        foreach ($items as $item) {
+                            $order->quantity += $item['quantity'];
+                        }
+                        $order->total_price = $request->total;
+                        $order->method_id = $method->id;
+                        $order->payment_id = $request->id;
+                        $order->save();
+
+                        foreach ($items as $item) {
+                            $order_items = new OrderItem();
+                            $order_items->order_id = $order->id;
+                            $order_items->product_id = $item['sku'];
+                            $order_items->product_name = $order_items->products->name;
+                            $order_items->product_price = $order_items->products->price;
+                            $order_items->product_quantity = $item['quantity'];
+
+                            $product = Product::where('id', $item['sku'])->first();
+                            $order_items->partner_id = $product->partner_id;
+                            $order_items->save();
+
+                            $product->save();
+                        }
+                        return resp([], "Order created successfully");
                     }
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             } else {
-                return resp([], "Unauthorized");
+                return resp([], "Unauthorized", false);
             }
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
@@ -310,10 +436,10 @@ class OrderController extends Controller
                     $orders = Order::where('member_id', $member->id)->where('id', $order->id)->with(["order_items", "order_status"])->get()->all();
                     return resp($orders, "Successfully");
                 } else {
-                    return resp([], "User Not Matched");
+                    return resp([], "User Not Matched", false);
                 }
             }
-            throw new \Exception("Unauthorized");
+            throw new \Exception("Unauthorized", false);
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
             // Check if it's a ValidationException (form validation errors)
@@ -356,7 +482,7 @@ class OrderController extends Controller
                     $orderitem = OrderItem::where('id', $orderitem->id)->first();
                     if ($partner->id == $orderitem->products->partner_id) {
                         $orderitem->order_status_id = $request->order_status_id;
-                        $orderitem->save();
+                        $orderitem->update();
                         // Check if all order items under the order have the desired order status
                         $allItemsProcessed = OrderItem::where('order_id', $orderitem->order_id)
                             ->where('order_status_id', $request->order_status_id)
@@ -366,18 +492,120 @@ class OrderController extends Controller
                             // Update the order status
                             $order = Order::where('id', $orderitem->order_id)->first();
                             $order->order_status_id = $request->order_status_id;
-                            $order->save();
+                            $order->update();
+                        }
+
+
+                        $allPartnerItemsCompleted = OrderItem::where('order_id', $orderitem->order_id)
+                            ->where('order_status_id', 4)
+                            ->where('partner_id', $partner->id)
+                            ->count() == OrderItem::where('order_id', $orderitem->order_id)->where('partner_id', $partner->id)->count();
+                        if ($allPartnerItemsCompleted) {
+                            // Update the order status
+                            $orderCompleted = OrderItem::where('order_id', $orderitem->order_id)->where('order_status_id', 4)
+                                ->where('partner_id', $partner->id)->get()->all();
+                            foreach ($orderCompleted as $item) {
+                                $item->order_status_id = 5;
+                                $item->update();
+                            }
+                        }
+
+                        $orderitem = OrderItem::where('id', $orderitem->id)->first();
+                        $allItemsCompleted = OrderItem::where('order_id', $orderitem->order_id)
+                            ->where('order_status_id', 5)
+                            ->count() == OrderItem::where('order_id', $orderitem->order_id)->count();
+                        if ($allItemsCompleted) {
+                            $order = Order::where('id', $orderitem->order_id)->first();
+                            $order->order_status_id = 5;
+
+                            // $messaging = app('firebase.messaging');
+                            // $message = CloudMessage::withTarget('token', $order->member->firebase_token)
+                            //     ->withNotification(Notification::create($order->member->username.' Your Order '.$order->id.' is completed', 'Please go to the shop and take away your food.' ));
+                            //     // ->withData(['key' => 'value']);
+
+                            // $messaging->send($message);
+
+                            $order->update();
                         }
                     } else {
-                        return resp([], "Partner Not Matched");
+                        return resp([], "Partner Not Matched", false);
                     }
 
                     return resp([], "Order Item updated successfully");
                 } else {
-                    return resp([], "Partne Not Exist");
+                    return resp([], "Partne Not Exist", false);
                 }
             }
             throw new \Exception("Unauthorized");
+        } catch (\Exception $e) {
+            // return resp([], $e->getMessage(), false);
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function updateQR(Request $request)
+    {
+        //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('studyfuel')->auth();
+                //Check the user is exist in firebase or not
+                $user = $auth->getUser($firebase_token);
+                $member = Member::where('firebase_token', $firebase_token)->first();
+                if ($user->uid == $member->firebase_token) {
+                    $partner = Partner::where('random_code', $request->random_code)->first();
+                    if ($partner != null) {
+
+                        $PendingToReceiveditem = OrderItem::where('partner_id', $partner->id)
+                            ->where('order_status_id', 5)
+                            ->whereHas('order', function ($query) use ($member) {
+                                $query->where('member_id', $member->id);
+                            })
+                            ->get()->all();
+
+                        if ($PendingToReceiveditem == null) {
+                            return resp([], "Your Pending To Received Order Not Found", false);
+                        }
+
+                        foreach ($PendingToReceiveditem as $item) {
+
+                            $item->order_status_id = 6;
+                            $item->update();
+
+                            // Check if all order items under the order have the desired order status
+                            $allItemsProcessed = OrderItem::where('order_id', $item->order_id)
+                                ->where('order_status_id', 6)
+                                ->count() == OrderItem::where('order_id', $item->order_id)->count();
+
+                            if ($allItemsProcessed) {
+                                // Update the order status
+                                $order = Order::where('id', $item->order_id)->first();
+                                $order->order_status_id = 6;
+                                $order->update();
+                            }
+                        }
+                    } else {
+                        return resp([], "QR Code Not Available", false);
+                    }
+
+                    return resp([], "Order Item updated successfully");
+                } else {
+                    return resp([], "Partne Not Exist", false);
+                }
+            }
+            throw new \Exception("Unauthorized", false);
         } catch (\Exception $e) {
             // return resp([], $e->getMessage(), false);
             // Check if it's a ValidationException (form validation errors)

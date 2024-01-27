@@ -21,7 +21,11 @@ class ProductController extends Controller
     public function index()
     {
         // get the data from the database in the products table and the product_status table using the product_status relationship
-        $products = Product::with('product_status')->get()->all();
+        $products = Product::with('product_status')->get()->map(function ($product) {
+            $product->rating = $product->rate();
+            $product->rating_detail = $product->ratings()->with('members')->get()->toArray();
+            return $product;
+        })->toArray();
 
 
         return response()->json($products);
@@ -34,8 +38,11 @@ class ProductController extends Controller
                 $query->where('name', 'active');
             })
             ->whereHas('activatedPartner') // Only get the products which have an activated partner
-            ->get()
-            ->all();
+            ->get()->map(function ($product) {
+                $product->rating = $product->rate();
+                $product->rating_detail = $product->ratings()->with('members')->get()->toArray();
+                return $product;
+            })->toArray();
 
         // Return the data which matches the condition
         return resp($products, "Successfully");
@@ -47,6 +54,29 @@ class ProductController extends Controller
         //
         $productStatus = ProductStatus::all();
         return response()->json($productStatus);
+    }
+
+    public function getTopTags()
+    {
+        $tagsString = Product::pluck('tags')->all();
+
+        $tagsArray = [];
+
+        foreach ($tagsString as $tags) {
+            // Split the string into an array of tags
+            $tagsArray = array_merge($tagsArray, explode(',', $tags));
+        }
+
+        // Count the occurrences of each tag
+        $tagCounts = array_count_values($tagsArray);
+
+        // Identify the top 10 most common tags
+        arsort($tagCounts); // Sort the array in descending order by count
+
+        $topTags = array_slice(array_keys($tagCounts), 0, 10, true);
+
+        // Return the top 10 tags
+        return resp($topTags, "Successfully");
     }
 
     /**
@@ -87,7 +117,7 @@ class ProductController extends Controller
                     $product->tags = $request->tags;
                     $product->description = $request->description;
                     $product->price = $request->price;
-                    $product->product_status_id = 1;
+                    $product->product_status_id = 2;
                     $product->addMediaFromBase64($request->capsule_image)->toMediaCollection('productImage');
                     $product->save();
 
@@ -198,19 +228,19 @@ class ProductController extends Controller
                 if ($partner != null) {
                     //Action
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
-                    if($product->partner_id != $partner->id){
+                    if ($product->partner_id != $partner->id) {
                         return resp([], "Product cannot be updated because it does not belong to the desired partner", false);
                     }
                     $product = Product::where('partner_id', $partner->id)->find($product->id);
                     $topay = ToPay::where('product_id', $product->id)->where('is_paid', false)->where('status', null)->get();
                     if ($topay != null) {
                         $holdquantity = 0;
-                        foreach($topay as $topay) {
+                        foreach ($topay as $topay) {
                             $holdquantity  += $topay->product_quantity;
                         }
                         if ($request->quantity < $holdquantity) {
-                            $messages = "Quantity of Product cant be lower than ". $holdquantity. " because it has been on hold to pay by customer";
-                            return resp([], $messages , false);
+                            $messages = "Quantity of Product cant be lower than " . $holdquantity . " because it has been on hold to pay by customer";
+                            return resp([], $messages, false);
                         }
                     }
 
@@ -219,7 +249,7 @@ class ProductController extends Controller
                     $product->quantity = $request->quantity;
                     $product->description = $request->description;
                     $product->price = $request->price;
-                    if (trim($product->capsule_image ) != trim($request->capsule_image)) {
+                    if (trim($product->capsule_image) != trim($request->capsule_image)) {
                         if (isset($product->productImage)) {
                             $product->clearMediaCollection('productImage');
                         }
@@ -265,8 +295,11 @@ class ProductController extends Controller
                 if ($partner != null) {
                     //Action
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
-                    if($product->partner_id != $partner->id){
+                    if ($product->partner_id != $partner->id) {
                         return resp([], "Product cannot be updated because it does not belong to the desired partner", false);
+                    }
+                    if ($product->product_status_id == $request->product_status_id) {
+                        return resp([], "Product status already updated", false);
                     }
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
                     $product = Product::where('partner_id', $partner->id)->find($product->id);
@@ -275,7 +308,7 @@ class ProductController extends Controller
 
                     return resp([], "Product status updated successfully");
                 } else {
-                    return resp([], "Partner Not Matched");
+                    return resp([], "Partner Not Matched", false);
                 }
             } else {
                 return resp([], "Firebase Token is required", false);
@@ -310,10 +343,10 @@ class ProductController extends Controller
                         if ($product->trashed()) {
                             return resp([], "Product already deleted");
                         } else {
-                            $topay = ToPay::where('product_id', $product->id)->where('is_paid', false)->where('status', null)->get();
+                            $topay = ToPay::where('product_id', $product->id)->where('is_paid', false)->where('status', null)->get()->toArray();
                             if ($topay != null) {
                                 $messages = "Product cant be deleted because it has been on hold to pay by customer";
-                                return resp([], $messages , false);
+                                return resp([], $messages, false);
                             }
                             // Delete Product in MySQL using the DELETE method
                             $product->delete();

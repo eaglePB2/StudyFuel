@@ -12,7 +12,7 @@ class Order extends Model
 
     public function order_items()
     {
-        return $this->hasMany(OrderItem::class, 'order_id');
+        return $this->hasMany(OrderItem::class, 'order_id')->with('rating');
     }
 
     public function order_status()

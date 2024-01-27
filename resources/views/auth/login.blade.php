@@ -1,6 +1,8 @@
 <x-guest-layout>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
+    <div class="mb-2 text-lg text-dark dark:text-white text-center">Welcome to AdminFuel</div>
+    <div class="mb-2 text-lg text-dark dark:text-white text-center">Log In</div>
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
@@ -16,10 +18,7 @@
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" />
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>

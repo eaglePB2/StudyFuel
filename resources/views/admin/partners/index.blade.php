@@ -15,8 +15,7 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
-                        data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
                         Create Partner
                     </button>
                 </div>
@@ -56,44 +55,20 @@
                                                 <td style="vertical-align: middle">{{ $partner->shop_phone ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
-                                                <td style="vertical-align: middle; width: 10rem; display: block">
-                                                    <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button"
-                                                            class="btn btn-light p-1 deleteButton"
-                                                            data-partner-id="{{ $partner->id }}"><i
-                                                                class=" ri-delete-bin-line"></i>
+                                                <td style="vertical-align: middle;">
+                                                    <div class="d-flex gap-2 justify-content-center">
+                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
                                                         </button>
 
-                                                        <button type="button" class="btn btn-light p-1 editform"
-                                                            data-bs-toggle="modal" data-bs-target="#edit-modal"
-                                                            data-partner-id="{{ $partner->id }}"
-                                                            data-partner-name="{{ $partner->partner_name }}"
-                                                            data-partner-tags="{{ $partner->tags }}"
-                                                            data-partner-shop-name="{{ $partner->shop_name }}"
-                                                            data-partner-phone="{{ $partner->phone }}"
-                                                            data-partner-email="{{ $partner->email }}"
-                                                            data-partner-shop-email="{{ $partner->shop_email }}"
-                                                            data-partner-shop-phone="{{ $partner->shop_phone }}"
-                                                            data-partner-address="{{ $partner->address }}"
-                                                            data-partner-update-at="{{ $partner->updated_at }}"
-                                                            data-partner-is-sunday = "{{ $partner->days[0]->is_sunday }}"
-                                                            data-partner-is-monday = "{{ $partner->days[0]->is_monday }}"
-                                                            data-partner-is-tuesday = "{{ $partner->days[0]->is_tuesday }}"
-                                                            data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday }}"
-                                                            data-partner-is-thursday = "{{ $partner->days[0]->is_thursday }}"
-                                                            data-partner-is-friday = "{{ $partner->days[0]->is_friday }}"
-                                                            data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}"
-                                                            data-partner-business-hours-start-time = "{{ $partner->businesshour[0]->start_time }}"
-                                                            data-partner-business-hours-end-time = "{{ $partner->businesshour[0]->end_time }}"
-                                                            data-partner-rest-hours-start-time = "{{ $partner->resthour[0]->start_time }}"
-                                                            data-partner-rest-hours-end-time = "{{ $partner->resthour[0]->end_time }}"
-                                                            data-partner-image = "{{ $partner->avatar->ori_img ?? '-' }}">
+                                                        <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-partner-id="{{ $partner->id }}" data-partner-name="{{ $partner->partner_name }}" data-partner-tags="{{ $partner->tags }}" data-partner-shop-name="{{ $partner->shop_name }}" data-partner-phone="{{ $partner->phone }}" data-partner-email="{{ $partner->email }}" data-partner-shop-email="{{ $partner->shop_email }}" data-partner-shop-phone="{{ $partner->shop_phone }}" data-partner-address="{{ $partner->address }}" data-partner-update-at="{{ $partner->updated_at }}" data-partner-is-sunday = "{{ $partner->days[0]->is_sunday }}" data-partner-is-monday = "{{ $partner->days[0]->is_monday }}" data-partner-is-tuesday = "{{ $partner->days[0]->is_tuesday }}" data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday }}" data-partner-is-thursday = "{{ $partner->days[0]->is_thursday }}" data-partner-is-friday = "{{ $partner->days[0]->is_friday }}" data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}" data-partner-business-hours-start-time = "{{ $partner->businesshour[0]->start_time }}"
+                                                            data-partner-business-hours-end-time = "{{ $partner->businesshour[0]->end_time }}" data-partner-rest-hours-start-time = "{{ $partner->resthour[0]->start_time }}" data-partner-rest-hours-end-time = "{{ $partner->resthour[0]->end_time }}" data-partner-image = "{{ $partner->avatar->ori_img ?? '-' }}">
 
                                                             <i class="ri-edit-2-line"></i>
                                                         </button>
-                                                        <a class="btn btn-light p-1"
-                                                            href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i
-                                                                class=" ri-eye-line"></i> </a>
+                                                        <a class="btn btn-light p-1" href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i class=" ri-eye-line"></i> </a>
+                                                        <button id="resetButton" type="button" class="btn btn-light p-1 resetButton" data-partner-id="{{ $partner->id }}">
+                                                            <i class="mdi mdi-lock-reset"></i>
+                                                        </button>
                                                         {{-- {{dd(URL::signedRoute('partner.show',['id' => $partner->id]))}} --}}
                                                     </div>
                                                 </td>
@@ -295,4 +270,97 @@
 
     @push('script')
         @vite(['resources/js/pages/form-advanced.init.js'])
+    @endpush
+
+    @push('script')
+        <!--Reset Password part -->
+        <script>
+            let ajaxRequestReset;
+
+            // Attach a click event listener to the reset button
+            document.querySelectorAll('.resetButton').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    var partnerId = this.getAttribute('data-partner-id');
+
+                    // Use Laravel Blade syntax to generate the URL
+                    var actionUrl = "{{ route('partner.reset', ['partner' => ':partnerId']) }}";
+
+                    // Replace the placeholder with the actual partner ID
+                    actionUrl = actionUrl.replace(':partnerId', partnerId);
+
+                    var url = actionUrl;
+
+                    // Use SweetAlert2 to show a confirmation dialog
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: 'You are about to reset the password for this account.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, Reset it!'
+                    }).then((result) => {
+                        // If the user clicks 'Yes', perform the Reset action
+                        if (result.isConfirmed) {
+                            Swal.fire({
+                                title: 'Processing...',
+                                text: 'Please wait while we are processing your request.',
+                                showCloseButton: false,
+                                showCancelButton: false,
+                                showConfirmButton: false,
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                allowEnterKey: false,
+                                timerProgressBar: true,
+                                willOpen: () => {
+                                    Swal.showLoading();
+                                    // Make the AJAX request
+                                    ajaxRequestReset = $.ajax({
+                                        url: url,
+                                        method: 'POST',
+                                        data: {
+                                            _token: '{{ csrf_token() }}',
+                                        },
+                                        success: function(response) {
+                                            // Close the loading Swal.fire
+                                            Swal.close();
+                                                // Display a success SweetAlert2 notification
+                                                Swal.fire({
+                                                    icon: 'success',
+                                                    title: 'Success!',
+                                                    text: response
+                                                        .success,
+                                                    timer: 30000,
+                                                }).then((result) => {
+                                                    // Reload the page
+                                                    location.reload();
+                                                });
+                                        },
+
+                                        error: function(xhr, status, error) {
+                                            // Close the loading Swal.fire
+                                            Swal.close();
+
+                                            // Handle error and show SweetAlert2 message with all error messages
+                                            const errorMessages = xhr
+                                                .responseJSON.errors;
+                                            const formattedErrorMessages =
+                                                errorMessages ? errorMessages
+                                                .join('<br>') : 'Unknown error';
+                                            Swal.fire({
+                                                icon: 'error',
+                                                title: 'Error!',
+                                                html: formattedErrorMessages,
+                                                timer: 30000,
+                                                showCloseButton: true,
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        </script>
     @endpush
