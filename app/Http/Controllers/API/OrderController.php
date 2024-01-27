@@ -225,11 +225,11 @@ class OrderController extends Controller
                                 }
                                 // Check if current time is within 30 minutes before the start time of rest hour
                                 if ($now->gte($rest_start_time->subMinutes(30))) {
-                                    $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
+                                    $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name;
                                 }
                             }
                             if ($now->gte($business_end_time->subMinutes(30))) {
-                                $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name . ".";
+                                $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name;
                             }
                         }
                         if (isset($messages)) {
@@ -323,11 +323,11 @@ class OrderController extends Controller
                                 }
                                 // Check if current time is within 30 minutes before the start time of rest hour
                                 if ($now->gte($rest_start_time->subMinutes(30))) {
-                                    $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
+                                    $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name;
                                 }
                             }
                             if ($now->gte($business_end_time->subMinutes(30))) {
-                                $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name . ".";
+                                $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name;
                             }
                         }
                         if (isset($messages)) {

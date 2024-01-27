@@ -182,11 +182,11 @@ class CartItemController extends Controller
                             $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . "is on rest";
                         }
                         if ($now->gte($rest_start_time->subMinutes(30))) {
-                            $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name . ".";
+                            $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name;
                         }
                     }
                     if ($now->gte($business_end_time->subMinutes(30))) {
-                        $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name . ".";
+                        $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name;
                     }
 
                     if (isset($messages)) {

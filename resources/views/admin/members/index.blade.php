@@ -33,7 +33,6 @@
                                             <th>Username</th>
                                             <th>Phone</th>
                                             <th>Email</th>
-                                            <th>Bio</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
                                             <th style="width: 10rem">Action</th>
@@ -47,7 +46,6 @@
                                                 <td style="vertical-align: middle">{{ $member->username ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $member->phone ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $member->email ?? '---' }}</td>
-                                                <td style="vertical-align: middle">{{ $member->bio ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $member->created_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $member->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle;">

@@ -32,6 +32,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     //Dashboard
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::group(['prefix' => 'dashboard'], function () {
+        Route::get('/chart-data-weekly', [DashboardController::class, 'getWeeklyChartData'])->name('dashboard.weeklyChartData');
+        Route::get('/chart-data-monthly', [DashboardController::class, 'getMonthlyChartData'])->name('dashboard.monthlyChartData');
+        Route::get('/chart-data-yearly', [DashboardController::class, 'getYearlyChartData'])->name('dashboard.yearlyChartData');
+    });
+
+
 
     //Profile
     Route::group(['prefix' => 'profile'], function () {

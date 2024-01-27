@@ -38,141 +38,235 @@ import ApexCharts from 'apexcharts';
             colors = dataColors.split(",");
         }
 
-        var options = {
-            series: [{
-                name: 'Revenue',
-                data: [440, 505, 414, 526, 227, 413, 201]
-            }, {
-                name: 'Sales',
-                data: [320, 258, 368, 458, 201, 365, 389]
-            }, {
-                name: 'Profit',
-                data: [320, 458, 369, 520, 180, 369, 160]
-            }],
-            chart: {
-                height: 377,
-                type: 'bar'
+        // --------------------------------------------------
+        // Revenue Chart
+        // --------------------------------------------------
+        var chartDataUrl = $('#revenue-chart').data('url');
+        // AJAX request to fetch data from the Laravel backend
+        $.ajax({
+            url: chartDataUrl,
+            method: 'GET',
+            dataType: 'json',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
-            plotOptions: {
-                bar: {
-                    columnWidth: '60%'
-                }
-            },
-            stroke: {
-                show: true,
-                width: 2,
-                colors: ['transparent']
-            },
-            dataLabels: {
-                enabled: false
-            },
-            colors: colors,
-            xaxis: {
-                categories: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-            },
-            yaxis: {
-                title: {
-                    text: '$ (thousands)'
-                }
-            },
-            legend: {
-                offsetY: 7,
-            },
-            grid: {
-                padding: {
-                    bottom: 20
-                }
-            },
-            fill: {
-                opacity: 1
-            },
-            tooltip: {
-                y: {
-                    formatter: function (val) {
-                        return "$ " + val + " thousands"
+            success: function (response) {
+                var chartData = response.series;
+                var options = {
+                    series: chartData,
+                    chart: {
+                        height: 377,
+                        type: 'bar'
+                    },
+                    plotOptions: {
+                        bar: {
+                            columnWidth: '60%',
+                            horizontal: true,
+                        }
+                    },
+                    stroke: {
+                        show: true,
+                        width: 2,
+                        colors: ['transparent']
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    colors: colors,
+                    xaxis: {
+                        categories: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                        title: {
+                            text: '$ (thousands)'
+                        },
+                    },
+                    yaxis: {
+                        // title: {
+                        //     text: '$ (thousands)'
+                        // },
+                        labels: {
+                            formatter: function (val) {
+                                return val
+                            }
+                        }
+                    },
+                    legend: {
+                        offsetY: 7,
+                    },
+                    grid: {
+                        padding: {
+                            bottom: 20
+                        }
+                    },
+                    fill: {
+                        opacity: 1
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return "$ " + val.toFixed(2) + " thousands"
+                            }
+                        }
                     }
-                }
+                };
+
+                var chart = new ApexCharts(
+                    document.querySelector("#revenue-chart"),
+                    options
+                );
+
+                chart.render();
+            },
+            error: function (error) {
+                console.error('Error fetching data from Laravel backend:', error);
             }
-        };
+        });
 
-        var chart = new ApexCharts(
-            document.querySelector("#revenue-chart"),
-            options
-        );
 
-        chart.render();
 
+        // --------------------------------------------------
+        // Monthly Sales Bar CHART
+        //  --------------------------------------------------
+
+        var colors = ["#4489e4"];
+        var dataColors = $("#monthly-bar").data('colors');
+        if (dataColors) {
+            colors = dataColors.split(",");
+        }
+        var chartDataUrl = $('#monthly-bar').data('url');
+        // AJAX request to fetch data from the Laravel backend
+        $.ajax({
+            url: chartDataUrl,
+            method: 'GET',
+            dataType: 'json',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (response) {
+                var chartData = response.series;
+                var options = {
+                    chart: {
+                        height: 380,
+                        type: 'bar',
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: false,
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    series: chartData,
+                    colors: colors,
+                    xaxis: {
+                        categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'],
+                    },
+                    states: {
+                        hover: {
+                            filter: 'none'
+                        }
+                    },
+                    grid: {
+                        borderColor: '#f1f3fa'
+                    },
+                    yaxis: {
+                        title: {
+                            text: '$ (thousands)'
+                        },
+                        labels: {
+                            formatter: function (val) {
+                                return val
+                            }
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return "$ " + val.toFixed(2) + " thousands"
+                            }
+                        }
+                    },
+                }
+
+                var chart = new ApexCharts(
+                    document.querySelector("#monthly-bar"),
+                    options
+                );
+
+                chart.render();
+            },
+        });
+
+        // --------------------------------------------------
+        // Yearly Sales Area CHART
         // --------------------------------------------------
         var colors = ["#3e60d5", "#47ad77", "#fa5c7c", "#ffbc00"];
         var dataColors = $("#yearly-sales-chart").data('colors');
         if (dataColors) {
             colors = dataColors.split(",");
         }
-        var options = {
-            series: [
-                {
-                    name: "Mobile",
-                    data: [25, 15, 25, 36, 32, 42, 45]
-                },
-                {
-                    name: "Desktop",
-                    data: [20, 10, 20, 31, 27, 37, 40]
-                }
-            ],
-            chart: {
-                height: 250,
-                type: 'line',
-                toolbar: {
-                    show: false
-                }
+        var chartDataUrl = $('#yearly-sales-chart').data('url');
+        // AJAX request to fetch data from the Laravel backend
+        $.ajax({
+            url: chartDataUrl,
+            method: 'GET',
+            dataType: 'json',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
-            colors: colors,
+            success: function (response) {
+                var chartData = response.series;
+                var categories = response.categories;
+                var options = {
+                    series: chartData,
+                    chart: {
+                        height: 250,
+                        type: 'line',
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    colors: colors,
 
-            stroke: {
-                curve: 'smooth',
-                width: [3, 3]
-            },
-            markers: {
-                size: 3
-            },
-            xaxis: {
-                categories: ['2017', '2018', '2019', '2020', '2021', '2022', '2023'],
-            },
-            legend: {
-                show: false
+                    stroke: {
+                        curve: 'smooth',
+                        width: [3, 3]
+                    },
+                    markers: {
+                        size: 3
+                    },
+                    xaxis: {
+                        categories: categories,
+                    },
+                    yaxis: {
+                        title: {
+                            text: '$ (thousands)'
+                        },
+                        labels: {
+                            formatter: function (val) {
+                                return val
+                            }
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return "$ " + val.toFixed(2) + " thousands"
+                            }
+                        }
+                    },
+                    legend: {
+                        show: false
+                    }
+                };
+
+                var chart = new ApexCharts(document.querySelector("#yearly-sales-chart"), options);
+                chart.render();
             }
-        };
-
-        var chart = new ApexCharts(document.querySelector("#yearly-sales-chart"), options);
-        chart.render();
-
-
-        /* ------------- visitors by country */
-        Apex.grid = {
-            padding: {
-                right: 0,
-                left: 0
-            }
-        }
-
-        Apex.dataLabels = {
-            enabled: false
-        }
-        var options = {
-            series: [44, 55, 13, 43],
-            chart: {
-                width: 80,
-                type: 'pie',
-            },
-            legend: {
-                show: false
-            },
-            colors: ["#1a2942", "#f13c6e", "#3bc0c3", "#d1d7d973"],
-            labels: ['Team A', 'Team B', 'Team C', 'Team D'],
-        };
-
-        var chart = new ApexCharts(document.querySelector("#us-share-chart"), options);
-        chart.render();
+        });
     },
 
 
