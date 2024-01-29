@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart';
 import 'package:provider/provider.dart';
+import 'package:studyfuel/api/get_cart.dart';
+import 'package:studyfuel/api/remove_cart.dart';
+import 'package:studyfuel/api/update_cart.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/models/cart_item.dart';
 import 'package:studyfuel/models/shop.dart';
@@ -13,18 +17,37 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
+  List<CartItem> cart = [];
+
   @override
   void initState() {
     super.initState();
+    fetchDataFromApi();
+  }
+
+  Future<void> fetchDataFromApi() async {
+    try {
+      List<CartItem> apiCart = await GetCartApi.postData();
+
+      setState(() {
+        cart = apiCart;
+      });
+    } catch (error) {
+      print("Error fetching data from API: $error");
+    }
   }
 
   // Remove from cart
-  void removeFromCart(CartItem food, BuildContext context) {
+  void removeFromCart(CartItem food, BuildContext context) async {
     // Access the shop
     final shop = context.read<Shop>();
 
     // Remove the item from the cart
     shop.removeFromCart(food);
+
+    RemoveCartApi removeCartApi = RemoveCartApi();
+    await removeCartApi.postData(food.id);
+    fetchDataFromApi();
   }
 
   //init quantity
@@ -32,24 +55,27 @@ class _CartPageState extends State<CartPage> {
 
   @override
   Widget build(BuildContext context) {
-    final List<CartItem> cart = context.read<Shop>().cart;
+    void incrementQuantity(String foodName) async {
+      // Find the cart item in the list
+      CartItem cartItem = cart.firstWhere((item) => item.name == foodName);
 
-    void incrementQuantity(String foodName) {
       setState(() {
-        // Find the cart item in the list
-        CartItem cartItem = cart.firstWhere((item) => item.name == foodName);
-
         // Update quantity and total price
         cartItem.quantity += 1;
         cartItem.totalPrice = cartItem.quantity * cartItem.price;
       });
+
+      UpdateCartApi updateCartApi = UpdateCartApi();
+      await updateCartApi.postData(cartItem.id, cartItem.quantity);
+
+      fetchDataFromApi();
     }
 
-    void decrementQuantity(String foodName) {
-      setState(() {
-        // Find the cart item in the list
-        CartItem cartItem = cart.firstWhere((item) => item.name == foodName);
+    void decrementQuantity(String foodName) async {
+      // Find the cart item in the list
+      CartItem cartItem = cart.firstWhere((item) => item.name == foodName);
 
+      setState(() {
         // Ensure quantity is greater than 0 before decrementing
         if (cartItem.quantity > 1) {
           // Update quantity and total price
@@ -57,6 +83,11 @@ class _CartPageState extends State<CartPage> {
           cartItem.totalPrice = cartItem.quantity * cartItem.price;
         }
       });
+
+      UpdateCartApi updateCartApi = UpdateCartApi();
+      await updateCartApi.postData(cartItem.id, cartItem.quantity);
+
+      fetchDataFromApi();
     }
 
     return Consumer<Shop>(
@@ -75,7 +106,6 @@ class _CartPageState extends State<CartPage> {
                 itemCount: cart.length,
                 itemBuilder: (context, index) {
                   final CartItem cartItem = cart[index];
-
                   return Column(
                     children: [
                       ListTile(
@@ -155,7 +185,7 @@ class _CartPageState extends State<CartPage> {
                   ),
                   Text(
                     "RM ${calculateTotalPrice(cart).toStringAsFixed(2)}",
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                       color: primaryColor,
@@ -172,12 +202,14 @@ class _CartPageState extends State<CartPage> {
                 label: "Pay Now   >",
                 onTap: () {
                   Navigator.pushNamed(
-                    context, '/checkoutpage', 
+                    context,
+                    '/checkoutpage',
                     arguments: {
                       'cart': cart,
-                      'grand_total': calculateTotalPrice(cart).toStringAsFixed(2)
-                      },
-                    );
+                      'grand_total':
+                          calculateTotalPrice(cart).toStringAsFixed(2)
+                    },
+                  );
                 },
                 // Disable the button if the total price is 0
                 disabled: calculateTotalPrice(cart) == 0,

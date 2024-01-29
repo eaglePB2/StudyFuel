@@ -209,7 +209,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                   CustomButton(
-                    label: "Common Q&A",
+                    label: "Frequently Asked Questions",
                     onTap: () {
                       Navigator.pushNamed(context, '/qnapage');
                     },

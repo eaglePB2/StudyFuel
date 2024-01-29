@@ -42,7 +42,11 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
   //increment
   void incrementQuantity() {
     setState(() {
-      quantityCount++;
+      if (quantityCount >= food.quantity) {
+        quantityCount = food.quantity;
+      } else {
+        quantityCount++;
+      }
     });
   }
 
@@ -61,8 +65,6 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
     CreateCartApi createCartApi = CreateCartApi();
     Response result =
         await createCartApi.postData(food.id, food.name, quantityCount);
-    
-    print(result);
 
     // notify user it is success!
     showDialog(
@@ -141,7 +143,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             food.name,
@@ -156,29 +158,35 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                       const SizedBox(height: 5),
                       Row(
                         children: [
-                          Icon(Icons.location_on, color: primaryColorAlt),
+                          const Icon(Icons.location_on, color: primaryColorAlt),
                           const SizedBox(width: 5),
                           Text(food.shopName),
                         ],
                       ),
                       const SizedBox(height: 5),
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Wrap(
-                            children: List.generate(5, (index) {
-                              return Icon(
-                                (index < food.rating.floor())
-                                    ? Icons.star
-                                    : (food.rating % 1 != 0)
-                                        ? Icons.star_half
-                                        : Icons.star_outline,
-                                color: Colors.yellow[800],
-                              );
-                            }),
+                          Row(
+                            children: [
+                              Wrap(
+                                children: List.generate(5, (index) {
+                                  return Icon(
+                                    (index < food.rating.floor())
+                                        ? Icons.star
+                                        : (food.rating % 1 != 0)
+                                            ? Icons.star_half
+                                            : Icons.star_outline,
+                                    color: Colors.yellow[800],
+                                  );
+                                }),
+                              ),
+                              const SizedBox(width: 5),
+                              Text("(${food.rating.toString()})",
+                                  style: const TextStyle(color: unselectedLabelColor)),
+                            ],
                           ),
-                          const SizedBox(width: 5),
-                          Text("(${food.rating.toString()})",
-                              style: TextStyle(color: unselectedLabelColor)),
+                          food.quantity < 10 ? Text("${food.quantity.toString()} stocks left!", style: const TextStyle(color: Colors.red)) : const SizedBox(),
                         ],
                       ),
                       const SizedBox(height: 5),
@@ -215,7 +223,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                             Text(
                                 "RM ${(food.price * quantityCount).toStringAsFixed(2)}",
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  color: primaryColorAlt,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 18,
                                 )),
@@ -223,7 +231,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                               children: [
                                 // -
                                 Container(
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         color: primaryColorAlt,
                                         shape: BoxShape.circle),
                                     child: IconButton(
@@ -245,7 +253,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
 
                                 // +
                                 Container(
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         color: primaryColorAlt,
                                         shape: BoxShape.circle),
                                     child: IconButton(
