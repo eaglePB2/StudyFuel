@@ -365,6 +365,39 @@ class OrderController extends Controller
 
                             $product->save();
                         }
+
+                        // $auth = Firebase::project('studyfuel')->auth();
+                        // //Check the user is exist in firebase or not
+                        // $user = $auth->getUser($firebase_token);
+                        // $firestore = app('firebase.firestore');
+                        // $database = $firestore->database();
+                        // $usersFirestore = $database->collection('Users')->documents();
+
+                        // // Find the corresponding Firestore document based on the email
+                        // $userFirestore = null;
+                        // foreach ($usersFirestore as $document) {
+                        //     $documentName = basename($document->name());
+
+                        //     // Extract email from the document name
+                        //     $documentEmail = basename($documentName);
+
+                        //     if ($documentEmail === $user->email) {
+                        //         $userFirestore = $document;
+                        //         break; // Exit the loop after finding the document
+                        //     }
+                        // }
+
+                        // $member = Member::where('firebase_token', $firebase_token)->first();
+                        // if ($userFirestore) {
+                        //     $member->ewallet = $userFirestore->data()['ewallet'];
+                        // }
+
+
+                        // $messaging = app('firebase.messaging');
+
+                        // $message = CloudMessage::withTarget('token', $order->member->firebase_token)
+                        //     ->withNotification(Notification::create($order->member->username . ' Your Order ' . $order->id . ' is completed', 'Please go to the shop and take away your food.'));
+
                         return resp([], "Order created successfully");
                     }
                 } else {

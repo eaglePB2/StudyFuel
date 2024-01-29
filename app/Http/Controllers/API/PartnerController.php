@@ -2,21 +2,163 @@
 
 namespace App\Http\Controllers\API;
 
+use Carbon\Carbon;
 use App\Models\Day;
+use App\Models\Rating;
 use App\Models\Partner;
+use App\Models\Product;
+use App\Models\OrderItem;
 use App\Models\RestHours;
-use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use App\Models\BusinessHours;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use Exception;
-use Illuminate\Support\Facades\Validator;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 use Illuminate\Validation\ValidationException;
 
 class PartnerController extends Controller
 {
+    public function dashboard(Request $request)
+    {
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $uid = Partner::where('firebase_token', $firebase_token)->first()->firebase_token;
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    if ($uid != $firebase_token) {
+                        return resp([], "Partner Not Matched", false);
+                    }
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+
+                    //--------------------------------------------------------------------------------------------------------------
+                    // For Last 12 Months Sales Report
+                    //--------------------------------------------------------------------------------------------------------------
+
+                    $last12MonthsSales = OrderItem::selectRaw('sum(product_price * product_quantity) as total_sales, DATE_FORMAT(created_at, "%b") as month')
+                        ->where('partner_id', $partner->id)
+                        ->where('order_status_id', 6)
+                        ->whereBetween('created_at', [Carbon::now()->subMonths(13), Carbon::now()])
+                        ->groupBy('month')
+                        ->get()->toArray();
+
+
+                    // // Get the total sales for the year
+                    // $totalSales = OrderItem::selectRaw('sum(product_price * product_quantity) as total_sales')
+                    //     ->where('partner_id', $partner->id)
+                    //     ->where('order_status_id', 6)
+                    //     ->whereYear('created_at', $currentYear)
+                    //     ->first()->toArray();
+
+                    // // Calculate the percentage of each month's sales
+                    // $monthlySalesPercentage = [];
+                    // foreach ($monthlySales as $monthlySale) {
+                    //     $monthlySalesPercentage[] = [
+                    //         'month' => $monthlySale['month'],
+                    //         'percentage' => round(($monthlySale['total_sales'] / $totalSales['total_sales']) * 100, 2),
+                    //     ];
+                    // }
+
+                    // Get the total sales of products in the current month
+                    $currentMonth = Carbon::now()->month;
+
+                    $monthlySalesProduct = OrderItem::select('product_name', DB::raw('COUNT(*) as product_count'))
+                        ->where('partner_id', $partner->id)
+                        ->where('order_status_id', 6)
+                        ->whereMonth('created_at', $currentMonth)
+                        ->groupBy('product_name')
+                        ->get();
+
+                    // Calculate the percentage
+                    $totalProductCount = $monthlySalesProduct->sum('product_count'); // Total count of all products
+
+                    $monthlySalesProductPercentage = [];
+
+                    foreach ($monthlySalesProduct as $product) {
+                        $productCount = $product->product_count;
+
+                        // Avoid division by zero
+                        $percentage = ($totalProductCount > 0) ? round(($productCount / $totalProductCount) * 100, 2) : 0;
+
+                        $monthlySalesProductPercentage[] = [
+                            'product' => $product->product_name,
+                            'percentage' => $percentage,
+                        ];
+                    }
+
+                    $starCounts = Rating::where('partner_id', $partner->id)
+                        ->join('products', 'ratings.product_id', '=', 'products.id')
+                        ->selectRaw('CEIL(AVG(ratings.value)) AS star, COUNT(DISTINCT products.id) AS product_count')
+                        ->groupBy('products.id')
+                        ->orderBy('products.id')
+                        ->get();
+
+                    return resp([
+                        'monthly_sales' => $last12MonthsSales,
+                        'monthlySalesProduct' =>  $monthlySalesProductPercentage,
+                        'ratingStar' => $starCounts,
+                    ], "Partner Dashboard Successfully");
+                } else {
+                    return resp([], "Partner Not Matched", false);
+                }
+            } else {
+                throw new \Exception("Unauthorized");
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
+    public function ratingDetail(Request $request)
+    {
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('merchantfuel')->auth();
+                $uid = Partner::where('firebase_token', $firebase_token)->first()->firebase_token;
+                $user = $auth->getUser($firebase_token);
+                if ($user != null) {
+                    if ($uid != $firebase_token) {
+                        return resp([], "Partner Not Matched", false);
+                    }
+                    $partner = Partner::where('firebase_token', $firebase_token)->first();
+                    $products = Product::select('id', 'name', 'capsule_image', 'product_status_id')->with('product_status')->where('partner_id', $partner->id)->get()->map(function ($product) {
+                        $product->rating = $product->rate();
+                        $product->rating_detail = $product->ratings()->with('members')->get()->toArray();
+                        return $product;
+                    })->toArray();
+
+                    return resp($products, "Partner Rating Detail Successfully");
+                } else {
+                    return resp([], "Partner Not Matched", false);
+                }
+            } else {
+                throw new \Exception("Unauthorized");
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
+    }
+
+
     /**
      * Display a listing of the resource.
      * Display all the partner
@@ -100,8 +242,8 @@ class PartnerController extends Controller
                 $auth = Firebase::project('merchantfuel')->auth();
                 $user = $auth->getUser($firebase_token);
                 if ($user->uid == $partner->firebase_token) {
-                        $partner = Partner::select('shop_name','random_code')->where('firebase_token', $firebase_token)->first()->toArray();
-                        return resp($partner, "Successfully");
+                    $partner = Partner::select('shop_name', 'random_code')->where('firebase_token', $firebase_token)->first()->toArray();
+                    return resp($partner, "Successfully");
                 } else {
                     return resp([], "Partner Not Matched", false);
                 }
@@ -121,7 +263,8 @@ class PartnerController extends Controller
         }
     }
 
-    public function regenerateQRcode(Request $request, Partner $partner){
+    public function regenerateQRcode(Request $request, Partner $partner)
+    {
         try {
             $firebase_token = $request->firebase_token;
             if ($firebase_token != null) {
@@ -129,7 +272,7 @@ class PartnerController extends Controller
                 $user = $auth->getUser($firebase_token);
                 if ($user->uid == $partner->firebase_token) {
                     $partner = Partner::where('firebase_token', $firebase_token)->first();
-                    $partner->random_code = md5($partner->id.$partner->firebase_token.now()->timestamp.'Jiasheng_fuel');
+                    $partner->random_code = md5($partner->id . $partner->firebase_token . now()->timestamp . 'Jiasheng_fuel');
                     $partner->update();
 
                     $partner = Partner::select('random_code')->where('firebase_token', $firebase_token)->first()->toArray();

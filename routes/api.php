@@ -56,6 +56,7 @@ Route::group(['prefix' => 'studyfuel'], function () {
     Route::group(['prefix' => 'cart'], function(){
         Route::post('/index', [CartItemController::class, 'index']); //studyfuel/cart/index
         Route::post('/store', [CartItemController::class, 'store']); //studyfuel/cart/store
+        Route::post('/{cartitem}/update', [CartItemController::class, 'update']); //studyfuel/cart/{cartitem}/update
         Route::post('/{cartitem}/delete', [CartItemController::class, 'destroy']); //studyfuel/cart/delete
     });
 
@@ -80,6 +81,8 @@ Route::group(['prefix' => 'merchantfuel'], function () {
     });
 
     Route::group(['prefix' => 'partner'], function () {
+        Route::post('/dashboard', [PartnerController::class, 'dashboard']); //merchantfuel/partner/dashboard
+        Route::post('/ratingDetails', [PartnerController::class, 'ratingDetail']); //merchantfuel/partner/ratingDetails
         Route::post('/show', [PartnerController::class, 'show']); //merchantfuel/partner/show
         Route::post('{partner}/update', [PartnerController::class, 'update']); //merchantfuel/partner/{partner}/update
         Route::post('{partner}/updatePartnerStatus', [PartnerController::class, 'updatePartnerStatus']); //merchantfuel/partner/{partner}/updateIsbreak
