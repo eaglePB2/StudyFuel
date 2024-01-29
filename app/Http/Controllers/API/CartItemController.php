@@ -63,6 +63,7 @@ class CartItemController extends Controller
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $cartItem = CartItem::where('member_id', $member->id)
                         ->select('id', 'product_id', 'product_quantity')
+                        ->with('products')
                         ->get()->toArray();
                     if ($cartItem == null) {
                         return resp([], "Looks like you haven't added any items to your cart yet");
@@ -200,7 +201,7 @@ class CartItemController extends Controller
                         ->first();
                     if ($cartItemSame) {
                         $cartItemSame->product_quantity = $cartItemSame->product_quantity + $request->product_quantity;
-                        $cartItemSame->save();
+                        $cartItemSame->update();
                         return resp([], "Cart Item Added successfully");
                     } else {
                         $cartItems = new CartItem();
@@ -249,9 +250,40 @@ class CartItemController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, CartItem $cartItem)
+    public function update(Request $request, CartItem $cartitem)
     {
         //
+        try {
+            $firebase_token = $request->firebase_token;
+            if ($firebase_token != null) {
+                $auth = Firebase::project('studyfuel')->auth();
+                $member = $auth->getUser($firebase_token);
+                $memberID = Member::where('firebase_token', $firebase_token)->first()->id;
+                if ($member != null) {
+                    if ($cartitem->member_id == $memberID) {
+                        $cartitem->product_quantity = $request->product_quantity;
+                        $cartitem->update();
+                        return resp([], "Cart Item Updated successfully");
+                    } elseif ($cartitem->member_id != $memberID) {
+                        return resp([], "Cart Item cannot be deleted because it does not belong to the desired user", false);
+                    }
+                } else {
+                    return resp([], "User Not Matched", false);
+                }
+            } else {
+                return resp([], "Firebase Token is required", false);
+            }
+        } catch (\Exception $e) {
+            // Check if it's a ValidationException (form validation errors)
+            if ($e instanceof ValidationException) {
+                $errorMessages = $e->validator->errors()->all();
+                $errorMessage = implode(', ', $errorMessages);
+            } else {
+                $errorMessages[] = $e->getMessage();
+                $errorMessage = implode(', ', $errorMessages);
+            }
+            return resp([], $errorMessage, false);
+        }
     }
 
     /**

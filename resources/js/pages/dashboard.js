@@ -52,6 +52,7 @@ import ApexCharts from 'apexcharts';
             },
             success: function (response) {
                 var chartData = response.series;
+                var categories = response.categories;
                 var options = {
                     series: chartData,
                     chart: {
@@ -61,7 +62,7 @@ import ApexCharts from 'apexcharts';
                     plotOptions: {
                         bar: {
                             columnWidth: '60%',
-                            horizontal: true,
+                            // horizontal: true,
                         }
                     },
                     stroke: {
@@ -74,7 +75,7 @@ import ApexCharts from 'apexcharts';
                     },
                     colors: colors,
                     xaxis: {
-                        categories: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                        categories: categories,
                         title: {
                             text: '$ (thousands)'
                         },
@@ -103,7 +104,7 @@ import ApexCharts from 'apexcharts';
                     tooltip: {
                         y: {
                             formatter: function (val) {
-                                return "$ " + val.toFixed(2) + " thousands"
+                                    return "$ " + val.toFixed(2) + " thousands"
                             }
                         }
                     }
@@ -143,6 +144,7 @@ import ApexCharts from 'apexcharts';
             },
             success: function (response) {
                 var chartData = response.series;
+                var categories = response.categories;
                 var options = {
                     chart: {
                         height: 380,
@@ -162,7 +164,7 @@ import ApexCharts from 'apexcharts';
                     series: chartData,
                     colors: colors,
                     xaxis: {
-                        categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'],
+                        categories: categories,
                     },
                     states: {
                         hover: {
@@ -185,7 +187,7 @@ import ApexCharts from 'apexcharts';
                     tooltip: {
                         y: {
                             formatter: function (val) {
-                                return "$ " + val.toFixed(2) + " thousands"
+                                    return "$ " + val.toFixed(2) + " thousands"
                             }
                         }
                     },
@@ -254,7 +256,7 @@ import ApexCharts from 'apexcharts';
                     tooltip: {
                         y: {
                             formatter: function (val) {
-                                return "$ " + val.toFixed(2) + " thousands"
+                                    return "$ " + val.toFixed(2) + " thousands"
                             }
                         }
                     },

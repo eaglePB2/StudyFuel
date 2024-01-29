@@ -21,7 +21,12 @@ class ProductController extends Controller
     public function index()
     {
         // get the data from the database in the products table and the product_status table using the product_status relationship
-        $products = Product::with('product_status')->get()->map(function ($product) {
+        $products = Product::with(['product_status', 'partner' => function ($query) {
+            $query->select(
+                'id',
+                'shop_name',
+            ); // Select only the necessary columns from the 'partner' table
+        }])->get()->map(function ($product) {
             $product->rating = $product->rate();
             $product->rating_detail = $product->ratings()->with('members')->get()->toArray();
             return $product;
@@ -33,7 +38,12 @@ class ProductController extends Controller
 
     public function productIndex()
     {
-        $products = Product::with('product_status')
+        $products = Product::with(['product_status', 'partner' => function ($query) {
+            $query->select(
+                'id',
+                'shop_name',
+            ); // Select only the necessary columns from the 'partner' table
+        }])
             ->whereHas('product_status', function ($query) {
                 $query->where('name', 'active');
             })

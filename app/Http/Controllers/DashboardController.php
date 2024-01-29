@@ -10,7 +10,7 @@ use App\Models\Product;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
+use Psy\Readline\Hoa\Console;
 
 class DashboardController extends Controller
 {
@@ -28,7 +28,7 @@ class DashboardController extends Controller
         } else {
             $percentageProduct = ($currentProduct - $previousProduct) / $previousProduct * 100;
         }
-        $totalorder = Order::count();
+        $totalorder = Order::where('order_status_id', 6)->count();
         $previousOrder = Order::where('created_at', '<', Carbon::now()->subDays(30))->count();
         $currentOrder = Order::where('created_at', '>=', Carbon::now()->subDays(30))->count();
         if ($previousOrder == 0) {
@@ -130,7 +130,6 @@ class DashboardController extends Controller
         $yearlyOrderCount = Order::whereBetween('created_at', [$currentYearStartDate, $currentYearEndDate])->where('order_status_id', 6)->count();
 
 
-
         return view('index', compact(
             'totalproduct',
             'percentageProduct',
@@ -163,53 +162,81 @@ class DashboardController extends Controller
 
     public function getWeeklyChartData()
     {
-        //For Weekly Sales Report
-        // Calculate the start and end dates for the current and previous week
-        $currentWeekStartDate = Carbon::now()->startOfWeek();
-        $currentWeekEndDate = Carbon::now()->endOfWeek();
-
-        // Fetch data from the database
-        $currentWeekRevenue = Order::whereBetween('created_at', [$currentWeekStartDate, $currentWeekEndDate])->where('order_status_id', 6)->sum('total_price');
-        if ($currentWeekRevenue == null) {
-            $currentWeekRevenue = 0;
-        } elseif ($currentWeekRevenue > 1000) {
-            $currentWeekRevenue = $currentWeekRevenue / 1000;
-        }
-        $currentWeekProfit = $currentWeekRevenue * 0.05;
+        // For Weekly Sales Report
+        // Calculate the start and end dates for the last 7 days
+        $today = Carbon::now();
+        $lastSevenDaysStartDate = $today->copy()->subDays(6)->startOfDay();
         // Prepare data for the chart
         $chartData = [
+            'categories' => [], // Add an empty array for categories
             'series' => [
-                ['name' => 'Revenue', 'data' => [$currentWeekRevenue]],
-                ['name' => 'Profit', 'data' => [$currentWeekProfit]],
+                ['name' => 'Revenue', 'data' => []],
+                ['name' => 'Profit', 'data' => []],
             ],
         ];
+
+        // Populate categories and series data
+        for ($i = 0; $i < 7; $i++) {
+            $day = $lastSevenDaysStartDate->copy()->addDays($i);
+
+            // Add day of the week to categories
+            $chartData['categories'][] = $day->format('d M'); // 'D' returns abbreviated day name (e.g., Mon, Tue)
+
+            // Fetch data for the specific day
+            $dayRevenue = Order::whereDate('created_at', $day)->where('order_status_id', 6)->sum('total_price');
+            $dayRevenue = ($dayRevenue == null) ? 0 : ($dayRevenue > 1000 ? $dayRevenue / 1000 : $dayRevenue);
+
+            $dayProfit = $dayRevenue * 0.05;
+
+            // Add data to series
+            $chartData['series'][0]['data'][] = $dayRevenue;
+            $chartData['series'][1]['data'][] = $dayProfit;
+        }
 
         return response()->json($chartData);
     }
 
     public function getMonthlyChartData()
     {
-        //For Monthly Sales Report
-        // Calculate the start and end dates for the current and previous month
-        $currentMonthStartDate = Carbon::now()->startOfMonth();
-        $currentMonthEndDate = Carbon::now()->endOfMonth();
-
-        // Fetch data from the database
-        $currentMonthRevenue = Order::whereBetween('created_at', [$currentMonthStartDate, $currentMonthEndDate])->where('order_status_id', 6)->sum('total_price');
-        if ($currentMonthRevenue == null) {
-            $currentMonthRevenue = 0;
-        } elseif ($currentMonthRevenue > 1000) {
-            $currentMonthRevenue = $currentMonthRevenue / 1000;
-        }
-        $currentMonthProfit = $currentMonthRevenue * 0.05;
-
+        // For Monthly Sales Report
         // Prepare data for the chart
         $chartData = [
+            'categories' => [],
             'series' => [
-                ['name' => 'Revenue', 'data' => [$currentMonthRevenue]],
-                ['name' => 'Profit', 'data' => [$currentMonthProfit]],
+                ['name' => 'Revenue', 'data' => []],
+                ['name' => 'Profit', 'data' => []],
             ],
         ];
+
+        for ($i = 0; $i <= 12; $i++) {
+            // Get the start and end dates for the current month
+            $startDate = Carbon::now()->subMonths($i)->startOfMonth();
+            $endDate = Carbon::now()->subMonths($i)->endOfMonth();
+
+            // Fetch data for the current month
+            $monthlyRevenue = Order::whereBetween('created_at', [$startDate, $endDate])
+                ->where('order_status_id', 6)
+                ->sum('total_price') ?? 0;
+
+            // Adjust monthly revenue for display if needed
+            if ($monthlyRevenue > 1000) {
+                $monthlyRevenue = $monthlyRevenue / 1000;
+            }
+
+            // Calculate profit for the current month and add it to the chartData
+            $monthlyProfit = $monthlyRevenue * 0.05;
+
+            // Add data for the current month to the chartData
+            $chartData['categories'][] = $startDate->format('M Y'); // Use the start date for chronological order
+            $chartData['series'][0]['data'][] = $monthlyRevenue;
+            $chartData['series'][1]['data'][] = $monthlyProfit;
+        }
+
+        // Reverse the 'categories' and corresponding 'series' arrays to get oldest to newest
+        $chartData['categories'] = array_reverse($chartData['categories']);
+        $chartData['series'][0]['data'] = array_reverse($chartData['series'][0]['data']);
+        $chartData['series'][1]['data'] = array_reverse($chartData['series'][1]['data']);
+
 
         return response()->json($chartData);
     }
@@ -234,7 +261,6 @@ class DashboardController extends Controller
         $chartData = [
             'series' => [
                 ['name' => 'Revenue', 'data' => [$currentYearRevenue]],
-                ['name' => 'Profit', 'data' => [$currentYearProfit]],
             ],
             'categories' => [date('Y')],
         ];
@@ -247,8 +273,8 @@ class DashboardController extends Controller
 
         // Fetch data for the previous years (up to two years back)
         for ($i = 1; $i <= 2; $i++) {
-            $previousYearStartDate = Carbon::now()->startOfYear()->subYears($i + 1);
-            $previousYearEndDate = Carbon::now()->endOfYear()->subYears($i + 1);
+            $previousYearStartDate = Carbon::now()->startOfYear()->subYears($i);
+            $previousYearEndDate = Carbon::now()->endOfYear()->subYears($i);
 
             $previousYearRevenue = Order::whereBetween('created_at', [$previousYearStartDate, $previousYearEndDate])
                 ->where('order_status_id', 6)
