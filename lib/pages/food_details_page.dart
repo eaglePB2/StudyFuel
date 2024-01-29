@@ -1,6 +1,8 @@
+import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:studyfuel/api/create_cart.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/models/food.dart';
 import 'package:studyfuel/models/shop.dart';
@@ -45,7 +47,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
   }
 
   //Add to Cart
-  void addToCart() {
+  void addToCart() async {
     //add to cart validation
 
     //get access to shop
@@ -53,6 +55,14 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
 
     //add to cart
     shop.addToCart(food, quantityCount);
+
+    //api to add cart
+    // Assuming CreateCartApi is a class
+    CreateCartApi createCartApi = CreateCartApi();
+    Response result =
+        await createCartApi.postData(food.id, food.name, quantityCount);
+    
+    print(result);
 
     // notify user it is success!
     showDialog(
@@ -148,7 +158,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                         children: [
                           Icon(Icons.location_on, color: primaryColorAlt),
                           const SizedBox(width: 5),
-                          const Text("Partner Name with url"),
+                          Text(food.shopName),
                         ],
                       ),
                       const SizedBox(height: 5),
