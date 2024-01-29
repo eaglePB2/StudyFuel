@@ -6,8 +6,11 @@ import 'package:studyfuel/api/post_payment.dart';
 import 'package:studyfuel/models/cart_item.dart';
 
 class PaypalPayment {
+
+  bool paymentSuccessful = false;
+
   static Future<void> startPaypalCheckout(
-      BuildContext context, double totalAmount, List<CartItem> cart) async {
+      BuildContext context, double totalAmount, List<CartItem> cart, Function(bool paymentSuccessful) onPaymentComplete) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (BuildContext context) => PaypalCheckout(
         sandboxMode: true,
@@ -48,16 +51,18 @@ class PaypalPayment {
             var body = json.decode(res.body);
             if (body['success']) {
               print("[paypal.dart] | Payment Success!");
+              onPaymentComplete(true);
             }
           }
         },
         onError: (e) {
           debugPrint(
               "[paypal.dart] | Payment failed with following errors: $e");
-          Navigator.pop(context);
+          onPaymentComplete(false);
         },
         onCancel: () {
           print("\n\n\nCancelled!\n\n\n");
+          onPaymentComplete(false);
         },
       ),
     ));

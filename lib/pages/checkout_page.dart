@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/models/cart_item.dart';
 import 'package:studyfuel/payment/paypal.dart';
 import 'package:studyfuel/theme/colors.dart';
@@ -20,6 +19,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.initState();
   }
 
+  
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +28,58 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final List<CartItem> cart = args['cart'];
     final double total = double.parse(args['grand_total']);
     print(cart);
+
+    void showSuccessDialog() {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Payment Successful'),
+            content: const Text('Thank you for your purchase!'),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // Close the alert
+                  Navigator.pushNamed(context, '/activitypage');
+                  cart.clear();
+                },
+                child: const Text('OK'),
+              ),
+            ],
+          );
+        },
+      );
+    }
+
+    void showFailureDialog() {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Payment Failed'),
+            content: const Text('Please Try Again.'),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // Close the alert
+                },
+                child: const Text('OK'),
+              ),
+            ],
+          );
+        },
+      );
+    }
+
+    void onPaymentResult(bool success) {
+    if (success) {
+      showSuccessDialog();
+    } else {
+      showFailureDialog();
+    }
+  }
+
     return Scaffold(
         backgroundColor: Colors.grey[300],
         appBar: AppBar(
@@ -89,12 +141,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: GestureDetector(
-                        onTap: () {
-                        },
+                        onTap: () {},
                         child: const Column(
                           children: [
                             Text(
-                              "Available balance: ",
+                              "Credits",
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                               ),
@@ -123,7 +174,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 ),
               ),
               const SizedBox(height: 10),
-
               InkWell(
                 onTap: () {
                   setState(() {
@@ -169,36 +219,25 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               const SizedBox(height: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  await PaypalPayment.startPaypalCheckout(
-                                      context, total, cart);
-                                  if (context.mounted) {
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: const Text('Payment Successful'),
-                                          content: const Text(
-                                              'Thank you for your purchase!'),
-                                          actions: <Widget>[
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.of(context)
-                                                    .pop(); // Close the alert
-                                                Navigator.pushNamed(
-                                                    context, '/activitypage');
-                                                cart.clear();
-                                              },
-                                              child: const Text('OK'),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                  }
+                                  final result =
+                                      await PaypalPayment.startPaypalCheckout(
+                                          context,
+                                          total,
+                                          cart,
+                                          onPaymentResult);
                                 },
-                                child: Image.asset("assets/payments/paypal.png",
-                                  width: MediaQuery.of(context).size.width * (MediaQuery.of(context).orientation == Orientation.portrait ? 0.3 : 0.2),
-                                  height: MediaQuery.of(context).size.height * (MediaQuery.of(context).orientation == Orientation.portrait ? 0.3 : 0.2),
+                                child: Image.asset(
+                                  "assets/payments/paypal.png",
+                                  width: MediaQuery.of(context).size.width *
+                                      (MediaQuery.of(context).orientation ==
+                                              Orientation.portrait
+                                          ? 0.3
+                                          : 0.2),
+                                  height: MediaQuery.of(context).size.height *
+                                      (MediaQuery.of(context).orientation ==
+                                              Orientation.portrait
+                                          ? 0.3
+                                          : 0.2),
                                 ),
                               ),
                             ],
@@ -208,7 +247,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
               ),
-
               InkWell(
                 onTap: () {
                   setState(() {
@@ -230,7 +268,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ListTile(
                         leading: const Icon(FontAwesomeIcons.moneyBill,
                             color: Colors.black),
-                        title: const Text("E-wallet"),
+                        title: const Text("Credits"),
                         trailing: RotatedBox(
                           quarterTurns: isExpanded[2] ? 1 : 0,
                           child: const IconButton(
@@ -259,7 +297,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 10),
             ],
           ),
