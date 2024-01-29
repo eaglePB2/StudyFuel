@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:studyfuel/Services/api_url.dart';
 import 'package:studyfuel/models/food.dart';
 
-class GetFoodApi {
+class GetFoodApi { 
   static const int maxRetries = 5;
 
   static Future<List<Food>> getPublicData(String apiUrl) async {

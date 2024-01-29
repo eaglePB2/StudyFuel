@@ -9,7 +9,7 @@ class FoodTile extends StatelessWidget {
     super.key,
     required this.food,
     required this.onTap,
-  });
+  }); 
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class FoodTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     // price
-                    Text('RM ${double.parse(food.price).toStringAsFixed(2)}'),
+                    Text('RM ${food.price.toStringAsFixed(2)}'),
                   ],
                 ),
               ],
@@ -60,7 +60,7 @@ class FoodTile extends StatelessWidget {
             // rating
             Column(
               children: [
-                Text(food.rating),
+                Text((food.rating).toStringAsFixed(1)),
                 Icon(
                   Icons.star,
                   color: Colors.yellow[800],

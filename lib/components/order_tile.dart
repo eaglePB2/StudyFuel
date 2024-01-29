@@ -89,7 +89,12 @@ class OrderTile extends StatelessWidget {
                       const Text(
                         'Refer Food Status',
                         style: TextStyle(fontSize: 15),
-                      ) : Container()
+                      ) : (order.status == 4) ?
+                      const Text(
+                        'Partially Completed',
+                        style: TextStyle(fontSize: 15),
+                      )
+                      : Container()
                       ,
                     ],
                   ),

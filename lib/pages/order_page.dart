@@ -64,7 +64,7 @@ class _ActivityPageState extends State<OrderPage>
             FutureBuilder<List<Order>>(
               future: CallOrderApi.postData("order").then((data) => data
                   .cast<Order>()
-                  .where((order) => order.status == 1)
+                  .where((order) => order.status < 6)
                   .toList()),
               builder: (context, snapshot) {
                 return buildOrderTab(snapshot);

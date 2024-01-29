@@ -60,7 +60,11 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
         barrierDismissible: false,
         builder: (context) => AlertDialog(
               backgroundColor: primaryColorAlt,
-              content: const Text("Your item is added successfully!", style: TextStyle(color: Colors.white),textAlign: TextAlign.center,),
+              content: const Text(
+                "Your item is added successfully!",
+                style: TextStyle(color: Colors.white),
+                textAlign: TextAlign.center,
+              ),
               actions: [
                 //ok button
                 IconButton(
@@ -84,127 +88,174 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
           elevation: 0,
           foregroundColor: Colors.grey[900],
         ),
-        body: Column(children: [
-          //list details
-          Expanded(
-              child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25.0),
-            child: ListView(
-              children: [
-                // image
-                Image.network(
-                  food.imagePath,
-                  height: 200,
-                  errorBuilder: (BuildContext context, Object exception,
-                      StackTrace? stackTrace) {
-                    return Image.asset("assets/products/cooking.png", height: 60,);
-                  },
-                ),
-
-                const SizedBox(height: 25),
-                // rating
-                Row(
-                  children: [
-                    //star
-                    Icon(
-                      Icons.star,
-                      color: Colors.yellow[800],
+        body: SizedBox(
+          width: double.maxFinite,
+          height: double.maxFinite,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                child: Container(
+                  width: double.maxFinite,
+                  height: 280,
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image: NetworkImage(food.imagePath),
+                      fit: BoxFit.cover,
                     ),
-                    const SizedBox(width: 10),
-                    //rating
-                    Text(food.rating,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 25),
-                // name
-                Text(
-                  food.name,
-                  style: GoogleFonts.notoSansMono(fontSize: 28),
-                ),
-
-                const SizedBox(height: 25),
-                // description
-                Text("Description",
-                    style: TextStyle(
-                      color: Colors.grey[900],
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    )),
-
-                const SizedBox(height: 10),
-
-                Text(food.description,
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 14,
-                      height: 2,
-                    )),
-              ],
-            ),
-          )),
-
-          //price, quantity, add to cart button
-          Container(
-              color: primaryColor,
-              padding: const EdgeInsets.all(25),
-              child: Column(
-                children: [
-                  //price, quantity
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              ),
+              Positioned.fill(
+                child: (food.imagePath.isNotEmpty)
+                    ? Container() // No error image needed if there's a valid image path
+                    : Image.asset(
+                        "assets/products/cooking.png",
+                      ),
+              ),
+              Positioned(
+                top: 250,
+                child: Container(
+                  padding: const EdgeInsets.only(left: 20, right: 20, top: 30),
+                  width: MediaQuery.of(context).size.width,
+                  height: 500,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(30),
+                      topRight: Radius.circular(30),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                          "RM ${(double.parse(food.price) * quantityCount).toStringAsFixed(2)}",
-                          style: const TextStyle(
-                            color: Colors.white,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            food.name,
+                            style: GoogleFonts.notoSansMono(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: primaryColorAlt,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Icon(Icons.location_on, color: primaryColorAlt),
+                          const SizedBox(width: 5),
+                          const Text("Partner Name with url"),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Wrap(
+                            children: List.generate(5, (index) {
+                              return Icon(
+                                (index < food.rating.floor())
+                                    ? Icons.star
+                                    : (food.rating % 1 != 0)
+                                        ? Icons.star_half
+                                        : Icons.star_outline,
+                                color: Colors.yellow[800],
+                              );
+                            }),
+                          ),
+                          const SizedBox(width: 5),
+                          Text("(${food.rating.toString()})",
+                              style: TextStyle(color: unselectedLabelColor)),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      const Divider(thickness: 2),
+                      const SizedBox(height: 5),
+                      Text("Description",
+                          style: TextStyle(
+                            color: Colors.grey[900],
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
                           )),
-                      Row(
-                        children: [
-                          // -
-                          Container(
-                              decoration: BoxDecoration(
-                                  color: primaryColorAlt,
-                                  shape: BoxShape.circle),
-                              child: IconButton(
-                                icon: const Icon(Icons.remove),
-                                onPressed: decrementQuantity,
-                              )),
-
-                          // count
-                          SizedBox(
-                              width: 40,
-                              child: Center(
-                                child: Text(quantityCount.toString(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
-                                    )),
-                              )),
-
-                          // +
-                          Container(
-                              decoration: BoxDecoration(
-                                  color: primaryColorAlt,
-                                  shape: BoxShape.circle),
-                              child: IconButton(
-                                icon: const Icon(Icons.add),
-                                onPressed: incrementQuantity,
-                              )),
-                        ],
-                      )
+                      Text(food.description,
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 14,
+                            height: 2,
+                          )),
                     ],
                   ),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                child: Container(
+                    color: primaryColor,
+                    width: MediaQuery.of(context).size.width,
+                    padding: const EdgeInsets.all(25),
+                    child: Column(
+                      children: [
+                        //price, quantity
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                                "RM ${(food.price * quantityCount).toStringAsFixed(2)}",
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                )),
+                            Row(
+                              children: [
+                                // -
+                                Container(
+                                    decoration: BoxDecoration(
+                                        color: primaryColorAlt,
+                                        shape: BoxShape.circle),
+                                    child: IconButton(
+                                      icon: const Icon(Icons.remove),
+                                      onPressed: decrementQuantity,
+                                    )),
 
-                  const SizedBox(height: 25),
+                                // count
+                                SizedBox(
+                                    width: 40,
+                                    child: Center(
+                                      child: Text(quantityCount.toString(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 18,
+                                          )),
+                                    )),
 
-                  //add to cart button
-                  CustomButton(label: "Add to Cart", onTap: addToCart),
-                ],
-              ))
-        ]));
+                                // +
+                                Container(
+                                    decoration: BoxDecoration(
+                                        color: primaryColorAlt,
+                                        shape: BoxShape.circle),
+                                    child: IconButton(
+                                      icon: const Icon(Icons.add),
+                                      onPressed: incrementQuantity,
+                                    )),
+                              ],
+                            )
+                          ],
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        //add to cart button
+                        CustomButton(label: "Add to Cart", onTap: addToCart),
+                      ],
+                    )),
+              )
+            ],
+          ),
+        ));
   }
 }

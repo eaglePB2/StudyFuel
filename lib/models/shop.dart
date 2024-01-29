@@ -14,14 +14,14 @@ class Shop extends ChangeNotifier {
             _cart.firstWhere((item) => item.name == foodItem.name);
         existingItem.quantity += 1;
         existingItem.totalPrice =
-            existingItem.quantity * double.parse(foodItem.price);
+            existingItem.quantity * foodItem.price;
       } catch (e) {
         _cart.add(CartItem(
           id: foodItem.id,
           name: foodItem.name,
-          price: double.parse(foodItem.price),
+          price: foodItem.price,
           quantity: 1, // set initial quantity to 1 when adding a new item
-          totalPrice: double.parse(foodItem.price),
+          totalPrice: foodItem.price,
         ));
       } 
     } 

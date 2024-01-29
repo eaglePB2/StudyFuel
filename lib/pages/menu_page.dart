@@ -25,10 +25,7 @@ class _MenuPageState extends State<MenuPage> {
   List<Food> foods = []; // Assume foods is a list of Food
 
   //navigation
-  void navigateToFoodDetails(int index) async {
-    // Load the list of foods from JSON
-    List<Food> foods = await GetFoodApi.getPublicData("products");
-
+  void navigateToFoodDetails(int index, List<Food> foods) async {
     // Check if the index is valid
     if (index >= 0 && index < foods.length) {
       if (!context.mounted) return;
@@ -48,8 +45,6 @@ class _MenuPageState extends State<MenuPage> {
   void navigateToPartnerDetails(int index) async {
     // Load the list of foods from JSON
     List<Partner> partners = await GetPartnerApi.getPublicData("partner");
-
-    
 
     // Check if the index is valid
     if (index >= 0 && index < partners.length) {
@@ -292,15 +287,18 @@ class _MenuPageState extends State<MenuPage> {
                     List<Food>? foods = snapshot.data;
 
                     if (foods != null && foods.isNotEmpty) {
+                      foods.sort((a, b) => b.rating.compareTo(a.rating));
+                      List<Food> topFoods = foods.sublist(0, 5);
+
                       return SizedBox(
-                        height: 125.00 * snapshot.data!.length.toDouble(),
+                        height: 125.00 * topFoods.length.toDouble(),
                         child: ListView.builder(
                           physics: const ClampingScrollPhysics(),
                           scrollDirection: Axis.vertical,
-                          itemCount: foods.length,
+                          itemCount: topFoods.length,
                           itemBuilder: (context, index) => FoodTile(
-                            food: foods[index],
-                            onTap: () => navigateToFoodDetails(index),
+                            food: topFoods[index],
+                            onTap: () => navigateToFoodDetails(index, topFoods),
                           ),
                         ),
                       );
