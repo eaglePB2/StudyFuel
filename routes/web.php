@@ -121,5 +121,3 @@ Route::group(['prefix' => 'template', 'middleware' => 'auth', 'verified'], funct
 });
 
 require __DIR__ . '/auth.php';
-
-// Route::post('/firebase/authenticate-and-insert', [FirebaseController::class, 'authenticateAndInsert']);

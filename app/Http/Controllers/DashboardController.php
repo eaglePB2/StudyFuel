@@ -28,6 +28,8 @@ class DashboardController extends Controller
         } else {
             $percentageProduct = ($currentProduct - $previousProduct) / $previousProduct * 100;
         }
+        $percentageProduct = round($percentageProduct, 2);
+
         $totalorder = Order::where('order_status_id', 6)->count();
         $previousOrder = Order::where('created_at', '<', Carbon::now()->subDays(30))->count();
         $currentOrder = Order::where('created_at', '>=', Carbon::now()->subDays(30))->count();
@@ -36,6 +38,8 @@ class DashboardController extends Controller
         } else {
             $percentageOrder = ($currentOrder - $previousOrder) / $previousOrder * 100;
         }
+        $percentageOrder = round($percentageOrder, 2);
+
         $totaluser = Member::count();
         $previousUser = Member::where('created_at', '<', Carbon::now()->subDays(30))->count();
         $currentUser = Member::where('created_at', '>=', Carbon::now()->subDays(30))->count();
@@ -44,6 +48,7 @@ class DashboardController extends Controller
         } else {
             $percentageUser = ($currentUser - $previousUser) / $previousUser * 100;
         }
+        $percentageUser = round($percentageUser, 2);
 
         $revenue = Order::where('order_status_id', 6)->sum('total_price');
         $previousRevenue = Order::where('created_at', '<', Carbon::now()->subDays(30))->where('order_status_id', 6)->sum('total_price');
@@ -53,6 +58,7 @@ class DashboardController extends Controller
         } else {
             $percentageRevenue = ($currentRevenue - $previousRevenue) / $previousRevenue * 100;
         }
+        $percentageRevenue = round($percentageRevenue, 2);
 
         //--------------------------------------------------------------------------------------------------------------
         //For Weekly Sales Report
@@ -184,7 +190,7 @@ class DashboardController extends Controller
 
             // Fetch data for the specific day
             $dayRevenue = Order::whereDate('created_at', $day)->where('order_status_id', 6)->sum('total_price');
-            $dayRevenue = ($dayRevenue == null) ? 0 : ($dayRevenue > 1000 ? $dayRevenue / 1000 : $dayRevenue);
+            $dayRevenue = ($dayRevenue == null) ? 0 :  $dayRevenue;
 
             $dayProfit = $dayRevenue * 0.05;
 
@@ -218,11 +224,6 @@ class DashboardController extends Controller
                 ->where('order_status_id', 6)
                 ->sum('total_price') ?? 0;
 
-            // Adjust monthly revenue for display if needed
-            if ($monthlyRevenue > 1000) {
-                $monthlyRevenue = $monthlyRevenue / 1000;
-            }
-
             // Calculate profit for the current month and add it to the chartData
             $monthlyProfit = $monthlyRevenue * 0.05;
 
@@ -252,10 +253,7 @@ class DashboardController extends Controller
         $currentYearRevenue = Order::whereBetween('created_at', [$currentYearStartDate, $currentYearEndDate])->where('order_status_id', 6)->sum('total_price');
         if ($currentYearRevenue == null) {
             $currentYearRevenue = 0;
-        } elseif ($currentYearRevenue > 1000) {
-            $currentYearRevenue = $currentYearRevenue / 1000;
         }
-        $currentYearProfit = $currentYearRevenue * 0.05;
 
         // Prepare data for the chart
         $chartData = [

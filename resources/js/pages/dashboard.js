@@ -62,7 +62,7 @@ import ApexCharts from 'apexcharts';
                     plotOptions: {
                         bar: {
                             columnWidth: '60%',
-                            // horizontal: true,
+                            horizontal: true,
                         }
                     },
                     stroke: {
@@ -77,18 +77,31 @@ import ApexCharts from 'apexcharts';
                     xaxis: {
                         categories: categories,
                         title: {
-                            text: '$ (thousands)'
+                            text: 'Amount(RM)'
                         },
-                    },
-                    yaxis: {
-                        // title: {
-                        //     text: '$ (thousands)'
-                        // },
                         labels: {
                             formatter: function (val) {
-                                return val
+                                if (val > 999) {
+                                    return (val / 1000).toFixed(2) + 'k';
+                                } else {
+                                    return val;
+                                }
                             }
                         }
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Days'
+                        },
+                        // labels: {
+                        //     formatter: function (val) {
+                        //         if (val > 999) {
+                        //             return (val / 1000).toFixed(2) + 'k';
+                        //         } else {
+                        //             return val;
+                        //         }
+                        //     }
+                        // }
                     },
                     legend: {
                         offsetY: 7,
@@ -104,7 +117,11 @@ import ApexCharts from 'apexcharts';
                     tooltip: {
                         y: {
                             formatter: function (val) {
-                                    return "$ " + val.toFixed(2) + " thousands"
+                                if (val > 999) {
+                                    return "RM " + val.toFixed(2)
+                                } else {
+                                    return "RM " + val.toFixed(2)
+                                }
                             }
                         }
                     }
@@ -165,6 +182,9 @@ import ApexCharts from 'apexcharts';
                     colors: colors,
                     xaxis: {
                         categories: categories,
+                        title: {
+                            text: 'Months'
+                        },
                     },
                     states: {
                         hover: {
@@ -176,18 +196,26 @@ import ApexCharts from 'apexcharts';
                     },
                     yaxis: {
                         title: {
-                            text: '$ (thousands)'
+                            text: 'Amount(RM)'
                         },
                         labels: {
                             formatter: function (val) {
-                                return val
+                                if (val > 999) {
+                                    return (val / 1000).toFixed(2) + 'k';
+                                } else {
+                                    return val;
+                                }
                             }
                         }
                     },
                     tooltip: {
                         y: {
                             formatter: function (val) {
-                                    return "$ " + val.toFixed(2) + " thousands"
+                                if (val > 999) {
+                                    return "RM " + val.toFixed(2)
+                                } else {
+                                    return "RM " + val.toFixed(2)
+                                }
                             }
                         }
                     },
@@ -242,27 +270,38 @@ import ApexCharts from 'apexcharts';
                     },
                     xaxis: {
                         categories: categories,
+                        title: {
+                            text: 'Years'
+                        },
                     },
                     yaxis: {
                         title: {
-                            text: '$ (thousands)'
+                            text: 'Amount(RM)'
                         },
                         labels: {
                             formatter: function (val) {
-                                return val
+                                if (val > 999) {
+                                    return (val / 1000).toFixed(2) + 'k';
+                                } else {
+                                    return val;
+                                }
                             }
                         }
                     },
                     tooltip: {
                         y: {
                             formatter: function (val) {
-                                    return "$ " + val.toFixed(2) + " thousands"
+                                if (val > 999) {
+                                    return "RM " + (val).toFixed(2)
+                                } else {
+                                    return "RM " + val.toFixed(2)
+                                }
                             }
                         }
                     },
-                    legend: {
-                        show: false
-                    }
+                    // legend: {
+                    //     show: false
+                    // }
                 };
 
                 var chart = new ApexCharts(document.querySelector("#yearly-sales-chart"), options);

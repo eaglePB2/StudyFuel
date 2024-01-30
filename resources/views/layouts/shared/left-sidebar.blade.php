@@ -21,7 +21,7 @@
         <!--- Sidemenu -->
         <ul class="side-nav">
 
-            <li class="side-nav-title">Main</li>
+            {{-- <li class="side-nav-title">Main</li> --}}
 
             <li class="side-nav-item">
                 <a href="{{ route('dashboard') }}" class="side-nav-link">
@@ -62,7 +62,7 @@
                 <li class="side-nav-item {{ request()->routeIs('partner.*') ? 'menuitem-active' : '' }}">
                     <a data-bs-toggle="collapse" href="#PartnerMultiLevel" aria-expanded="false"
                         aria-controls="PartnerMultiLevel" class="side-nav-link">
-                        <i class="ri-user-line"></i>
+                        <i class="bi bi-shop"></i>
                         <span> Partner </span>
                         <span class="menu-arrow"></span>
                     </a>
@@ -81,7 +81,7 @@
             @else
                 <li class="side-nav-item {{ request()->routeIs('partner.*') ? 'menuitem-active' : '' }}">
                     <a href="{{ route('partner.index') }}"class="side-nav-link">
-                        <i class="ri-user-line"></i>
+                        <i class="bi bi-shop"></i>
                         <span> Partner </span>
                     </a>
                 </li>
@@ -101,12 +101,14 @@
                 </a>
             </li> --}}
 
+            {{-- @can('superAdmin')
             <li class="side-nav-item {{ request()->routeIs('method.*') ? 'menuitem-active' : '' }}">
                 <a href="{{ route('method.index') }}" class="side-nav-link">
                     <i class="ri-money-dollar-box-line"></i>
                     <span> Payment Types </span>
                 </a>
             </li>
+            @endcan --}}
 
             {{-- Product --}}
             @can('superAdmin')
@@ -138,7 +140,7 @@
                 </li>
             @endcan
 
-            <li class="side-nav-item">
+            {{-- <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarPages" aria-expanded="false" aria-controls="sidebarPages"
                     class="side-nav-link">
                     <i class="ri-pages-line"></i>
@@ -552,7 +554,7 @@
                         </li>
                     </ul>
                 </div>
-            </li>
+            </li> --}}
 
         </ul>
         <!--- End Sidemenu -->

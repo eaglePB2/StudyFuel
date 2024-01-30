@@ -96,8 +96,8 @@
                                             <div class="mb-3">
                                                 <label class="form-label" for="password">New Password</label>
                                                 <input type="password" placeholder="Enter your new password here" id="password" name="password" class="form-control" minlength="8" required>
-                                                <small class="text-muted">*Password must be at least 8 characters long.</small><br>
-                                                <small class="text-muted">*New password cannot be the same as old password.</small>
+                                                <small class="text-dark">*Password must be at least 8 characters long.</small><br>
+                                                <small class="text-dark">*New password cannot be the same as old password.</small>
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label" for="password_confirmation">Confirm Password</label>

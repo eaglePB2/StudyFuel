@@ -77,7 +77,6 @@ class ToPayController extends Controller
                             $userData = $userFirestore->data();
                             $member->phone = $userData['mobile_number'];
                             $member->username = $userData['username'];
-                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
                         }
                         $member->created_at($user->metadata->createdAt);
                         $member->updated_at($user->metadata->passwordUpdatedAt);
@@ -245,7 +244,6 @@ class ToPayController extends Controller
                             $userData = $userFirestore->data();
                             $member->phone = $userData['mobile_number'];
                             $member->username = $userData['username'];
-                            $member->bio = $userData['bio'] ?? "This user is lazy, didn't leave any bio...";
                         }
                         $member->created_at($user->metadata->createdAt);
                         $member->updated_at($user->metadata->passwordUpdatedAt);

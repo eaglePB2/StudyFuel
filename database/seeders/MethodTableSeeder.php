@@ -15,9 +15,9 @@ class MethodTableSeeder extends Seeder
     {
         //
         $methods = [
-            [
-                'name' => 'Ewallet',
-            ],
+            // [
+            //     'name' => 'Ewallet',
+            // ],
             [
                 'name' => 'Paypal',
             ],
