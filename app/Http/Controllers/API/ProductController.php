@@ -74,7 +74,13 @@ class ProductController extends Controller
 
         foreach ($tagsString as $tags) {
             // Split the string into an array of tags
-            $tagsArray = array_merge($tagsArray, explode(',', $tags));
+            $tags = explode(',', $tags);
+
+            // Convert each tag to lowercase (or uppercase)
+            $tags = array_map('strtolower', $tags);
+
+            // Merge the lowercase tags into the $tagsArray
+            $tagsArray = array_merge($tagsArray, $tags);
         }
 
         // Count the occurrences of each tag
@@ -84,6 +90,9 @@ class ProductController extends Controller
         arsort($tagCounts); // Sort the array in descending order by count
 
         $topTags = array_slice(array_keys($tagCounts), 0, 10, true);
+
+        // Make the first character of each tag in $topTags uppercase
+        $topTags = array_map('ucwords', $topTags);
 
         // Return the top 10 tags
         return resp($topTags, "Successfully");
