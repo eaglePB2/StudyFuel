@@ -109,60 +109,64 @@
                         </div>
                     </div>
 
-                        <div class="row text-center">
-                            <div class="col">
-                                <p class="text-muted mt-3">Current Week</p>
-                                <h3 class="mb-0">
-                                    @if ($currentWeekTotal > 1000)
-                                        <span>${{ number_format($currentWeekTotal / 1000, 2) }}K</span>
-                                    @else
-                                        <span>${{ number_format($currentWeekTotal, 2) }}</span>
-                                    @endif
-                                </h3>
-                            </div>
-                            <div class="col">
-                                <p class="text-muted mt-3">Profit for Current Week</p>
-                                <h3 class="mb-0">
-                                    @if ($currentWeekProfit > 1000)
-                                        <span>${{ number_format($currentWeekProfit / 1000, 2) }}K</span>
-                                    @else
-                                        <span>${{ number_format($currentWeekProfit, 2) }}</span>
-                                    @endif
-                                </h3>
-                            </div>
-                            <div class="col">
-                                <p class="text-muted mt-3">Previous Week</p>
-                                <h3 class="mb-0">
-                                    @if ($previousWeekTotal > 1000)
-                                        <span>${{ number_format($previousWeekTotal / 1000, 2) }}K</span>
-                                    @else
-                                        <span>${{ number_format($previousWeekTotal, 2) }}</span>
-                                    @endif
-                                </h3>
-                            </div>
-                            <div class="col">
-                                <p class="text-muted mt-3">Profit for Previous Week</p>
-                                <h3 class="mb-0">
-                                    @if ($previousWeekProfit > 1000)
-                                        <span>${{ number_format($previousWeekProfit / 1000, 2) }}K</span>
-                                    @else
-                                        <span>${{ number_format($previousWeekProfit, 2) }}</span>
-                                    @endif
-                                </h3>
-                            </div>
-                            <div class="col">
-                                <p class="text-muted mt-3">Weekly Growth</p>
-                                <h3 class="mb-0">
-                                    <span>{{ $weeklyGrowthRate }}%</span>
-                                </h3>
-                            </div>
-                            <div class="col">
-                                <p class="text-muted mt-3">Weekly Orders</p>
-                                <h3 class="mb-0">
-                                    <span>{{ $weeklyOrderCount }}</span>
-                                </h3>
-                            </div>
+                    <div class="row text-center">
+                        <div class="col">
+                            <p class="text-muted mt-3">Current Week</p>
+                            <h3 class="mb-0">
+                                @if ($currentWeekTotal > 1000)
+                                    <span>RM {{ number_format($currentWeekTotal / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($currentWeekTotal, 2) }}</span>
+                                @endif
+                            </h3>
                         </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Profit for Current Week</p>
+                            <h3 class="mb-0">
+                                @if ($currentWeekProfit > 1000)
+                                    <span>RM {{ number_format($currentWeekProfit / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($currentWeekProfit, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Previous Week</p>
+                            <h3 class="mb-0">
+                                @if ($previousWeekTotal > 1000)
+                                    <span>RM {{ number_format($previousWeekTotal / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($previousWeekTotal, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Profit for Previous Week</p>
+                            <h3 class="mb-0">
+                                @if ($previousWeekProfit > 1000)
+                                    <span>RM {{ number_format($previousWeekProfit / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($previousWeekProfit, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Weekly Growth</p>
+                            <h3 class="mb-0">
+                                <span>{{ $weeklyGrowthRate }}%</span>
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Weekly Orders</p>
+                            <h3 class="mb-0">
+                                @if($weeklyOrderCount > 1000)
+                                    <span>{{ number_format($weeklyOrderCount / 1000, 2) }}K</span>
+                                @else
+                                    <span>{{ $weeklyOrderCount }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                    </div>
                 </div> <!-- end card-body-->
             </div> <!-- end card-->
         </div> <!-- end col-->
@@ -186,9 +190,9 @@
                             <p class="text-muted mt-3">Current Month</p>
                             <h3 class="mb-0">
                                 @if ($currentMonthTotal > 1000)
-                                    <span>${{ number_format($currentMonthTotal / 1000, 2) }}K</span>
+                                    <span>RM {{ number_format($currentMonthTotal / 1000, 2) }}K</span>
                                 @else
-                                    <span>${{ number_format($currentMonthTotal, 2) }}</span>
+                                    <span>RM {{ number_format($currentMonthTotal, 2) }}</span>
                                 @endif
                             </h3>
                         </div>
@@ -196,9 +200,9 @@
                             <p class="text-muted mt-3">Profit for Current Month</p>
                             <h3 class="mb-0">
                                 @if ($currentMonthProfit > 1000)
-                                    <span>${{ number_format($currentMonthProfit / 1000, 2) }}K</span>
+                                    <span>RM {{ number_format($currentMonthProfit / 1000, 2) }}K</span>
                                 @else
-                                    <span>${{ number_format($currentMonthProfit, 2) }}</span>
+                                    <span>RM {{ number_format($currentMonthProfit, 2) }}</span>
                                 @endif
                             </h3>
                         </div>
@@ -206,9 +210,9 @@
                             <p class="text-muted mt-3">Previous Month</p>
                             <h3 class="mb-0">
                                 @if ($previousMonthTotal > 1000)
-                                    <span>${{ number_format($previousMonthTotal / 1000, 2) }}K</span>
+                                    <span>RM {{ number_format($previousMonthTotal / 1000, 2) }}K</span>
                                 @else
-                                    <span>${{ number_format($previousMonthTotal, 2) }}</span>
+                                    <span>RM {{ number_format($previousMonthTotal, 2) }}</span>
                                 @endif
                             </h3>
                         </div>
@@ -216,9 +220,9 @@
                             <p class="text-muted mt-3">Profit for Previous Month</p>
                             <h3 class="mb-0">
                                 @if ($previousMonthProfit > 1000)
-                                    <span>${{ number_format($previousMonthProfit / 1000, 2) }}K</span>
+                                    <span>RM {{ number_format($previousMonthProfit / 1000, 2) }}K</span>
                                 @else
-                                    <span>${{ number_format($previousMonthProfit, 2) }}</span>
+                                    <span>RM {{ number_format($previousMonthProfit, 2) }}</span>
                                 @endif
                             </h3>
                         </div>
@@ -231,86 +235,94 @@
                         <div class="col">
                             <p class="text-muted mt-3">Monthly Orders</p>
                             <h3 class="mb-0">
-                                <span>{{ $monthlyOrderCount }}</span>
+                                @if ($monthlyOrderCount > 1000)
+                                    <span>{{ number_format($monthlyOrderCount / 1000, 2) }}K</span>
+                                @else
+                                    <span>{{ $monthlyOrderCount }}</span>
+                                @endif
                             </h3>
                         </div>
                     </div>
-            </div> <!-- end card-body-->
-        </div> <!-- end card-->
-    </div> <!-- end col-->
+                </div> <!-- end card-body-->
+            </div> <!-- end card-->
+        </div> <!-- end col-->
 
-    <div class="col-lg-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="card-widgets">
-                    <a data-bs-toggle="collapse" href="#yearly-sales-collapse" role="button" aria-expanded="false" aria-controls="yearly-sales-collapse"><i class="ri-subtract-line"></i></a>
-                    <a href="#" data-bs-toggle="remove"><i class="ri-close-line"></i></a>
-                </div>
-                <h5 class="header-title mb-0">Yearly Sales Report</h5>
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="card-widgets">
+                        <a data-bs-toggle="collapse" href="#yearly-sales-collapse" role="button" aria-expanded="false" aria-controls="yearly-sales-collapse"><i class="ri-subtract-line"></i></a>
+                        <a href="#" data-bs-toggle="remove"><i class="ri-close-line"></i></a>
+                    </div>
+                    <h5 class="header-title mb-0">Yearly Sales Report</h5>
 
-                <div id="yearly-sales-collapse" class="collapse pt-3 show">
-                    <div dir="ltr">
-                        <div id="yearly-sales-chart" class="apex-charts" data-url="{{ route('dashboard.yearlyChartData') }}" data-colors="#3bc0c3,#1a2942,#d1d7d973">
+                    <div id="yearly-sales-collapse" class="collapse pt-3 show">
+                        <div dir="ltr">
+                            <div id="yearly-sales-chart" class="apex-charts" data-url="{{ route('dashboard.yearlyChartData') }}" data-colors="#3bc0c3,#1a2942,#d1d7d973">
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="row text-center">
-                    <div class="col">
-                        <p class="text-muted mt-3">Current Year</p>
-                        <h3 class="mb-0">
-                            @if ($currentYearTotal > 1000)
-                                <span>${{ number_format($currentYearTotal / 1000, 2) }}K</span>
-                            @else
-                                <span>${{ number_format($currentYearTotal, 2) }}</span>
-                            @endif
-                        </h3>
+                    <div class="row text-center">
+                        <div class="col">
+                            <p class="text-muted mt-3">Current Year</p>
+                            <h3 class="mb-0">
+                                @if ($currentYearTotal > 1000)
+                                    <span>RM {{ number_format($currentYearTotal / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($currentYearTotal, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Profit for Current Year</p>
+                            <h3 class="mb-0">
+                                @if ($currentYearProfit > 1000)
+                                    <span>RM {{ number_format($currentYearProfit / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($currentYearProfit, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Previous Year</p>
+                            <h3 class="mb-0">
+                                @if ($previousYearTotal > 1000)
+                                    <span>RM {{ number_format($previousYearTotal / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($previousYearTotal, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Profit for Previous Year</p>
+                            <h3 class="mb-0">
+                                @if ($previousYearProfit > 1000)
+                                    <span>RM {{ number_format($previousYearProfit / 1000, 2) }}K</span>
+                                @else
+                                    <span>RM {{ number_format($previousYearProfit, 2) }}</span>
+                                @endif
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Yearly Growth</p>
+                            <h3 class="mb-0">
+                                <span>{{ $yearlyGrowthRate }}%</span>
+                            </h3>
+                        </div>
+                        <div class="col">
+                            <p class="text-muted mt-3">Yearly Orders</p>
+                            <h3 class="mb-0">
+                                @if ($yearlyOrderCount > 1000)
+                                    <span>{{ number_format($yearlyOrderCount / 1000, 2) }}K</span>
+                                @else
+                                    <span>{{ $yearlyOrderCount }}</span>
+                                @endif
+                            </h3>
+                        </div>
                     </div>
-                    <div class="col">
-                        <p class="text-muted mt-3">Profit for Current Year</p>
-                        <h3 class="mb-0">
-                            @if ($currentYearProfit > 1000)
-                                <span>${{ number_format($currentYearProfit / 1000, 2) }}K</span>
-                            @else
-                                <span>${{ number_format($currentYearProfit, 2) }}</span>
-                            @endif
-                        </h3>
-                    </div>
-                    <div class="col">
-                        <p class="text-muted mt-3">Previous Year</p>
-                        <h3 class="mb-0">
-                            @if ($previousYearTotal > 1000)
-                                <span>${{ number_format($previousYearTotal / 1000, 2) }}K</span>
-                            @else
-                                <span>${{ number_format($previousYearTotal, 2) }}</span>
-                            @endif
-                        </h3>
-                    </div>
-                    <div class="col">
-                        <p class="text-muted mt-3">Profit for Previous Year</p>
-                        <h3 class="mb-0">
-                            @if ($previousYearProfit > 1000)
-                                <span>${{ number_format($previousYearProfit / 1000, 2) }}K</span>
-                            @else
-                                <span>${{ number_format($previousYearProfit, 2) }}</span>
-                            @endif
-                        </h3>
-                    </div>
-                    <div class="col">
-                        <p class="text-muted mt-3">Yearly Growth</p>
-                        <h3 class="mb-0">
-                            <span>{{ $yearlyGrowthRate }}%</span>
-                        </h3>
-                    </div>
-                    <div class="col">
-                        <p class="text-muted mt-3">Yearly Orders</p>
-                        <h3 class="mb-0">
-                            <span>{{ $yearlyOrderCount }}</span>
-                        </h3>
-                    </div>
-                </div>
-            </div> <!-- end card-body-->
-        </div> <!-- end card-->
-    </div> <!-- end col-->
+                </div> <!-- end card-body-->
+            </div> <!-- end card-->
+        </div> <!-- end col-->
     </div>
     <!-- end row -->
 @endsection

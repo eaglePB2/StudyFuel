@@ -38,6 +38,7 @@ Route::group(['prefix' => 'studyfuel'], function () {
 
     Route::group(['prefix' => 'member'], function () {
         Route::post('/register', [MemberController::class, 'store']); //studyfuel/member/register
+        Route::post('/update', [MemberController::class, 'update']); //studyfuel/member/update
     });
     //studyfuel/member/register
 

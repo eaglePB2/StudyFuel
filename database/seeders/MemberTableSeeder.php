@@ -43,7 +43,6 @@ class MemberTableSeeder extends Seeder
                     'firebase_token' => $userAuth->uid,
                     'username' => $userFirestore->data()['username'],
                     'email' => $userEmail,
-                    'bio' => $userFirestore->data()['bio'] ?? "This user is lazy, didn't leave any bio...", // Assuming "bio" is a field in Firestore
                     'phone' => $userFirestore->data()['mobile_number'] ?? null,
                     'created_at' => $userAuth->metadata->createdAt,
                     'updated_at' => $userFirestore->updateTime()->get(),
