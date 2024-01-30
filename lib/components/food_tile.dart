@@ -13,11 +13,12 @@ class FoodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.grey[100],
+          color: currentBrightness == Brightness.light ? Colors.grey[100] : Colors.grey[500],
           borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),

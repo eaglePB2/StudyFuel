@@ -6,11 +6,13 @@ import 'package:studyfuel/api/post_payment.dart';
 import 'package:studyfuel/models/cart_item.dart';
 
 class PaypalPayment {
-
   bool paymentSuccessful = false;
 
   static Future<void> startPaypalCheckout(
-      BuildContext context, double totalAmount, List<CartItem> cart, Function(bool paymentSuccessful) onPaymentComplete) async {
+      BuildContext context,
+      double totalAmount,
+      List<CartItem> cart,
+      Function(bool paymentSuccessful) onPaymentComplete) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (BuildContext context) => PaypalCheckout(
         sandboxMode: true,
@@ -41,18 +43,15 @@ class PaypalPayment {
           //print("onSuccess: $params");
           String? firebaseToken = await getUserToken.getFirebaseToken();
 
-          if (firebaseToken != null) {
-            //debugPrint(firebaseToken);
-            params['data']['firebase_token'] = firebaseToken;
-            params['data']['product'] = convertCartToPaypalFormat(cart);
+          params['data']['firebase_token'] = firebaseToken;
+          params['data']['product'] = convertCartToPaypalFormat(cart);
 
-            //log("onload: $params");
-            var res = await PostPaymentApi().postData(params, 'order');
-            var body = json.decode(res.body);
-            if (body['success']) {
-              print("[paypal.dart] | Payment Success!");
-              onPaymentComplete(true);
-            }
+          //log("onload: $params");
+          var res = await PostPaymentApi().postData(params, 'order');
+          var body = json.decode(res.body);
+          if (body['success']) {
+            print("[paypal.dart] | Payment Success!");
+            onPaymentComplete(true);
           }
         },
         onError: (e) {

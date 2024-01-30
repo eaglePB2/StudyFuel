@@ -37,13 +37,16 @@ class _OrderTileState extends State<OrderTile> {
       return statusMap[statusId] ?? "Unknown Status";
     }
 
-    print(widget.order.ratingValue);
+    //print(widget.order.ratingValue);
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
 
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.grey[100],
+          color: (currentBrightness == Brightness.light)
+              ? Colors.grey[100]
+              : Colors.grey[500],
           borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
@@ -74,7 +77,7 @@ class _OrderTileState extends State<OrderTile> {
                           } else {
                             return Text(
                               snapshot.data ?? "Unknown Status",
-                              style: TextStyle(color: primaryColorAlt),
+                              style: const TextStyle(color: primaryColorAlt),
                             );
                           }
                         },

@@ -21,12 +21,33 @@ void main() async {
   );
   await Notificate.initialize(flutterLocalNotificationsPlugin);
 
-  runApp(
-    ChangeNotifierProvider(
+  runApp(const MyApp());
+
+
+  //Only for Debugging Status
+  FirebaseAuth.instance.authStateChanges().listen((User? user) {
+    if (user == null) {
+      debugPrint('User is currently signed out!');
+    } else {
+      debugPrint('User is signed in!');
+    }
+  });
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
+    return ChangeNotifierProvider(
       create: (context) => Shop(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'Poppins'),
+        theme: ThemeData(
+          brightness: currentBrightness,
+          fontFamily: 'Poppins'
+          ),
         home: const AuthPage(),
         routes: {
           '/authpage': (context) => const AuthPage(),
@@ -40,15 +61,6 @@ void main() async {
           '/qnapage': (context) => const QNA(),
         },
       ),
-    ),
-  );
-
-  //Only for Debugging Status
-  FirebaseAuth.instance.authStateChanges().listen((User? user) {
-    if (user == null) {
-      debugPrint('User is currently signed out!');
-    } else {
-      debugPrint('User is signed in!');
-    }
-  });
+    );
+  }
 }

@@ -79,9 +79,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
       showFailureDialog();
     }
   }
-
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
     return Scaffold(
-        backgroundColor: Colors.grey[300],
         appBar: AppBar(
             title: const Text("Checkout"), backgroundColor: primaryColorAlt),
         body: SingleChildScrollView(
@@ -193,15 +192,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   child: Column(
                     children: [
                       ListTile(
-                        leading: const Icon(FontAwesomeIcons.paypal,
-                            color: Colors.black),
+                        leading: Icon(FontAwesomeIcons.paypal,
+                            color: (currentBrightness == Brightness.light) ? primaryColorAlt : primaryColor),
                         title: const Text("Paypal"),
                         trailing: RotatedBox(
                           quarterTurns: isExpanded[0] ? 1 : 0,
                           child: const IconButton(
                             icon: Icon(
                               Icons.arrow_forward_ios,
-                              color: Colors.black,
+
                             ),
                             onPressed: null,
                           ),
@@ -212,9 +211,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Column(
                             children: [
-                              Text(
+                              const Text(
                                 "Press The logo below to pay with Paypal.",
-                                style: TextStyle(color: Colors.grey[800]),
+                                
                               ),
                               const SizedBox(height: 8),
                               GestureDetector(
@@ -247,56 +246,56 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
               ),
-              InkWell(
-                onTap: () {
-                  setState(() {
-                    isExpanded[2] = !isExpanded[2];
-                  });
-                },
-                child: Container(
-                  margin: const EdgeInsets.all(8),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Colors.black, // Color of the border
-                      width: 1.0, // Width of the border
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(FontAwesomeIcons.moneyBill,
-                            color: Colors.black),
-                        title: const Text("Credits"),
-                        trailing: RotatedBox(
-                          quarterTurns: isExpanded[2] ? 1 : 0,
-                          child: const IconButton(
-                            icon: Icon(
-                              Icons.arrow_forward_ios,
-                              color: Colors.black,
-                            ),
-                            onPressed: null,
-                          ),
-                        ),
-                      ),
-                      if (isExpanded[2]) // Additional content when expanded
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Column(
-                            children: [
-                              Text(
-                                "Please prepare the change when you pay at counter.",
-                                style: TextStyle(color: Colors.grey[800]),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+              // InkWell(
+              //   onTap: () {
+              //     setState(() {
+              //       isExpanded[2] = !isExpanded[2];
+              //     });
+              //   },
+              //   child: Container(
+              //     margin: const EdgeInsets.all(8),
+              //     padding: const EdgeInsets.all(8),
+              //     decoration: BoxDecoration(
+              //       border: Border.all(
+              //         color: Colors.black, // Color of the border
+              //         width: 1.0, // Width of the border
+              //       ),
+              //       borderRadius: BorderRadius.circular(20),
+              //     ),
+              //     child: Column(
+              //       children: [
+              //         ListTile(
+              //           leading: const Icon(FontAwesomeIcons.moneyBill,
+              //               color: Colors.black),
+              //           title: const Text("Credits"),
+              //           trailing: RotatedBox(
+              //             quarterTurns: isExpanded[2] ? 1 : 0,
+              //             child: const IconButton(
+              //               icon: Icon(
+              //                 Icons.arrow_forward_ios,
+              //                 color: Colors.black,
+              //               ),
+              //               onPressed: null,
+              //             ),
+              //           ),
+              //         ),
+              //         if (isExpanded[2]) // Additional content when expanded
+              //           Padding(
+              //             padding: const EdgeInsets.symmetric(horizontal: 16),
+              //             child: Column(
+              //               children: [
+              //                 Text(
+              //                   "Please prepare the change when you pay at counter.",
+              //                   style: TextStyle(color: Colors.grey[800]),
+              //                   textAlign: TextAlign.center,
+              //                 ),
+              //               ],
+              //             ),
+              //           ),
+              //       ],
+              //     ),
+              //   ),
+              // ),
               const SizedBox(height: 10),
             ],
           ),

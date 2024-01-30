@@ -12,10 +12,10 @@ class OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     int calculateETA(DateTime orderDate) {
       // Add 30 minutes to the order date to get estimated arrival time
-      DateTime estimatedArrivalTime = orderDate.add(const Duration(minutes: 30));
+      DateTime estimatedArrivalTime =
+          orderDate.add(const Duration(minutes: 30));
 
       // Get the current time
       DateTime currentTime = DateTime.now();
@@ -33,6 +33,8 @@ class OrderTile extends StatelessWidget {
     DateTime etaDate = DateTime.parse(etaDateString);
     int etaMinutes = calculateETA(etaDate);
 
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -45,7 +47,9 @@ class OrderTile extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.grey[100],
+          color: (currentBrightness == Brightness.light)
+              ? Colors.grey[100]
+              : Colors.grey[100],
           borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
@@ -81,21 +85,22 @@ class OrderTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 30),
-                      (order.status == 1 && etaMinutes > 0) ?
-                      Text(
-                        'ETC: $etaMinutes minutes',
-                        style: const TextStyle(fontSize: 15),
-                      ) : (order.status == 1) ?
-                      const Text(
-                        'Refer Food Status',
-                        style: TextStyle(fontSize: 15),
-                      ) : (order.status == 4) ?
-                      const Text(
-                        'Partially Completed',
-                        style: TextStyle(fontSize: 15),
-                      )
-                      : Container()
-                      ,
+                      (order.status == 1 && etaMinutes > 0)
+                          ? Text(
+                              'ETC: $etaMinutes minutes',
+                              style: const TextStyle(fontSize: 15),
+                            )
+                          : (order.status == 1)
+                              ? const Text(
+                                  'Refer Food Status',
+                                  style: TextStyle(fontSize: 15),
+                                )
+                              : (order.status == 4)
+                                  ? const Text(
+                                      'Partially Completed',
+                                      style: TextStyle(fontSize: 15),
+                                    )
+                                  : Container(),
                     ],
                   ),
                 ),

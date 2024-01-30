@@ -106,133 +106,201 @@ class _MenuPageState extends State<MenuPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[300],
-      resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.grey[900],
-        elevation: 0,
-        title: RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'Study',
-                style:
-                    GoogleFonts.bebasNeue(fontSize: 32, color: primaryColorAlt),
-              ),
-              TextSpan(
-                text: 'Fuel',
-                style: GoogleFonts.bebasNeue(fontSize: 32, color: primaryColor),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          // Logout Button For Bug Test
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
 
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              try {
-                await Notificate.showBigTextNotification(
-                  id: 1,
-                  title: "New message title",
-                  body: "Your long body",
-                  fln: flutterLocalNotificationsPlugin,
+    return Theme(
+      data: ThemeData(brightness: currentBrightness),
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.grey[900],
+          elevation: 0,
+          title: RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Study',
+                  style:
+                      GoogleFonts.bebasNeue(fontSize: 32, color: primaryColorAlt),
+                ),
+                TextSpan(
+                  text: 'Fuel',
+                  style: GoogleFonts.bebasNeue(fontSize: 32, color: primaryColor),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            // Logout Button For Bug Test
+    
+            // IconButton(
+            //   icon: const Icon(Icons.logout),
+            //   onPressed: () async {
+            //     try {
+            //       await Notificate.showBigTextNotification(
+            //         id: 1,
+            //         title: "New message title",
+            //         body: "Your long body",
+            //         fln: flutterLocalNotificationsPlugin,
+            //       );
+            //     } catch (e) {
+            //       print("Error showing notification: $e");
+            //     }
+            //   },
+            // ),
+    
+            IconButton(
+              icon: Icon(Icons.search, color: (currentBrightness == Brightness.light) ? primaryColorAlt : primaryColor),
+              onPressed: () async {
+                List<Food>? foods = await GetFoodApi.getPublicData("products");
+                if (!context.mounted) return;
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SearchPage(foodList: foods),
+                  ),
                 );
-              } catch (e) {
-                print("Error showing notification: $e");
-              }
-            },
-          ),
-
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () async {
-              List<Food>? foods = await GetFoodApi.getPublicData("products");
-              if (!context.mounted) return;
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SearchPage(foodList: foods),
+              },
+            ),
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: refreshData,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // banner
+                Container(
+                  decoration: BoxDecoration(
+                    color: primaryColor,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  margin: const EdgeInsets.symmetric(horizontal: 25),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // message
+                          Text('Welcome to StudyFuel!',
+                              style: GoogleFonts.bebasNeue(fontSize: 20)),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: refreshData,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // banner
-              Container(
-                decoration: BoxDecoration(
-                  color: primaryColor,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                margin: const EdgeInsets.symmetric(horizontal: 25),
-                padding:
-                    const EdgeInsets.symmetric(vertical: 25, horizontal: 40),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    
+                const SizedBox(height: 20),
+    
+                // menu list
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // message
-                        Text('Welcome to StudyFuel!',
-                            style: GoogleFonts.bebasNeue(fontSize: 20)),
-                      ],
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 25.0),
+                      child: Text("Our Partners",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          )),
                     ),
                   ],
                 ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // menu list
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                    child: Text("Our Partners",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey[800],
-                          fontSize: 18,
-                        )),
+    
+                const SizedBox(height: 10),
+    
+                //Partner List
+                SizedBox(
+                  height:
+                      MediaQuery.of(context).orientation == Orientation.portrait
+                          ? MediaQuery.of(context).size.height * 0.3
+                          : MediaQuery.of(context).size.height * 0.45,
+                  child: FutureBuilder<List<Partner>>(
+                    future: GetPartnerApi.getPublicData("partner"),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done) {
+                        List<Partner>? partners = snapshot.data;
+    
+                        if (partners != null && partners.isNotEmpty) {
+                          return ListView.builder(
+                            padding: const EdgeInsets.only(right: 25),
+                            scrollDirection: Axis.horizontal,
+                            itemCount: partners.length,
+                            itemBuilder: (context, index) => PartnerTile(
+                              partner: partners[index],
+                              onTap: () => navigateToPartnerDetails(index),
+                            ),
+                          );
+                        } else {
+                          return Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'The data is empty. Press the button to refresh.',
+                                textAlign: TextAlign.center,
+                              ),
+                              buildRefreshButton(),
+                            ],
+                          );
+                        }
+                      } else if (snapshot.hasError) {
+                        return Center(
+                            child: Text('Error loading data: ${snapshot.error}'));
+                      } else {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                    },
                   ),
-                ],
-              ),
-
-              const SizedBox(height: 10),
-
-              //Partner List
-              SizedBox(
-                height:
-                    MediaQuery.of(context).orientation == Orientation.portrait
-                        ? MediaQuery.of(context).size.height * 0.3
-                        : MediaQuery.of(context).size.height * 0.45,
-                child: FutureBuilder<List<Partner>>(
-                  future: GetPartnerApi.getPublicData("partner"),
+                ),
+    
+                const SizedBox(height: 25),
+    
+                // menu list
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 25.0),
+                      child: Text("Popular Foods",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          )),
+                    ),
+                  ],
+                ),
+    
+                const SizedBox(height: 10),
+    
+                // popular food
+    
+                FutureBuilder<List<Food>>(
+                  future: GetFoodApi.getPublicData("products"),
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.done) {
-                      List<Partner>? partners = snapshot.data;
-
-                      if (partners != null && partners.isNotEmpty) {
-                        return ListView.builder(
-                          padding: const EdgeInsets.only(right: 25),
-                          scrollDirection: Axis.horizontal,
-                          itemCount: partners.length,
-                          itemBuilder: (context, index) => PartnerTile(
-                            partner: partners[index],
-                            onTap: () => navigateToPartnerDetails(index),
+                      List<Food>? foods = snapshot.data;
+    
+                      if (foods != null && foods.isNotEmpty) {
+                        foods.sort((a, b) => b.rating.compareTo(a.rating));
+                        List<Food> topFoods = foods.sublist(0, 5);
+    
+                        return SizedBox(
+                          height: 125.00 * topFoods.length.toDouble(),
+                          child: ListView.builder(
+                            physics: const ClampingScrollPhysics(),
+                            scrollDirection: Axis.vertical,
+                            itemCount: topFoods.length,
+                            itemBuilder: (context, index) => FoodTile(
+                              food: topFoods[index],
+                              onTap: () => navigateToFoodDetails(index, topFoods),
+                            ),
                           ),
                         );
                       } else {
@@ -256,74 +324,8 @@ class _MenuPageState extends State<MenuPage> {
                     }
                   },
                 ),
-              ),
-
-              const SizedBox(height: 25),
-
-              // menu list
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                    child: Text("Popular Foods",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey[800],
-                          fontSize: 18,
-                        )),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 10),
-
-              // popular food
-
-              FutureBuilder<List<Food>>(
-                future: GetFoodApi.getPublicData("products"),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done) {
-                    List<Food>? foods = snapshot.data;
-
-                    if (foods != null && foods.isNotEmpty) {
-                      foods.sort((a, b) => b.rating.compareTo(a.rating));
-                      List<Food> topFoods = foods.sublist(0, 5);
-
-                      return SizedBox(
-                        height: 125.00 * topFoods.length.toDouble(),
-                        child: ListView.builder(
-                          physics: const ClampingScrollPhysics(),
-                          scrollDirection: Axis.vertical,
-                          itemCount: topFoods.length,
-                          itemBuilder: (context, index) => FoodTile(
-                            food: topFoods[index],
-                            onTap: () => navigateToFoodDetails(index, topFoods),
-                          ),
-                        ),
-                      );
-                    } else {
-                      return Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'The data is empty. Press the button to refresh.',
-                            textAlign: TextAlign.center,
-                          ),
-                          buildRefreshButton(),
-                        ],
-                      );
-                    }
-                  } else if (snapshot.hasError) {
-                    return Center(
-                        child: Text('Error loading data: ${snapshot.error}'));
-                  } else {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

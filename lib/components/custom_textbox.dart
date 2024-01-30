@@ -29,16 +29,16 @@ class CustomTextBox extends StatelessWidget {
         const SizedBox(height: 10),
 
         //section name
-        Text(sectionName, style: GoogleFonts.notoSansMono(color: Colors.grey[900]),),
+        Text(sectionName, style: GoogleFonts.notoSansMono(color: primaryColorAlt, fontSize: 20, fontWeight: FontWeight.bold),),
 
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             //text
-            Text(text),
+            Text(text, style: const TextStyle(color: Colors.black),),
 
             //edit button
-            IconButton(onPressed: onPressed, icon: const Icon(Icons.edit)),
+            IconButton(onPressed: onPressed, icon: const Icon(Icons.edit, color: primaryColorAlt,)),
           ],
         ),
       ]),

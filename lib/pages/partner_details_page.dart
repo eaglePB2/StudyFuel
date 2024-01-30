@@ -174,11 +174,11 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                           child: Container(
                             padding: const EdgeInsets.all(15),
                             decoration: BoxDecoration(
-                                gradient: LinearGradient(
+                                gradient: const LinearGradient(
                                   begin: Alignment.centerRight,
                                   end: Alignment.centerLeft,
                                   colors: [
-                                    const Color(0xFF1B59AD),
+                                    Color(0xFF1B59AD),
                                     primaryColorAlt
                                   ],
                                   tileMode: TileMode.repeated,
@@ -208,15 +208,14 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
                 const SizedBox(height: 10),
 
                 // food list
-                Column(
+                const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                      padding: EdgeInsets.symmetric(horizontal: 25.0),
                       child: Text("Featured Foods",
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: Colors.grey[800],
                             fontSize: 18,
                           )),
                     ),

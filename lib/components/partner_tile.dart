@@ -14,13 +14,14 @@ class PartnerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: MediaQuery.of(context).size.width *
             (MediaQuery.of(context).orientation == Orientation.portrait ? 0.5 : 0.2),
         decoration: BoxDecoration(
-          color: Colors.grey[100],
+          color:  (currentBrightness == Brightness.light) ? Colors.grey[100] : Colors.grey[500],
           borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.only(left: 25),
@@ -56,9 +57,13 @@ class PartnerTile extends StatelessWidget {
   }
 
   Widget _buildText({required String text, required double fontSize}) {
+    
     return Text(
       text.length > 15 ? '${text.substring(0, 15)}...' : text,
-      style: GoogleFonts.notoSansMono(fontSize: fontSize),
+      style: GoogleFonts.notoSansMono(
+        fontSize: fontSize,
+        color: Colors.black,
+        ),
       overflow: TextOverflow.ellipsis,
     );
   }

@@ -7,11 +7,16 @@ class QNA extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
     return MaterialApp(
       debugShowCheckedModeBanner: false, // Remove the debug ribbon
+      theme: ThemeData(
+        brightness: currentBrightness,
+        primaryColor: primaryColorAlt,
+      ),
       home: Scaffold(
         appBar: AppBar(
-          automaticallyImplyLeading: true,
+          leading: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back)),
           title: const Text("Q&A Section"),
           elevation: 0,
           backgroundColor: primaryColorAlt,

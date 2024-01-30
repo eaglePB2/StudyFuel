@@ -114,7 +114,6 @@ class _SearchPageState extends State<SearchPage> {
             const Text(
               "Search for your food",
               style: TextStyle(
-                color: Colors.black,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -125,11 +124,9 @@ class _SearchPageState extends State<SearchPage> {
             TextField(
               onChanged: (value) => updateList(value),
               style: const TextStyle(
-                color: Colors.black,
               ),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: Colors.grey[300],
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8.0),
                   borderSide: BorderSide.none,
@@ -146,7 +143,6 @@ class _SearchPageState extends State<SearchPage> {
             const Text(
               "Popular Categories:",
               style: TextStyle(
-                color: Colors.black,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -198,7 +194,7 @@ class _SearchPageState extends State<SearchPage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(tag),
+            Text(tag, style: const TextStyle(color: Colors.black)),
             const SizedBox(width: 4),
           ],
         ),

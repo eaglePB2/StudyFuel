@@ -92,7 +92,6 @@ class _CartPageState extends State<CartPage> {
 
     return Consumer<Shop>(
       builder: (context, value, child) => Scaffold(
-        backgroundColor: Colors.grey[300],
         appBar: AppBar(
           automaticallyImplyLeading: false,
           title: const Text("My Cart"),
@@ -175,12 +174,11 @@ class _CartPageState extends State<CartPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  const Text(
                     "Total",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
-                      color: Colors.grey[800],
                     ),
                   ),
                   Text(
