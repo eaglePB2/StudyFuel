@@ -63,8 +63,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
     //api to add cart
     // Assuming CreateCartApi is a class
     CreateCartApi createCartApi = CreateCartApi();
-    Response result =
-        await createCartApi.postData(food.id, food.name, quantityCount);
+    await createCartApi.postData(food.id, food.name, quantityCount);
 
     // notify user it is success!
     showDialog(
@@ -183,10 +182,14 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                               ),
                               const SizedBox(width: 5),
                               Text("(${food.rating.toString()})",
-                                  style: const TextStyle(color: unselectedLabelColor)),
+                                  style: const TextStyle(
+                                      color: unselectedLabelColor)),
                             ],
                           ),
-                          food.quantity < 10 ? Text("${food.quantity.toString()} stocks left!", style: const TextStyle(color: Colors.red)) : const SizedBox(),
+                          food.quantity < 10
+                              ? Text("${food.quantity.toString()} stocks left!",
+                                  style: const TextStyle(color: Colors.red))
+                              : const SizedBox(),
                         ],
                       ),
                       const SizedBox(height: 5),

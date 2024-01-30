@@ -289,7 +289,7 @@ class _MenuPageState extends State<MenuPage> {
     
                       if (foods != null && foods.isNotEmpty) {
                         foods.sort((a, b) => b.rating.compareTo(a.rating));
-                        List<Food> topFoods = foods.sublist(0, 5);
+                        List<Food> topFoods = foods.sublist(0, (foods.length > 5 ? 5 : foods.length));
     
                         return SizedBox(
                           height: 125.00 * topFoods.length.toDouble(),

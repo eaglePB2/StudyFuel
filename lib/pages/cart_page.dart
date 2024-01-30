@@ -90,6 +90,15 @@ class _CartPageState extends State<CartPage> {
       fetchDataFromApi();
     }
 
+    // Helper method to calculate the total price
+    double calculateTotalPrice(List<CartItem> cart) {
+      double total = 0;
+      for (final CartItem food in cart) {
+        total += food.price * food.quantity;
+      }
+      return total;
+    }
+
     return Consumer<Shop>(
       builder: (context, value, child) => Scaffold(
         appBar: AppBar(
@@ -97,6 +106,14 @@ class _CartPageState extends State<CartPage> {
           title: const Text("My Cart"),
           elevation: 0,
           backgroundColor: primaryColorAlt,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () async {
+                fetchDataFromApi();
+              },
+            ),
+          ],
         ),
         body: Column(
           children: [
@@ -217,14 +234,5 @@ class _CartPageState extends State<CartPage> {
         ),
       ),
     );
-  }
-
-  // Helper method to calculate the total price
-  double calculateTotalPrice(List<CartItem> cart) {
-    double total = 0;
-    for (final CartItem food in cart) {
-      total += food.price * food.quantity;
-    }
-    return total;
   }
 }

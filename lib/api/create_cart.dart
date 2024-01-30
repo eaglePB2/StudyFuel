@@ -20,7 +20,7 @@ class CreateCartApi {
           debugPrint('Error after $maxRetries retries: $e');
           rethrow;
         } else {
-          debugPrint('Retry $retry failed: $e');
+          debugPrint('[create_cart.dart] | Retry $retry failed: $e');
         }
       }
     }

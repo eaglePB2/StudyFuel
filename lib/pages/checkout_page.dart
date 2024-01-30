@@ -19,8 +19,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.initState();
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     final Map<String, dynamic> args =
@@ -73,12 +71,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
 
     void onPaymentResult(bool success) {
-    if (success) {
-      showSuccessDialog();
-    } else {
-      showFailureDialog();
+      if (success) {
+        showSuccessDialog();
+      } else {
+        showFailureDialog();
+      }
     }
-  }
+
     Brightness currentBrightness = MediaQuery.of(context).platformBrightness;
     return Scaffold(
         appBar: AppBar(
@@ -87,28 +86,111 @@ class _CheckoutPageState extends State<CheckoutPage> {
           child: Column(
             children: <Widget>[
               const SizedBox(height: 10),
-              const Text(
-                "Summary",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 24,
+              Container(
+                alignment: Alignment.topLeft,
+                margin: const EdgeInsets.only(left: 20),
+                child: const Text(
+                  "Self-Pickup Info",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize:20,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
-              Row(
+              Column(
                 children: [
-                  Expanded(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 8),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Colors.black, // Color of the border
-                          width: 1.0, // Width of the border
-                        ),
-                        borderRadius: BorderRadius.circular(8),
+                  Container(
+                    width: double.maxFinite,
+                    margin:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Colors.black,
+                        width: 1.0,
                       ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Padding(
+                      padding: EdgeInsets.all(10.0),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Pickup address",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 5),
+                          Text(
+                            "This is the shop address.",
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: double.maxFinite,
+                    margin:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Colors.black,
+                        width: 1.0,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Padding(
+                      padding: EdgeInsets.all(10.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "You may pick up your meal after 30 minutes.",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              Container(
+                alignment: Alignment.topLeft,
+                margin: const EdgeInsets.only(left: 20),
+                child: const Text(
+                  "Invoice Summary",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
+                ),
+              ),
+              Container(
+                    width: double.maxFinite,
+                    margin:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Colors.black,
+                        width: 1.0,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
                             "Total Price",
@@ -128,48 +210,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 8),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Colors.black,
-                          width: 1.0,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: const Column(
-                          children: [
-                            Text(
-                              "Credits",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 5),
-                            Text(
-                              "RM 20.53",
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: 30),
-              const Text(
-                "Payment Method",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 24,
+              Container(
+                alignment: Alignment.topLeft,
+                margin: const EdgeInsets.only(left: 20),
+                child: const Text(
+                  "Payment Method",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -193,14 +243,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     children: [
                       ListTile(
                         leading: Icon(FontAwesomeIcons.paypal,
-                            color: (currentBrightness == Brightness.light) ? primaryColorAlt : primaryColor),
+                            color: (currentBrightness == Brightness.light)
+                                ? primaryColorAlt
+                                : primaryColor),
                         title: const Text("Paypal"),
                         trailing: RotatedBox(
                           quarterTurns: isExpanded[0] ? 1 : 0,
                           child: const IconButton(
                             icon: Icon(
                               Icons.arrow_forward_ios,
-
                             ),
                             onPressed: null,
                           ),
@@ -213,7 +264,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             children: [
                               const Text(
                                 "Press The logo below to pay with Paypal.",
-                                
                               ),
                               const SizedBox(height: 8),
                               GestureDetector(
