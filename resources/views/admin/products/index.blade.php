@@ -49,8 +49,7 @@
                                             <tr>
                                                 <td style="vertical-align: middle">{{ $product->id ?? '---' }}</td>
                                                 <td style="vertical-align: middle">
-                                                    <img src="{{ $product->productImage->preview ?? asset('images/logo/adminfuel/logo-large-removebg-preview.png') }}"
-                                                        alt="product image" width="50px" height="50px">
+                                                    <img src="{{ $product->productImage->preview ?? asset('images/logo/adminfuel/logo-large-removebg-preview.png') }}" alt="product image" width="50px" height="50px">
                                                 </td>
                                                 <td style="vertical-align: middle">{{ $product->name ?? '---' }}</td>
                                                 <td style="vertical-align: middle">{{ $product->partner->shop_name ?? '---' }}</td>
@@ -63,13 +62,14 @@
                                                 <td style="vertical-align: middle">{{ $product->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle;">
                                                     <div class="d-flex gap-2 justify-content-center">
-                                                        <button type="button" class="btn btn-light p-1 deleteButton"
-                                                            data-product-id="{{ $product->id }}"><i
-                                                                class="ri-delete-bin-line"></i></button>
-                                                        <a class="btn btn-light p-1"
-                                                            href="{{ URL::signedRoute('product.show', ['product' => $product->id]) }}">
-                                                            <i class="ri-eye-line"></i>
-                                                        </a>
+                                                        <div data-bs-toggle="tooltip" title="Deactivate Product">
+                                                            <button type="button" class="btn btn-light p-1 deleteButton" data-product-id="{{ $product->id }}"><i class="ri-delete-bin-line"></i></button>
+                                                        </div>
+                                                        <div data-bs-toggle="tooltip" title="View Product">
+                                                            <a class="btn btn-light p-1" href="{{ URL::signedRoute('product.show', ['product' => $product->id]) }}">
+                                                                <i class="ri-eye-line"></i>
+                                                            </a>
+                                                        </div>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -119,7 +119,7 @@
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
                         cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, delete it!'
+                        confirmButtonText: 'Yes, Deactivate it!'
                     }).then((result) => {
                         // If the user clicks 'Yes', perform the delete action
                         if (result.isConfirmed) {

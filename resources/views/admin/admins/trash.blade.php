@@ -37,7 +37,7 @@
                                             <th>Role Name</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
-                                            <th>Deleted Date</th>
+                                            <th>Deactivated Date</th>
                                             <th class="no-sort text-center" style="width: 10rem">Action</th>
                                         </tr>
                                     </thead>
@@ -56,12 +56,14 @@
                                                 <td style="vertical-align: middle">{{ $admin->deleted_at ?? '---'}}</td>
                                                 <td style="vertical-align: middle; ">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                        <div data-bs-toggle="tooltip" title="Restore the Deactivated Admin account">
                                                         <button id="restoreButton" type="button"
                                                             class="btn btn-light p-1 restoreButton"
                                                             data-admin-id="{{ $admin->id }}"><i
                                                                 class="ri-history-line"></i>
                                                             <span class="d-none d-md-inline-block">Restore</span></button>
                                                         </button>
+                                                        </div>
                                                     </div>
                                                 </td>
                                             </tr>

@@ -32,7 +32,7 @@ class AdminsTableSeeder extends Seeder
                         'name'       => 'Jiasheng',
                         'phone'      => '0198765432',
                         'email'      => '1211205959@student.mmu.edu.my',
-                        'role_id'    => 2, //for admin role (staff)
+                        'role_id'    => 2, //for admin role (admin)
                         // 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
                         'password'   => Hash::make('password'), // password
                     ],
@@ -41,7 +41,7 @@ class AdminsTableSeeder extends Seeder
                         'name'       => 'GuanShao',
                         'phone'      => '0198765443',
                         'email'      => '1211205341@student.mmu.edu.my',
-                        'role_id'    => 2, //for admin role (staff)
+                        'role_id'    => 2, //for admin role (admin)
                         // 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
                         'password'   => Hash::make('password'), // password
                     ],
@@ -50,7 +50,7 @@ class AdminsTableSeeder extends Seeder
                         'name'       => 'YiEn',
                         'phone'      => '0198765454',
                         'email'      => '1211205578@student.mmu.edu.my',
-                        'role_id'    => 2, //for admin role (staff)
+                        'role_id'    => 2, //for admin role (admin)
                         // 'password'   => '$2y$10$3iWpLLrScRjF/HxYjGaQkeAjYdn.7.JJBarIaz7a1CzzkR1RC9g2e' // password
                         'password'   => Hash::make('password'), // password
                     ],

@@ -170,7 +170,7 @@ class ProductController extends Controller
             $product->save();
             $product->delete();
 
-            return response()->json(['success' => 'Product deleted successfully']);
+            return response()->json(['success' => 'Product Successfully Deactivated ']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
@@ -190,7 +190,7 @@ class ProductController extends Controller
             $productTrashed->product_status_id = 1;
             $productTrashed->restore();
 
-            return response()->json(['success' => 'Product Restored successfully']);
+            return response()->json(['success' => 'Product Successfully Activated ']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();

@@ -24,7 +24,7 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         Gate::define('superAdmin', function ($admin) {
-            return $admin->role->role_name === 'administrator';
+            return $admin->role->role_name === 'superadmin';
         });
     }
 }

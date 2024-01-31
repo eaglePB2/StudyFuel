@@ -51,11 +51,15 @@
                                                 <td style="vertical-align: middle;">
                                                     <div class="d-flex flex-wrap gap-2">
                                                         @if ($member->deleted_at == null)
-                                                            <button type="button" class="btn btn-light p-1 deleteButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock"></i>
-                                                                <span class="d-none d-md-inline-block">Deactivate</span></button>
+                                                            <div data-bs-toggle="tooltip" title="Deactivate Member">
+                                                                <button type="button" class="btn btn-light p-1 deleteButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock"></i>
+                                                                    <span class="d-none d-md-inline-block">Deactivate</span></button>
+                                                            </div>
                                                         @elseif($member->deleted_at != null)
-                                                            <button id="restoreButton" type="button" class="btn btn-light p-1 restoreButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock-open"></i>
-                                                                <span class="d-none d-md-inline-block">Active</span></button>
+                                                            <div data-bs-toggle="tooltip" title="Activate Member">
+                                                                <button id="restoreButton" type="button" class="btn btn-light p-1 restoreButton" data-member-id="{{ $member->id }}"><i class="mdi mdi-lock-open"></i>
+                                                                    <span class="d-none d-md-inline-block">Active</span></button>
+                                                            </div>
                                                             </button>
                                                         @endif
                                                         {{-- Additional buttons as needed --}}
@@ -101,12 +105,12 @@
                 // Use SweetAlert2 to show a confirmation dialog
                 Swal.fire({
                     title: 'Are you sure?',
-                    text: 'You can only restore this member if you have Super Admin privileges!',
+                    text: 'You can only activate this member if you have Super Admin privileges!',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#3085d6',
                     cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
+                    confirmButtonText: 'Yes, Deactivate it!'
                 }).then((result) => {
                     // If the user clicks 'Yes', perform the delete action
                     if (result.isConfirmed) {
@@ -197,12 +201,12 @@
                 // Use SweetAlert2 to show a confirmation dialog
                 Swal.fire({
                     title: 'Are you sure?',
-                    text: 'You will be able to restore this member!',
+                    text: 'You will be able to activate this member!',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#3085d6',
                     cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, Restore it!'
+                    confirmButtonText: 'Yes, Activate it!'
                 }).then((result) => {
                     // If the user clicks 'Yes', perform the restore action
                     if (result.isConfirmed) {

@@ -15,8 +15,7 @@
             <div class="row pb-1">
                 <div class="col-9"></div>
                 <div class="col-3">
-                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal"
-                        data-bs-target="#create-modal">
+                    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#create-modal">
                         Create Admin
                     </button>
                 </div>
@@ -53,39 +52,29 @@
                                                 <td style="vertical-align: middle;">
                                                     <div class="d-flex gap-2 justify-content-center">
                                                         @if ($admin->role_id != 1)
-                                                            <button id="deleteButton" type="button"
-                                                                class="btn btn-light p-1 deleteButton"
-                                                                data-admin-id="{{ $admin->id }}"><i
-                                                                    class=" ri-delete-bin-line"></i>
-                                                            </button>
-                                                            <button type="button" class="btn btn-light p-1 editform"
-                                                                data-bs-toggle="modal" data-bs-target="#edit-modal"
-                                                                data-admin-id="{{ $admin->id }}"
-                                                                data-admin-name="{{ $admin->name }}"
-                                                                data-admin-phone="{{ $admin->phone }}"
-                                                                data-admin-email="{{ $admin->email }}"
-                                                                data-admin-image = "{{ $admin->admin_image ?? '-' }}"
-                                                                data-admin-update-at="{{ $admin->updated_at }}">
-                                                                <i class="ri-edit-2-line"></i>
-                                                            </button>
-
-                                                        <a class="btn btn-light p-1"
-                                                            href="{{ URL::signedRoute('admin.show', ['admin' => $admin->id]) }}"><i
-                                                                class=" ri-eye-line"></i> </a>
-
-                                                            <button id="resetButton" type="button"
-                                                                class="btn btn-light p-1 resetButton"
-                                                                data-admin-id="{{ $admin->id }}">
-                                                                <i class="mdi mdi-lock-reset"></i>
-                                                            </button>
+                                                            <div data-bs-toggle="tooltip" title="Deactivate Admin account">
+                                                                <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-admin-id="{{ $admin->id }}"><i class=" ri-delete-bin-line"></i>
+                                                                </button>
+                                                            </div>
+                                                            <div data-bs-toggle="tooltip" title="Edit Admin account">
+                                                                <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-admin-id="{{ $admin->id }}" data-admin-name="{{ $admin->name }}" data-admin-phone="{{ $admin->phone }}" data-admin-email="{{ $admin->email }}" data-admin-image = "{{ $admin->admin_image ?? '-' }}" data-admin-update-at="{{ $admin->updated_at }}">
+                                                                    <i class="ri-edit-2-line"></i>
+                                                                </button>
+                                                            </div>
+                                                            <div data-bs-toggle="tooltip" title="View Admin Detail">
+                                                                <a class="btn btn-light p-1" href="{{ URL::signedRoute('admin.show', ['admin' => $admin->id]) }}"><i class=" ri-eye-line"></i> </a>
+                                                            </div>
+                                                            <div data-bs-toggle="tooltip" title="Reset Admin Password">
+                                                                <button id="resetButton" type="button" class="btn btn-light p-1 resetButton" data-admin-id="{{ $admin->id }}">
+                                                                    <i class="mdi mdi-lock-reset"></i>
+                                                                </button>
+                                                            </div>
                                                         @else
-
-                                                        <a class="btn btn-light p-1"
-                                                        href="{{ URL::signedRoute('admin.show', ['admin' => $admin->id]) }}"><i
-                                                            class=" ri-eye-line"></i>
-                                                            <span class="d-none d-md-inline-block">View</span>
-                                                        </a>
-
+                                                            <div data-bs-toggle="tooltip" title="View Super Admin Detail">
+                                                                <a class="btn btn-light p-1" href="{{ URL::signedRoute('admin.show', ['admin' => $admin->id]) }}" data-bs-toggle=""><i class=" ri-eye-line"></i>
+                                                                    <span class="d-none d-md-inline-block">View</span>
+                                                                </a>
+                                                            </div>
                                                         @endif
                                                     </div>
                                                 </td>
@@ -173,7 +162,7 @@
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
                         cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, delete it!'
+                        confirmButtonText: 'Yes, Deactivate it!'
                     }).then((result) => {
                         // If the user clicks 'Yes', perform the delete action
                         if (result.isConfirmed) {
@@ -305,17 +294,17 @@
                                         success: function(response) {
                                             // Close the loading Swal.fire
                                             Swal.close();
-                                                // Display a success SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'success',
-                                                    title: 'Success!',
-                                                    text: response
-                                                        .success,
-                                                    timer: 30000,
-                                                }).then((result) => {
-                                                    // Reload the page
-                                                    location.reload();
-                                                });
+                                            // Display a success SweetAlert2 notification
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Success!',
+                                                text: response
+                                                    .success,
+                                                timer: 30000,
+                                            }).then((result) => {
+                                                // Reload the page
+                                                location.reload();
+                                            });
                                         },
 
                                         error: function(xhr, status, error) {

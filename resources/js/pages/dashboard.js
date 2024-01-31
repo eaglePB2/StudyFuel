@@ -84,7 +84,7 @@ import ApexCharts from 'apexcharts';
                                 if (val > 999) {
                                     return (val / 1000).toFixed(2) + 'k';
                                 } else {
-                                    return val;
+                                    return val.toFixed(2);
                                 }
                             }
                         }

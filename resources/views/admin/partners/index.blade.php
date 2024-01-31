@@ -57,18 +57,23 @@
                                                 <td style="vertical-align: middle">{{ $partner->updated_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle;">
                                                     <div class="d-flex gap-2 justify-content-center">
-                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}"><i class=" ri-delete-bin-line"></i>
+                                                        <button id="deleteButton" type="button" class="btn btn-light p-1 deleteButton" data-partner-id="{{ $partner->id }}" data-bs-toggle="tooltip" title="Deactivate Partner Account"><i class=" ri-delete-bin-line"></i>
                                                         </button>
 
-                                                        <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-partner-id="{{ $partner->id }}" data-partner-name="{{ $partner->partner_name }}" data-partner-tags="{{ $partner->tags }}" data-partner-shop-name="{{ $partner->shop_name }}" data-partner-phone="{{ $partner->phone }}" data-partner-email="{{ $partner->email }}" data-partner-shop-email="{{ $partner->shop_email }}" data-partner-shop-phone="{{ $partner->shop_phone }}" data-partner-address="{{ $partner->address }}" data-partner-update-at="{{ $partner->updated_at }}" data-partner-is-sunday = "{{ $partner->days[0]->is_sunday }}" data-partner-is-monday = "{{ $partner->days[0]->is_monday }}" data-partner-is-tuesday = "{{ $partner->days[0]->is_tuesday }}" data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday }}" data-partner-is-thursday = "{{ $partner->days[0]->is_thursday }}" data-partner-is-friday = "{{ $partner->days[0]->is_friday }}" data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}" data-partner-business-hours-start-time = "{{ $partner->businesshour[0]->start_time }}"
-                                                            data-partner-business-hours-end-time = "{{ $partner->businesshour[0]->end_time }}" data-partner-rest-hours-start-time = "{{ $partner->resthour[0]->start_time }}" data-partner-rest-hours-end-time = "{{ $partner->resthour[0]->end_time }}" data-partner-image = "{{ $partner->avatar->ori_img ?? '-' }}">
-
-                                                            <i class="ri-edit-2-line"></i>
-                                                        </button>
-                                                        <a class="btn btn-light p-1" href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i class=" ri-eye-line"></i> </a>
-                                                        <button id="resetButton" type="button" class="btn btn-light p-1 resetButton" data-partner-id="{{ $partner->id }}">
-                                                            <i class="mdi mdi-lock-reset"></i>
-                                                        </button>
+                                                        <div data-bs-toggle="tooltip" title="Edit Partner Account">
+                                                            <button type="button" class="btn btn-light p-1 editform" data-bs-toggle="modal" data-bs-target="#edit-modal" data-partner-id="{{ $partner->id }}" data-partner-name="{{ $partner->partner_name }}" data-partner-tags="{{ $partner->tags }}" data-partner-shop-name="{{ $partner->shop_name }}" data-partner-phone="{{ $partner->phone }}" data-partner-email="{{ $partner->email }}" data-partner-shop-email="{{ $partner->shop_email }}" data-partner-shop-phone="{{ $partner->shop_phone }}" data-partner-address="{{ $partner->address }}" data-partner-update-at="{{ $partner->updated_at }}" data-partner-is-sunday = "{{ $partner->days[0]->is_sunday }}" data-partner-is-monday = "{{ $partner->days[0]->is_monday }}" data-partner-is-tuesday = "{{ $partner->days[0]->is_tuesday }}" data-partner-is-wednesday = "{{ $partner->days[0]->is_wednesday }}" data-partner-is-thursday = "{{ $partner->days[0]->is_thursday }}" data-partner-is-friday = "{{ $partner->days[0]->is_friday }}" data-partner-is-saturday = "{{ $partner->days[0]->is_saturday }}" data-partner-business-hours-start-time = "{{ $partner->businesshour[0]->start_time }}"
+                                                                data-partner-business-hours-end-time = "{{ $partner->businesshour[0]->end_time }}" data-partner-rest-hours-start-time = "{{ $partner->resthour[0]->start_time }}" data-partner-rest-hours-end-time = "{{ $partner->resthour[0]->end_time }}" data-partner-image = "{{ $partner->avatar->ori_img ?? '-' }}">
+                                                                <i class="ri-edit-2-line"></i>
+                                                            </button>
+                                                        </div>
+                                                        <div data-bs-toggle="tooltip" title="View Partner Details">
+                                                            <a class="btn btn-light p-1" href="{{ URL::signedRoute('partner.show', ['partner' => $partner->id]) }}"><i class=" ri-eye-line"></i> </a>
+                                                        </div>
+                                                        <div data-bs-toggle="tooltip" title="Reset the Password of Partner Account">
+                                                            <button id="resetButton" type="button" class="btn btn-light p-1 resetButton" data-partner-id="{{ $partner->id }}">
+                                                                <i class="mdi mdi-lock-reset"></i>
+                                                            </button>
+                                                        </div>
                                                         {{-- {{dd(URL::signedRoute('partner.show',['id' => $partner->id]))}} --}}
                                                     </div>
                                                 </td>
@@ -199,7 +204,7 @@
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
                         cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, delete it!'
+                        confirmButtonText: 'Yes, Deactivate it!'
                     }).then((result) => {
                         // If the user clicks 'Yes', perform the delete action
                         if (result.isConfirmed) {
@@ -324,17 +329,17 @@
                                         success: function(response) {
                                             // Close the loading Swal.fire
                                             Swal.close();
-                                                // Display a success SweetAlert2 notification
-                                                Swal.fire({
-                                                    icon: 'success',
-                                                    title: 'Success!',
-                                                    text: response
-                                                        .success,
-                                                    timer: 30000,
-                                                }).then((result) => {
-                                                    // Reload the page
-                                                    location.reload();
-                                                });
+                                            // Display a success SweetAlert2 notification
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Success!',
+                                                text: response
+                                                    .success,
+                                                timer: 30000,
+                                            }).then((result) => {
+                                                // Reload the page
+                                                location.reload();
+                                            });
                                         },
 
                                         error: function(xhr, status, error) {

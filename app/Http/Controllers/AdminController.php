@@ -186,7 +186,7 @@ class AdminController extends Controller
             // Delete Admin in MySQL
             $admin->delete();
 
-            return response()->json(['success' => 'Admin deleted successfully']);
+            return response()->json(['success' => 'Admin Successfully Deactivated ']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
@@ -210,7 +210,7 @@ class AdminController extends Controller
             $adminTrashed = Admin::withTrashed()->find($id);
             $adminTrashed->restore();
 
-            return response()->json(['success' => 'Admin Restored successfully']);
+            return response()->json(['success' => 'Admin Successfully Activated ']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();

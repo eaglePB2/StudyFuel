@@ -40,7 +40,7 @@
                                             <th>Shop Email</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
-                                            <th>Deleted Date</th>
+                                            <th>Deactivated Date</th>
                                             <th class="no-sort text-center" style="width: 10rem">Action</th>
                                         </tr>
                                     </thead>
@@ -60,12 +60,11 @@
                                                 <td style="vertical-align: middle">{{ $partner->deleted_at ?? '---' }}</td>
                                                 <td style="vertical-align: middle; ">
                                                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                        <button id="restoreButton" type="button"
-                                                            class="btn btn-light p-1 restoreButton"
-                                                            data-partner-id="{{ $partner->id }}"><i
-                                                                class="ri-history-line"></i>
-                                                            <span class="d-none d-md-inline-block">Restore</span></button>
-                                                        </button>
+                                                        <div data-bs-toggle="tooltip" title="Restore the Deactivated Partner Account">
+                                                            <button id="restoreButton" type="button" class="btn btn-light p-1 restoreButton" data-partner-id="{{ $partner->id }}"><i class="ri-history-line"></i>
+                                                                <span class="d-none d-md-inline-block">Restore</span></button>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </td>
                                             </tr>

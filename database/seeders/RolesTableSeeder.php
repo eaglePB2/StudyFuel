@@ -20,12 +20,12 @@ class RolesTableSeeder extends Seeder
             [
                 'id'    => 1,
                 'role_type' => 'admin',
-                'role_name' => 'administrator',
+                'role_name' => 'superadmin',
             ],
             [
                 'id'    => 2,
                 'role_type' => 'admin',
-                'role_name' => 'staff',
+                'role_name' => 'admin',
             ],
             // [
             //     'id'    => 3,

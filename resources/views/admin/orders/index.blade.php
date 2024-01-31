@@ -69,8 +69,8 @@
                                                             <i class="ri-edit-2-line"></i>
                                                         </button> --}}
                                                         <a class="btn btn-light p-1"
-                                                            href="{{ route('order.show', ['order' => $order->id]) }}"><i
-                                                                class=" ri-eye-line"></i> <span class="d-none d-md-inline-block">View</span></a>
+                                                            href="{{ route('order.show', ['order' => $order->id]) }}" data-bs-toggle="tooltip" title="View Order Details"><i
+                                                                class=" ri-eye-line"></i> <span class="d-none d-md-inline-block" >View</span></a>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -159,7 +159,7 @@
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
                         cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, delete it!'
+                        confirmButtonText: 'Yes, Deactivate it!'
                     }).then((result) => {
                         // If the user clicks 'Yes', perform the delete action
                         if (result.isConfirmed) {

@@ -43,7 +43,7 @@
                                 <a href="{{ route('admin.index') }}">Admin</a>
                             </li>
                             <li class="{{ request()->routeIs('admin.trashed') ? 'active' : '' }}">
-                                <a href="{{ route('admin.trashed') }}">Admin Deleted</a>
+                                <a href="{{ route('admin.trashed') }}">Admin Deactivated</a>
                             </li>
                             <!-- Add more items as needed -->
                         </ul>
@@ -72,7 +72,7 @@
                                 <a href="{{ route('partner.index') }}">Partner</a>
                             </li>
                             <li class="{{ request()->routeIs('partner.trashed') ? 'active' : '' }}">
-                                <a href="{{ route('partner.trashed') }}">Partner Deleted</a>
+                                <a href="{{ route('partner.trashed') }}">Partner Deactivated</a>
                             </li>
                             <!-- Add more items as needed -->
                         </ul>
@@ -125,7 +125,7 @@
                                 <a href="{{ route('product.index') }}">Product</a>
                             </li>
                             <li class="{{ request()->routeIs('product.trashed') ? 'active' : '' }}">
-                                <a href="{{ route('product.trashed') }}">Product Deleted</a>
+                                <a href="{{ route('product.trashed') }}">Product Deactivated</a>
                             </li>
                             <!-- Add more items as needed -->
                         </ul>

@@ -35,7 +35,7 @@ class MemberController extends Controller
             // Soft delete the member
             $member->delete();
 
-            return response()->json(['success' => 'Member deleted successfully']);
+            return response()->json(['success' => 'Member Successfully Deactivated ']);
         } catch (\Exception $e) {
             $errorMessages[] = $e->getMessage();
             return response()->json(['errors' => $errorMessages]);
@@ -58,7 +58,7 @@ class MemberController extends Controller
 
             $memberTrashed->restore();
 
-            return response()->json(['success' => 'Member restored successfully']);
+            return response()->json(['success' => 'Member Successfully Activated ']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();

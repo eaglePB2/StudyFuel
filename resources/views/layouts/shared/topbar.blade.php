@@ -72,6 +72,7 @@
                     <!-- item-->
                     <div class=" dropdown-header noti-title">
                         <h6 class="text-overflow m-0">Welcome {{ Auth::user()->name }}!</h6>
+                        <small class="text-muted">Logged in as {{ ucfirst(Auth::user()->role->role_name) }}</small>
                     </div>
 
                     <!-- item-->

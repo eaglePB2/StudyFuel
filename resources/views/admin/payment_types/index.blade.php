@@ -33,7 +33,7 @@
                                             <th>Name</th>
                                             <th>Created Date</th>
                                             <th>Last Modified</th>
-                                            <th>Deleted Date</th>
+                                            <th>Deactivated Date</th>
                                             <th style="width: 10rem">Action</th>
                                         </tr>
                                     </thead>
@@ -99,12 +99,12 @@
                 // Use SweetAlert2 to show a confirmation dialog
                 Swal.fire({
                     title: 'Are you sure?',
-                    text: 'You can only restore this payment method if you have Super Admin privileges!',
+                    text: 'You can only activate this payment method if you have Super Admin privileges!',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#3085d6',
                     cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
+                    confirmButtonText: 'Yes, Deactivate it!'
                 }).then((result) => {
                     // If the user clicks 'Yes', perform the delete action
                     if (result.isConfirmed) {
@@ -190,7 +190,7 @@
                 // Use Laravel Blade syntax to generate the URL
                 var actionUrl = "{{ route('method.restore', ['method' => ':methodId']) }}";
 
-                // Replace the placeholder with the actual partner ID
+                // Replace the placeholder with the actual payment method ID
                 actionUrl = actionUrl.replace(':methodId', methodId);
 
                 var url = actionUrl;
@@ -201,14 +201,14 @@
                 // Use SweetAlert2 to show a confirmation dialog
                 Swal.fire({
                     title: 'Are you sure?',
-                    text: 'You will be able to restore this partner!',
+                    text: 'You will be able to activate this payment methods!',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#3085d6',
                     cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, Restore it!'
+                    confirmButtonText: 'Yes, Activate it!'
                 }).then((result) => {
-                    // If the user clicks 'Yes', perform the restore action
+                    // If the user clicks 'Yes', perform the activate action
                     if (result.isConfirmed) {
                         Swal.fire({
                             // icon: 'info',

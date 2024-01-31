@@ -372,6 +372,13 @@ class PartnerController extends Controller
     public function destroy(Partner $partner)
     {
         try {
+
+            $isProcessingOrder = $partner->orderItems->where('order_status_id', '<', 6);
+
+            if ($isProcessingOrder->isNotEmpty()) {
+                throw new \Exception('Partner cannot be deactivated because it has orders that need to proceed.');
+            }
+
             //Delete Partner in Firebase
             $auth = Firebase::project('merchantfuel')->auth();
             $uid = Partner::find($partner->id)->firebase_token;
@@ -380,11 +387,11 @@ class PartnerController extends Controller
             // Delete Partner in MySQL
             $partner->delete();
 
-            return response()->json(['success' => 'Partner deleted successfully']);
+            return response()->json(['success' => 'Partner Successfully Deactivated ']);
         } catch (\Exception $e) {
 
             $errorMessages[] = $e->getMessage();
-            return response()->json(['errors' => $errorMessages]);
+            return response()->json(['errors' => $errorMessages],500);
         }
     }
 
@@ -406,7 +413,7 @@ class PartnerController extends Controller
             $uid = $partnerTrashed->firebase_token;
             $auth->enableUser($uid);
 
-            return response()->json(['success' => 'Partner Restored successfully']);
+            return response()->json(['success' => 'Partner Successfully Activated ']);
         } catch (\Exception $e) {
             $errorMessages[] = $e->getMessage();
             return response()->json(['errors' => $errorMessages]);

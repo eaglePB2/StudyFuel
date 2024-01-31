@@ -33,7 +33,11 @@
                 <div class="card-body p-0">
                     <div class="profile-content">
                         <ul class="nav nav-tabs nav-bordered nav-underline nav-justified gap-0">
+                            @if(Auth::user()->isSuperAdmin())
                             <li class="nav-item"><span class="nav-link active">SuperAdmin Profile</span></li>
+                            @else
+                            <li class="nav-item"><span class="nav-link active">Admin Profile</span></li>
+                            @endif
                         </ul>
 
                         <div class="tab-content m-0 p-4">

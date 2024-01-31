@@ -53,6 +53,6 @@ class Admin extends Authenticatable
 
     public function isSuperadmin()
     {
-        return $this->role->role_name === 'administrator';
+        return $this->role->role_name === 'superadmin';
     }
 }

@@ -29,7 +29,7 @@ class MethodController extends Controller
         try {
             $method->delete();
 
-            return response()->json(['success' => 'Method deleted successfully']);
+            return response()->json(['success' => 'Method Successfully Deactivated ']);
         } catch (\Exception $e) {
 
             $errorMessages[] = $e->getMessage();
@@ -44,7 +44,7 @@ class MethodController extends Controller
             $methodTrashed = Method::withTrashed()->find($id);
             $methodTrashed->restore();
 
-            return response()->json(['success' => 'Method Restored successfully']);
+            return response()->json(['success' => 'Method Successfully Activated ']);
         } catch (\Exception $e) {
             if ($e instanceof ValidationException) {
                 $errorMessages = $e->validator->errors()->all();
