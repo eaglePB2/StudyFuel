@@ -43,7 +43,7 @@ dependencies:
   cloud_firestore: ^4.12.2
   font_awesome_flutter: ^9.0.0
   http:  
-  google_sign_in: ^6.1.6
+  google_sign_in: ^6.1.6 
   flutter_paypal_checkout: 
   collection: ^1.15.0
   intl: ^0.17.0

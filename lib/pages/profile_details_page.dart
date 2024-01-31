@@ -20,70 +20,87 @@ class ProfileDetails extends StatefulWidget {
 }
 
 class _ProfileDetailsState extends State<ProfileDetails> {
+  final GlobalKey<_ProfileDetailsState> _key =
+      GlobalKey<_ProfileDetailsState>();
+
   //edit field
   Future<void> editField(String field, {bool onlyNumbers = false}) async {
     String newValue = "";
     bool savePressed = false;
 
     await showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-                backgroundColor: Colors.grey[900],
-                title: Text(
-                  "Edit $field",
-                  style: const TextStyle(color: Colors.white),
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.grey[900],
+          title: Text(
+            "Edit $field",
+            style: const TextStyle(color: Colors.white),
+          ),
+          content: TextField(
+            autofocus: true,
+            style: const TextStyle(color: Colors.white),
+            keyboardType:
+                onlyNumbers ? TextInputType.number : TextInputType.text,
+            inputFormatters:
+                onlyNumbers ? [FilteringTextInputFormatter.digitsOnly] : null,
+            decoration: InputDecoration(
+              hintText: "Enter new $field",
+              hintStyle: const TextStyle(color: Colors.grey),
+            ),
+            onChanged: (value) {
+              newValue = value;
+            },
+          ),
+          actions: [
+            // Cancel
+            TextButton(
+              onPressed: () {
+                savePressed = false;
+                Navigator.pop(context);
+              },
+              child: const Text(
+                "Cancel",
+                style: TextStyle(
+                  color: Colors.white,
                 ),
-                content: TextField(
-                  autofocus: true,
-                  style: const TextStyle(color: Colors.white),
-                  keyboardType:
-                      onlyNumbers ? TextInputType.number : TextInputType.text,
-                  inputFormatters: onlyNumbers
-                      ? [FilteringTextInputFormatter.digitsOnly]
-                      : null,
-                  decoration: InputDecoration(
-                    hintText: "Enter new $field",
-                    hintStyle: const TextStyle(color: Colors.grey),
+              ),
+            ),
+
+            // Save
+            if (newValue.isNotEmpty)
+              TextButton(
+                onPressed: () async {
+                  savePressed = true;
+                  Navigator.of(context).pop(newValue);
+
+                  // Update firestore time!
+                  if (validateInput(newValue, onlyNumbers)) {
+                    // update if changed value
+                    await widget.usersCollection
+                        .doc(widget.currentUser.email)
+                        .update({field: newValue});
+
+                    // Trigger a rebuild of the widget
+                    _key.currentState?.refreshPage();
+                  }
+                },
+                child: const Text(
+                  "Save",
+                  style: TextStyle(
+                    color: Colors.white,
                   ),
-                  onChanged: (value) {
-                    newValue = value;
-                  },
                 ),
-                actions: [
-                  //cancel
-                  TextButton(
-                    onPressed: () =>
-                        {savePressed = false, Navigator.pop(context)},
-                    child: const Text(
-                      "Cancel",
-                      style: TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 
-                  //save
-                  TextButton(
-                    onPressed: () => {
-                      savePressed = true,
-                      Navigator.of(context).pop(newValue)
-                    },
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ]));
-
-    //Update firestore time!
-    if (savePressed && validateInput(newValue, onlyNumbers)) {
-      // update if changed value
-      await widget.usersCollection
-          .doc(widget.currentUser.email)
-          .update({field: newValue});
-    }
+  // Function to refresh the page
+  void refreshPage() {
+    setState(() {});
   }
 
   bool validateInput(String value, bool onlyNumbers) {
@@ -145,16 +162,17 @@ class _ProfileDetailsState extends State<ProfileDetails> {
               children: [
                 // username
                 CustomTextBox(
-                  text: widget.userData['username'] ?? "hi",
+                  text: widget.userData['username'],
                   sectionName: "Username",
                   onPressed: () => editField('username'),
                 ),
-    
+
                 // phone number
                 CustomTextBox(
                   text: widget.userData['mobile_number'] ?? "empty",
                   sectionName: "Your Phone Number",
-                  onPressed: () => editField('mobile_number', onlyNumbers: true),
+                  onPressed: () =>
+                      editField('mobile_number', onlyNumbers: true),
                 ),
               ],
             ),

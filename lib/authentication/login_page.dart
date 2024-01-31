@@ -56,16 +56,7 @@ class _LoginPageState extends State<LoginPage> {
 
   //Error Notification
   void showErrorMessage(String errorCode) {
-    switch (errorCode) {
-      case 'user-not-found':
-        errorMessage = 'Invalid Email';
-        break;
-      case 'wrong-password':
-        errorMessage = 'Invalid Password';
-        break;
-      default:
-        errorMessage = 'Invalid Email or Password. Please try again.';
-    }
+    errorMessage = 'Invalid Email or Password. Please try again.';
 
     // showDialog(
     //   context: context,
@@ -91,7 +82,6 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[300],
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -175,7 +165,7 @@ class _LoginPageState extends State<LoginPage> {
                         style: TextStyle(fontWeight: FontWeight.bold)),
                     GestureDetector(
                       onTap: widget.onTap,
-                      child: Text("Register Now",
+                      child: const Text("Register Now",
                           style: TextStyle(
                             color: primaryColorAlt,
                             fontWeight: FontWeight.bold,
@@ -212,17 +202,13 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     //google button
                     SquareTile(
-                      onTap: () => AuthService().signInWithGoogle(),
-                      imagePath: 'assets/google.png'
-                      ),
+                        onTap: () => AuthService().signInWithGoogle(),
+                        imagePath: 'assets/google.png'),
 
                     const SizedBox(width: 25),
 
                     //apple button
-                    SquareTile(
-                      onTap: (){},
-                      imagePath: 'assets/apple.png'
-                      ),
+                    SquareTile(onTap: () {}, imagePath: 'assets/apple.png'),
                   ],
                 ),
 

@@ -93,7 +93,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   "Self-Pickup Info",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize:20,
+                    fontSize: 20,
                   ),
                 ),
               ),
@@ -160,7 +160,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ),
                     ),
                   ),
-                  
                 ],
               ),
               const SizedBox(height: 10),
@@ -177,39 +176,38 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 ),
               ),
               Container(
-                    width: double.maxFinite,
-                    margin:
-                        const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: Colors.black,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(10.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            "Total Price",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            "RM ${total.toStringAsFixed(2)}",
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                width: double.maxFinite,
+                margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: Colors.black,
+                    width: 1.0,
                   ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(10.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "Total Price",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        "RM ${total.toStringAsFixed(2)}",
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 30),
               Container(
                 alignment: Alignment.topLeft,
@@ -268,12 +266,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               const SizedBox(height: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  final result =
-                                      await PaypalPayment.startPaypalCheckout(
-                                          context,
-                                          total,
-                                          cart,
-                                          onPaymentResult);
+                                  await PaypalPayment.startPaypalCheckout(
+                                      context, total, cart, onPaymentResult);
                                 },
                                 child: Image.asset(
                                   "assets/payments/paypal.png",

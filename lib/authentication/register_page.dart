@@ -18,15 +18,23 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   //text editing controllers
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController mobileNumberController = TextEditingController();
+
   String? emailErrorMessage = "";
   String? passwordErrorMessage = "";
+  String? mobileErrorMessage = "";
+  String? confirmPasswordErrorMessage = "";
+
+  List<bool> requirementVerifications = List.generate(5, (index) => false);
 
   final RegExp emailRegex = RegExp(
     r'^[\w-]+(\.[\w-]+)*@[\w-]+(\.[\w-]+)+$',
   );
+
+  final RegExp mobileRegex = RegExp(r'/^01[0123456789]?\d{7,8}$');
 
   void validateEmail(String email) {
     setState(() {
@@ -41,27 +49,40 @@ class _RegisterPageState extends State<RegisterPage> {
     });
   }
 
-  void notNullPassword(String password){
+  void notNullPassword(String password) {
     setState(() {
       //Validate password
       // ignore: unrelated_type_equality_checks
       if (passwordController.text.isEmpty || passwordController == "") {
-          passwordErrorMessage = "Please type the password.";
+        passwordErrorMessage = "Please type the password.";
       } else {
-          // Clear error message if email is correct
-          passwordErrorMessage = null;
+        // Clear error message if email is correct
+        passwordErrorMessage = null;
       }
     });
   }
 
-  void comparePassword(String password){
+  void comparePassword(String password) {
     setState(() {
       //Validate password
       if (passwordController.text != confirmPasswordController.text) {
-          passwordErrorMessage = "Password do not match.";
+        confirmPasswordErrorMessage = "Password do not match.";
       } else {
-          // Clear error message if email is correct
-          passwordErrorMessage = null;
+        // Clear error message if email is correct
+        confirmPasswordErrorMessage = null;
+      }
+    });
+  }
+
+  void validatePhoneNumber(String mobile) {
+    setState(() {
+      //Validate mobile number
+      if (mobileNumberController.text.isEmpty) {
+        mobileErrorMessage =
+            "The mobile number is only supported on Malaysia Region.";
+      } else {
+        // Clear error message if email is correct
+        mobileErrorMessage = null;
       }
     });
   }
@@ -92,7 +113,7 @@ class _RegisterPageState extends State<RegisterPage> {
             .doc(userCredential.user!.email)
             .set({
           'username': emailController.text.split('@')[0],
-          'mobile_number': "000-0000000", // Initialize empty bio
+          'mobile_number': mobileNumberController.text, // Initialize empty bio
         }).catchError((e) {
           debugPrint("[register_page.dart] | Firestore Error: $e");
         });
@@ -132,7 +153,6 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[300],
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -167,51 +187,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
                 const SizedBox(height: 5),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Display error icon based on the emailErrorMessage
-                    Icon(
-                      emailErrorMessage != null ? Icons.close : Icons.check,
-                      color: emailErrorMessage != null ? Colors.red : Colors.green,
-                    ),
-                    const SizedBox(width: 8),
-                    // Display corresponding message
-                    Text(
-                      emailErrorMessage != null
-                          ? 'Your email format is incorrect.'
-                          : 'Your email format is correct.',
-                      style: TextStyle(
-                        color: emailErrorMessage != null ? Colors.red : Colors.green,
-                      ),
-                    ),
-                  ],
-                ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Display error icon based on the emailErrorMessage
-                    Icon(
-                      passwordErrorMessage != null ? Icons.close : Icons.check,
-                      color: passwordErrorMessage != null ? Colors.red : Colors.green,
-                    ),
-                    const SizedBox(width: 8),
-                    // Display corresponding message
-                    Text(
-                      passwordErrorMessage != null
-                          ? 'Your Password is empty.'
-                          : 'Your Password looks good!',
-                      style: TextStyle(
-                        color: passwordErrorMessage != null ? Colors.red : Colors.green,
-                      ),
-                    ),
-                  ],
-                ),
-
-                
-
-                const SizedBox(height: 25),
 
                 // Input email
                 CustomTextField(
@@ -220,6 +195,31 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscureText: false,
                   onChanged: validateEmail,
                 ),
+
+                Container(
+                  margin: const EdgeInsets.only(left: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      // Display error icon based on the emailErrorMessage
+                      Icon(
+                        emailErrorMessage != null ? Icons.close : null,
+                        color: emailErrorMessage != null ? Colors.red : null,
+                      ),
+                      const SizedBox(width: 8),
+                      // Display corresponding message
+                      Text(
+                        emailErrorMessage != null
+                            ? 'Your email format is incorrect.'
+                            : '',
+                        style: TextStyle(
+                          color: emailErrorMessage != null ? Colors.red : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
                 const SizedBox(height: 10),
 
                 // Input password
@@ -229,6 +229,35 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscureText: true,
                   onChanged: notNullPassword,
                 ),
+
+                Container(
+                  margin: const EdgeInsets.only(left: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      // Display error icon based on the emailErrorMessage
+                      Icon(
+                        passwordErrorMessage != null ? Icons.close : null,
+                        color: passwordErrorMessage != null
+                            ? Colors.red
+                            : null,
+                      ),
+                      const SizedBox(width: 8),
+                      // Display corresponding message
+                      Text(
+                        passwordErrorMessage != null
+                            ? 'Your Password is empty.'
+                            : '',
+                        style: TextStyle(
+                          color: passwordErrorMessage != null
+                              ? Colors.red
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
                 const SizedBox(height: 10),
 
                 //confirm password
@@ -240,12 +269,79 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 10),
 
+                Container(
+                  margin: const EdgeInsets.only(left: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      // Display error icon based on the emailErrorMessage
+                      Icon(
+                        confirmPasswordErrorMessage != null ? Icons.close : null,
+                        color: confirmPasswordErrorMessage != null
+                            ? Colors.red
+                            : null,
+                      ),
+                      const SizedBox(width: 8),
+                      // Display corresponding message
+                      Text(
+                        confirmPasswordErrorMessage != null
+                            ? 'Your repeated password is unmatch.'
+                            : '',
+                        style: TextStyle(
+                          color: confirmPasswordErrorMessage != null
+                              ? Colors.red
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                //mobile number
+                CustomTextField(
+                  controller: mobileNumberController,
+                  hintText: 'Mobile Number',
+                  obscureText: false,
+                  onChanged: validatePhoneNumber,
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  margin: const EdgeInsets.only(left: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      // Display error icon based on the emailErrorMessage
+                      Icon(
+                        mobileErrorMessage != null ? Icons.close : null,
+                        color: mobileErrorMessage != null
+                            ? Colors.red
+                            : null,
+                      ),
+                      const SizedBox(width: 8),
+                      // Display corresponding message
+                      Text(
+                        mobileErrorMessage != null
+                            ? 'Your Mobile Number is empty, \n or it doesn\'t follow Malaysian region.'
+                            : '',
+                        style: TextStyle(
+                          color: mobileErrorMessage != null
+                              ? Colors.red
+                              : Colors.green,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
                 // Register button
                 CustomButton(
-                  onTap: signUserUp,
-                  label: "Register",
-                  disabled: (passwordController.text != confirmPasswordController.text || passwordController.text.isEmpty || emailController.text.isEmpty || !emailRegex.hasMatch(emailController.text))
-                ),
+                    onTap: signUserUp,
+                    label: "Register",
+                    disabled: (passwordController.text !=
+                            confirmPasswordController.text ||
+                        passwordController.text.isEmpty ||
+                        emailController.text.isEmpty ||
+                        !emailRegex.hasMatch(emailController.text) || mobileNumberController.text.isEmpty)),
                 const SizedBox(height: 8),
 
                 // Login
@@ -256,7 +352,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         style: TextStyle(fontWeight: FontWeight.bold)),
                     GestureDetector(
                       onTap: widget.onTap,
-                      child: Text("Login Here",
+                      child: const Text("Login Here",
                           style: TextStyle(
                             color: primaryColorAlt,
                             fontWeight: FontWeight.bold,
@@ -293,17 +389,13 @@ class _RegisterPageState extends State<RegisterPage> {
                   children: [
                     //google button
                     SquareTile(
-                      onTap: () => AuthService().signInWithGoogle(),
-                      imagePath: 'assets/google.png'
-                      ),
+                        onTap: () => AuthService().signInWithGoogle(),
+                        imagePath: 'assets/google.png'),
 
                     const SizedBox(width: 25),
 
                     //apple button
-                    SquareTile(
-                      onTap: (){},
-                      imagePath: 'assets/apple.png'
-                      ),
+                    SquareTile(onTap: () {}, imagePath: 'assets/apple.png'),
                   ],
                 ),
 

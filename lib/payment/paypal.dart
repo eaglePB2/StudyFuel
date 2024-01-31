@@ -49,6 +49,7 @@ class PaypalPayment {
           //log("onload: $params");
           var res = await PostPaymentApi().postData(params, 'order');
           var body = json.decode(res.body);
+          print(body);
           if (body['success']) {
             print("[paypal.dart] | Payment Success!");
             onPaymentComplete(true);
