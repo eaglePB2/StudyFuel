@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:merchantfuel/pages/base_page.dart';
 import 'package:merchantfuel/pages/checkout_page.dart';
 import 'package:merchantfuel/pages/menu_page.dart';
@@ -8,7 +7,7 @@ import 'pages/intro_page.dart';
 import 'package:merchantfuel/authentication/auth_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'firebase_options.dart';
+import 'package:merchantfuel/Services/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
