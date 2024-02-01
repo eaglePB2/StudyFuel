@@ -66,11 +66,11 @@ class OrderTile extends StatelessWidget {
                       Text(
                         order.paymentCode,
                         style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.bold),
+                            fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black),
                       ),
                       Text(
                         order.date,
-                        style: const TextStyle(fontSize: 15),
+                        style: const TextStyle(fontSize: 15, color: Colors.black),
                       ),
                     ],
                   ),
@@ -88,17 +88,17 @@ class OrderTile extends StatelessWidget {
                       (order.status == 1 && etaMinutes > 0)
                           ? Text(
                               'ETC: $etaMinutes minutes',
-                              style: const TextStyle(fontSize: 15),
+                              style: const TextStyle(fontSize: 15, color: Colors.black),
                             )
                           : (order.status == 1)
                               ? const Text(
                                   'Refer Food Status',
-                                  style: TextStyle(fontSize: 15),
+                                  style: TextStyle(fontSize: 15, color: Colors.black),
                                 )
                               : (order.status == 4)
                                   ? const Text(
                                       'Partially Completed',
-                                      style: TextStyle(fontSize: 15),
+                                      style: TextStyle(fontSize: 15, color: Colors.black),
                                     )
                                   : Container(),
                     ],
@@ -110,11 +110,11 @@ class OrderTile extends StatelessWidget {
                     children: [
                       Text(
                         'Quantity: ${order.totalQuantity}',
-                        style: const TextStyle(fontSize: 15),
+                        style: const TextStyle(fontSize: 15, color: Colors.black),
                       ),
                       Text(
                         'RM${order.totalPrice.toStringAsFixed(2)}',
-                        style: const TextStyle(fontSize: 20),
+                        style: const TextStyle(fontSize: 20, color: Colors.black),
                       ),
                     ],
                   ),

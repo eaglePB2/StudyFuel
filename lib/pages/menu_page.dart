@@ -190,6 +190,8 @@ class _MenuPageState extends State<MenuPage> {
                           // message
                           Text('Welcome to StudyFuel!',
                               style: GoogleFonts.bebasNeue(fontSize: 20)),
+                          Text('Our application is only for self-pickup only!',
+                              style: GoogleFonts.bebasNeue(fontSize: 12)),
                         ],
                       ),
                     ],

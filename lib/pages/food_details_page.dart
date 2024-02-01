@@ -159,7 +159,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
                         children: [
                           const Icon(Icons.location_on, color: primaryColorAlt),
                           const SizedBox(width: 5),
-                          Text(food.shopName),
+                          Text(food.shopName, style: const TextStyle(color: Colors.black),),
                         ],
                       ),
                       const SizedBox(height: 5),

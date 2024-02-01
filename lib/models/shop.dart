@@ -10,6 +10,7 @@ class Shop extends ChangeNotifier {
   void addToCart(Food foodItem, int qty) {
     for (int i = 0; i < qty; i++) {
       try {
+        print(foodItem.id);
         CartItem existingItem =
             _cart.firstWhere((item) => item.name == foodItem.name);
         existingItem.quantity += 1;
@@ -20,6 +21,7 @@ class Shop extends ChangeNotifier {
           id: foodItem.id,
           name: foodItem.name,
           price: foodItem.price,
+          product_id: foodItem.id,
           quantity: 1, // set initial quantity to 1 when adding a new item
           totalPrice: foodItem.price,
         ));

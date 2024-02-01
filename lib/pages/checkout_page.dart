@@ -25,7 +25,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     final List<CartItem> cart = args['cart'];
     final double total = double.parse(args['grand_total']);
-    print(cart);
+      print(cart[0].toString());
 
     void showSuccessDialog() {
       showDialog(

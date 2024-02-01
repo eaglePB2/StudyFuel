@@ -46,6 +46,8 @@ class GetCartApi {
         // print(response.body);
         List<dynamic> jsonList = jsonResponse["data"];
 
+        print(jsonList);
+
         // Convert the JSON list to a list of Order objects
         List<CartItem> orders = jsonList.map((json) => CartItem.fromJson(json)).toList();
         return orders;

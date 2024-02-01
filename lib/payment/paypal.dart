@@ -71,12 +71,14 @@ class PaypalPayment {
   static List<Map<String, dynamic>> convertCartToPaypalFormat(
       List<CartItem> cart) {
     return cart.map((CartItem item) {
+      print(item.product_id);
+      print("Upper is the data");
       return {
         "name": item.name,
         "quantity": item.quantity,
         "price": item.price.toString(),
         "currency": "MYR",
-        "sku": item.id
+        "sku": item.product_id
       };
     }).toList();
   }
