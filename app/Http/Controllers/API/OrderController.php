@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\Method;
 use App\Models\Partner;
 use App\Models\Product;
+use App\Models\CartItem;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -289,6 +290,11 @@ class OrderController extends Controller
                             }
                             $order_items->partner_id = $product->partner_id;
                             $order_items->save();
+
+                            // $cartItem = CartItem::where('product_id', $item['sku'])
+                                // ->where('member_id', $member->id)
+                                // ->first();
+                            // $cartItem->delete();
 
                             $product->save();
                         }

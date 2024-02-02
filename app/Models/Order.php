@@ -27,6 +27,6 @@ class Order extends Model
 
     public function member()
     {
-        return $this->belongsTo(Member::class, 'member_id');
+        return $this->belongsTo(Member::class, 'member_id')->select('id', 'username', 'email', 'phone');
     }
 }
