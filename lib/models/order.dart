@@ -8,9 +8,11 @@ class Order {
   int totalQuantity;
   String date;
   int status;
-  String productName; 
-  String capsuleImage; 
+  String productName;
+  String capsuleImage;
   int partnerId;
+  String memberName;
+  String memberPhone;
 
   Order({
     required this.id,
@@ -23,6 +25,8 @@ class Order {
     required this.productName,
     required this.capsuleImage,
     required this.partnerId,
+    required this.memberName,
+    required this.memberPhone,
   });
 
   // Named constructor to create an Order object from a JSON map
@@ -36,7 +40,9 @@ class Order {
         status = json['order_status']['id'],
         productName = json['products']['name'],
         capsuleImage = json['products']['capsule_image'],
-        partnerId = json['products']['partner_id'];
+        partnerId = json['products']['partner_id'],
+        memberName = json['order']['member']['username'],
+        memberPhone = json['order']['member']['phone'];
 
   // Convert Order object to JSON-serializable map
   Map<String, dynamic> toJson() {
@@ -51,6 +57,8 @@ class Order {
       'productName': productName,
       'capsuleImage': capsuleImage,
       'partnerId': partnerId,
+      'memberName' : memberName,
+      'memberPhone' : memberPhone,
     };
   }
 

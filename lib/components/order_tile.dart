@@ -60,6 +60,16 @@ class _OrderTileState extends State<OrderTile> {
                       widget.order.date,
                       style: const TextStyle(fontSize: 15),
                     ),
+
+                    const SizedBox(height: 20),
+                    Text(
+                      "Customer Name : \n${widget.order.memberName}",
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                    Text(
+                      "Customer Phone : \n${widget.order.memberPhone}",
+                      style: const TextStyle(fontSize: 15),
+                    ),
                     const SizedBox(height: 20),
                     if (widget.order.status == 1)
                       ElevatedButton(
