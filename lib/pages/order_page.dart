@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:merchantfuel/Services/gen_qr.dart';
 import 'package:merchantfuel/api/get_order.dart';
@@ -16,12 +19,15 @@ class _OrderPageState extends State<OrderPage>
     with SingleTickerProviderStateMixin {
   late TabController tabController;
   List<Order> orders = [];
+  List<Order> refreshedOrders = [];
 
   @override
   void initState() {
     super.initState();
     // Initialize the TabController with the length of tabs
     tabController = TabController(length: 3, vsync: this);
+    // Start automatic updates
+    startAutomaticUpdates();
   }
 
   @override
@@ -31,14 +37,26 @@ class _OrderPageState extends State<OrderPage>
     super.dispose();
   }
 
+  // Function to start automatic updates
+  void startAutomaticUpdates() async {
+    // Set up a periodic timer to refresh data every 30 seconds
+    Timer.periodic(const Duration(seconds: 30), (timer) {
+      print('refresh');
+      refreshData();
+    });
+  }
+
   Future<void> refreshData() async {
     try {
       List<Order>? refreshedOrders =
           await CallOrderApi.postDataWithRetries("order");
 
-      setState(() {
-        orders = refreshedOrders ?? [];
-      });
+      if (!listEquals(orders, refreshedOrders)) {
+        // Compare the lists
+        setState(() {
+          orders = refreshedOrders;
+        });
+      }
     } catch (error) {
       // Handle errors...
     }
@@ -106,48 +124,28 @@ class _OrderPageState extends State<OrderPage>
         body: TabBarView(
           controller: tabController,
           children: [
-            // First Tab: Order Status ID = 1
-            FutureBuilder<List<Order>>(
-              future: CallOrderApi.postDataWithRetries("order").then((data) =>
-                  data
-                      .cast<Order>()
-                      .where((order) => order.status == 1)
-                      .toList()),
-              builder: (context, snapshot) {
-                return buildOrderTab(snapshot);
-              },
-            ),
-
-            // Second Tab: Order Status ID = 4
-            FutureBuilder<List<Order>>(
-              future: CallOrderApi.postDataWithRetries("order").then((data) =>
-                  data
-                      .cast<Order>()
-                      .where((order) => order.status == 4 || order.status == 5)
-                      .toList()),
-              builder: (context, snapshot) {
-                return buildOrderTab(snapshot);
-              },
-            ),
-
-            // Third Tab: Order Status ID = 6
-            FutureBuilder<List<Order>>(
-              future: CallOrderApi.postDataWithRetries("order").then((data) =>
-                  data
-                      .cast<Order>()
-                      .where((order) => order.status == 6)
-                      .toList()),
-              builder: (context, snapshot) {
-                return buildOrderTab(snapshot);
-              },
-            ),
+            buildOrderTab([1]), // First Tab: Order Status ID = 1
+            buildOrderTab([4, 5]), // Second Tab: Order Status ID = 4 or 5
+            buildOrderTab([6]), // Third Tab: Order Status ID = 6
           ],
         ),
       ),
     );
   }
 
-  Widget buildOrderTab(AsyncSnapshot<List<Order>> snapshot) {
+  Widget buildOrderTab(List<int> statusIds) {
+    return FutureBuilder<List<Order>>(
+      future: CallOrderApi.postDataWithRetries("order").then((data) => data
+          .cast<Order>()
+          .where((order) => statusIds.contains(order.status))
+          .toList()),
+      builder: (context, snapshot) {
+        return buildOrderList(snapshot);
+      },
+    );
+  }
+
+  Widget buildOrderList(AsyncSnapshot<List<Order>> snapshot) {
     if (snapshot.connectionState == ConnectionState.done) {
       List<Order>? orders = snapshot.data;
 

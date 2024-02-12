@@ -120,28 +120,21 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  Widget buildNonEmptyProductList() {
-    return SingleChildScrollView(
-      child: Center(
-        child: Wrap(
-          alignment: WrapAlignment.start,
-          spacing: 8.0,
-          runSpacing: 8.0,
-          children: [
-            buildPartnerInfoContainer(),
-            ContainerBuilder.buildContainer(context),
-            ...products.map((product) => ProductListItem(
-              product: product,
-              onChanges: refreshData,
-              products: products,
-              context: context,
-              )
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+Widget buildNonEmptyProductList() {
+  return ListView(
+    children: [
+      buildPartnerInfoContainer(),
+      ContainerBuilder.buildContainer(context),
+      ...products.map((product) => ProductListItem(
+        product: product,
+        onChanges: refreshData,
+        products: products,
+        context: context,
+      )),
+    ],
+  );
+}
+
 
   Widget buildPartnerInfoContainer() {
     return FutureBuilder<Map<String, dynamic>>(

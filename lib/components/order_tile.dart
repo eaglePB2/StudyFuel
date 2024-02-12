@@ -39,7 +39,7 @@ class _OrderTileState extends State<OrderTile> {
           color: Colors.grey[100],
           borderRadius: BorderRadius.circular(20),
         ),
-        margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
+        margin: const EdgeInsets.only(bottom: 25),
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
