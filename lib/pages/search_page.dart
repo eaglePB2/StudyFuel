@@ -3,6 +3,7 @@ import 'package:studyfuel/api/get_tags.dart';
 import 'package:studyfuel/components/food_tile.dart';
 import 'package:studyfuel/models/food.dart';
 import 'package:studyfuel/pages/food_details_page.dart';
+import 'package:studyfuel/theme/colors.dart';
 
 class SearchPage extends StatefulWidget {
   final List<Food>? foodList;
@@ -101,30 +102,31 @@ class _SearchPageState extends State<SearchPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.grey[900],
+        backgroundColor: primaryColorAlt,
         elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: const Text(
+          "Search for your food",
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(10),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Search for your food",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
             TextField(
               onChanged: (value) => updateList(value),
-              style: const TextStyle(
-              ),
+              style: const TextStyle(),
               decoration: InputDecoration(
                 filled: true,
                 border: OutlineInputBorder(

@@ -17,7 +17,7 @@ class QNA extends StatelessWidget {
       home: Scaffold(
         appBar: AppBar(
           leading: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back)),
-          title: const Text("Q&A Section"),
+          title: const Text("Common FAQ Section"),
           elevation: 0,
           backgroundColor: primaryColorAlt,
         ),
@@ -85,7 +85,7 @@ class QnaSection extends StatelessWidget {
           children: [
             Padding(
               padding: EdgeInsets.all(8.0),
-              child: Text('Go to History -> Click the QR icon on right top corner, then scan the QR provided by partners to complete the order.'),
+              child: Text('Go to Order -> Click the QR icon on right top corner, then scan the QR provided by partners to complete the order.'),
             ),
           ],
         ),

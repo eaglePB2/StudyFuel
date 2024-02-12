@@ -34,8 +34,8 @@ class CustomBottomNavigationBar extends StatelessWidget {
               iconActiveColor: Colors.black, 
             ),
             GButton(
-              icon: Icons.timer,
-              text: 'History',
+              icon: Icons.local_dining,
+              text: 'Orders',
               textColor: Colors.black,
               iconColor: Colors.white, 
               iconActiveColor: Colors.black, 

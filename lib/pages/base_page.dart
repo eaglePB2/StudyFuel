@@ -20,7 +20,6 @@ class _BasePageState extends State<BasePage> {
     setState(() {
       currentIndex = index;
     });
-    
   }
  
   @override

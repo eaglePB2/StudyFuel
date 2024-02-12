@@ -1,5 +1,5 @@
-import 'package:studyfuel/api/get_food.dart';
 import 'package:flutter/material.dart';
+import 'package:studyfuel/api/get_food.dart';
 import 'package:studyfuel/components/food_tile.dart';
 import 'package:studyfuel/models/food.dart';
 import 'package:studyfuel/pages/food_details_page.dart';
@@ -7,7 +7,8 @@ import 'package:studyfuel/theme/colors.dart';
 
 class PartnerDetailsPage extends StatefulWidget {
   final Map<String, dynamic> partnerData;
-  const PartnerDetailsPage({super.key, required this.partnerData});
+  
+  const PartnerDetailsPage({Key? key, required this.partnerData}) : super(key: key);
 
   @override
   State<PartnerDetailsPage> createState() => _PartnerDetailsPageState();
@@ -22,258 +23,189 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
     partner = widget.partnerData;
   }
 
-  // Function to generate symbols for each day
-  List<String> getActiveDays() {
-    const List<String> dayNames = [
-      'Mon',
-      'Tue',
-      'Wed',
-      'Thu',
-      'Fri',
-      'Sat',
-      'Sun'
-    ];
-    List<String> activeDays = [];
+  @override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(
+      backgroundColor: primaryColorAlt,
+      elevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () {
+          Navigator.pop(context);
+        },
+      ),
+      title: const Row(
+        children: [
+          SizedBox(width: 8), // Adjust spacing between arrow icon and text if needed
+          Text(
+            'Partner Detail',
+            style: TextStyle(
+              color: Colors.white, // Adjust text color as needed
+              fontSize: 18, // Adjust font size as needed
+              fontWeight: FontWeight.bold, // Adjust font weight as needed
+            ),
+          ),
+        ],
+      ),
+    ),
+    body: SingleChildScrollView(
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(),
+            _buildPartnerInfo(),
+            _buildFoodList(),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
-    List<int> apiDays = partner['days'][0].values.toList().sublist(2).cast<int>();
+  Widget _buildHeader() {
+  return Padding(
+    padding: const EdgeInsets.only(top: 20.0),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+          child: Container(
+            height: MediaQuery.of(context).orientation == Orientation.portrait
+                ? MediaQuery.of(context).size.height * 0.2
+                : MediaQuery.of(context).size.height * 0.3,
+            width: MediaQuery.of(context).orientation == Orientation.portrait
+                ? MediaQuery.of(context).size.height * 0.2
+                : MediaQuery.of(context).size.height * 0.3,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.grey[300],
+              image: DecorationImage(
+                image: NetworkImage(partner['headerImage']),
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
 
+
+  Widget _buildPartnerInfo() {
+    return Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            partner['name'],
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            partner['tags'],
+            style: const TextStyle(fontWeight: FontWeight.normal),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildOperatingHours(Icons.timer_outlined, partner['businesshour'][0]),
+              const SizedBox(width: 20),
+              _buildOperatingHours(Icons.timer_off_outlined, partner['resthour'][0], color: Colors.red),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildActiveDays(),
+          const SizedBox(height: 10),
+          ElevatedButton(
+            onPressed: () => _showContactInfoDialog(context),
+            child: const Text('Contact'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOperatingHours(IconData icon, Map<String, dynamic> hour, {Color? color}) {
+    return Column(
+      children: [
+        Icon(icon, color: color),
+        Text(
+          '${hour['start_time'].substring(0, 5)} ~ ${hour['end_time'].substring(0, 5)}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActiveDays() {
+    final List<String> activeDays = _getActiveDays();
+    return Column(
+      children: [
+        const Text(
+          'Business Days:',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        Text(activeDays.join(', ')),
+      ],
+    );
+  }
+
+  List<String> _getActiveDays() {
+    const List<String> dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final List<String> activeDays = [];
+    final List<int> apiDays = partner['days'][0].values.toList().sublist(2).cast<int>();
+    
     for (int i = 0; i < apiDays.length; i++) {
       if (apiDays[i] == 1) {
         activeDays.add(dayNames[i]);
       }
     }
-
     return activeDays;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    print(partner);
-    return Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          foregroundColor: Colors.grey[900],
-        ),
-        body: SingleChildScrollView(
-          child: SafeArea(
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Merchant Image
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                      child: Container(
-                        height: MediaQuery.of(context).orientation ==
-                                Orientation.portrait
-                            ? MediaQuery.of(context).size.height * 0.2
-                            : MediaQuery.of(context).size.height * 0.3,
-                        width: MediaQuery.of(context).orientation ==
-                                Orientation.portrait
-                            ? MediaQuery.of(context).size.height * 0.2
-                            : MediaQuery.of(context).size.height * 0.3,
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.grey[300],
-                            image: DecorationImage(
-                              image: NetworkImage(partner['headerImage']),
-                              fit: BoxFit.cover,
-                            )),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 15),
-
-                Text(partner['name'],
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
-
-                const SizedBox(height: 5),
-
-                //Shop Desc
-                Text(
-                  partner['tags'],
-                  style: const TextStyle(fontWeight: FontWeight.normal),
-                  textAlign: TextAlign.center,
-                ),
-
-                const SizedBox(height: 20),
-
-                //Shop Operating and Rest Time
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Column(
-                      children: [
-                        const Icon(Icons.timer_outlined),
-                        Text(
-                          "${partner['businesshour'][0]['start_time'].substring(0, 5)} ~ ${partner['businesshour'][0]['end_time'].substring(0, 5)}",
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(
-                      height: 30,
-                      child: VerticalDivider(width: 20, thickness: 2),
-                    ),
-                    Column(
-                      children: [
-                        const Icon(Icons.timer_off_outlined, color: Colors.red),
-                        Text(
-                          "${partner['resthour'][0]['start_time'].substring(0, 5)} ~ ${partner['resthour'][0]['end_time'].substring(0, 5)}",
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 20),
-
-                 Column(
-                      children: [
-                        const Text("Business Days:", style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
-                        Text(getActiveDays().join(', ')),
-                      ],
-                    ),
-
-                const SizedBox(height: 20),
-
-                //Contact
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Row(
-                    children: [
-                      //Live Chat button
-                      // Expanded(
-                      //   child: Container(
-                      //     padding: const EdgeInsets.all(15),
-                      //     decoration: BoxDecoration(
-                      //         color: unselectedLabelColor,
-                      //         borderRadius: BorderRadius.circular(8)),
-                      //     child: const Center(
-                      //       child: Text("Live Chat \n(Coming Soon!)"),
-                      //     ),
-                      //   ),
-                      // ),
-
-                      const SizedBox(width: 10),
-
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            showContactInfoDialog(context, partner);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(15),
-                            decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  begin: Alignment.centerRight,
-                                  end: Alignment.centerLeft,
-                                  colors: [
-                                    Color(0xFF1B59AD),
-                                    primaryColorAlt
-                                  ],
-                                  tileMode: TileMode.repeated,
-                                ),
-                                borderRadius: BorderRadius.circular(8)),
-                            child: const Center(
-                              child: Text(
-                                "Contact",
-                                style: TextStyle(color: Colors.white),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+  Widget _buildFoodList() {
+    return FutureBuilder<List<Food>>(
+      future: GetFoodApi.getPublicData("products"),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.done) {
+          if (snapshot.hasData) {
+            final List<Food>? foods = snapshot.data;
+            if (foods != null && foods.isNotEmpty) {
+              final List<Food> partnerFoods = foods.where((food) => food.partnerId == partner['id']).toList();
+              if (partnerFoods.isNotEmpty) {
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: partnerFoods.length,
+                  itemBuilder: (context, index) => FoodTile(
+                    food: partnerFoods[index],
+                    onTap: () => _navigateToFoodDetails(index, partnerFoods),
                   ),
-                ),
-
-                const SizedBox(height: 10),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Divider(
-                    thickness: 2,
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                // food list
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 25.0),
-                      child: Text("Featured Foods",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          )),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 10),
-
-                // popular food
-
-                FutureBuilder<List<Food>>(
-                  future: GetFoodApi.getPublicData("products"),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.done) {
-                      List<Food>? foods = snapshot.data;
-                      if (foods != null && foods.isNotEmpty) {
-                        List<Food> partnerFoods = foods
-                            .where((food) => food.partnerId == partner['id'])
-                            .toList();
-                        if (partnerFoods.isNotEmpty) {
-                          return SizedBox(
-                            height: 125.00 * partnerFoods.length.toDouble(),
-                            child: ListView.builder(
-                              physics: const FixedExtentScrollPhysics(),
-                              scrollDirection: Axis.vertical,
-                              itemCount: foods.length,
-                              itemBuilder: (context, index) => FoodTile(
-                                food: partnerFoods[index],
-                                onTap: () =>
-                                    navigateToFoodDetails(index, partnerFoods),
-                              ),
-                            ),
-                          );
-                        } else {
-                          return const Center(
-                              child: Text(
-                                  'This Partner doesn\'t sold any food/beverages yet.'));
-                        }
-                      } else {
-                        return const Center(child: Text('No data available.'));
-                      }
-                    } else if (snapshot.hasError) {
-                      return Center(
-                          child: Text('Error loading data: ${snapshot.error}'));
-                    } else {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
-        ));
+                );
+              } else {
+                return const Center(child: Text('This Partner doesn\'t sell any food/beverages yet or on rest.'));
+              }
+            } else {
+              return const Center(child: Text('No data available.'));
+            }
+          } else if (snapshot.hasError) {
+            return Center(child: Text('Error loading data: ${snapshot.error}'));
+          }
+        }
+        return const Center(child: CircularProgressIndicator());
+      },
+    );
   }
 
-  //show contact
-  void showContactInfoDialog(
-      BuildContext context, Map<String, dynamic> partner) {
+  void _showContactInfoDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -285,8 +217,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
             children: [
               Text('Email: ${partner['shopEmail']}'),
               Text('Owner: ${partner['owner']}'),
-              Text(
-                  'Location: ${partner['location'] == 'NULL' ? 'Not specified' : partner['location'] ?? 'Not specified'}'),
+              Text('Location: ${partner['location'] ?? 'Not specified'}'),
             ],
           ),
           actions: [
@@ -302,9 +233,7 @@ class _PartnerDetailsPageState extends State<PartnerDetailsPage> {
     );
   }
 
-  //navigation
-  void navigateToFoodDetails(int index, List<Food> partnerFoods) async {
-    // Check if the index is valid
+  void _navigateToFoodDetails(int index, List<Food> partnerFoods) async {
     if (index >= 0 && index < partnerFoods.length) {
       if (!context.mounted) return;
       Navigator.push(

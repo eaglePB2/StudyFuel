@@ -17,6 +17,7 @@ class CartPage extends StatefulWidget {
 
 class _CartPageState extends State<CartPage> {
   List<CartItem> cart = [];
+    bool isLoading = false; // Track loading state
 
   @override
   void initState() {
@@ -26,12 +27,19 @@ class _CartPageState extends State<CartPage> {
 
   Future<void> fetchDataFromApi() async {
     try {
+      setState(() {
+        isLoading = true; // Set loading state to true when fetching starts
+      });
       List<CartItem> apiCart = await GetCartApi.postData();
 
       setState(() {
         cart = apiCart;
+        isLoading = false; // Set loading state to false when fetching ends
       });
     } catch (error) {
+      setState(() {
+        isLoading = false; // Set loading state to false in case of error
+      });
       print("Error fetching data from API: $error");
     }
   }
@@ -109,7 +117,7 @@ class _CartPageState extends State<CartPage> {
             IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: () async {
-                fetchDataFromApi();
+                await fetchDataFromApi();
               },
             ),
           ],
@@ -117,7 +125,11 @@ class _CartPageState extends State<CartPage> {
         body: Column(
           children: [
             Expanded(
-              child: ListView.builder(
+              child: isLoading // Show loading indicator if isLoading is true
+                  ? Center(child: CircularProgressIndicator())
+                  : cart.isEmpty
+                      ? Center(child: Text('Your cart is empty'))
+                : ListView.builder(
                 itemCount: cart.length,
                 itemBuilder: (context, index) {
                   final CartItem cartItem = cart[index];

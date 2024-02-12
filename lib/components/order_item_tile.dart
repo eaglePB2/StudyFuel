@@ -83,15 +83,55 @@ class _OrderTileState extends State<OrderTile> {
                         },
                       ),
                       Text(
-                        widget.order.productName.length > 20
-                            ? '${widget.order.productName.substring(0, 20)}...' // Display up to 20 characters
-                            : widget.order.productName,
+                        // widget.order.productName.length > 20
+                        //     ? '${widget.order.productName.substring(0, 20)}...' // Display up to 20 characters
+                        //     : widget.order.productName,
+                        widget.order.productName,
                         style: GoogleFonts.notoSansMono(fontSize: 14),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
+                        overflow: TextOverflow.visible,
+                        // maxLines: 2,
                       ),
                     ],
                   ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+            //Partner Name
+            Row(
+              children: [
+                const Icon(Icons.store),
+                const SizedBox(width: 5),
+                Text(
+                  widget.order.partnerName,
+                  style: GoogleFonts.notoSansMono(fontSize: 14),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+            //Shop Phone
+            Row(
+              children: [
+                const Icon(Icons.phone),
+                const SizedBox(width: 5),
+                Text(
+                  widget.order.shopPhone,
+                  style: GoogleFonts.notoSansMono(fontSize: 14),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+            //Shop Address
+            Row(
+              children: [
+                const Icon(Icons.location_on),
+                const SizedBox(width: 5),
+                Text(
+                  widget.order.shopAddress,
+                  style: GoogleFonts.notoSansMono(fontSize: 14),
                 ),
               ],
             ),
@@ -116,7 +156,7 @@ class _OrderTileState extends State<OrderTile> {
                     Text(widget.order.productQuantity.toString()),
                   ],
                 ),
-                const SizedBox(width: 100),
+                const SizedBox(width: 70),
 
                 const Icon(Icons.price_change),
                 const SizedBox(width: 5),
@@ -135,6 +175,8 @@ class _OrderTileState extends State<OrderTile> {
                 ),
               ],
             ),
+
+            const SizedBox(height: 20),
 
             // Rating System (if productStatus is 6)
             if (widget.order.productStatus == 6) ...[

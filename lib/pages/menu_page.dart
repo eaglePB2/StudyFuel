@@ -1,3 +1,5 @@
+import "dart:io";
+
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import 'package:studyfuel/api/get_food.dart';
@@ -91,7 +93,6 @@ class _MenuPageState extends State<MenuPage> {
       // Update your state variables
       // For example, if you have a List<Partner> and List<Food> in your state,
       // update them with the new data
-
       // Example:
       partners = refreshedPartners;
       foods = refreshedFoods;
@@ -122,19 +123,20 @@ class _MenuPageState extends State<MenuPage> {
               children: [
                 TextSpan(
                   text: 'Study',
-                  style:
-                      GoogleFonts.bebasNeue(fontSize: 32, color: primaryColorAlt),
+                  style: GoogleFonts.bebasNeue(
+                      fontSize: 32, color: primaryColorAlt),
                 ),
                 TextSpan(
                   text: 'Fuel',
-                  style: GoogleFonts.bebasNeue(fontSize: 32, color: primaryColor),
+                  style:
+                      GoogleFonts.bebasNeue(fontSize: 32, color: primaryColor),
                 ),
               ],
             ),
           ),
           actions: [
             // Logout Button For Bug Test
-    
+
             // IconButton(
             //   icon: const Icon(Icons.logout),
             //   onPressed: () async {
@@ -150,9 +152,12 @@ class _MenuPageState extends State<MenuPage> {
             //     }
             //   },
             // ),
-    
+
             IconButton(
-              icon: Icon(Icons.search, color: (currentBrightness == Brightness.light) ? primaryColorAlt : primaryColor),
+              icon: Icon(Icons.search,
+                  color: (currentBrightness == Brightness.light)
+                      ? primaryColorAlt
+                      : primaryColor),
               onPressed: () async {
                 List<Food>? foods = await GetFoodApi.getPublicData("products");
                 if (!context.mounted) return;
@@ -197,9 +202,9 @@ class _MenuPageState extends State<MenuPage> {
                     ],
                   ),
                 ),
-    
+
                 const SizedBox(height: 20),
-    
+
                 // menu list
                 const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,9 +219,9 @@ class _MenuPageState extends State<MenuPage> {
                     ),
                   ],
                 ),
-    
+
                 const SizedBox(height: 10),
-    
+
                 //Partner List
                 SizedBox(
                   height:
@@ -228,7 +233,7 @@ class _MenuPageState extends State<MenuPage> {
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.done) {
                         List<Partner>? partners = snapshot.data;
-    
+
                         if (partners != null && partners.isNotEmpty) {
                           return ListView.builder(
                             padding: const EdgeInsets.only(right: 25),
@@ -238,6 +243,26 @@ class _MenuPageState extends State<MenuPage> {
                               partner: partners[index],
                               onTap: () => navigateToPartnerDetails(index),
                             ),
+                          );
+                        } else if (snapshot.hasError) {
+                          String errorMessage = 'Error loading data';
+                          if (snapshot.error is SocketException) {
+                            errorMessage =
+                                'Network problem. Please check your connection.';
+                          } else if (snapshot.error is HttpException) {
+                            errorMessage =
+                                'Server problem. Please try again later.';
+                          } else {
+                            errorMessage =
+                                'An error occurred: ${snapshot.error}';
+                          }
+                          return Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(errorMessage, textAlign: TextAlign.center),
+                              buildRefreshButton(),
+                            ],
                           );
                         } else {
                           return Column(
@@ -254,16 +279,17 @@ class _MenuPageState extends State<MenuPage> {
                         }
                       } else if (snapshot.hasError) {
                         return Center(
-                            child: Text('Error loading data: ${snapshot.error}'));
+                            child:
+                                Text('Error loading data: ${snapshot.error}'));
                       } else {
                         return const Center(child: CircularProgressIndicator());
                       }
                     },
                   ),
                 ),
-    
+
                 const SizedBox(height: 25),
-    
+
                 // menu list
                 const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,21 +304,22 @@ class _MenuPageState extends State<MenuPage> {
                     ),
                   ],
                 ),
-    
+
                 const SizedBox(height: 10),
-    
+
                 // popular food
-    
+
                 FutureBuilder<List<Food>>(
                   future: GetFoodApi.getPublicData("products"),
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.done) {
                       List<Food>? foods = snapshot.data;
-    
+
                       if (foods != null && foods.isNotEmpty) {
                         foods.sort((a, b) => b.rating.compareTo(a.rating));
-                        List<Food> topFoods = foods.sublist(0, (foods.length > 5 ? 5 : foods.length));
-    
+                        List<Food> topFoods = foods.sublist(
+                            0, (foods.length > 5 ? 5 : foods.length));
+
                         return SizedBox(
                           height: 125.00 * topFoods.length.toDouble(),
                           child: ListView.builder(
@@ -301,9 +328,40 @@ class _MenuPageState extends State<MenuPage> {
                             itemCount: topFoods.length,
                             itemBuilder: (context, index) => FoodTile(
                               food: topFoods[index],
-                              onTap: () => navigateToFoodDetails(index, topFoods),
+                              onTap: () =>
+                                  navigateToFoodDetails(index, topFoods),
                             ),
                           ),
+                        );
+                      } else if (snapshot.hasError) {
+                        String errorMessage = 'Error loading data';
+                        if (snapshot.error is SocketException) {
+                          errorMessage =
+                              'Network problem. Please check your connection.';
+                        } else if (snapshot.error is HttpException) {
+                          errorMessage =
+                              'Server problem. Please try again later.';
+                        } else {
+                          errorMessage = 'An error occurred: ${snapshot.error}';
+                        }
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(errorMessage, textAlign: TextAlign.center),
+                            buildRefreshButton(),
+                          ],
+                        );
+                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const Text(
+                                'All partners are currently resting. Please try again later.',
+                                textAlign: TextAlign.center),
+                            buildRefreshButton(),
+                          ],
                         );
                       } else {
                         return Column(

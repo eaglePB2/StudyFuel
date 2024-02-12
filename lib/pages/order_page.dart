@@ -46,8 +46,13 @@ class _ActivityPageState extends State<OrderPage>
           automaticallyImplyLeading: false,
           actions: [
             IconButton(
-                onPressed: () => openQRScanner(context),
-                icon: const Icon(Icons.qr_code)),
+              onPressed: () => openQRScanner(context),
+              icon: const Icon(Icons.qr_code),
+            ),
+            IconButton(
+              onPressed: () => reloadPage(),
+              icon: const Icon(Icons.refresh),
+            ),
           ],
           bottom: TabBar(
             indicatorColor: primaryColor,
@@ -142,4 +147,13 @@ class _ActivityPageState extends State<OrderPage>
       return const Center(child: CircularProgressIndicator());
     }
   }
+
+  void reloadPage() {
+  setState(() {
+    // Reset the result to null
+    result = null;
+  });
+  // You may want to re-fetch data here if necessary
+}
+
 }

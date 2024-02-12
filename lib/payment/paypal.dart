@@ -4,6 +4,7 @@ import 'package:flutter_paypal_checkout/flutter_paypal_checkout.dart';
 import 'package:studyfuel/api/get_usertoken.dart';
 import 'package:studyfuel/api/post_payment.dart';
 import 'package:studyfuel/models/cart_item.dart';
+import 'package:studyfuel/main.dart';
 
 class PaypalPayment {
   bool paymentSuccessful = false;
@@ -18,8 +19,8 @@ class PaypalPayment {
         sandboxMode: true,
         clientId: "REDACTED",
         secretKey: "REDACTED",
-        returnURL: "success.snippetcoder.com",
-        cancelURL: "cancel.snippetcoder.com",
+        returnURL: "/orderpage",
+        cancelURL: "/cartpage",
         transactions: [
           {
             "amount": {
@@ -39,8 +40,9 @@ class PaypalPayment {
           }
         ],
         note: "Contact us for any questions on your order.",
-        onSuccess: (Map params) async {
-          //print("onSuccess: $params");
+        onSuccess: (Map<dynamic, dynamic> params) async {
+          // Handle payment success
+          print("onSuccess: $params");
           String? firebaseToken = await getUserToken.getFirebaseToken();
 
           params['data']['firebase_token'] = firebaseToken;
@@ -55,14 +57,35 @@ class PaypalPayment {
             onPaymentComplete(true);
           }
         },
-        onError: (e) {
-          debugPrint(
-              "[paypal.dart] | Payment failed with following errors: $e");
+        onError: (dynamic error) {
+          // Handle payment error
+              print("[paypal.dart] | Payment failed with following errors: $error");
           onPaymentComplete(false);
+          Navigator.pushNamed(context, '/cartpage');
         },
         onCancel: () {
+          // Handle payment cancellation
           print("\n\n\nCancelled!\n\n\n");
           onPaymentComplete(false);
+          Navigator.pushNamed(context, '/cartpage');
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: const Text("Payment Cancelled"),
+                content: const Text(
+                    "Your payment has been cancelled. Please try again."),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text("OK"),
+                  )
+                ],
+              );
+            },
+          );
         },
       ),
     ));

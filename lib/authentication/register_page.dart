@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/Services/auth_service.dart';
+import 'package:studyfuel/api/register_member.dart';
 import 'package:studyfuel/components/custom_button.dart';
 import 'package:studyfuel/components/custom_textfield.dart';
 import 'package:studyfuel/components/square_tile.dart';
@@ -20,7 +21,8 @@ class _RegisterPageState extends State<RegisterPage> {
   //text editing controllers
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
   final TextEditingController mobileNumberController = TextEditingController();
 
   String? emailErrorMessage = "";
@@ -89,16 +91,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
   //user sign up
   void signUserUp() async {
-    // show loading circle
-    showDialog(
-      context: context,
-      builder: (context) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      },
-    );
-
     // try to sign up
     try {
       UserCredential userCredential =
@@ -117,14 +109,12 @@ class _RegisterPageState extends State<RegisterPage> {
         }).catchError((e) {
           debugPrint("[register_page.dart] | Firestore Error: $e");
         });
+
+        await RegisterApi().registerMember();
       }
     } on FirebaseAuthException catch (e) {
       // Show error message
       showErrorMessage(e.code);
-    } finally {
-      // Pop the loading circle
-      // ignore: use_build_context_synchronously
-      Navigator.pop(context);
     }
   }
 
@@ -238,9 +228,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       // Display error icon based on the emailErrorMessage
                       Icon(
                         passwordErrorMessage != null ? Icons.close : null,
-                        color: passwordErrorMessage != null
-                            ? Colors.red
-                            : null,
+                        color: passwordErrorMessage != null ? Colors.red : null,
                       ),
                       const SizedBox(width: 8),
                       // Display corresponding message
@@ -249,9 +237,8 @@ class _RegisterPageState extends State<RegisterPage> {
                             ? 'Your Password is empty.'
                             : '',
                         style: TextStyle(
-                          color: passwordErrorMessage != null
-                              ? Colors.red
-                              : null,
+                          color:
+                              passwordErrorMessage != null ? Colors.red : null,
                         ),
                       ),
                     ],
@@ -276,7 +263,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     children: [
                       // Display error icon based on the emailErrorMessage
                       Icon(
-                        confirmPasswordErrorMessage != null ? Icons.close : null,
+                        confirmPasswordErrorMessage != null
+                            ? Icons.close
+                            : null,
                         color: confirmPasswordErrorMessage != null
                             ? Colors.red
                             : null,
@@ -313,9 +302,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       // Display error icon based on the emailErrorMessage
                       Icon(
                         mobileErrorMessage != null ? Icons.close : null,
-                        color: mobileErrorMessage != null
-                            ? Colors.red
-                            : null,
+                        color: mobileErrorMessage != null ? Colors.red : null,
                       ),
                       const SizedBox(width: 8),
                       // Display corresponding message
@@ -341,7 +328,8 @@ class _RegisterPageState extends State<RegisterPage> {
                             confirmPasswordController.text ||
                         passwordController.text.isEmpty ||
                         emailController.text.isEmpty ||
-                        !emailRegex.hasMatch(emailController.text) || mobileNumberController.text.isEmpty)),
+                        !emailRegex.hasMatch(emailController.text) ||
+                        mobileNumberController.text.isEmpty)),
                 const SizedBox(height: 8),
 
                 // Login

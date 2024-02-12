@@ -6,6 +6,7 @@ import 'package:studyfuel/pages/base_page.dart';
 import 'package:studyfuel/pages/cart_page.dart';
 import 'package:studyfuel/pages/checkout_page.dart';
 import 'package:studyfuel/pages/menu_page.dart';
+import 'package:studyfuel/pages/order_page.dart';
 import 'package:studyfuel/pages/profile_page.dart';
 import 'package:studyfuel/pages/q_n_a.dart';
 import 'pages/intro_page.dart';
@@ -54,6 +55,7 @@ class MyApp extends StatelessWidget {
           '/intropage': (context) => const IntroPage(),
           '/menupage': (context) => const MenuPage(),
           '/cartpage': (context) => const CartPage(),
+          '/orderpage': (context) => const OrderPage(),
           '/profilepage': (context) => const ProfilePage(),
           '/basepage': (context) => const BasePage(currentIndex: 0),
           '/activitypage': (context) => const BasePage(currentIndex: 1),

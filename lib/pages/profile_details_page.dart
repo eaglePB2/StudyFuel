@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:studyfuel/api/update_member.dart';
 import 'package:studyfuel/components/custom_textbox.dart';
 import 'package:studyfuel/theme/colors.dart';
 
@@ -23,9 +24,24 @@ class _ProfileDetailsState extends State<ProfileDetails> {
   final GlobalKey<_ProfileDetailsState> _key =
       GlobalKey<_ProfileDetailsState>();
 
+  @override
+  void initState() {
+    super.initState();
+
+    // Check if the mobile number needs to be updated
+    if (widget.userData.containsKey('mobile_number') &&
+        widget.userData['mobile_number'] == "010-00000000") {
+      // Show alert that the user needs to update their phone number first
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await showErrorMessage("You need to update your phone number first.");
+      });
+    }
+  }
+
   //edit field
-  Future<void> editField(String field, {bool onlyNumbers = false}) async {
-    String newValue = "";
+  Future<void> editField(String field, String initialValue,
+      {bool onlyNumbers = false}) async {
+    String newValue = initialValue;
     bool savePressed = false;
 
     await showDialog(
@@ -48,6 +64,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
               hintText: "Enter new $field",
               hintStyle: const TextStyle(color: Colors.grey),
             ),
+            controller: TextEditingController(text: newValue),
             onChanged: (value) {
               newValue = value;
             },
@@ -81,6 +98,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
                         .doc(widget.currentUser.email)
                         .update({field: newValue});
 
+                    await UpdateApi().updateMember();
                     // Trigger a rebuild of the widget
                     _key.currentState?.refreshPage();
                   }
@@ -134,7 +152,9 @@ class _ProfileDetailsState extends State<ProfileDetails> {
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context); // Close the error dialog
-                    editField('mobile_number', onlyNumbers: true);
+                    editField(
+                        'mobile_number', widget.userData['mobile_number'] ?? "",
+                        onlyNumbers: true);
                   },
                   child: const Text(
                     "OK",
@@ -147,14 +167,33 @@ class _ProfileDetailsState extends State<ProfileDetails> {
             ));
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-          automaticallyImplyLeading: false,
-          title: const Text("Edit Profile"),
-          backgroundColor: primaryColorAlt),
-      body: Container(
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(
+      leading: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back)),
+      automaticallyImplyLeading: false,
+      title: const Text("Edit Profile"),
+      backgroundColor: primaryColorAlt
+    ),
+    body: StreamBuilder<DocumentSnapshot>(
+      stream: widget.usersCollection.doc(widget.currentUser.email).snapshots(),
+      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot> snapshot) {
+        if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator());
+        }
+
+        if (!snapshot.hasData || snapshot.data == null) {
+          return Center(child: Text('No data found!'));
+        }
+
+        final userData = snapshot.data!.data() as Map<String, dynamic>;
+
+        return Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Form(
             key: GlobalKey<FormState>(),
@@ -162,21 +201,24 @@ class _ProfileDetailsState extends State<ProfileDetails> {
               children: [
                 // username
                 CustomTextBox(
-                  text: widget.userData['username'],
+                  text: userData['username'] ?? '',
                   sectionName: "Username",
-                  onPressed: () => editField('username'),
+                  onPressed: () => editField('username', userData['username'] ?? ""),
                 ),
 
                 // phone number
                 CustomTextBox(
-                  text: widget.userData['mobile_number'] ?? "empty",
+                  text: userData['mobile_number'] ?? "empty",
                   sectionName: "Your Phone Number",
-                  onPressed: () =>
-                      editField('mobile_number', onlyNumbers: true),
+                  onPressed: () => editField('mobile_number', userData['mobile_number'] ?? "", onlyNumbers: true),
                 ),
               ],
             ),
-          )),
-    );
-  }
+          ),
+        );
+      },
+    ),
+  );
+}
+
 }

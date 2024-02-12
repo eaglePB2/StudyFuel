@@ -25,7 +25,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     final List<CartItem> cart = args['cart'];
     final double total = double.parse(args['grand_total']);
-      print(cart[0].toString());
+    print(cart[0].toString());
 
     void showSuccessDialog() {
       showDialog(
@@ -111,7 +111,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(10.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,12 +123,22 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             ),
                           ),
                           SizedBox(height: 5),
-                          Text(
-                            "This is the shop address.",
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
-                            ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: cart.map((item) {
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 5.0),
+                                child: Text(
+                                  'Shop : ${item.shopName ?? 'No shop name available'}\n' +
+                                      'Location : ${item.shopAddress ?? 'No shop address available'}',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
                           ),
                         ],
                       ),
@@ -191,6 +201,62 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
+                        "Products",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: cart.map((item) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Product : ${item.name}',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  'Price : RM ${item.price.toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  'Quantity : ${item.quantity}',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  'Shop Name : ${item.shopName}',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  'Shop Address : ${item.shopAddress}',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                SizedBox(height: 5),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const Text(
                         "Total Price",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -200,7 +266,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       Text(
                         "RM ${total.toStringAsFixed(2)}",
                         style: const TextStyle(
-                          color: Colors.grey,
+                          color: Colors.black,
                           fontSize: 14,
                         ),
                       ),
@@ -208,6 +274,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 30),
               Container(
                 alignment: Alignment.topLeft,
