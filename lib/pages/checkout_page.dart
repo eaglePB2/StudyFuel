@@ -105,6 +105,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     margin:
                         const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                     decoration: BoxDecoration(
+                      color: currentBrightness == Brightness.light ? Colors.grey[100] : Colors.grey[500],
                       border: Border.all(
                         color: Colors.black,
                         width: 1.0,
@@ -112,17 +113,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Padding(
-                      padding: EdgeInsets.all(10.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             "Pickup address",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 5),
+                          const SizedBox(height: 5),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: cart.map((item) {
@@ -132,8 +133,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                 child: Text(
                                   'Shop : ${item.shopName ?? 'No shop name available'}\n' +
                                       'Location : ${item.shopAddress ?? 'No shop address available'}',
-                                  style: TextStyle(
-                                    color: Colors.black,
+                                  style: const TextStyle(
                                     fontSize: 14,
                                   ),
                                 ),
@@ -149,8 +149,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     margin:
                         const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                     decoration: BoxDecoration(
+                      color: currentBrightness == Brightness.light ? Colors.grey[100] : Colors.grey[500],
                       border: Border.all(
-                        color: Colors.black,
                         width: 1.0,
                       ),
                       borderRadius: BorderRadius.circular(8),
@@ -189,8 +189,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 width: double.maxFinite,
                 margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                 decoration: BoxDecoration(
+                  color: currentBrightness == Brightness.light ? Colors.grey[100] : Colors.grey[500],
                   border: Border.all(
-                    color: Colors.black,
                     width: 1.0,
                   ),
                   borderRadius: BorderRadius.circular(8),
@@ -217,40 +217,35 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               children: [
                                 Text(
                                   'Product : ${item.name}',
-                                  style: TextStyle(
-                                    color: Colors.black,
+                                  style: const TextStyle(
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   'Price : RM ${item.price.toStringAsFixed(2)}',
-                                  style: TextStyle(
-                                    color: Colors.black,
+                                  style: const TextStyle(
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   'Quantity : ${item.quantity}',
-                                  style: TextStyle(
-                                    color: Colors.black,
+                                  style: const TextStyle(
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   'Shop Name : ${item.shopName}',
-                                  style: TextStyle(
-                                    color: Colors.black,
+                                  style: const TextStyle(
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
                                   'Shop Address : ${item.shopAddress}',
-                                  style: TextStyle(
-                                    color: Colors.black,
+                                  style: const TextStyle(
                                     fontSize: 14,
                                   ),
                                 ),
-                                SizedBox(height: 5),
+                                const SizedBox(height: 5),
                               ],
                             ),
                           );
@@ -266,7 +261,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       Text(
                         "RM ${total.toStringAsFixed(2)}",
                         style: const TextStyle(
-                          color: Colors.black,
                           fontSize: 14,
                         ),
                       ),
@@ -298,6 +292,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   margin: const EdgeInsets.all(8),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
+                    color: currentBrightness == Brightness.light ? Colors.grey[100] : Colors.grey[500],
                     border: Border.all(
                       color: Colors.black, // Color of the border
                       width: 1.0, // Width of the border
