@@ -72,40 +72,40 @@ class _OrderPageState extends State<OrderPage>
           backgroundColor: primaryColorAlt,
           automaticallyImplyLeading: false,
           actions: [
-            FutureBuilder<List<Order>>(
-              future: CallOrderApi.postDataWithRetries("order"),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done) {
-                  if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-                    // Access the first order in the list
-                    Order firstOrder = snapshot.data![0];
+            Row(
+              children: [
+                FutureBuilder<List<Order>>(
+                  future: CallOrderApi.postDataWithRetries("order"),
+                  builder: (context, snapshot) {
+                    return Builder(
+                      builder: (BuildContext innerContext) {
+                        // Access the first order in the list
+                        Order? firstOrder = snapshot.data?.isNotEmpty ?? false
+                            ? snapshot.data![0]
+                            : null;
+                        // Extract the partnerId from the first order
+                        int? partnerId = firstOrder?.partnerId;
 
-                    // Extract the partnerId from the first order
-                    int? partnerId = firstOrder.partnerId;
-
-                    if (partnerId != null) {
-                      return IconButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => QrCodePage(id: partnerId),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.qr_code),
-                      );
-                    } else {
-                      // Handle the case when partnerId is null
-                      return const Text('Partner ID not found');
-                    }
-                  } else {
-                    return const SizedBox(); // Return an empty widget or handle the case when there is no data
-                  }
-                } else {
-                  return const CircularProgressIndicator();
-                }
-              },
+                        return IconButton(
+                          onPressed: () {
+                            if (partnerId != null) {
+                              Navigator.push(
+                                innerContext,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      QrCodePage(id: partnerId),
+                                ),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.qr_code),
+                        );
+                      },
+                    );
+                  },
+                ),
+                // buildRefreshButton(), // Add the refresh button
+              ],
             ),
           ],
           bottom: TabBar(
@@ -173,5 +173,20 @@ class _OrderPageState extends State<OrderPage>
     } else {
       return const Center(child: CircularProgressIndicator());
     }
+  }
+
+  Widget buildRefreshButton() {
+    return GestureDetector(
+      onTap: refreshData,
+      child: const Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.refresh),
+            SizedBox(width: 15.0),
+          ],
+        ),
+      ),
+    );
   }
 }
