@@ -117,7 +117,7 @@ class PartnerTableSeeder extends Seeder
                 'phone' => '01110968858',
                 'shop_phone' => '0711096858',
                 'tags' => 'Halal, Beverage, Coffee, Snacks, Bread',
-                'address' => 'Leraning Point, MEMR 0013',
+                'address' => 'Learning Point, MEMR 0013',
             ],
             [
                 'email' => 'mohamadisa@gmail.com',

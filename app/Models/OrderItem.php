@@ -26,7 +26,7 @@ class OrderItem extends Model
 
     public function partner()
     {
-        return $this->belongsTo(Partner::class, 'partner_id');
+        return $this->belongsTo(Partner::class, 'partner_id')->select("id", "shop_name","address","shop_phone");
     }
 
     public function rating()

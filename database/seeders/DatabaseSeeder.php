@@ -23,8 +23,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             // UsersTableSeeder::class,
-            AdminsTableSeeder::class,
             RolesTableSeeder::class,
+            AdminsTableSeeder::class,
             PartnerTableSeeder::class,
             MemberTableSeeder::class,
             ProductTableSeeder::class,

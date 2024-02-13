@@ -1,47 +1,57 @@
-# studyfuel-laravel
+To ensure clarity and completeness, let's organize the installation instructions for the studyfuel-laravel project into clear steps:
 
-strongly recommended using laragon to host this project.
+### Prerequisites:
+1. Install Laragon to host the project.
+2. Make sure you have Laravel 10.0 and PHP 8.1 installed.
 
-This project will be using laravel 10.0 and php 8.1.
+### Installation Steps:
 
-This project is about admin side of studyfuel and hold the api for the mobile app.(but the api for mobile app need to adjust url based on different environment)
+1. **Setup Folders and Environment**:
+   - Create a `temp` folder inside `D:\laragon\www\studyfuel-laravel\public\images`. The path should be `D:\laragon\www\studyfuel-laravel\public\images\temp`.
+   - Copy `.env.example` to `.env`.
+   - Edit `.env` file:
+     - Set `DB_DATABASE` to the desired database name.
+     - Set `DB_USERNAME` to your MySQL username.
+     - Set `DB_PASSWORD` to your MySQL password.
+     - Update `APP_URL` in `.env` to `http://{your ip address}:{your port}`. (Can refer to step 2 for more details.)
+   - Generate an application key: `php artisan key:generate`.
+   - Run migrations: `php artisan migrate`.
+   - Seed the database: `php artisan db:seed`.
+   - Create a symbolic link to the storage directory: `php artisan storage:link`.
+   - Publish SweetAlert assets: `php artisan sweetalert:publish`.
+   - Start the scheduler: `php artisan schedule:work`.
 
-## Installation
+2. **Run the Application**:
+   - If running locally:
+     - Serve the project: `php artisan serve --host {your ip address} --port {your port}`.
+     - Update `APP_URL` in `.env` to `http://{your ip address}:{your port}`.
+     - Update the mobile app's URL to your IP address and port number.
+   - For production deployment, host the project on your server.
 
-create an temp folder inside the D:\laragon\www\studyfuel-laravel\public\images become D:\laragon\www\studyfuel-laravel\public\images\temp
-copy and paste the .env.example to .env
-create the database in mysql based on the name in .env file
-    DB_DATABASE=studyfuel (if you want to change the database name, you need to change the name in .env file)
-    DB_USERNAME=root
-    DB_PASSWORD=
- php artisan key:generate
-    php artisan migrate
-    php artisan db:seed
-    php artisan storage:link
-    php artisan sweetalert:publish
-    php artisan schedule:work
+3. **GRPC Extension**:
+   - Download the GRPC extension from [here](https://pecl.php.net/package/grpc/1.41.0/windows) or use the provided zip file `[Title](php_grpc-1.43.0-8.1-ts-vs16-x64.zip)`.
+   - Extract the zip file.
+   - Copy `php_grpc.dll` to `D:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\ext` (for Laragon) or `C:\xampp\php\ext` (for XAMPP).
 
-    php artisan serve --host {your ip address} --port {your port} (if you want to run the project in your local machine)
-    change the env file APP_URL=http://{your ip address}:{your port} (if you want to run the project in your local machine)
-    then change the url in the mobile app to your ip address and port number (if you want to run the project in your local machine)
+4. **Configure PHP.ini**:
+   - Uncomment the `extension=sodium` line.
+   - Uncomment the `extension=gd` line.
+   - Add a new line: `extension=php_grpc.dll`.
 
-donwload the grpc extension from <https://pecl.php.net/package/grpc/1.41.0/windows>
-Or find folder inside this repository which is [Title](php_grpc-1.43.0-8.1-ts-vs16-x64.zip)
-    extract the zip file
-    copy and paste the php_grpc.dll to D:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\ext(just paste it into the ext folder)
-    for xammpp user, paste the php_grpc.dll to C:\xampp\php\ext
+5. **Install Dependencies**:
+   - Run `composer install`.
+   - Run `npm install`.
+   - Install Yarn globally: `npm install --global yarn`.
+   - Inside your project directory, run:
+     ```
+     yarn install
+     yarn build
+     yarn run dev
+     ```
+     If CSS is still not working, try:
+     ```
+     npm run build
+     npm run dev
+     ```
 
-In php.ini which is in environment variable(user variable)
-    uncomment the extension=sodium(remove the ';' infront of the extension=sodium)
-    uncomment the extension=gd(remove the ';' infront of the exetension=gd)
-    add line extension=php_grpc.dll
- composer install
-    npm install
-    npm install --global yarn
-        yarn install
-            yarn build
-            yarn run dev
-
-        if the CSS still not working, try to run this command
-        npm run build
-        npm run dev
+Following these steps should ensure a clear and successful installation of the studyfuel-laravel project.

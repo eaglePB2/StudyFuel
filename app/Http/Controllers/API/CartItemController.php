@@ -62,7 +62,10 @@ class CartItemController extends Controller
                     $member = Member::where('firebase_token', $firebase_token)->first();
                     $cartItem = CartItem::where('member_id', $member->id)
                         ->select('id', 'product_id', 'product_quantity')
-                        ->with('products')
+                        ->with(['products' => function($query) {
+                            // You can add more conditions or select statements here if needed
+                            $query->with('partner:id,shop_name,address,shop_phone');
+                        }])
                         ->get()->toArray();
                     if ($cartItem == null) {
                         return resp([], "Looks like you haven't added any items to your cart yet");
@@ -150,7 +153,7 @@ class CartItemController extends Controller
                     }
                     if ($products->partner->is_break == true) {
                         $partnerName = $products->partner->name;
-                        $messages[] = 'Partner' . $partnerName . 'Not Active';
+                        $messages[] = 'Partner ' . $partnerName . ' Not Active';
                     }
                     if ($products->quantity == 0) {
                         $productName = $products->name;
@@ -167,18 +170,18 @@ class CartItemController extends Controller
                         $messages[] = "Product " . $products->name . " Is Deleted";
                     }
                     if ($products->partner->is_break == true) {
-                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->shop_name . "is on break";
+                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . " is on break";
                     }
                     $now = Carbon::now();
                     $business_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->start_time);
                     $business_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->end_time);
                     if ($now < $business_start_time || $now > $business_end_time) {
-                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . "is not open";
+                        $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . " is not open";
                     } elseif ($products->partner->resthour[0]->is_break == true) {
                         $rest_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->start_time);
                         $rest_end_time = Carbon::parse($now->format('Y-m-d') . $products->partner->resthour[0]->end_time);
                         if ($rest_start_time <= $now && $rest_end_time >= $now) {
-                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . "is on rest";
+                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->shop_name . " is on rest";
                         }
                         if ($now->gte($rest_start_time->subMinutes(30))) {
                             $messages[] = "Product " . $products->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name;

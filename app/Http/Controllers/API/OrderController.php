@@ -275,7 +275,7 @@ class OrderController extends Controller
                             $order_items->product_quantity = $item['quantity'];
 
                             $product = Product::where('id', $item['sku'])->first();
-                            // $product->quantity -= $item['quantity'];
+                            $product->quantity -= $item['quantity'];
 
                             $topay = ToPay::where('product_id', $item['sku'])
                                 ->where('member_id', $member->id)
@@ -296,79 +296,14 @@ class OrderController extends Controller
                                 // ->first();
                             // $cartItem->delete();
 
+                            $cartItem = CartItem::where('product_id', $item['sku'])->where('member_id', $member->id)->first();
+                            if($cartItem != null){
+                                $cartItem->delete();
+                            }
                             $product->save();
                         }
                         return resp([], "Order created successfully");
-                    } elseif ($method == 'ewallet') {
-                        $items = $request->items;
-                        foreach ($items as $item) {
-                            $product = Product::where('id', $item['sku'])->withTrashed()->first();
-                            if ($product == null) {
-                                $messages[] = "Product " . $item['name'] . " Not Exist";
-                            } elseif ($product->quantity < $item['quantity']) {
-                                $messages[] = "Product " . $product->name . " Quantity Not Enough";
-                            } elseif ($product->product_status_id == 2) {
-                                $messages[] = "Product " . $product->name . " Is Not Active";
-                            } elseif ($product->trashed()) {
-                                $messages[] = "Product " . $product->name . " Is Deleted";
-                            } elseif ($product->partner->is_break == true) {
-                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the" . $product->partner->shop_name . "is on break";
-                            }
-                            $now = Carbon::now();
-                            $business_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->start_time);
-                            $business_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->businesshour[0]->end_time);
-                            if ($now < $business_start_time || $now > $business_end_time) {
-                                $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is not open";
-                            } elseif ($product->partner->resthour[0]->is_break == true) {
-                                $rest_start_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->start_time);
-                                $rest_end_time = Carbon::parse($now->format('Y-m-d') . $product->partner->resthour[0]->end_time);
-                                if ($rest_start_time <= $now && $rest_end_time >= $now) {
-                                    $messages[] = "Product " . $product->name . " Is Not Available. It is because the " . $product->partner->shop_name . "is on rest";
-                                }
-                                // Check if current time is within 30 minutes before the start time of rest hour
-                                if ($now->gte($rest_start_time->subMinutes(30))) {
-                                    $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the rest time of " . $product->partner->shop_name;
-                                }
-                            }
-                            if ($now->gte($business_end_time->subMinutes(30))) {
-                                $messages[] = "Product " . $product->name . " is not available. It is because the not accept any new order within 30 minutes before the Business End time of " . $product->partner->shop_name;
-                            }
-                        }
-                        if (isset($messages)) {
-                            $messages = implode(', ', $messages);
-                            return resp([], $messages, false);
-                        }
-                        //To read the data in the Second level of the Json file
-                        $getmethodid = $request->payment_method;
-
-                        $member = Member::where('firebase_token', $firebase_token)->first();
-                        $method = Method::where('name', ucfirst($getmethodid))->first();
-
-                        $order = new Order();
-                        $order->member_id = $member->id;
-
-                        foreach ($items as $item) {
-                            $order->quantity += $item['quantity'];
-                        }
-                        $order->total_price = $request->total;
-                        $order->method_id = $method->id;
-                        $order->payment_id = $request->id;
-                        $order->save();
-
-                        foreach ($items as $item) {
-                            $order_items = new OrderItem();
-                            $order_items->order_id = $order->id;
-                            $order_items->product_id = $item['sku'];
-                            $order_items->product_name = $order_items->products->name;
-                            $order_items->product_price = $order_items->products->price;
-                            $order_items->product_quantity = $item['quantity'];
-
-                            $product = Product::where('id', $item['sku'])->first();
-                            $order_items->partner_id = $product->partner_id;
-                            $order_items->save();
-
-                            $product->save();
-                        }
+                    }
 
                         // $auth = Firebase::project('studyfuel')->auth();
                         // //Check the user is exist in firebase or not
@@ -401,9 +336,6 @@ class OrderController extends Controller
 
                         // $message = CloudMessage::withTarget('token', $order->member->firebase_token)
                         //     ->withNotification(Notification::create($order->member->username . ' Your Order ' . $order->id . ' is completed', 'Please go to the shop and take away your food.'));
-
-                        return resp([], "Order created successfully");
-                    }
                 } else {
                     return resp([], "User Not Matched", false);
                 }

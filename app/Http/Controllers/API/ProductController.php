@@ -25,6 +25,7 @@ class ProductController extends Controller
             $query->select(
                 'id',
                 'shop_name',
+                'address',
             ); // Select only the necessary columns from the 'partner' table
         }])->get()->map(function ($product) {
             $product->rating = $product->rate();
@@ -42,6 +43,7 @@ class ProductController extends Controller
             $query->select(
                 'id',
                 'shop_name',
+                'address',
             ); // Select only the necessary columns from the 'partner' table
         }])
             ->whereHas('product_status', function ($query) {

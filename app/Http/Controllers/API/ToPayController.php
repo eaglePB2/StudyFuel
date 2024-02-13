@@ -101,7 +101,7 @@ class ToPayController extends Controller
                         }
                         if ($products->partner->is_break == true) {
                             $partnerName = $products['partner']->name;
-                            $messages[] = 'Partner' . $partnerName . 'Not Active';
+                            $messages[] = 'Partner ' . $partnerName . ' Not Active';
                         }
                         if ($products->quantity == 0) {
                             $productName = $products->name;
@@ -116,7 +116,7 @@ class ToPayController extends Controller
                         } elseif ($products->trashed()) {
                             $messages[] = "Product " . $products->name . " Is Deleted";
                         } elseif ($products->partner->is_break == true) {
-                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the" . $products->partner->partner_name . "is on break";
+                            $messages[] = "Product " . $products->name . " Is Not Available. It is because the " . $products->partner->partner_name . " is on break";
                         }
                         $now = Carbon::now();
                         $business_start_time = Carbon::parse($now->format('Y-m-d') . $products->partner->businesshour[0]->start_time);

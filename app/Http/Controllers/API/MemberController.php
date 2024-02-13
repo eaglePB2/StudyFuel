@@ -49,8 +49,8 @@ class MemberController extends Controller
                         $member->username = $userData['username'];
                         $member->email = $user->email;
                         $member->phone = $userData['mobile_number'] ?? null;
-                        $member->created($user->metadata->createdAt);
-                        $member->updated($user->metadata->passwordUpdatedAt);
+                        $member->created_at =$user->metadata->createdAt;
+                        $member->updated_at = $user->metadata->passwordUpdatedAt;
                         $member->save();
                         return resp([], "Successfully");
                     } else {

@@ -33,10 +33,10 @@
                 <div class="card-body p-0">
                     <div class="profile-content">
                         <ul class="nav nav-tabs nav-bordered nav-underline nav-justified gap-0">
-                            @if(Auth::user()->isSuperAdmin())
-                            <li class="nav-item"><span class="nav-link active">SuperAdmin Profile</span></li>
+                            @if (Auth::user()->isSuperAdmin())
+                                <li class="nav-item"><span class="nav-link active">SuperAdmin Profile</span></li>
                             @else
-                            <li class="nav-item"><span class="nav-link active">Admin Profile</span></li>
+                                <li class="nav-item"><span class="nav-link active">Admin Profile</span></li>
                             @endif
                         </ul>
 
@@ -82,7 +82,7 @@
                                             <button class="btn btn-primary" type="submit"><i class="ri-save-line me-1 fs-16 lh-1"></i>Save</button>
                                         </form>
                                     </div>
-                                    <div class="card p-2">
+                                    <div id="updatePasswordSection" class="card p-2">
                                         <h2>
                                             {{ __('Update Password') }}
                                         </h2>
@@ -175,3 +175,34 @@
         }
     </script>
 @endpush
+
+@if (session('showAlert'))
+    @push('script')
+        <script>
+            // Function to scroll to the update password section and autofocus the input field
+            function scrollToUpdatePassword() {
+                // Scroll to the update password section
+                document.getElementById('updatePasswordSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // Focus on the current password input field after a short delay
+                setTimeout(function() {
+                    document.getElementById('current_password').focus();
+                }, 500);
+            }
+
+            // Show alert and call the function when the condition is true
+            Swal.fire({
+                title: 'Please update your password!',
+                text: "Your password is default. Please update your password.",
+                icon: 'warning',
+                showCancelButton: false,
+                confirmButtonColor: '#556ee6',
+                confirmButtonText: 'OK'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    scrollToUpdatePassword();
+                }
+            });
+        </script>
+    @endpush
+@endif
+
