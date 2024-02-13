@@ -47,7 +47,7 @@ class _ActivityPageState extends State<OrderPage>
           actions: [
             IconButton(
               onPressed: () => openQRScanner(context),
-              icon: const Icon(Icons.qr_code),
+              icon: const Icon(Icons.qr_code_scanner),
             ),
             IconButton(
               onPressed: () => reloadPage(),
