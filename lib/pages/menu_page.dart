@@ -321,9 +321,10 @@ class _MenuPageState extends State<MenuPage> {
                             0, (foods.length > 5 ? 5 : foods.length));
 
                         return SizedBox(
-                          height: 125.00 * topFoods.length.toDouble(),
+                          height: 130.00 * topFoods.length.toDouble(),
                           child: ListView.builder(
-                            physics: const ClampingScrollPhysics(),
+                            physics:
+                                const NeverScrollableScrollPhysics(), // Set physics to make it not scrollable
                             scrollDirection: Axis.vertical,
                             itemCount: topFoods.length,
                             itemBuilder: (context, index) => FoodTile(

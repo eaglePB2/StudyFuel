@@ -9,7 +9,7 @@ class FoodTile extends StatelessWidget {
     super.key,
     required this.food,
     required this.onTap,
-  }); 
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +18,9 @@ class FoodTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: currentBrightness == Brightness.light ? Colors.grey[100] : Colors.grey[500],
+          color: currentBrightness == Brightness.light
+              ? Colors.grey[100]
+              : Colors.grey[500],
           borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.only(left: 25, right: 25, bottom: 25),
@@ -34,7 +36,10 @@ class FoodTile extends StatelessWidget {
                   height: 60,
                   errorBuilder: (BuildContext context, Object exception,
                       StackTrace? stackTrace) {
-                    return Image.asset("assets/products/cooking.png", height: 60,);
+                    return Image.asset(
+                      "assets/products/cooking.png",
+                      height: 60,
+                    );
                   },
                 ),
                 const SizedBox(width: 20),
@@ -44,13 +49,29 @@ class FoodTile extends StatelessWidget {
                   children: [
                     // name
                     Text(
-                      food.name.length > 20
-                          ? '${food.name.substring(0, 13)}...' // Display up to 20 characters
-                          : food.name,
+                      food.name
+                              .split(RegExp(r'\s+'))
+                              .where((word) => word.isNotEmpty)
+                              .fold<List<String>>([''], (lines, word) {
+                                String currentLine = lines.last;
+
+                                if (('$currentLine $word').length <= 15) {
+                                  lines[lines.length - 1] =
+                                      (currentLine.isEmpty)
+                                          ? word
+                                          : '$currentLine $word';
+                                } else {
+                                  lines.add(word);
+                                }
+
+                                return lines;
+                              })
+                              .join('\n')
+                              .substring(0, 30) +
+                          (food.name.length > 30 ? '...' : ''),
                       style: GoogleFonts.notoSansMono(fontSize: 14),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
                     ),
+
                     const SizedBox(height: 10),
                     // price
                     Text('RM ${food.price.toStringAsFixed(2)}'),

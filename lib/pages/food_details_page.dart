@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -46,36 +48,76 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
   void addToCart() async {
     final shop = context.read<Shop>();
     shop.addToCart(food, quantityCount);
+
     // Add your API call here
     //api to add cart
     // Assuming CreateCartApi is a class
     CreateCartApi createCartApi = CreateCartApi();
-    await createCartApi.postData(food.id, food.name, quantityCount);
 
-    // notify user it is success!
-    showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-              backgroundColor: primaryColorAlt,
-              content: const Text(
-                "Your item is added successfully!",
-                style: TextStyle(color: Colors.white),
-                textAlign: TextAlign.center,
+    // Assuming your API call returns a response
+    var response =
+        await createCartApi.postData(food.id, food.name, quantityCount);
+
+    // Check if the API call was successful
+    if (response.statusCode == 200) {
+      var responseData = json.decode(response.body);
+
+      if (responseData["success"]) {
+        // notify user it is success!
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            backgroundColor: primaryColorAlt,
+            content: const Text(
+              "Your item is added successfully!",
+              style: TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
+            actions: [
+              //ok button
+              IconButton(
+                onPressed: () {
+                  //first ok is to remove dialog box
+                  Navigator.pop(context);
+
+                  //then, go to previous screen.
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.done, color: Colors.white),
               ),
-              actions: [
-                //ok button
-                IconButton(
-                    onPressed: () {
-                      //first ok is to remove dialog box
-                      Navigator.pop(context);
-
-                      //then, go to previous screen.
-                      Navigator.pop(context);
-                    },
-                    icon: const Icon(Icons.done, color: Colors.white))
-              ],
-            ));
+            ],
+          ),
+        );
+      } else {
+        // Handle the error
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            backgroundColor: primaryColorAlt,
+            content: Text(
+              "Error: ${responseData["message"]}",
+              style: const TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
+            actions: [
+              //ok button
+              IconButton(
+                onPressed: () {
+                  // Remove the dialog box
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.close, color: Colors.white),
+              ),
+            ],
+          ),
+        );
+      }
+    } else {
+      // Handle the case where the API call was not successful
+      print("Error: ${response.statusCode}");
+    }
   }
 
   Widget buildAppBar() {
@@ -168,10 +210,10 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
             const SizedBox(height: 5),
             Row(
               children: [
-                const Icon (Icons.location_on, color: primaryColorAlt),
+                const Icon(Icons.location_on, color: primaryColorAlt),
                 const SizedBox(width: 5),
                 Text(
-                    food.shopAddress,
+                  food.shopAddress,
                   style: const TextStyle(color: Colors.black),
                 ),
               ],
