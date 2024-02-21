@@ -64,6 +64,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
 
       if (responseData["success"]) {
         // notify user it is success!
+        // ignore: use_build_context_synchronously
         showDialog(
           context: context,
           barrierDismissible: false,
@@ -83,6 +84,12 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
 
                   //then, go to previous screen.
                   Navigator.pop(context);
+
+                  Navigator.pop(context);
+
+                  Navigator.pop(context);
+
+                  Navigator.pushNamed(context, '/basepage');
                 },
                 icon: const Icon(Icons.done, color: Colors.white),
               ),
@@ -91,6 +98,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
         );
       } else {
         // Handle the error
+        // ignore: use_build_context_synchronously
         showDialog(
           context: context,
           barrierDismissible: false,

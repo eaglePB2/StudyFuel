@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:studyfuel/models/food.dart';
+import 'dart:math';
 
 class FoodTile extends StatelessWidget {
   final Food food;
@@ -67,7 +68,7 @@ class FoodTile extends StatelessWidget {
                                 return lines;
                               })
                               .join('\n')
-                              .substring(0, 30) +
+                              .substring(0, min(30, food.name.length)) +
                           (food.name.length > 30 ? '...' : ''),
                       style: GoogleFonts.notoSansMono(fontSize: 14),
                     ),

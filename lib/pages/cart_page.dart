@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:studyfuel/api/check_cart.dart';
 import 'package:studyfuel/api/get_cart.dart';
 import 'package:studyfuel/api/remove_cart.dart';
 import 'package:studyfuel/api/update_cart.dart';
@@ -17,7 +20,7 @@ class CartPage extends StatefulWidget {
 
 class _CartPageState extends State<CartPage> {
   List<CartItem> cart = [];
-    bool isLoading = false; // Track loading state
+  bool isLoading = false; // Track loading state
 
   @override
   void initState() {
@@ -129,69 +132,70 @@ class _CartPageState extends State<CartPage> {
                   ? Center(child: CircularProgressIndicator())
                   : cart.isEmpty
                       ? Center(child: Text('Your cart is empty'))
-                : ListView.builder(
-                itemCount: cart.length,
-                itemBuilder: (context, index) {
-                  final CartItem cartItem = cart[index];
-                  return Column(
-                    children: [
-                      ListTile(
-                        title: Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: Text(
-                                cartItem.name.length > 20
-                                    ? '${cartItem.name.substring(0, 20)}...' // Display first 100 characters followed by ellipsis
-                                    : cartItem.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                            Row(
+                      : ListView.builder(
+                          itemCount: cart.length,
+                          itemBuilder: (context, index) {
+                            final CartItem cartItem = cart[index];
+                            return Column(
                               children: [
-                                IconButton(
-                                  icon: const Icon(Icons.remove,
-                                      color: Colors.black),
-                                  onPressed: () =>
-                                      decrementQuantity(cartItem.name),
-                                ),
-                                Text(
-                                  cartItem.quantity.toString(),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
+                                ListTile(
+                                  title: Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 3,
+                                        child: Text(
+                                          cartItem.name.length > 20
+                                              ? '${cartItem.name.substring(0, 20)}...' // Display first 100 characters followed by ellipsis
+                                              : cartItem.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                      Row(
+                                        children: [
+                                          IconButton(
+                                            icon: const Icon(Icons.remove,
+                                                color: Colors.black),
+                                            onPressed: () => decrementQuantity(
+                                                cartItem.name),
+                                          ),
+                                          Text(
+                                            cartItem.quantity.toString(),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(Icons.add,
+                                                color: Colors.black),
+                                            onPressed: () => incrementQuantity(
+                                                cartItem.name),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  subtitle: Text(
+                                      'RM ${cartItem.totalPrice?.toStringAsFixed(2)}'),
+                                  trailing: Column(
+                                    children: [
+                                      IconButton(
+                                          icon: const Icon(Icons.delete,
+                                              color: Colors.red),
+                                          onPressed: () => {
+                                                removeFromCart(
+                                                    cartItem, context),
+                                                setState(() {}),
+                                              }),
+                                    ],
                                   ),
                                 ),
-                                IconButton(
-                                  icon: const Icon(Icons.add,
-                                      color: Colors.black),
-                                  onPressed: () =>
-                                      incrementQuantity(cartItem.name),
-                                ),
                               ],
-                            ),
-                          ],
+                            );
+                          },
                         ),
-                        subtitle: Text(
-                            'RM ${cartItem.totalPrice?.toStringAsFixed(2)}'),
-                        trailing: Column(
-                          children: [
-                            IconButton(
-                                icon:
-                                    const Icon(Icons.delete, color: Colors.red),
-                                onPressed: () => {
-                                      removeFromCart(cartItem, context),
-                                      setState(() {}),
-                                    }),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
             ),
             // Horizontal Line
             Divider(color: Colors.grey[800], thickness: 1),
@@ -226,16 +230,57 @@ class _CartPageState extends State<CartPage> {
               padding: const EdgeInsets.all(25.0),
               child: CustomButton(
                 label: "Pay Now   >",
-                onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    '/checkoutpage',
-                    arguments: {
-                      'cart': cart,
-                      'grand_total':
-                          calculateTotalPrice(cart).toStringAsFixed(2)
-                    },
-                  );
+                onTap: () async {
+                  CheckCartApi checkCartApi = CheckCartApi();
+                  var response = await checkCartApi.postData();
+                  if (response.statusCode == 200) {
+                    var responseData = json.decode(response.body);
+
+                    if (responseData["success"]) {
+                      // notify user it is success!
+                      // ignore: use_build_context_synchronously
+                      Navigator.pushNamed(
+                        context,
+                        '/checkoutpage',
+                        arguments: {
+                          'cart': cart,
+                          'grand_total':
+                              calculateTotalPrice(cart).toStringAsFixed(2)
+                        },
+                      );
+                    } else {
+                      // Handle the error
+                      // ignore: use_build_context_synchronously
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => AlertDialog(
+                          backgroundColor: primaryColorAlt,
+                          content: Text(
+                            "Error: \n${responseData["message"]}"
+                                .split('.')
+                                .join('.\n'),
+                            style: const TextStyle(color: Colors.white),
+                            textAlign: TextAlign.center,
+                          ),
+                          actions: [
+                            //ok button
+                            IconButton(
+                              onPressed: () {
+                                // Remove the dialog box
+                                Navigator.pop(context);
+                              },
+                              icon:
+                                  const Icon(Icons.close, color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                  } else {
+                    // Handle the case where the API call was not successful
+                    print("Error: ${response.statusCode}");
+                  }
                 },
                 // Disable the button if the total price is 0
                 disabled: calculateTotalPrice(cart) == 0,
