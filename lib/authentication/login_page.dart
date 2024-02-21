@@ -205,10 +205,10 @@ class _LoginPageState extends State<LoginPage> {
                         onTap: () => AuthService().signInWithGoogle(),
                         imagePath: 'assets/google.png'),
 
-                    const SizedBox(width: 25),
+                    // const SizedBox(width: 25),
 
-                    //apple button
-                    SquareTile(onTap: () {}, imagePath: 'assets/apple.png'),
+                    // //apple button
+                    // SquareTile(onTap: () {}, imagePath: 'assets/apple.png'),
                   ],
                 ),
 
