@@ -79,7 +79,7 @@ class _RegisterPageState extends State<RegisterPage> {
   void validatePhoneNumber(String mobile) {
     setState(() {
       //Validate mobile number
-      if (mobileNumberController.text.isEmpty) {
+      if (mobileNumberController.text.isEmpty || !RegExp(r'^01\d{8,9}$').hasMatch(mobile)) {
         mobileErrorMessage =
             "The mobile number is only supported on Malaysia Region.";
       } else {
