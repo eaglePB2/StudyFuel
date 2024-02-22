@@ -119,7 +119,45 @@ class _ActivityPageState extends State<OrderPage>
       postOrderStatusApi
           .postData("order/qrorder/update", scanData.code!)
           .then((response) {
-        // Handle the API response if needed
+        if (response.statusCode == 200) {
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: const Text("Scan Successful"),
+                content: const Text("Your received food has been updated!"),
+                actions: <Widget>[
+                  TextButton(
+                    child: const Text("OK"),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      controller.stopCamera();
+                    },
+                  ),
+                ],
+              );
+            },
+          );
+        } else {
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: const Text("Error"),
+                content: const Text("The scan result is failed, please try scan again."),
+                actions: <Widget>[
+                  TextButton(
+                    child: const Text("OK"),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      controller.stopCamera();
+                    },
+                  ),
+                ],
+              );
+            },
+          );
+        }
       });
     });
   }
@@ -149,11 +187,10 @@ class _ActivityPageState extends State<OrderPage>
   }
 
   void reloadPage() {
-  setState(() {
-    // Reset the result to null
-    result = null;
-  });
-  // You may want to re-fetch data here if necessary
-}
-
+    setState(() {
+      // Reset the result to null
+      result = null;
+    });
+    // You may want to re-fetch data here if necessary
+  }
 }

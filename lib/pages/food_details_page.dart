@@ -72,7 +72,7 @@ class _FoodDetailsPageState extends State<FoodDetailsPage> {
             backgroundColor: primaryColorAlt,
             content: const Text(
               "Your item is added successfully!",
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: Colors.white), 
               textAlign: TextAlign.center,
             ),
             actions: [
