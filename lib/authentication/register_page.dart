@@ -36,6 +36,8 @@ class _RegisterPageState extends State<RegisterPage> {
     r'^[\w-]+(\.[\w-]+)*@[\w-]+(\.[\w-]+)+$',
   );
 
+  bool passwordVerify = false;
+
   final RegExp mobileRegex = RegExp(r'/^01[0123456789]?\d{7,8}$');
 
   void validateEmail(String email) {
@@ -85,6 +87,35 @@ class _RegisterPageState extends State<RegisterPage> {
       } else {
         // Clear error message if email is correct
         mobileErrorMessage = null;
+      }
+    });
+  }
+
+  void validateNew(String password) {
+    setState(() {
+      // Reset verification status
+      requirementVerifications = List.generate(5, (index) => false);
+
+      // Validate capital letter
+      requirementVerifications[0] = RegExp(r'[A-Z]').hasMatch(password);
+      // Validate small letter
+      requirementVerifications[1] = RegExp(r'[a-z]').hasMatch(password);
+      // Validate number
+      requirementVerifications[2] = RegExp(r'\d').hasMatch(password);
+      // Validate symbol
+      requirementVerifications[3] =
+          RegExp(r'[!@#$%^&*()_+=-`:;<>,.?/~]').hasMatch(password);
+      // Validate at least 8 characters
+      requirementVerifications[4] = password.length >= 8;
+
+      // Validate description
+      if (passwordController.text.isEmpty) {
+        passwordErrorMessage = "Please enter password.";
+        passwordVerify = false;
+      } else {
+        // Clear error message if description is provided
+        passwordErrorMessage = null;
+        passwordVerify = true;
       }
     });
   }
@@ -217,30 +248,41 @@ class _RegisterPageState extends State<RegisterPage> {
                   controller: passwordController,
                   hintText: 'Password',
                   obscureText: true,
-                  onChanged: notNullPassword,
+                  onChanged: validateNew,
                 ),
 
                 Container(
                   margin: const EdgeInsets.only(left: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                  child: Column(
                     children: [
-                      // Display error icon based on the emailErrorMessage
-                      Icon(
-                        passwordErrorMessage != null ? Icons.close : null,
-                        color: passwordErrorMessage != null ? Colors.red : null,
-                      ),
-                      const SizedBox(width: 8),
-                      // Display corresponding message
-                      Text(
-                        passwordErrorMessage != null
-                            ? 'Your Password is empty.'
-                            : '',
-                        style: TextStyle(
-                          color:
-                              passwordErrorMessage != null ? Colors.red : null,
+                      const Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text("The password should contains: "),
+                          ]),
+                      for (int i = 0; i < requirementVerifications.length; i++)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Icon(
+                              requirementVerifications[i]
+                                  ? Icons.check
+                                  : Icons.close,
+                              color: requirementVerifications[i]
+                                  ? Colors.green
+                                  : Colors.red,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              getRequirementDescription(i),
+                              style: TextStyle(
+                                color: requirementVerifications[i]
+                                    ? Colors.green
+                                    : Colors.red,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -329,7 +371,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         passwordController.text.isEmpty ||
                         emailController.text.isEmpty ||
                         !emailRegex.hasMatch(emailController.text) ||
-                        mobileNumberController.text.isEmpty)),
+                        mobileErrorMessage != null)),
                 const SizedBox(height: 8),
 
                 // Login
@@ -383,7 +425,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     const SizedBox(width: 25),
 
                     //apple button
-                    SquareTile(onTap: () {}, imagePath: 'assets/apple.png'),
+                    //SquareTile(onTap: () {}, imagePath: 'assets/apple.png'),
                   ],
                 ),
 
@@ -394,5 +436,23 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       ),
     );
+  }
+
+  // Helper function to get requirement description
+  String getRequirementDescription(int index) {
+    switch (index) {
+      case 0:
+        return 'At least 1 capital letter';
+      case 1:
+        return 'At least 1 small letter';
+      case 2:
+        return 'At least 1 number';
+      case 3:
+        return 'At least 1 symbol';
+      case 4:
+        return 'At least 8 characters';
+      default:
+        return '';
+    }
   }
 }
