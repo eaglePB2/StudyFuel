@@ -184,11 +184,11 @@ Widget build(BuildContext context) {
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (!snapshot.hasData || snapshot.data == null) {
-          return Center(child: Text('No data found!'));
+          return const Center(child: Text('No data found!'));
         }
 
         final userData = snapshot.data!.data() as Map<String, dynamic>;
