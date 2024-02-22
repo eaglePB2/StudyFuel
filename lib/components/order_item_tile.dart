@@ -22,6 +22,9 @@ class OrderTile extends StatefulWidget {
 
 class _OrderTileState extends State<OrderTile> {
   double userRating = 0;
+  bool starPressed = false;
+  bool ratingSaved = false;
+  final String ratingStatusKey = 'rating_status';
 
   @override
   void initState() {
@@ -187,46 +190,52 @@ class _OrderTileState extends State<OrderTile> {
               ),
               const SizedBox(height: 5),
               RatingBarWidget(
-                ignoreGestures: (userRating != 0),
+                ignoreGestures:
+                    ratingSaved, // Disable gestures if rating is saved
                 initialRating: userRating,
-                onRatingUpdate: (userRating != 0)
-                    ? (rating) {} // Disable the callback if the rating is saved
-                    : (newRating) {
-                        setState(() {
-                          userRating = newRating;
-                        });
-                      },
+                onRatingUpdate: (newRating) {
+                  setState(() {
+                    userRating = newRating;
+                    starPressed =
+                        true; // Update starPressed when a star is pressed
+                  });
+                },
               ),
               const SizedBox(height: 10),
-              (userRating == 0)
-                  ? ElevatedButton(
-                      onPressed: () async {
-                        try {
-                          print(userRating);
-                          UpdateRatingApi updateRatingApi = UpdateRatingApi();
-                          Response response = await updateRatingApi.postData(
-                              "rating/store",
-                              widget.order.productID,
-                              widget.order.OrderID,
-                              userRating);
+              // Show the ElevatedButton only if the rating is not saved and a star is pressed
+              if (!ratingSaved)
+                ElevatedButton(
+                  onPressed: (starPressed && userRating != 0)
+                      ? () async {
+                          try {
+                            print(userRating);
+                            UpdateRatingApi updateRatingApi = UpdateRatingApi();
+                            Response response = await updateRatingApi.postData(
+                                "rating/store",
+                                widget.order.productID,
+                                widget.order.OrderID,
+                                userRating);
 
-                          if (response.statusCode == 200) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                    'You had successfully rated this product!'),
-                              ),
-                            );
-                            setState(() {});
+                            if (response.statusCode == 200) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                      'You had successfully rated this product!'),
+                                ),
+                              );
+                              setState(() {
+                                ratingSaved =
+                                    true; // Update the ratingSaved variable
+                              });
+                            }
+                          } catch (e) {
+                            print("Error: $e");
+                            // Handle the error as needed
                           }
-                        } catch (e) {
-                          print("Error: $e");
-                          // Handle the error as needed
                         }
-                      },
-                      child: const Text("Save Rating"),
-                    )
-                  : const SizedBox(height: 0),
+                      : null, // Disable button if a star is not pressed or rating is 0
+                  child: const Text("Save Rating"),
+                ),
             ],
           ],
         ),

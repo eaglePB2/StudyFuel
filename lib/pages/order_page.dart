@@ -146,6 +146,7 @@ class _ActivityPageState extends State<OrderPage>
                       Navigator.of(context).pop();
                       controller.stopCamera();
                       Navigator.of(context).pop();
+                      reloadPage();
                     },
                   ),
                 ],
@@ -166,6 +167,7 @@ class _ActivityPageState extends State<OrderPage>
                     onPressed: () {
                       Navigator.of(context).pop();
                       controller.stopCamera();
+                      reloadPage();
                     },
                   ),
                 ],
@@ -180,7 +182,6 @@ class _ActivityPageState extends State<OrderPage>
   Widget buildOrderTab(AsyncSnapshot<List<Order>> snapshot) {
     if (snapshot.connectionState == ConnectionState.done) {
       List<Order>? orders = snapshot.data;
-
       if (orders != null && orders.isNotEmpty) {
         return ListView.builder(
           padding: const EdgeInsets.only(top: 15),
