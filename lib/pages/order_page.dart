@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:studyfuel/api/get_order.dart';
 import 'package:studyfuel/api/post_order_status.dart';
@@ -25,6 +27,17 @@ class _ActivityPageState extends State<OrderPage>
     super.initState();
     // Initialize the TabController with the length of tabs
     tabController = TabController(length: 2, vsync: this);
+    // Start automatic updates
+    startAutomaticUpdates();
+  }
+
+  // Function to start automatic updates
+  void startAutomaticUpdates() async {
+    // Set up a periodic timer to refresh data every 30 seconds
+    Timer.periodic(const Duration(seconds: 30), (timer) {
+      print('refresh');
+      reloadPage();
+    });
   }
 
   @override
@@ -132,6 +145,7 @@ class _ActivityPageState extends State<OrderPage>
                     onPressed: () {
                       Navigator.of(context).pop();
                       controller.stopCamera();
+                      Navigator.of(context).pop();
                     },
                   ),
                 ],
@@ -144,7 +158,8 @@ class _ActivityPageState extends State<OrderPage>
             builder: (BuildContext context) {
               return AlertDialog(
                 title: const Text("Error"),
-                content: const Text("The scan result is failed, please try scan again."),
+                content: const Text(
+                    "The scan result is failed, please try scan again."),
                 actions: <Widget>[
                   TextButton(
                     child: const Text("OK"),
