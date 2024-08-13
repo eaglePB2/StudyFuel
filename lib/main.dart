@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:studyfuel/Services/notification.dart';
+// import 'package:studyfuel/Services/notification.dart';
 import 'package:studyfuel/models/shop.dart';
 import 'package:studyfuel/pages/base_page.dart';
 import 'package:studyfuel/pages/cart_page.dart';
@@ -19,7 +19,7 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  await Notificate.initialize(flutterLocalNotificationsPlugin);
+  // await Notificate.initialize(flutterLocalNotificationsPlugin);
 
   runApp(const MyApp());
 

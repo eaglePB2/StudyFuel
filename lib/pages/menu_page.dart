@@ -10,7 +10,7 @@ import "package:studyfuel/pages/food_details_page.dart";
 import "package:studyfuel/pages/partner_details_page.dart";
 import "package:studyfuel/pages/search_page.dart";
 import "package:studyfuel/theme/colors.dart";
-import "package:studyfuel/Services/notification.dart";
+// import "package:studyfuel/Services/notification.dart";
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -101,7 +101,7 @@ class _MenuPageState extends State<MenuPage> {
   @override
   void initState() {
     super.initState();
-    Notificate.initialize(flutterLocalNotificationsPlugin);
+    // Notificate.initialize(flutterLocalNotificationsPlugin);
   }
 
   @override

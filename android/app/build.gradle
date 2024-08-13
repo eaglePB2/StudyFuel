@@ -46,7 +46,7 @@ android {
         applicationId "com.example.studyfuel"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdkVersion 20
+        minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -80,6 +80,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:20.7.0")
 
     implementation("com.google.gms:google-services:4.3.10") // Use the appropriate version
+
+    implementation ("com.android.support:multidex:2.0.1")
 
 
     
