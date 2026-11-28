@@ -13,10 +13,10 @@ See `PRODUCT.md` for what the product is and `CLAUDE.md` for the stack and conve
 
 | Branch | Original project |
 |---|---|
-| `archive/studyfuel` | Student app (Flutter), final state; tag `archive/studyfuel-final` |
-| `archive/studyfuel-modified-version` | A diverged student-app line that was never merged |
+| `archive/studyfuel` | Student app (Flutter); tag `archive/studyfuel-final` |
 | `archive/partnerfuel` | Partner (merchant) app (Flutter); tag `archive/partnerfuel-final` |
 | `archive/adminfuel` | Laravel API + admin website; tag `archive/adminfuel-final` |
-| `archive/adminfuel-api-test` | A diverged API test line that was never merged |
+
+Two side lines that the original repositories never merged (student `modified_version`, Laravel `API-Test`) are folded into their archive branch as a history-only merge. Their commits are kept, and the final code is unchanged.
 
 These histories were rewritten before import to remove credentials and config (Firebase keys and app config, the PayPal sandbox secret, a bundled binary), so their commit IDs differ from the original repositories. They are read-only reference; nothing on `main` depends on them.
