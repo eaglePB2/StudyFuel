@@ -1,5 +1,6 @@
-import 'package:flutter/widgets.dart' show Scrollable, Size;
+import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/router/routes.dart';
 
 import '../../support/auth_fixtures.dart';
@@ -10,7 +11,10 @@ import '../../support/auth_harness.dart';
 /// so nothing overflows and every action can be scrolled into the visible
 /// area above the keyboard.
 
-const _keyboard = 280.0;
+// Portrait keyboard, and a compact one for 360dp-high landscape (a 280dp
+// keyboard would leave ~80dp of body, less than one 48dp button; 240dp is
+// the tallest where the scrolling scaffold fits and the old pinned one fails).
+double _keyboard(bool landscape) => landscape ? 240.0 : 280.0;
 
 GatedAdapter _adapter() => gatedRoutes({
   meRoute: (_) => jsonResponse(200, {'user': userJson()}),
@@ -19,24 +23,23 @@ GatedAdapter _adapter() => gatedRoutes({
 
 Future<void> _tighten(WidgetTester tester, {required bool landscape}) async {
   if (landscape) tester.view.physicalSize = const Size(800, 360);
-  tester.view.viewInsets = const FakeViewPadding(bottom: _keyboard);
+  tester.view.viewInsets = FakeViewPadding(bottom: _keyboard(landscape));
   addTearDown(tester.view.resetViewInsets);
   await tester.pump();
 }
 
 Future<void> _expectReachable(
   WidgetTester tester,
-  List<Finder> actions,
-) async {
+  List<Finder> actions, {
+  required bool landscape,
+}) async {
   expect(tester.takeException(), isNull);
-  final viewportBottom = tester.view.physicalSize.height - _keyboard;
+  final viewportBottom = tester.view.physicalSize.height - _keyboard(landscape);
   for (final action in actions) {
-    await tester.scrollUntilVisible(
-      action,
-      80,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pump();
+    // SingleChildScrollView builds every child up front, so scrollUntilVisible
+    // would be a no-op; ensureVisible really scrolls the target into view.
+    await tester.ensureVisible(action);
+    await tester.pumpAndSettle();
     final rect = tester.getRect(action);
     expect(rect.top, greaterThanOrEqualTo(0), reason: '$action top');
     expect(rect.bottom, lessThanOrEqualTo(viewportBottom), reason: '$action');
@@ -65,7 +68,7 @@ void main() {
           find.text('Verify'),
           find.textContaining('Resend'),
           find.text('Log out / use another account'),
-        ]);
+        ], landscape: landscape);
       });
 
       testWidgets('Register: no overflow, every action reachable', (
@@ -78,11 +81,14 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Create account'));
         await tester.pumpAndSettle();
-        expect(find.text('University email'), findsWidgets);
+        // Register-only widgets: proves the screen under test is Register.
+        expect(find.text('Create your account'), findsOneWidget);
+        expect(find.text('Forgot password?'), findsNothing);
         await _tighten(tester, landscape: landscape);
         await _expectReachable(tester, [
-          find.text('Create account').last,
-        ]);
+          find.widgetWithText(SfButton, 'Create account'),
+          find.text('I already have an account'),
+        ], landscape: landscape);
       });
     });
   }

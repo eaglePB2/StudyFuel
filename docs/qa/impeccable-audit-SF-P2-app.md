@@ -171,7 +171,8 @@ Scope: delta re-audit of the three P1s above. **Source read only: no device, emu
 - **Paste:** `enableInteractiveSelection: false` is gone, so the earlier P2 (paste from the toolbar) is resolved in code. It is also the source of N2.
 
 ### New findings
-**[P2] N1: Register test at 2.0x text never reaches the Register screen (false pass)**
+**[P2] N1: Register test at 2.0x text never reaches the Register screen (false pass) — FIXED**
+- Status: Fixed. The test now scrolls to the link before tapping, asserts Register-only content (`Create your account` present, `Forgot password?` absent), and uses `ensureVisible` instead of `scrollUntilVisible` (a no-op inside a `SingleChildScrollView`, which builds all children). Landscape keyboard is 240dp: 280dp leaves ~80dp of body, less than one 48dp button. Fail-before check: against the pre-fix pinned scaffold (`9134333`) both landscape cases fail (overflow), against the current one all four pass. The 2.0x-text cases pass on both, so only the landscape cases guard the scaffold fix.
 - Location: `app/test/features/auth/tight_layout_test.dart:73-83`
 - Evidence: running the file prints a `tap()` warning: the Login screen's "Create account" button is at y=868 on an 800-high view, outside the render tree, so `tester.tap` misses and the app stays on Login. The test then checks "Create account" on Login (a lone widget, so `.last` is the same one) and passes. The 2.0x plus keyboard check of the longest form (Register) is therefore not covered. The landscape variant appears to tap through.
 - Fix: `ensureVisible` or `scrollUntilVisible` before the tap, then assert the location is `Routes.register` and that a Register-only widget (name field) is present.
