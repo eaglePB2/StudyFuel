@@ -2,7 +2,7 @@
 issue_id: "QA-SF-P1-APP-02"
 name: Raw Colors outside tokens
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CORE"
 ---
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add QR foreground/background (and transparent) entries to `SfPalette` and reference them from those files.
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Raw Colors.* replaced by SfPalette.qrBackground/qrModule/transparent (app/lib/core/tokens/sf_palette.dart:24-28), used at app/lib/app.dart:25-26 and app/lib/core/components/sf_qr_panel.dart:36,81. Re-grep of app/lib for Colors.*, fontSize and Color(0x shows hits only in sf_palette.dart and SfColors theme extension refs.
+> - **Sign-off:** 

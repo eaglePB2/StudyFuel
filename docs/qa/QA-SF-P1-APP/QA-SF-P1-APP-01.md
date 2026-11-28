@@ -2,7 +2,7 @@
 issue_id: "QA-SF-P1-APP-01"
 name: Release Android lacks INTERNET permission
 type: Bug
-status: Open
+status: Closed
 severity: High
 module: "CORE"
 ---
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add `<uses-permission android:name="android.permission.INTERNET"/>` to `app/android/app/src/main/AndroidManifest.xml`.
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Commit 1ab4d89 adds the INTERNET uses-permission before the application element at app/android/app/src/main/AndroidManifest.xml:2; regression test app/test/android_manifest_test.dart:6-13 passes.
+> - **Sign-off:** 

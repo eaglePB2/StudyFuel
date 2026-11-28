@@ -15,6 +15,9 @@ sign-off: false
 > [!tldr] Executive Summary
 > Verdict: FAIL. The Flutter app foundation is in good shape: `flutter analyze` is clean for the app and Widgetbook, 200 of 200 tests pass, role redirects and release-build picker gating are correct, and the design rules are largely met. One must-fix bug: the main Android manifest lacks the INTERNET permission, so release builds cannot reach the API (SF-P1-CORE-001). Three should-fix items cover raw `Colors.*` outside tokens, the dev picker route always being compiled in with the release path untested at app level, and screen-reader labelling of the above-position text field label. Scope: `git diff 92bf96b..HEAD -- app brand`. Backend not audited.
 
+> [!check] 2026-11-28 Re-Audit (commit 1ab4d89)
+> Verdict: PASS. All four open items (SF-P1-CORE-001 to 004) are fixed and closed, no regressions found. `flutter analyze` is clean for app and Widgetbook, 204 of 204 tests pass (up from 200), and a re-grep finds no raw Colors.*, fontSize or Color literals outside the token files. Sign-off left blank.
+
 ## Overall List
 ![[QA-SF-P1-APP-00-_Overview.base]]
 

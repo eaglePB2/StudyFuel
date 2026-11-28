@@ -2,7 +2,7 @@
 issue_id: "QA-SF-P1-APP-03"
 name: Dev picker compiled into release
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Wrap the dev GoRoute in `if (kEnableDevRolePicker)` so it can be tree-shaken. Inject the flag via a provider so one widget test can pump the app with it off and assert `/login`.
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Dev route is registered only when devPickerEnabledProvider is true (app/lib/core/router/app_router.dart:25-48); new test app/test/core/router/router_test.dart:126-156 confirms /login lands and /dev shows no picker when disabled.
+> - **Sign-off:** 

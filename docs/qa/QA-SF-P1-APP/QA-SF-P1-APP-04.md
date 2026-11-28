@@ -2,7 +2,7 @@
 issue_id: "QA-SF-P1-APP-04"
 name: Text field a11y and controller swap
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CORE"
 ---
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Wrap the above variant in `Semantics(label: widget.label, textField: true)` and exclude the visual Text from semantics. Add `didUpdateWidget` to SfSearchBar.
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** SfTextField hides the visual label with ExcludeSemantics and gives the field Semantics(label, textField) (app/lib/core/components/sf_text_field.dart:98-108), verified by sf_text_field_test.dart new test; SfSearchBar.didUpdateWidget disposes the owned controller on swap (app/lib/core/components/sf_search_bar.dart:36-44), covered by new swap test.
+> - **Sign-off:** 
