@@ -11,4 +11,13 @@ void main() {
       contains('<uses-permission android:name="android.permission.INTERNET"'),
     );
   });
+
+  test('main Android manifest opts in to predictive back', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(
+      manifest,
+      contains('android:enableOnBackInvokedCallback="true"'),
+    );
+  });
 }

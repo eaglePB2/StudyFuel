@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-const PORT = 8099;
+const PORT = Number(process.env.WB_PORT ?? 8099);
 
 export default defineConfig({
   testDir: './tests',

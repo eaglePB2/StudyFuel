@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/components/sf_field_error.dart';
 import 'package:studyfuel/core/components/sf_label_position.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
@@ -22,6 +24,8 @@ class SfTextField extends StatefulWidget {
     this.autofillHints,
     this.onChanged,
     this.onSubmitted,
+    this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
     this.enabled = true,
     this.maxLines = 1,
     super.key,
@@ -48,6 +52,8 @@ class SfTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
   final bool enabled;
   final int maxLines;
 
@@ -79,12 +85,16 @@ class _SfTextFieldState extends State<SfTextField> {
       autofillHints: widget.autofillHints,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
+      textCapitalization: widget.textCapitalization,
+      inputFormatters: widget.inputFormatters,
       decoration: InputDecoration(
         labelText: above ? null : widget.label,
         hintText: widget.hintText,
         helperText: widget.helperText,
         helperMaxLines: 3,
-        errorText: widget.errorText,
+        error: widget.errorText == null
+            ? null
+            : SfFieldError(message: widget.errorText!),
         errorMaxLines: 3,
         prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
         suffixIcon: suffix,

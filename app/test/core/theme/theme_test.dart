@@ -18,6 +18,13 @@ void main() {
         expect(t.extension<SfColors>(), isNotNull);
       });
 
+      test('Android uses the predictive back page transition', () {
+        expect(
+          t.pageTransitionsTheme.builders[TargetPlatform.android],
+          isA<PredictiveBackPageTransitionsBuilder>(),
+        );
+      });
+
       test('text theme uses Inter', () {
         expect(t.textTheme.bodyLarge?.fontFamily, SfText.fontFamily);
         expect(t.textTheme.titleLarge?.fontFamily, SfText.fontFamily);

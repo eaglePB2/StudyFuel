@@ -3,9 +3,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:studyfuel/core/api/health_repository.dart';
-import 'package:studyfuel/features/auth/session_notifier.dart';
-import 'package:studyfuel/features/auth/session_state.dart';
-import 'package:studyfuel/features/auth/user_role.dart';
 
 /// Hand-written Dio adapter: replies with [handler] and records requests.
 class FakeAdapter implements HttpClientAdapter {
@@ -36,16 +33,6 @@ class FakeAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
-}
-
-/// Session fixed to [role] from the start.
-class FakeSessionNotifier extends SessionNotifier {
-  FakeSessionNotifier(this.role);
-
-  final UserRole? role;
-
-  @override
-  SessionState build() => SessionState(role: role);
 }
 
 class FakeHealthRepository implements HealthRepository {

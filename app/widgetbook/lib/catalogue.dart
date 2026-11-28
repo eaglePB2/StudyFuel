@@ -3,9 +3,12 @@ import 'package:studyfuel/core/theme/sf_theme.dart';
 import 'package:studyfuel_widgetbook/components/sf_app_shell_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_button_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_chip_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_code_input_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_empty_state_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_error_state_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_food_card_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_form_scaffold_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_inline_banner_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_merchant_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_order_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_price_component.dart';
@@ -81,9 +84,12 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfAppShellComponent(),
             sfButtonComponent(),
             sfChipComponent(),
+            sfCodeInputComponent(),
             sfEmptyStateComponent(),
             sfErrorStateComponent(),
             sfFoodCardComponent(),
+            sfFormScaffoldComponent(),
+            sfInlineBannerComponent(),
             sfMerchantCardComponent(),
             sfOrderCardComponent(),
             sfPriceComponent(),

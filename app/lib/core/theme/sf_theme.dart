@@ -78,6 +78,11 @@ abstract final class SfTheme {
       colorScheme: scheme,
       fontFamily: SfText.fontFamily,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        },
+      ),
     );
     // base.textTheme has no sizes until MaterialApp localizes it, so theme
     // styles captured here (app bar, nav labels) would render at the default

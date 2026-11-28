@@ -51,6 +51,52 @@ void main() {
       expect(v.fieldErrors['email'], ['Taken', 'Bad domain']);
     });
 
+    test('429 is throttled with retry_after and code', () async {
+      final e = await _failure(
+        _dio(
+          FakeAdapter.json(429, {
+            'message': 'Slow',
+            'code': 'throttled',
+            'retry_after': 17,
+          }),
+        ),
+      );
+      expect(e, isA<ApiThrottledException>());
+      expect(e.code, 'throttled');
+      expect(e.retryAfter, 17);
+    });
+
+    test('429 without a body still maps to throttled', () async {
+      final e = await _failure(_dio(FakeAdapter.json(429)));
+      expect(e, isA<ApiThrottledException>());
+      expect(e.retryAfter, isNull);
+    });
+
+    test('code is exposed on 401, 403 and code-only 422', () async {
+      final e401 = await _failure(
+        _dio(
+          FakeAdapter.json(401, {'message': 'm', 'code': 'unauthenticated'}),
+        ),
+      );
+      expect(e401.code, 'unauthenticated');
+      final e403 = await _failure(
+        _dio(
+          FakeAdapter.json(403, {'message': 'm', 'code': 'email_unverified'}),
+        ),
+      );
+      expect(e403.code, 'email_unverified');
+      final e422 = await _failure(
+        _dio(FakeAdapter.json(422, {'message': 'm', 'code': 'code_expired'})),
+      );
+      expect(e422, isA<ApiValidationException>());
+      expect(e422.code, 'code_expired');
+      expect((e422 as ApiValidationException).fieldErrors, isEmpty);
+    });
+
+    test('code is null without one in the body', () async {
+      expect((await _failure(_dio(FakeAdapter.json(401)))).code, isNull);
+    });
+
     test('500 and 503 are server errors', () async {
       for (final code in [500, 503]) {
         final e = await _failure(_dio(FakeAdapter.json(code)));
@@ -78,6 +124,24 @@ void main() {
       );
       expect(e, isA<ApiNetworkException>());
       expect((e as ApiNetworkException).isTimeout, isFalse);
+    });
+  });
+
+  group('unauthorized hook', () {
+    test('fires on 401 only when a token was sent', () async {
+      var calls = 0;
+      final store = InMemoryTokenStore();
+      final dio = createApiClient(
+        baseUrl: 'http://test/api',
+        tokenStore: store,
+        adapter: FakeAdapter.json(401),
+        onUnauthorized: (_) => calls++,
+      );
+      await _failure(dio);
+      expect(calls, 0);
+      await store.write('t');
+      await _failure(dio);
+      expect(calls, 1);
     });
   });
 
