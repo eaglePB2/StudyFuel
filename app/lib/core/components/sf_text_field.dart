@@ -95,13 +95,17 @@ class _SfTextFieldState extends State<SfTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          widget.label,
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: context.sf.textSecondary),
+        // The visual label is hidden from semantics; the field below carries
+        // it as its accessible name so there is one linked announcement.
+        ExcludeSemantics(
+          child: Text(
+            widget.label,
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: context.sf.textSecondary),
+          ),
         ),
         const SizedBox(height: SfSpacing.xs),
-        field,
+        Semantics(label: widget.label, textField: true, child: field),
       ],
     );
   }

@@ -122,4 +122,36 @@ void main() {
       expect(await t.binding.handlePopRoute(), isFalse);
     });
   });
+
+  group('dev picker disabled', () {
+    Future<ProviderContainer> pumpDisabled(WidgetTester tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          devPickerEnabledProvider.overrideWithValue(false),
+          sessionProvider.overrideWith(() => FakeSessionNotifier(null)),
+          healthRepositoryProvider.overrideWithValue(
+            const FakeHealthRepository(HealthStatus.ok),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const StudyfuelApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    testWidgets('signed out lands on /login, /dev shows no picker', (t) async {
+      final c = await pumpDisabled(t);
+      expect(_location(c), Routes.login);
+      c.read(routerProvider).go(Routes.dev);
+      await t.pumpAndSettle();
+      expect(_location(c), Routes.login);
+      expect(find.text('Enter as Student'), findsNothing);
+    });
+  });
 }

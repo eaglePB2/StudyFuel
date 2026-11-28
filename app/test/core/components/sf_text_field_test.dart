@@ -85,4 +85,18 @@ void main() {
     expect(find.byIcon(Icons.person), findsOneWidget);
     expect(find.byIcon(Icons.info), findsOneWidget);
   });
+
+  testWidgets('above-label is the accessible name of the field', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      const SfTextField(label: 'Email', labelPosition: SfLabelPosition.above),
+    );
+    final node = tester.getSemantics(find.byType(TextField));
+    expect(node.label, contains('Email'));
+    expect(find.bySemanticsLabel('Email'), findsOneWidget);
+    handle.dispose();
+  });
 }

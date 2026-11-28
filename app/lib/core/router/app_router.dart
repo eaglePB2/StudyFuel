@@ -22,7 +22,11 @@ StatefulShellBranch _branch(String path, Widget Function() screen) =>
       routes: [GoRoute(path: path, builder: (context, state) => screen())],
     );
 
+/// Whether the dev role picker is available. Overridable in tests.
+final devPickerEnabledProvider = Provider<bool>((ref) => kEnableDevRolePicker);
+
 final routerProvider = Provider<GoRouter>((ref) {
+  final devPicker = ref.watch(devPickerEnabledProvider);
   final refresh = ValueNotifier<int>(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
 
@@ -32,13 +36,16 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => redirectFor(
       role: ref.read(sessionProvider).role,
       location: state.uri.path,
-      devPickerEnabled: kEnableDevRolePicker,
+      devPickerEnabled: devPicker,
     ),
     routes: [
-      GoRoute(
-        path: Routes.dev,
-        builder: (context, state) => const DevRolePickerScreen(),
-      ),
+      // Only registered when enabled: release builds (const flag false) have
+      // no picker route and the screen is tree-shaken, not just redirected.
+      if (devPicker)
+        GoRoute(
+          path: Routes.dev,
+          builder: (context, state) => const DevRolePickerScreen(),
+        ),
       GoRoute(
         path: Routes.login,
         builder: (context, state) => const LoginPlaceholderScreen(),

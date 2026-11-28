@@ -19,6 +19,14 @@ abstract final class SfPalette {
   static const Color onGrey = Color(0xFF0A0A0A);
   static const Color white = Color(0xFFFFFFFF);
 
+  /// The pickup QR is always black-on-white regardless of theme (scanners
+  /// need the contrast), so these two do not vary with light/dark.
+  static const Color qrBackground = Color(0xFFFFFFFF);
+  static const Color qrModule = Color(0xFF000000);
+
+  /// Fully transparent (system bars).
+  static const Color transparent = Color(0x00000000);
+
   // Status fills.
   static const Color amber = Color(0xFFFFC107);
   static const Color errorRed = Color(0xFFBA1A1A);

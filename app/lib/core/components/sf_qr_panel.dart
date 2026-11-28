@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/tokens/sf_palette.dart';
 import 'package:studyfuel/core/tokens/sf_radius.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 
@@ -32,7 +33,7 @@ class SfQrPanel extends StatelessWidget {
           aspectRatio: 1,
           child: DecoratedBox(
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: SfPalette.qrBackground,
               borderRadius: SfRadius.lgAll,
             ),
             child: Padding(
@@ -77,7 +78,7 @@ class _PlaceholderQrPainter extends CustomPainter {
       h = ((h ^ u) * 0x01000193) & 0xFFFFFFFF;
     }
     final cell = size.shortestSide / _n;
-    final paint = Paint()..color = Colors.black;
+    final paint = Paint()..color = SfPalette.qrModule;
     var s = h == 0 ? 1 : h;
     for (var y = 0; y < _n; y++) {
       for (var x = 0; x < _n; x++) {

@@ -43,4 +43,21 @@ void main() {
     await tester.tap(find.byType(SearchBar));
     expect(taps, 1);
   });
+
+  testWidgets('swapping to an external controller keeps working', (
+    tester,
+  ) async {
+    final external = TextEditingController(text: 'ext');
+    addTearDown(external.dispose);
+    Future<void> pump(TextEditingController? c) =>
+        pumpApp(tester, SfSearchBar(controller: c));
+    await pump(null);
+    await tester.enterText(find.byType(TextField), 'own');
+    await pump(external);
+    expect(tester.takeException(), isNull);
+    expect(find.text('ext'), findsOneWidget);
+    external.text = 'changed';
+    await tester.pump();
+    expect(find.text('changed'), findsOneWidget);
+  });
 }

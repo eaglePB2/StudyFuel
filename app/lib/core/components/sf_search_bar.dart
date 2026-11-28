@@ -34,6 +34,16 @@ class _SfSearchBarState extends State<SfSearchBar> {
       widget.controller ?? (_own ??= TextEditingController());
 
   @override
+  void didUpdateWidget(SfSearchBar old) {
+    super.didUpdateWidget(old);
+    // A caller-supplied controller now takes over: drop the one we owned.
+    if (old.controller == null && widget.controller != null) {
+      _own?.dispose();
+      _own = null;
+    }
+  }
+
+  @override
   void dispose() {
     _own?.dispose();
     super.dispose();

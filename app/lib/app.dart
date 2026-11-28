@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/router/app_router.dart';
 import 'package:studyfuel/core/theme/sf_theme.dart';
+import 'package:studyfuel/core/tokens/sf_palette.dart';
 
 class StudyfuelApp extends ConsumerWidget {
   const StudyfuelApp({super.key});
@@ -21,8 +22,8 @@ class StudyfuelApp extends ConsumerWidget {
         final icons = dark ? Brightness.light : Brightness.dark;
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            systemNavigationBarColor: Colors.transparent,
+            statusBarColor: SfPalette.transparent,
+            systemNavigationBarColor: SfPalette.transparent,
             systemNavigationBarContrastEnforced: false,
             statusBarIconBrightness: icons,
             systemNavigationBarIconBrightness: icons,
