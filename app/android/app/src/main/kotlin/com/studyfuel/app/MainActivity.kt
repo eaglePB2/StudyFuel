@@ -1,4 +1,4 @@
-package com.studyfuel.studyfuel
+package com.studyfuel.app
 
 import io.flutter.embedding.android.FlutterActivity
 
