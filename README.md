@@ -9,14 +9,14 @@ University food pre-order system: students order ahead and collect at campus sta
 See `PRODUCT.md` for what the product is and `CLAUDE.md` for the stack and conventions. Each folder's README has its run instructions.
 
 ## Original project history
-`main` is the rebuild. The original FYP code is preserved, with its full commit history and authorship, on archive branches:
+`main` is the rebuild. The original FYP history (all commits and authors) is part of `main`'s history through a history-only merge that changed no files; `git log --first-parent` shows just the rebuild. The final state of each original project is tagged:
 
-| Branch | Original project |
+| Tag | Original project |
 |---|---|
-| `archive/studyfuel` | Student app (Flutter); tag `archive/studyfuel-final` |
-| `archive/partnerfuel` | Partner (merchant) app (Flutter); tag `archive/partnerfuel-final` |
-| `archive/adminfuel` | Laravel API + admin website; tag `archive/adminfuel-final` |
+| `archive/studyfuel-final` | Student app (Flutter) |
+| `archive/partnerfuel-final` | Partner (merchant) app (Flutter) |
+| `archive/adminfuel-final` | Laravel API + admin website |
 
-Two side lines that the original repositories never merged (student `modified_version`, Laravel `API-Test`) are folded into their archive branch as a history-only merge. Their commits are kept, and the final code is unchanged.
+Browse one with `git checkout archive/studyfuel-final`, or open Tags on GitHub. Two side lines that the original repositories never merged (student `modified_version`, Laravel `API-Test`) are folded in as history-only merges: their commits are kept, and the final code is unchanged.
 
 These histories were rewritten before import to remove credentials and config (Firebase keys and app config, the PayPal sandbox secret, a bundled binary), so their commit IDs differ from the original repositories. They are read-only reference; nothing on `main` depends on them.
