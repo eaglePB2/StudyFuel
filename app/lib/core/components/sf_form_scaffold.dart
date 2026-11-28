@@ -1,11 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 
-/// Page for a single-column form: a scrolling body and an action area pinned
-/// to the bottom (thumb reach). The body shrinks above the keyboard and the
-/// action area stays visible. Content is capped at [SfSizes.maxContentWidth].
+/// Page for a single-column form: content with an action area at the bottom
+/// (thumb reach) when there is room. When height is tight (keyboard, large
+/// text, landscape) the actions scroll with the content, so they stay
+/// reachable. Content is capped at [SfSizes.maxContentWidth].
 class SfFormScaffold extends StatelessWidget {
   const SfFormScaffold({
     required this.title,
@@ -25,7 +28,7 @@ class SfFormScaffold extends StatelessWidget {
   /// Form content, laid out in one column.
   final List<Widget> children;
 
-  /// Pinned under the body, below [banner].
+  /// Bottom of the page (scrolls with the content when tight), below [banner].
   final List<Widget> actions;
 
   /// Message above [actions], e.g. an `SfInlineBanner`.
@@ -58,15 +61,28 @@ class SfFormScaffold extends StatelessWidget {
             )
           : null,
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.all(SfSpacing.xl),
-                child: capped(
-                  Column(
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(
+              SfSpacing.xl,
+              SfSpacing.xl,
+              SfSpacing.xl,
+              SfSpacing.lg,
+            ),
+            // One layout: the actions sit at the bottom while there is room
+            // and scroll with the content when there is not (keyboard, large
+            // text, landscape).
+            child: capped(
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max(
+                    0,
+                    viewport.maxHeight - SfSpacing.xl - SfSpacing.lg,
+                  ),
+                ),
+                child: IntrinsicHeight(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (showWordmark) ...[
@@ -99,36 +115,22 @@ class SfFormScaffold extends StatelessWidget {
                         if (i > 0) const SizedBox(height: SfSpacing.lg),
                         children[i],
                       ],
+                      const Spacer(),
+                      const SizedBox(height: SfSpacing.lg),
+                      if (banner != null) ...[
+                        banner!,
+                        const SizedBox(height: SfSpacing.md),
+                      ],
+                      for (var i = 0; i < actions.length; i++) ...[
+                        if (i > 0) const SizedBox(height: SfSpacing.sm),
+                        actions[i],
+                      ],
                     ],
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                SfSpacing.xl,
-                SfSpacing.sm,
-                SfSpacing.xl,
-                SfSpacing.lg,
-              ),
-              child: capped(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (banner != null) ...[
-                      banner!,
-                      const SizedBox(height: SfSpacing.md),
-                    ],
-                    for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0) const SizedBox(height: SfSpacing.sm),
-                      actions[i],
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

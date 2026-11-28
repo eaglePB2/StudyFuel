@@ -151,3 +151,57 @@ Evidence: source only. Read in full: the six auth screens (`login`, `register`, 
 4. **[P2] `/impeccable adapt`**: place the actions under the form on tablet and landscape widths.
 5. **[P3] `/impeccable clarify`**: unify "log in" wording and replace the slash label.
 6. **[P3] `/impeccable polish`**: spacing tokens, `SfPalette.transparent`, reset label style and double read, icon set, small form inconsistencies. Then re-run `/impeccable audit` after a TalkBack, landscape and 2.0x emulator pass.
+
+## Re-audit (P1 fixes)
+
+Scope: delta re-audit of the three P1s above. **Source read only: no device, emulator or TalkBack pass was done, nothing was profiled.** I did run the five touched test files (`sf_code_input_test`, `sf_form_scaffold_test`, `tight_layout_test`, `theme_test`, `android_manifest_test`); all pass. Statements about TalkBack, selection handles and the back preview come from reading Flutter framework behaviour and are marked "unverified on device".
+
+### P1 status
+| P1 | Status | Basis |
+|----|--------|-------|
+| Code input operable with TalkBack | **Fixed (code level)** | `Opacity(0)` is gone. The real `TextField` stays in the semantics tree under `Semantics(label: ..., child: field)` (`sf_code_input.dart:187-193`) and the cells sit in `ExcludeSemantics` (:183), so the field is named once. The new test ("exposes tap, focus and setText") asserts tap and focus actions, setText after focus, one labelled node, and that setText `123456` fills the controller and fires `onCompleted`. This closes the "tests assert structure, not operation" gap for this component. Needs one TalkBack confirmation. |
+| Pinned action area starves the body | **Fixed (code level)** | One `SingleChildScrollView` with `ConstrainedBox(minHeight: viewport - padding)`, `IntrinsicHeight` and `Spacer` (`sf_form_scaffold.dart:64-131`). The Spacer takes the slack when there is room; when content is taller, slack is 0 and everything, actions included, scrolls. The padding arithmetic is right (top xl, bottom lg), and the `LayoutBuilder` sits inside `SafeArea` and the Scaffold body, so the keyboard inset is already removed from `maxHeight`. `tight_layout_test.dart` covers 2.0x text plus 280dp keyboard and 800x360 landscape plus keyboard, with an overflow check and an in-viewport check. See N1: the Register 2.0x case does not actually test Register. |
+| Predictive Back not enabled | **Fixed (code level)** | `android:enableOnBackInvokedCallback="true"` on `<application>` (`AndroidManifest.xml:4`); `PageTransitionsTheme` maps `TargetPlatform.android` to `PredictiveBackPageTransitionsBuilder` (`sf_theme.dart:81-85`); both asserted by tests. Auth routes have no `PopScope` (only the student and merchant shells do). Login to Register and Login to Forgot use `context.push`, so the pushed page pops with the preview; the root auth route hands Back to the system (app exit), as before. The gesture itself is unverified on an Android 14+ device. |
+
+### Regression hunt (checked, no defect found)
+- **IntrinsicHeight with unbounded children:** the form `children` and `actions` are laid out inside `IntrinsicHeight`. No `LayoutBuilder` or lazy list exists in the auth forms (grep: the only `LayoutBuilder`s are the scaffold's own, outside the intrinsic subtree, and `sf_app_shell`). `SfCodeInput`'s `Stack` takes its intrinsics from the non-positioned `Row`; the `Positioned.fill` field is ignored, so no assert. The 14-field scaffold test passes. Cost is one extra intrinsic pass over a shallow column per layout: negligible here. Future risk: any child that uses `LayoutBuilder` would throw inside it.
+- **Spacer when content exceeds the viewport:** resolves to 0 height; a fixed `lg` gap remains. No overflow.
+- **Keyboard insets, actions reachable:** yes, by scrolling (tested). `keyboardDismissBehavior: onDrag` kept.
+- **Double-read of the code label:** inside the component it is now one node. The Reset screen's visible `Text('Code from your email')` (`reset_password_screen.dart:165-168`) is still not excluded from semantics, so the earlier P3 stands (not caused by the fix).
+- **Paste:** `enableInteractiveSelection: false` is gone, so the earlier P2 (paste from the toolbar) is resolved in code. It is also the source of N2.
+
+### New findings
+**[P2] N1: Register test at 2.0x text never reaches the Register screen (false pass)**
+- Location: `app/test/features/auth/tight_layout_test.dart:73-83`
+- Evidence: running the file prints a `tap()` warning: the Login screen's "Create account" button is at y=868 on an 800-high view, outside the render tree, so `tester.tap` misses and the app stays on Login. The test then checks "Create account" on Login (a lone widget, so `.last` is the same one) and passes. The 2.0x plus keyboard check of the longest form (Register) is therefore not covered. The landscape variant appears to tap through.
+- Fix: `ensureVisible` or `scrollUntilVisible` before the tap, then assert the location is `Routes.register` and that a Register-only widget (name field) is present.
+
+**[P2] N2: Selection handles and toolbar are now reachable on the invisible field (unverified on device)**
+- Location: `sf_code_input.dart:145-173, 187-193`
+- Impact: with interactive selection back on, a long-press or double-tap on the cells starts a selection. `DefaultSelectionStyle` and `cursorColor` make only the highlight and caret transparent. The Material Android handle colour comes from `TextSelectionTheme.selectionHandleColor`, falling back to `colorScheme.primary`, and nothing sets it (no `textSelectionTheme` anywhere in `lib/`). So a primary-coloured drop handle and the toolbar can appear anchored to the invisible text line, detached from the cells. Paste works but looks odd.
+- Recommendation: wrap the field in `TextSelectionTheme` with a transparent `selectionHandleColor`, or supply `selectionControls` that draw no handles while keeping the toolbar; then check on a device. Use `SfPalette.transparent` for the literal (existing P3).
+
+**[P3] N3: Digits exposed as field value, label changes every keystroke**
+- The real field now exposes its text as the semantics value, so TalkBack can speak "Code from your email, 3 of 6 digits, 123". Probably good for an OTP, but the label also changes per digit, so a focused node may re-announce. Decide the intent (digits as value, count as hint). Unverified on device.
+
+**[P3] N4: Primary action is below the fold while typing with the keyboard up**
+- Accepted trade-off of the single-scroll design. On Verify with the keyboard open on a short screen, "Verify" needs a scroll, and IME Done only closes the keyboard (existing P3, `verify_email_screen.dart:159`). Submitting or advancing from `onCompleted` would remove the step.
+
+**[P3] N5: Taps inside the cells move the caret**
+- The whole stretched field is hit-testable, so a tap can place the caret mid-string and the next digit is inserted there. Cells are index-mapped, so digits shift with no visible caret to explain it. Low likelihood; consider forcing the selection to the end on change.
+
+Still open from the first audit (unchanged): P2 resend countdown label, splash states, field-error semantics, large-screen action placement, contrast test gaps; P3 copy, spacing literals, Reset label duplicate and style, icon set.
+
+### Re-scored
+| # | Dimension | Before | After | Key Finding |
+|---|-----------|--------|-------|-------------|
+| 1 | Accessibility | 2 | 3 | Code input is a real, named, actionable node and test-proven; N2 and N3 unverified, Reset label double-read, resend and splash announcements open |
+| 2 | Performance | 3 | 3 | `IntrinsicHeight` is safe here and cheap; nothing else changed |
+| 3 | Appearance & Theming | 4 | 4 | Unchanged; transparent literal still bypasses `SfPalette.transparent` |
+| 4 | Platform Conformance | 3 | 4 | Predictive Back wired and test-guarded; device check pending |
+| 5 | Adaptivity | 2 | 3 | Tight height no longer clips; large-screen action placement (P2) and the weak Register test (N1) keep it from 4 |
+| **Total** | | **14/20** | **17/20** | **Good** (18 is Excellent) |
+
+Counts now: 0 P0, 0 P1, 7 P2 (5 original still open, plus N1 and N2; the paste P2 is resolved), 8 P3 (5 original, plus N3, N4, N5).
+
+This re-audit is a source read plus a unit and widget test run. No device, emulator or TalkBack pass was done. Fixing N1 and N2, then one TalkBack, landscape, 2.0x and Android 14+ back-gesture pass, would justify 18 or more.

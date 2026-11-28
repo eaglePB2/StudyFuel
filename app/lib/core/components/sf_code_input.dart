@@ -6,7 +6,7 @@ import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 
 /// One-time code entry shown as [length] cells. A single real (visually
-/// hidden) numeric TextField sits over the cells, so paste, autofill from
+/// transparent) numeric TextField sits over the cells, so paste, autofill from
 /// email and the keyboard all work. [onCompleted] fires when the last digit is
 /// entered.
 class SfCodeInput extends StatefulWidget {
@@ -156,7 +156,6 @@ class _SfCodeInputState extends State<SfCodeInput> {
       ],
       onChanged: _changed,
       showCursor: false,
-      enableInteractiveSelection: false,
       enableSuggestions: false,
       autocorrect: false,
       // Invisible: the cells above show the digits.
@@ -179,16 +178,20 @@ class _SfCodeInputState extends State<SfCodeInput> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          label: label,
-          textField: true,
-          child: Stack(
-            children: [
-              ExcludeSemantics(child: Row(children: cells)),
-              // Transparent but hit-testable: taps focus the real field.
-              Positioned.fill(child: Opacity(opacity: 0, child: field)),
-            ],
-          ),
+        Stack(
+          children: [
+            ExcludeSemantics(child: Row(children: cells)),
+            // Transparent text, cursor and selection, but still a real,
+            // hit-testable field in the semantics tree (tap, focus, setText),
+            // named once by [label].
+            Positioned.fill(
+              child: DefaultSelectionStyle(
+                selectionColor: const Color(0x00000000),
+                cursorColor: const Color(0x00000000),
+                child: Semantics(label: label, child: field),
+              ),
+            ),
+          ],
         ),
         if (widget.errorText != null) ...[
           const SizedBox(height: SfSpacing.xs),

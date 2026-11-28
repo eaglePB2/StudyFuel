@@ -54,8 +54,7 @@ test.describe('Sf Code Input', () => {
       await page.locator('flt-semantics-placeholder').waitFor({ state: 'attached', timeout: 90_000 });
     });
     await test.step('Click the code field on the canvas until the editing input has focus', async () => {
-      // With semantics enabled Flutter exposes this field as a disabled <input>
-      // (see Sf Code Input a11y note in the report), so type before enabling it.
+      // Raw pointer path (semantics off); the next test covers the semantics textbox.
       // Field centre at the default 1280x800 viewport: (644, 416).
       await expect
         .poll(
@@ -76,6 +75,31 @@ test.describe('Sf Code Input', () => {
       const placeholder = page.locator('flt-semantics-placeholder');
       await placeholder.evaluate((el) => (el as HTMLElement).click());
       // 6 of 6: letters filtered out, extra digits cut by the length limit.
+      await expect(
+        page.getByRole('textbox', { name: 'Verification code, 6 of 6 digits' }),
+      ).toBeAttached();
+    });
+    await test.step('No console errors', async () => {
+      expect(errors).toEqual([]);
+    });
+  });
+
+  test('typing via the accessibility textbox fills the code', async ({ page }) => {
+    const errors = trackErrors(page);
+    await test.step('Open Empty use case with semantics enabled', async () => {
+      await openCatalogue(page, 'path=components/sf-code-input/empty');
+    });
+    const field = page.getByRole('textbox', { name: /Verification code, 0 of 6 digits/ });
+    await test.step('The real text field is enabled and focusable in the semantics tree', async () => {
+      await expect(field).toBeAttached();
+      await expect(field).toBeEnabled();
+    });
+    await test.step('Focus the field and type letters (ignored) then 8 digits (capped at 6)', async () => {
+      await field.focus();
+      await page.keyboard.type('ab', { delay: 30 });
+      await page.keyboard.type('48392077', { delay: 30 });
+    });
+    await test.step('Label reports 6 of 6 digits', async () => {
       await expect(
         page.getByRole('textbox', { name: 'Verification code, 6 of 6 digits' }),
       ).toBeAttached();
@@ -177,16 +201,36 @@ test.describe('Sf Form Scaffold', () => {
           await openCatalogue(page, `path=components/sf-form-scaffold/${useCase}${s.query}`);
         });
         const primary = page.getByRole('button', { name: 'Log in' }).first();
-        await test.step('Primary action exists and is inside the viewport', async () => {
+        await test.step('Primary action exists', async () => {
           await expect(primary).toBeAttached();
-          await expect(primary).toBeInViewport();
         });
-        await test.step('Primary action sits in the lower half (pinned at bottom)', async () => {
-          const box = await primary.boundingBox();
-          expect(box).not.toBeNull();
-          expect(box!.y).toBeGreaterThan(400);
-          expect(box!.y + box!.height).toBeLessThanOrEqual(800);
-        });
+        if (useCase === 'long-form-scrolls') {
+          await test.step('Actions scroll with content: scroll the form until the action is in the viewport', async () => {
+            await expect
+              .poll(
+                async () => {
+                  await page.mouse.move(180, 400);
+                  await page.mouse.wheel(0, 300);
+                  return primary.evaluate((el) => {
+                    const r = el.getBoundingClientRect();
+                    return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+                  });
+                },
+                { timeout: 20_000, intervals: [300] },
+              )
+              .toBe(true);
+          });
+        } else {
+          await test.step('Primary action is inside the viewport', async () => {
+            await expect(primary).toBeInViewport();
+          });
+          await test.step('Primary action sits in the lower half (pinned at bottom)', async () => {
+            const box = await primary.boundingBox();
+            expect(box).not.toBeNull();
+            expect(box!.y).toBeGreaterThan(400);
+            expect(box!.y + box!.height).toBeLessThanOrEqual(800);
+          });
+        }
         await test.step('No console errors', async () => {
           expect(errors).toEqual([]);
         });

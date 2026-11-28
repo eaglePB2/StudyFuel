@@ -83,29 +83,48 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('long body scrolls while the actions stay pinned', (
+  testWidgets('actions sit at the bottom when there is room', (tester) async {
+    await pumpApp(tester, _form(fields: 1), scrollable: false);
+    final bottom = tester.getRect(find.text('Create account')).bottom;
+    expect(bottom, lessThanOrEqualTo(800));
+    expect(bottom, greaterThan(700));
+  });
+
+  testWidgets('long body: the actions scroll with it and stay reachable', (
     tester,
   ) async {
     await pumpApp(tester, _form(fields: 14), scrollable: false);
-    final before = tester.getRect(find.text('Log in'));
-    expect(before.bottom, lessThanOrEqualTo(800));
-    // Last field is below the fold until scrolled.
-    expect(tester.getRect(find.text('Field 13')).top, greaterThan(800));
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -2000),
+    // Actions and last field are below the fold until scrolled.
+    expect(tester.getRect(find.text('Log in')).top, greaterThan(800));
+    await tester.scrollUntilVisible(
+      find.text('Create account'),
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pump();
-    expect(tester.getRect(find.text('Log in')), before);
-    expect(tester.getRect(find.text('Field 13')).bottom, lessThan(before.top));
+    expect(tester.takeException(), isNull);
+    final rect = tester.getRect(find.text('Create account'));
+    expect(rect.bottom, lessThanOrEqualTo(800));
+    expect(
+      tester.getRect(find.text('Field 13')).bottom,
+      lessThan(tester.getRect(find.text('Log in')).top),
+    );
   });
 
-  testWidgets('actions stay above the keyboard', (tester) async {
+  testWidgets('with the keyboard up the actions are reachable by scrolling', (
+    tester,
+  ) async {
     await pumpApp(tester, _form(fields: 8), scrollable: false);
     tester.view.viewInsets = const FakeViewPadding(bottom: 320);
     addTearDown(tester.view.resetViewInsets);
     await tester.pump();
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.text('Create account'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
     expect(
       tester.getRect(find.text('Create account')).bottom,
       lessThanOrEqualTo(800 - 320),

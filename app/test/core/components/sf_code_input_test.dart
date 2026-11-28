@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
@@ -140,6 +141,50 @@ void main() {
     expect(node.flagsCollection.isTextField, isTrue);
     // Cells are hidden from the accessibility tree: no stray digit nodes.
     expect(find.bySemanticsLabel('1'), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('semantics: exposes tap, focus and setText; setText fills', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final done = <String>[];
+    await pumpApp(tester, SfCodeInput(onCompleted: done.add));
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Verification code, 0 of 6 digits'),
+    );
+    expect(node.flagsCollection.isTextField, isTrue);
+    final data = node.getSemanticsData();
+    expect(data.hasAction(SemanticsAction.tap), isTrue);
+    expect(data.hasAction(SemanticsAction.focus), isTrue);
+    // Flutter offers setText only once the field has focus (as TalkBack
+    // does: focus/tap first, then edit).
+    tester.semantics.performAction(
+      find.semantics.byLabel('Verification code, 0 of 6 digits'),
+      SemanticsAction.focus,
+    );
+    await tester.pump();
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('Verification code, 0 of 6 digits'))
+          .getSemanticsData()
+          .hasAction(SemanticsAction.setText),
+      isTrue,
+    );
+    // Named once: the label is not repeated on a second node.
+    expect(
+      find.bySemanticsLabel(RegExp('Verification code')),
+      findsOneWidget,
+    );
+
+    tester.semantics.performAction(
+      find.semantics.byLabel('Verification code, 0 of 6 digits'),
+      SemanticsAction.setText,
+      args: '123456',
+    );
+    await tester.pump();
+    expect(tester.widget<TextField>(_field).controller!.text, '123456');
+    expect(done, ['123456']);
     handle.dispose();
   });
 

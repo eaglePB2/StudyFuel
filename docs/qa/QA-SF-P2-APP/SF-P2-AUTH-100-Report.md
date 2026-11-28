@@ -4,8 +4,8 @@ module: "AUTH"
 date: "2026-11-28"
 auditor: Ian
 bugs: 2
-wishlists: 3
-passes: 9
+wishlists: 2
+passes: 10
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
 ---
@@ -13,7 +13,7 @@ sign-off: false
 # SF-P2 Auth — Auth App
 
 > [!tldr] Executive Summary
-> Verdict PASS (re-audit 2026-11-28). Both bugs are fixed and closed: item 101 (unexpected 2xx body now becomes ApiUnknownException in AuthRepository._send, startup always reaches Try again) and item 102 (403 account_deactivated ends the session in the same interceptor branch as 401, token cleared, one-shot login banner; 403 email_unverified keeps the session). No regressions found. analyze (app and widgetbook) clean, 476 tests pass. Wishlist items 103, 104 and 105 remain open (code-input semantics, resend lock, import cycle).
+> Verdict PASS (re-audit 2026-11-28). Both bugs are fixed and closed: item 101 (unexpected 2xx body now becomes ApiUnknownException in AuthRepository._send, startup always reaches Try again) and item 102 (403 account_deactivated ends the session in the same interceptor branch as 401, token cleared, one-shot login banner; 403 email_unverified keeps the session). No regressions found. analyze (app and widgetbook) clean, 476 tests pass. Wishlist item 103 (code-input semantics) was fixed afterwards and closed; 104 and 105 remain open (resend lock, import cycle).
 
 ## Overall List
 ![[SF-P2-AUTH-100-_Overview.base]]

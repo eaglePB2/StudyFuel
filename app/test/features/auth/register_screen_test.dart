@@ -43,7 +43,10 @@ Future<void> _fill(
 }
 
 Future<void> _submit(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(SfButton, 'Create account'));
+  final button = find.widgetWithText(SfButton, 'Create account');
+  await tester.ensureVisible(button);
+  await tester.pump();
+  await tester.tap(button);
   await pumpBriefly(tester);
 }
 

@@ -41,6 +41,9 @@ Future<void> _fill(
 }
 
 Future<void> _submit(WidgetTester tester) async {
+  // The action area scrolls with the form, so bring it into view first.
+  await tester.ensureVisible(find.text('Reset password'));
+  await tester.pump();
   await tester.tap(find.text('Reset password'));
   await pumpBriefly(tester);
 }
