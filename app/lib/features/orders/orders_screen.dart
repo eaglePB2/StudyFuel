@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/features/dev/dev_switch_role_tile.dart';
 import 'package:studyfuel/features/shared/feature_placeholder.dart';
 
 class OrdersScreen extends StatelessWidget {
@@ -10,7 +9,6 @@ class OrdersScreen extends StatelessWidget {
     return const FeaturePlaceholder(
       title: 'Orders',
       message: 'Orders — coming in P5',
-      extras: [DevSwitchRoleTile()],
     );
   }
 }

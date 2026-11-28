@@ -1,7 +1,11 @@
 /// Route path constants.
 abstract final class Routes {
-  static const dev = '/dev';
+  static const splash = '/splash';
   static const login = '/login';
+  static const register = '/register';
+  static const verify = '/verify';
+  static const forgot = '/forgot';
+  static const reset = '/reset';
   static const admin = '/admin';
 
   static const studentPrefix = '/student';

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
 import 'package:studyfuel/core/api/token_store.dart';
 import 'package:studyfuel/core/config/app_config.dart';
+import 'package:studyfuel/features/auth/session_notifier.dart';
 
 final tokenStoreProvider = Provider<TokenStore>(
   (ref) => const SecureTokenStore(),
@@ -12,6 +13,10 @@ final dioProvider = Provider<Dio>((ref) {
   final dio = createApiClient(
     baseUrl: kApiBaseUrl,
     tokenStore: ref.watch(tokenStoreProvider),
+    // Read lazily: a 401 or deactivated account on an authenticated call
+    // ends the session.
+    onUnauthorized: (e) =>
+        ref.read(sessionProvider.notifier).handleUnauthorized(e),
   );
   ref.onDispose(dio.close);
   return dio;
@@ -22,6 +27,7 @@ Dio createApiClient({
   required String baseUrl,
   required TokenStore tokenStore,
   HttpClientAdapter? adapter,
+  void Function(ApiException error)? onUnauthorized,
 }) {
   final dio = Dio(
     BaseOptions(
@@ -35,6 +41,7 @@ Dio createApiClient({
   dio.interceptors.addAll([
     BearerTokenInterceptor(tokenStore),
     const ApiErrorInterceptor(),
+    if (onUnauthorized != null) UnauthorizedInterceptor(onUnauthorized),
   ]);
   return dio;
 }
@@ -68,6 +75,30 @@ class ApiErrorInterceptor extends Interceptor {
   }
 }
 
+/// Calls [onUnauthorized] when a request that carried a bearer token gets a
+/// 401 or a 403 `account_deactivated`, so a revoked, expired or deactivated
+/// token signs the user out.
+class UnauthorizedInterceptor extends Interceptor {
+  const UnauthorizedInterceptor(this.onUnauthorized);
+
+  final void Function(ApiException error) onUnauthorized;
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final error = err.error;
+    if (error is ApiException &&
+        endsSession(error) &&
+        err.requestOptions.headers.containsKey('Authorization')) {
+      onUnauthorized(error);
+    }
+    handler.next(err);
+  }
+}
+
+/// Errors that end the session: a 401, or a deactivated account.
+bool endsSession(ApiException e) =>
+    e is ApiUnauthorizedException || e.code == 'account_deactivated';
+
 ApiException mapDioException(DioException err) {
   switch (err.type) {
     case DioExceptionType.connectionTimeout:
@@ -93,15 +124,24 @@ ApiException _fromStatus(Response<dynamic>? response) {
   final serverMessage = body?['message'] is String
       ? body!['message'] as String
       : null;
+  final code = body?['code'] is String ? body!['code'] as String : null;
+  final retryAfter = _asInt(body?['retry_after']);
   if (status == 401) {
     return serverMessage == null
-        ? const ApiUnauthorizedException()
-        : ApiUnauthorizedException(serverMessage);
+        ? ApiUnauthorizedException('Please sign in again.', code)
+        : ApiUnauthorizedException(serverMessage, code);
   }
   if (status == 403) {
     return serverMessage == null
-        ? const ApiForbiddenException()
-        : ApiForbiddenException(serverMessage);
+        ? ApiForbiddenException('You are not allowed to do that.', code)
+        : ApiForbiddenException(serverMessage, code);
+  }
+  if (status == 429) {
+    return ApiThrottledException(
+      serverMessage ?? 'Too many attempts. Try again shortly.',
+      retryAfter ?? _asInt(response?.headers.value('retry-after')),
+      code ?? 'throttled',
+    );
   }
   if (status == 422) {
     final fields = <String, List<String>>{};
@@ -118,8 +158,16 @@ ApiException _fromStatus(Response<dynamic>? response) {
     return ApiValidationException(
       serverMessage ?? 'Please check the highlighted fields.',
       fieldErrors: fields,
+      code: code,
     );
   }
   if (status >= 500) return ApiServerException(status);
-  return ApiUnknownException(serverMessage ?? 'Something went wrong.');
+  return ApiUnknownException(serverMessage ?? 'Something went wrong.', code);
+}
+
+int? _asInt(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.ceil();
+  if (value is String) return int.tryParse(value);
+  return null;
 }

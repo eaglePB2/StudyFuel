@@ -99,4 +99,19 @@ void main() {
     expect(find.bySemanticsLabel('Email'), findsOneWidget);
     handle.dispose();
   });
+
+  testWidgets('error shows an icon and text of at least 14sp', (tester) async {
+    await pumpApp(tester, const SfTextField(label: 'Email', errorText: 'Bad'));
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    final style = tester.widget<Text>(find.text('Bad')).style!;
+    expect(style.fontSize, greaterThanOrEqualTo(14));
+  });
+
+  testWidgets('error text is announced as a live region', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester, const SfTextField(label: 'Email', errorText: 'Bad'));
+    final node = tester.getSemantics(find.text('Bad'));
+    expect(node.flagsCollection.isLiveRegion, isTrue);
+    handle.dispose();
+  });
 }

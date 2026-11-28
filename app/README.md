@@ -2,14 +2,14 @@
 
 One Flutter app for every role: students (StudyFuel), merchants (PartnerFuel) and admins (AdminFuel). The role is not chosen in the app; it comes from the signed-in account, and the router sends each role to its own shell (student: Menu / Orders / Cart / Profile; merchant: order queue / menu management). Admins are pointed to the web dashboard. The server enforces every role check; the app only hides screens.
 
-UI is built with `package:material_ui` and a shared design system (`lib/core`). Phase 1 (foundation) is done: theme, tokens, `Sf*` components, router, API client, dev role picker and a Widgetbook catalogue. Feature screens are placeholders until their phase (P2 auth, P3 browse, ...).
+UI is built with `package:material_ui` and a shared design system (`lib/core`). Phase 1 (foundation) is done: theme, tokens, `Sf*` components, router, API client and a Widgetbook catalogue. Feature screens are placeholders until their phase (P2 auth, P3 browse, ...).
 
 ## Prerequisites (Windows)
 
 - Flutter 3.50.1 (stable), on `PATH` (`flutter doctor` should be green for Android)
 - Android SDK + NDK (Android Studio installs them; typically `C:\Users\<you>\AppData\Local\Android\sdk`)
 - An Android emulator (the project is tested on `Pixel_10`) or a USB device
-- Backend running for real API calls (`backend/`, Docker Compose); not needed for the dev role picker
+- Backend running for real API calls (`backend/`, Docker Compose)
 
 ## Run on the emulator
 
@@ -30,11 +30,6 @@ Defines are read in `lib/core/config/app_config.dart`:
 | Define | Default | Meaning |
 |---|---|---|
 | `API_BASE_URL` | `http://10.0.2.2:8000/api` | Laravel API base URL |
-| `DEV_ROLE_PICKER` | `false` | Release builds only: show the dev role picker. Always on in debug builds. |
-
-### Dev role picker
-
-Until real login exists (P2), debug builds open a role picker instead of the login screen. Choose "Enter as Student" or "Enter as Merchant" to enter that role's shell (the screen also shows the backend health and the API URL in use). Each shell has a "Switch role" tile to go back. No token is created; this only exercises navigation and UI. For a release build: `flutter build apk --dart-define=DEV_ROLE_PICKER=true`.
 
 ## Tests and analysis
 
@@ -118,5 +113,5 @@ Sources and regeneration steps are in [assets/branding/README.md](assets/brandin
 ## Known limitations
 
 - `SfQrPanel` draws a placeholder pattern. It is not a scannable QR code until the real order QR lands in P5.
-- Feature screens are placeholders ("coming in P3", etc.); the dev role picker stands in for login until P2.
+- Feature screens are placeholders ("coming in P3", etc.).
 - Android is the tested platform. iOS needs Xcode 26 on macOS 15.6+ and has not been built.
