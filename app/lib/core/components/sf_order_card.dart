@@ -51,22 +51,25 @@ class SfOrderCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
+              // Code has priority and is never ellipsized: the badge wraps
+              // below it when the width is tight.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  spacing: SfSpacing.sm,
+                  runSpacing: SfSpacing.xs,
+                  children: [
+                    Text(
                       '#$orderCode',
                       style: SfText.tabular(
                         text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  const SizedBox(width: SfSpacing.sm),
-                  SfStatusBadge(status: status),
-                ],
+                    SfStatusBadge(status: status),
+                  ],
+                ),
               ),
               const SizedBox(height: SfSpacing.xs),
               Text(

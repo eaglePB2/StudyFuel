@@ -146,6 +146,8 @@ test('dark theme and 1.3x text scale apply without errors; save screenshots', as
     { file: 'order-card-dark.png', query: `${target}&theme={name:Dark}` },
     { file: 'order-card-scale-1.3.png', query: `${target}&text-scale={factor:1.3}` },
     { file: 'order-card-dark-scale-1.3.png', query: `${target}&theme={name:Dark}&text-scale={factor:1.3}` },
+    { file: 'order-card-scale-2.0.png', query: `${target}&text-scale={factor:2.0}` },
+    { file: 'order-card-dark-scale-2.0.png', query: `${target}&theme={name:Dark}&text-scale={factor:2.0}` },
   ];
 
   for (const v of variants) {

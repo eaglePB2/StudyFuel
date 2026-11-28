@@ -63,6 +63,35 @@ void main() {
     expect(other.side.width, 0);
   });
 
+  for (final scale in [1.3, 2.0]) {
+    for (final code in ['DEMO-1042', 'DEMO-1042-LONGORDERCODE-9876543210']) {
+      for (final s in OrderStatus.values) {
+        testWidgets('code never truncated: $code ${s.name} at x$scale', (
+          tester,
+        ) async {
+          await pumpApp(
+            tester,
+            SfOrderCard(
+              orderCode: code,
+              merchantName: 'Demo Stall A',
+              itemsSummary: 'Sample Chicken Rice x1',
+              totalSen: 1550,
+              status: s,
+              timeLabel: 'Today, 12:30 PM',
+            ),
+            textScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.text('#$code'), findsOneWidget);
+          expect(find.byType(SfStatusBadge), findsOneWidget);
+          final w = tester.widget<Text>(find.text('#$code'));
+          expect(w.overflow, isNot(TextOverflow.ellipsis));
+          expect(w.maxLines, isNull);
+        });
+      }
+    }
+  }
+
   testWidgets('tap fires and target >= 48dp', (tester) async {
     var taps = 0;
     await pumpApp(tester, _card(DemoData.orders.first, onTap: () => taps++));
