@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ApiError;
+use App\Enums\EmailCodePurpose;
+use App\Exceptions\ApiException;
+use App\Models\User;
+use App\Notifications\EmailCodeNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * The one place that issues and checks 6-digit email codes (verify and reset share it).
+ * Stored hashed; one row per user+purpose; 15 minutes; 5 wrong attempts burn it; deleted on use.
+ */
+class EmailCodes
+{
+    public const MINUTES = 15;
+
+    public const MAX_ATTEMPTS = 5;
+
+    /** Create (replacing any earlier) code for the user and purpose, and email it. */
+    public function send(User $user, EmailCodePurpose $purpose): void
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        DB::table('email_codes')->upsert([[
+            'user_id' => $user->id,
+            'purpose' => $purpose->value,
+            'code_hash' => Hash::make($code),
+            'attempts' => 0,
+            'expires_at' => now()->addMinutes(self::MINUTES),
+            'created_at' => now(),
+        ]], ['user_id', 'purpose'], ['code_hash', 'attempts', 'expires_at', 'created_at']);
+
+        $user->notify(new EmailCodeNotification($purpose, $code, self::MINUTES));
+    }
+
+    /**
+     * Check the code and delete it on success.
+     *
+     * @throws ApiException invalid_code | code_expired | too_many_attempts
+     */
+    public function consume(User $user, EmailCodePurpose $purpose, string $code): void
+    {
+        $error = DB::transaction(function () use ($user, $purpose, $code): ?ApiError {
+            $row = DB::table('email_codes')
+                ->where('user_id', $user->id)->where('purpose', $purpose->value)
+                ->lockForUpdate()->first();
+
+            if (! $row) {
+                return ApiError::InvalidCode;
+            }
+            if ($row->attempts >= self::MAX_ATTEMPTS) {
+                return ApiError::TooManyAttempts;
+            }
+            if (now()->greaterThan($row->expires_at)) {
+                return ApiError::CodeExpired;
+            }
+            if (! Hash::check($code, $row->code_hash)) {
+                $attempts = $row->attempts + 1;
+                DB::table('email_codes')->where('user_id', $user->id)->where('purpose', $purpose->value)
+                    ->update(['attempts' => $attempts]);
+
+                return $attempts >= self::MAX_ATTEMPTS ? ApiError::TooManyAttempts : ApiError::InvalidCode;
+            }
+
+            DB::table('email_codes')->where('user_id', $user->id)->where('purpose', $purpose->value)->delete();
+
+            return null;
+        });
+
+        if ($error) {
+            throw new ApiException($error);
+        }
+    }
+}

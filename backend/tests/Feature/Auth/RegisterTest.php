@@ -1,0 +1,110 @@
+<?php
+
+use App\Enums\EmailCodePurpose;
+use App\Enums\Role;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+
+beforeEach(fn () => Notification::fake());
+
+it('registers an unverified student, returns a token and emails a hashed verify code', function () {
+    $res = $this->postJson(AUTH.'/register', registerBody())
+        ->assertCreated()
+        ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'phone', 'role', 'email_verified', 'created_at']])
+        ->assertJsonPath('user.role', 'student')
+        ->assertJsonPath('user.email_verified', false)
+        ->assertJsonPath('user.phone', '+60123456789');
+
+    expect($res->json('token'))->toBeString()->not->toBeEmpty();
+
+    $user = User::firstWhere('email', 'aina@student.example.edu');
+    $code = sentCode($user, EmailCodePurpose::Verify);
+    expect($code)->toMatch('/^\d{6}$/');
+
+    $row = DB::table('email_codes')->where('user_id', $user->id)->first();
+    expect($row->purpose)->toBe('verify')
+        ->and($row->code_hash)->not->toBe($code)
+        ->and($row->attempts)->toBe(0);
+});
+
+it('never accepts a role from the client', function () {
+    $this->postJson(AUTH.'/register', registerBody(['role' => 'admin']))
+        ->assertCreated()->assertJsonPath('user.role', 'student');
+
+    expect(User::sole()->role)->toBe(Role::Student);
+});
+
+it('accepts the issued token on /me', function () {
+    $token = $this->postJson(AUTH.'/register', registerBody())->json('token');
+
+    $this->getJson(AUTH.'/me', ['Authorization' => "Bearer $token"])->assertOk();
+});
+
+it('stores the email lowercase and accepts a mixed-case university domain', function () {
+    $this->postJson(AUTH.'/register', registerBody(['email' => 'Aina@STUDENT.Example.EDU']))->assertCreated();
+
+    expect(User::sole()->email)->toBe('aina@student.example.edu');
+});
+
+it('is reachable with a stale bearer token', function () {
+    $this->postJson(AUTH.'/register', registerBody(), ['Authorization' => 'Bearer 1|stale'])->assertCreated();
+});
+
+it('rejects emails outside the allowed domains', function (string $email) {
+    $this->postJson(AUTH.'/register', registerBody(['email' => $email]))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.email.0', 'The email must be a university email.');
+
+    expect(User::count())->toBe(0);
+})->with([
+    'other domain' => 'aina@gmail.com',
+    'subdomain' => 'aina@mail.student.example.edu',
+    'suffix trick' => 'aina@evilstudent.example.edu',
+    'domain as local part' => 'student.example.edu@gmail.com',
+]);
+
+it('rejects every email when no domain is configured', function () {
+    config(['studyfuel.allowed_student_email_domains' => []]);
+
+    $this->postJson(AUTH.'/register', registerBody())->assertUnprocessable()->assertJsonValidationErrors('email');
+});
+
+it('rejects a duplicate email', function () {
+    User::factory()->create(['email' => 'aina@student.example.edu']);
+
+    $this->postJson(AUTH.'/register', registerBody())->assertUnprocessable()->assertJsonValidationErrors('email');
+});
+
+it('normalises Malaysian mobile numbers to +601…', function (string $input, string $expected) {
+    $this->postJson(AUTH.'/register', registerBody(['phone' => $input]))
+        ->assertCreated()->assertJsonPath('user.phone', $expected);
+})->with([
+    ['0123456789', '+60123456789'],
+    ['012-345 6789', '+60123456789'],
+    ['01112345678', '+601112345678'],
+    ['60123456789', '+60123456789'],
+    ['+60 12-345 6789', '+60123456789'],
+]);
+
+it('rejects phones that are not Malaysian mobiles', function (string $input) {
+    $this->postJson(AUTH.'/register', registerBody(['phone' => $input]))
+        ->assertUnprocessable()->assertJsonValidationErrors('phone');
+})->with(['landline' => '03-1234 5678', 'too short' => '012345', 'foreign' => '+6591234567', 'letters' => '01234abcde']);
+
+it('enforces the password rule', function (string $password) {
+    $this->postJson(AUTH.'/register', registerBody(['password' => $password, 'password_confirmation' => $password]))
+        ->assertUnprocessable()->assertJsonValidationErrors('password');
+})->with(['too short' => 'abc1234', 'no number' => 'abcdefgh', 'no letter' => '12345678']);
+
+it('requires the password to be confirmed', function () {
+    $this->postJson(AUTH.'/register', registerBody(['password_confirmation' => 'different1']))
+        ->assertUnprocessable()->assertJsonValidationErrors('password');
+});
+
+it('validates name and device_name', function () {
+    $this->postJson(AUTH.'/register', registerBody(['name' => str_repeat('a', 101)]))->assertJsonValidationErrors('name');
+    $this->postJson(AUTH.'/register', registerBody(['device_name' => null]))->assertJsonValidationErrors('device_name');
+    $this->postJson(AUTH.'/register', [])->assertUnprocessable()
+        ->assertJsonValidationErrors(['name', 'email', 'phone', 'password', 'device_name']);
+});

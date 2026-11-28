@@ -1,7 +1,7 @@
 # Studyfuel backend
 
 Laravel 13 API (PHP 8.5) on PostgreSQL 18. Everything runs in Docker; no local PHP needed.
-Phase SF-P1 (foundation): skeleton only. Auth, browse, cart and orders are added in later phases.
+Phases so far: SF-P1 (foundation) and SF-P2 (auth API). Browse, cart and orders are added in later phases.
 
 ## Start
 
@@ -45,6 +45,37 @@ If a host port is taken, override it: `APP_PORT`, `DB_PORT`, `MAILPIT_UI_PORT`, 
 | merchant | merchant@studyfuel.test | merchant-password |
 | admin | admin@studyfuel.test | admin-password |
 
+## Auth API
+
+The contract is [`docs/api/auth-v1.md`](../docs/api/auth-v1.md) (source of truth: request/response shapes, error
+codes). Base path `/api/v1/auth`; send `Accept: application/json` and `Authorization: Bearer <token>`.
+
+| Method | Path | Auth | Throttle | Success |
+|---|---|---|---|---|
+| POST | `/register` | – | – | 201 `{token, user}` |
+| POST | `/login` | – | 5/min per email+IP | 200 `{token, user}` |
+| POST | `/logout` | bearer | – | 204 (current token only) |
+| GET | `/me` | bearer | – | 200 `{user}` |
+| POST | `/email/verify` | bearer | – | 200 `{user}` |
+| POST | `/email/resend` | bearer | 1/min per user | 202 |
+| POST | `/password/forgot` | – | 3/min per IP | 202 (always) |
+| POST | `/password/reset` | – | 5/min per IP | 204 (revokes all tokens) |
+
+Errors: 422 field errors (Laravel default) or `{message, code}` (`invalid_credentials`, `invalid_code`,
+`code_expired`, `too_many_attempts`); 401 `unauthenticated`; 403 `account_deactivated` / `email_unverified`;
+429 `throttled` with `retry_after`. The enum is `app/Enums/ApiError.php`.
+
+**Email codes** (verify and reset share `app/Services/EmailCodes.php`): 6 digits, stored hashed in `email_codes`
+(one row per user+purpose, replaced on reissue), valid 15 minutes, burned after 5 wrong attempts, deleted on use.
+A burned code stays burned (`too_many_attempts`, even for the right code) until a new one is requested.
+
+**Reading codes locally:** mail is caught by Mailpit. Register or request a reset, then open
+http://localhost:8025 and read the 6-digit code from the newest message.
+
+The `verified` route middleware is replaced by `app/Http/Middleware/EnsureEmailIsVerified.php` (JSON 403
+`email_unverified`); `active` (`EnsureAccountActive`) returns 403 `account_deactivated` and sits on every
+authenticated auth route. No route needs `verified` yet; ordering (P4) will.
+
 ## Tests
 
 ```powershell
@@ -67,9 +98,8 @@ docker compose exec db createdb -U studyfuel studyfuel_test
 - `app/Enums/Role.php`: `student | merchant | admin`, cast on `User::$role`. `role` is **not** mass-assignable;
   only the seeder / an admin code path may set it, via `forceFill`.
 - `config/studyfuel.php`: `allowed_student_email_domains`, from env `STUDYFUEL_STUDENT_EMAIL_DOMAINS`
-  (comma-separated). Config only; enforced at registration in P2.
-- Auth is Laravel Sanctum (installed with `php artisan install:api`). No endpoints yet besides `/api/health`
-  and the stock `/api/user`.
+  (comma-separated). Enforced at registration (exact, case-insensitive match on the part after `@`).
+- Auth is Laravel Sanctum bearer tokens, one per device, expiring after 30 days. See "Auth API" below.
 - Mail: `MAIL_MAILER=smtp` to `mailpit:1025`; open Mailpit to see it.
 
 ## Decisions

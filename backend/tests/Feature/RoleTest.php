@@ -45,6 +45,7 @@ it('seeds exactly one verified user per role', function () {
         $users = User::where('role', $role)->get();
         expect($users)->toHaveCount(1)
             ->and($users->first()->email)->toBe("{$role->value}@studyfuel.test")
-            ->and($users->first()->hasVerifiedEmail())->toBeTrue();
+            ->and($users->first()->hasVerifiedEmail())->toBeTrue()
+            ->and($users->first()->phone)->toMatch('/^\+601\d{8,9}$/');
     }
 });
