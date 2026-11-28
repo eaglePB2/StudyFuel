@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-015"
 name: Reset timing leaks account existence
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "AUTH"
 ---
@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: In EmailCodes::consume (or the reset controller) run DummyHash::check on the no-row, burned and expired branches, so every failure path does exactly one hash check; add a test that Hash::check is called once for each failure kind (pattern at LoginTest.php:103).
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** EmailCodes::consume now calls DummyHash::check on the no-row, burned and expired branches (backend/app/Services/EmailCodes.php:54-66); the wrong-code branch does its one real Hash::check (line 69), and success does that same one. PasswordResetController keeps DummyHash only for unknown/deactivated accounts (backend/app/Http/Controllers/Auth/PasswordResetController.php:63-68), where consume is never called, so each path has exactly one check. Verify path uses consume only, so it is also one. Test backend/tests/Feature/Auth/PasswordResetTest.php:182 swaps a counting HashManager (backend/tests/Pest.php:52-72) and asserts exactly 1 check for unknown, no-row, burned, expired and wrong; the counter would catch 0 or 2.
+> - **Sign-off:** 
