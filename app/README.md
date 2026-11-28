@@ -65,7 +65,7 @@ python -m http.server 8080     # or any static file server
 Open `http://localhost:8080/`. Widgetbook 3.x deep-links with a `path` query parameter: the folder, component and use-case names lower-cased with spaces replaced by hyphens, e.g.
 
 ```
-http://localhost:8080/?path=components/sf-button/filled-enabled
+http://localhost:8080/#/?path=components/sf-button/filled-enabled
 ```
 
 Folders are `Foundations` and `Components`; component names are the `Sf Button`-style names in `widgetbook/lib/components/`. The toolbar has theme (light/dark), text scale and viewport (phone / tablet) addons.
