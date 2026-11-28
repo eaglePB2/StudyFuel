@@ -48,10 +48,7 @@ void main() {
         s.onTertiaryContainer,
         s.tertiaryContainer,
       ),
-      'onErrorContainer/errorContainer': (
-        s.onErrorContainer,
-        s.errorContainer,
-      ),
+      'onErrorContainer/errorContainer': (s.onErrorContainer, s.errorContainer),
       'textSecondary/surface': (sf.textSecondary, s.surface),
       'textSecondary/surfaceContainerLowest': (
         sf.textSecondary,
@@ -61,10 +58,7 @@ void main() {
         sf.textSecondary,
         s.surfaceContainerLow,
       ),
-      'textSecondary/surfaceContainer': (
-        sf.textSecondary,
-        s.surfaceContainer,
-      ),
+      'textSecondary/surfaceContainer': (sf.textSecondary, s.surfaceContainer),
       'textSecondary/surfaceContainerHigh': (
         sf.textSecondary,
         s.surfaceContainerHigh,
@@ -73,10 +67,7 @@ void main() {
         sf.textSecondary,
         s.surfaceContainerHighest,
       ),
-      'onSurface/surfaceContainerLow': (
-        s.onSurface,
-        s.surfaceContainerLow,
-      ),
+      'onSurface/surfaceContainerLow': (s.onSurface, s.surfaceContainerLow),
       'onSurface/surfaceContainerHighest': (
         s.onSurface,
         s.surfaceContainerHighest,

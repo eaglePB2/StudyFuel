@@ -1,15 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/core/theme/sf_theme.dart';
+import 'dart:async';
 
-// Temporary entry point; replaced by the app shell.
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/app.dart';
+
 void main() {
-  runApp(
-    MaterialApp(
-      title: 'Studyfuel',
-      theme: SfTheme.light(),
-      darkTheme: SfTheme.dark(),
-      themeMode: ThemeMode.system,
-      home: const Scaffold(body: Center(child: Text('Studyfuel'))),
-    ),
-  );
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  runApp(const ProviderScope(child: StudyfuelApp()));
 }
