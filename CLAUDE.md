@@ -2,7 +2,7 @@
 
 University food pre-order system: students order ahead and pick up without queueing; merchants (campus stalls) prepare and hand over orders; admins manage the platform.
 
-Full rebuild (2026) of a 2023-24 diploma FYP. The old Flutter student app is in `legacy/`. It is reference only: gitignored, has its own history, and is never edited or imported.
+Full rebuild (2026) of a 2023-24 diploma FYP. The old code is in `legacy/`: `studyfuel/` (Flutter student app), `merchantfuel/` (Flutter merchant app) and `studyfuel-laravel/` (Laravel 10 API plus the admin dashboard in `resources/views/admin`). It is reference only: gitignored, each project keeps its own git history, and nothing in it is edited, imported or copied (it contains old credential files). Worktree sessions don't have `legacy/`; point them at the main checkout path if they need it.
 
 ## Layout
 ```

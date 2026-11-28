@@ -27,12 +27,15 @@ A campus-scoped pre-order system, not a delivery app. Only university-verified s
 - Pickup timing: ASAP by default (merchant marks the order ready and the student is notified), with an optional scheduled pickup time slot.
 
 ## Capabilities and Constraints
-- Student: register/login (email + password, university domain, email verification), browse merchants and food, search, tags, cart, PayPal sandbox checkout, current/past orders, QR pickup, rating, profile, FAQ.
-- Merchant: order queue, order status updates, menu management (detailed later).
-- Admin: separate dashboard (detailed later).
+Full feature list of the original system: `docs/Documentation of the Studyfuel and Partnerfuel.doc` (Part III system features, Part IV screens, Part V test tables).
+- Student: register/login (email + password, university domain, email verification), reset/change password, edit profile; browse partners (opening days, business and break hours, contact details) and food (rating, description); "Popular foods" on home; search by keyword and by the partners' top 10 tags (multi-select); cart with quantity stepper (minimum 1); PayPal sandbox checkout showing pickup address and estimated pickup time; current/history orders with live status; QR pickup; rate each item 1–5 once, which updates the food's average rating; FAQ.
+- Partner (merchant): dashboard (monthly sales for the last 3 months or the year, best sellers by share, rating distribution); food CRUD (name, tags, description, stock quantity, price, square-cropped image), quick enable/disable switch, swipe to delete; order tabs To prepare → Ready for pickup → History; mark an order ready; profile (owner, phone, shop name, email, address, tags, business hours, break hours with on/off, open days); the stall's QR code to save or print.
+- Admin (web dashboard): totals (orders, members, revenue, products), weekly/monthly/yearly sales charts; view and deactivate users, partners and products; add and edit partners. **Super Admin** can also manage admins and reactivate deactivated users, partners and products.
 - Currency: MYR (Malaysia).
 - Payment: PayPal sandbox now; FPX/TNG only if a test environment becomes available.
-- Open decision: the QR direction. In the old app the student scanned a code at the counter; the alternative is that the student shows a QR code and the merchant scans it.
+- QR pickup, as in the original: each partner has one static QR code (printed at the stall). The student scans it to confirm collection, and the server accepts it only for that student's own order at that partner, in the Ready state. Open decision: whether that's strong enough, since a photo of the printed code works from anywhere.
+- Open decision: roles. The original had Super Admin and Admin as separate levels. Decide in the AF phase whether that is a fourth role or a permission on admin.
+- Open decision: one order per partner. In the original, one order could include food from several stalls, each item with its own status. Decide in P4 whether checkout should split the cart into one order per partner.
 - Open decision: which phase adds scheduled pickup. Feature parity with the old app comes first.
 
 ## Brand Commitments

@@ -7,3 +7,6 @@ legacy/
 # OS
 .DS_Store
 Thumbs.db
+
+# Original FYP documentation (large binary; figures extracted to docs/reference/legacy-fyp/)
+docs/*.doc
