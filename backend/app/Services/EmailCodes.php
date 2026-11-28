@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\ApiError;
 use App\Enums\EmailCodePurpose;
-use App\Exceptions\ApiException;
 use App\Models\User;
 use App\Notifications\EmailCodeNotification;
 use Illuminate\Support\Facades\DB;
@@ -38,13 +37,13 @@ class EmailCodes
     }
 
     /**
-     * Check the code and delete it on success.
-     *
-     * @throws ApiException invalid_code | code_expired | too_many_attempts
+     * Check the code and delete it on success. Returns null on success, else invalid_code | code_expired |
+     * too_many_attempts. It returns instead of throwing so a caller can run it inside its own transaction
+     * without a throw rolling back the attempt counter.
      */
-    public function consume(User $user, EmailCodePurpose $purpose, string $code): void
+    public function consume(User $user, EmailCodePurpose $purpose, string $code): ?ApiError
     {
-        $error = DB::transaction(function () use ($user, $purpose, $code): ?ApiError {
+        return DB::transaction(function () use ($user, $purpose, $code): ?ApiError {
             $row = DB::table('email_codes')
                 ->where('user_id', $user->id)->where('purpose', $purpose->value)
                 ->lockForUpdate()->first();
@@ -70,9 +69,5 @@ class EmailCodes
 
             return null;
         });
-
-        if ($error) {
-            throw new ApiException($error);
-        }
     }
 }

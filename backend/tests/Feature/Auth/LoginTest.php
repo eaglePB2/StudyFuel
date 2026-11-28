@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Hashing\HashManager;
+use Illuminate\Support\Facades\Hash;
 
 function loginBody(array $override = []): array
 {
@@ -64,4 +66,50 @@ it('throttles to 5 per minute per email and IP, with code and retry_after', func
 
     // A different email is a different bucket.
     $this->postJson(AUTH.'/login', loginBody(['email' => 'other@student.example.edu']))->assertUnprocessable();
+});
+
+it('throttles on the normalised email: padding or case cannot mint a fresh bucket', function () {
+    $variants = ['aina@student.example.edu', ' aina@student.example.edu', 'AINA@student.example.edu  ', "\taina@Student.example.edu"];
+    foreach ($variants as $i => $email) {
+        $this->postJson(AUTH.'/login', loginBody(['email' => $email, 'password' => 'nope']))->assertUnprocessable();
+    }
+    $this->postJson(AUTH.'/login', loginBody(['email' => 'aina@student.example.edu ', 'password' => 'nope']))->assertUnprocessable();
+
+    $this->postJson(AUTH.'/login', loginBody(['email' => '  Aina@student.example.edu', 'password' => 'nope']))
+        ->assertTooManyRequests()->assertJsonPath('code', 'throttled');
+});
+
+it('answers a non-string email with 422, not a 500, and throttles it by IP only', function (mixed $email) {
+    $this->postJson(AUTH.'/login', loginBody(['email' => $email]))
+        ->assertUnprocessable()->assertJsonValidationErrors('email');
+})->with(['array' => [['a@b.c']], 'nested' => [[['x']]], 'object' => [['k' => 'v']], 'number' => 12345, 'bool' => true]);
+
+it('throttles non-string emails together per IP', function () {
+    foreach (range(1, 5) as $i) {
+        $this->postJson(AUTH.'/login', loginBody(['email' => ["x$i"]]))->assertUnprocessable();
+    }
+    $this->postJson(AUTH.'/login', loginBody(['email' => ['y']]))->assertTooManyRequests();
+});
+
+it('runs exactly one hash check on every failed path', function () {
+    $checks = 0;
+    Hash::swap(new class($checks) extends HashManager
+    {
+        public function __construct(private int &$n)
+        {
+            parent::__construct(app());
+        }
+
+        public function check($value, $hashedValue, array $options = []): bool
+        {
+            $this->n++;
+
+            return parent::check($value, $hashedValue, $options);
+        }
+    });
+
+    $this->postJson(AUTH.'/login', loginBody(['password' => 'nope']))->assertUnprocessable();
+    expect($checks)->toBe(1);
+    $this->postJson(AUTH.'/login', loginBody(['email' => 'ghost@student.example.edu']))->assertUnprocessable();
+    expect($checks)->toBe(2);
 });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\Email;
 use App\Support\MalaysianPhone;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,7 +13,7 @@ class RegisterRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge(array_filter([
-            'email' => is_string($this->email) ? strtolower(trim($this->email)) : null,
+            'email' => Email::normalise($this->input('email')),
             'phone' => is_string($this->phone) ? MalaysianPhone::normalise($this->phone) : null,
         ], fn ($v) => $v !== null));
     }
@@ -22,7 +23,7 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email', $this->universityEmail(...)],
+            'email' => ['bail', 'required', 'string', 'email', 'max:255', 'unique:users,email', $this->universityEmail(...)],
             'phone' => ['required', 'string', 'regex:/^\+601\d{8,9}$/'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
             'device_name' => ['required', 'string', 'max:100'],

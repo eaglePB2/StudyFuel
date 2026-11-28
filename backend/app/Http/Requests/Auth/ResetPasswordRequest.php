@@ -7,12 +7,7 @@ use Illuminate\Validation\Rules\Password;
 
 class ResetPasswordRequest extends FormRequest
 {
-    protected function prepareForValidation(): void
-    {
-        if (is_string($this->email)) {
-            $this->merge(['email' => strtolower(trim($this->email))]);
-        }
-    }
+    use NormalisesEmail;
 
     /** @return array<string, mixed> */
     public function rules(): array

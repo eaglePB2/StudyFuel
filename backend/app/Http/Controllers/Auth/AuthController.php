@@ -10,31 +10,39 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Support\DummyHash;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = new User($request->safe()->only(['name', 'email', 'phone', 'password']));
-        $user->forceFill(['role' => Role::Student])->save();
+        // Atomic: if the code mail fails, no half-registered account is left behind.
+        return DB::transaction(function () use ($request) {
+            $user = new User($request->safe()->only(['name', 'email', 'phone', 'password']));
+            $user->forceFill(['role' => Role::Student])->save();
 
-        event(new Registered($user)); // sends the verify code (User::sendEmailVerificationNotification)
+            event(new Registered($user)); // sends the verify code (User::sendEmailVerificationNotification)
 
-        return $this->session($user, $request->validated('device_name'), 201);
+            return $this->session($user, $request->validated('device_name'), 201);
+        });
     }
 
     public function login(LoginRequest $request): JsonResponse
     {
         $user = User::where('email', $request->validated('email'))->first();
 
-        // Check a hash even when the user is missing, so both failures cost the same.
-        $hash = $user?->password ?? Hash::make('x');
-        if (! Hash::check($request->validated('password'), $hash) || ! $user) {
+        // Exactly one hash check on every path, so unknown and wrong-password cost the same.
+        if (! $user) {
+            DummyHash::check($request->validated('password'));
+            throw new ApiException(ApiError::InvalidCredentials);
+        }
+        if (! Hash::check($request->validated('password'), $user->password)) {
             throw new ApiException(ApiError::InvalidCredentials);
         }
         if ($user->deactivated_at) {

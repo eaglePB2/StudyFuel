@@ -3,6 +3,7 @@
 use App\Enums\EmailCodePurpose;
 use App\Enums\Role;
 use App\Models\User;
+use App\Services\EmailCodes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -107,4 +108,16 @@ it('validates name and device_name', function () {
     $this->postJson(AUTH.'/register', registerBody(['device_name' => null]))->assertJsonValidationErrors('device_name');
     $this->postJson(AUTH.'/register', [])->assertUnprocessable()
         ->assertJsonValidationErrors(['name', 'email', 'phone', 'password', 'device_name']);
+});
+
+it('leaves no half-registered account when sending the code fails', function () {
+    $this->mock(EmailCodes::class, fn ($m) => $m->shouldReceive('send')->andThrow(new RuntimeException('smtp down')));
+
+    $this->postJson(AUTH.'/register', registerBody())->assertServerError();
+
+    expect(User::count())->toBe(0);
+});
+
+it('rejects a non-string email on register with 422', function () {
+    $this->postJson(AUTH.'/register', registerBody(['email' => ['a@b.c']]))->assertUnprocessable()->assertJsonValidationErrors('email');
 });

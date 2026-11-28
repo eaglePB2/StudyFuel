@@ -99,23 +99,23 @@ it('reset treats a wrong code, unknown email and deactivated account alike as in
     expect(Hash::check('password', $this->user->fresh()->password))->toBeTrue();
 });
 
-it('reset code expires after 15 minutes', function () {
+it('reset reports an expired code as plain invalid_code, and the code no longer works', function () {
     $code = requestResetCode($this->user);
 
     $this->travel(16)->minutes();
 
-    $this->postJson(AUTH.'/password/reset', resetBody($code))->assertUnprocessable()->assertJsonPath('code', 'code_expired');
+    $this->postJson(AUTH.'/password/reset', resetBody($code))->assertUnprocessable()->assertJsonPath('code', 'invalid_code'); // not code_expired: guest route never discloses
 });
 
-it('reset code is burned after 5 wrong attempts', function () {
+it('reset code is burned after 5 wrong attempts, still reported as invalid_code', function () {
     $code = requestResetCode($this->user);
 
     foreach (range(1, 4) as $i) {
         $this->postJson(AUTH.'/password/reset', resetBody('000000'))->assertJsonPath('code', 'invalid_code');
     }
-    $this->postJson(AUTH.'/password/reset', resetBody('000000'))->assertJsonPath('code', 'too_many_attempts');
+    $this->postJson(AUTH.'/password/reset', resetBody('000000'))->assertJsonPath('code', 'invalid_code');
     $this->travel(61)->seconds(); // out of the 5/min throttle window
-    $this->postJson(AUTH.'/password/reset', resetBody($code))->assertJsonPath('code', 'too_many_attempts');
+    $this->postJson(AUTH.'/password/reset', resetBody($code))->assertJsonPath('code', 'invalid_code');
 });
 
 it('reset cannot use a verify code', function () {
@@ -148,4 +148,33 @@ it('reset throttles to 5 per minute per IP', function () {
 
     $this->postJson(AUTH.'/password/reset', resetBody('000000', ['email' => 'ghost@student.example.edu']))
         ->assertTooManyRequests()->assertJsonPath('code', 'throttled')->assertJsonStructure(['retry_after']);
+});
+
+it('reset gives the same answer for a known and an unknown email through the whole attempt sequence', function () {
+    requestResetCode($this->user);
+    $sequence = function (string $email) {
+        $out = [];
+        foreach (range(1, 6) as $i) {
+            test()->travel($i * 61)->seconds(); // stay under the IP throttle
+            $out[] = test()->postJson(AUTH.'/password/reset', resetBody('000000', ['email' => $email]))->json();
+        }
+
+        return $out;
+    };
+
+    expect($sequence('aina@student.example.edu'))->toBe($sequence('ghost@student.example.edu'));
+});
+
+it('reset keeps counting a wrong attempt even though the whole reset runs in a transaction', function () {
+    requestResetCode($this->user);
+
+    $this->postJson(AUTH.'/password/reset', resetBody('000000'))->assertJsonPath('code', 'invalid_code');
+
+    expect(DB::table('email_codes')->where('purpose', 'reset')->value('attempts'))->toBe(1);
+});
+
+it('forgot does its work after the response, identically for every email', function () {
+    $this->withoutDefer(false);
+    $this->postJson(AUTH.'/password/forgot', ['email' => $this->user->email])->assertStatus(202);
+    Notification::assertSentToTimes($this->user, EmailCodeNotification::class, 1);
 });

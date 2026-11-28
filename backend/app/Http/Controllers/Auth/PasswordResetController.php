@@ -10,38 +10,61 @@ use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Models\User;
 use App\Services\EmailCodes;
+use App\Support\DummyHash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class PasswordResetController extends Controller
 {
     public function forgot(ForgotPasswordRequest $request, EmailCodes $codes): JsonResponse
     {
-        $user = $this->activeUser($request->validated('email'));
+        $email = $request->validated('email');
 
-        if ($user) {
-            $codes->send($user, EmailCodePurpose::Reset);
-        }
+        // Lookup, hashing and mail all run after the response, so the request path is the same for
+        // every email (no timing difference between existing and unknown accounts).
+        defer(function () use ($email, $codes) {
+            if ($user = $this->activeUser($email)) {
+                $codes->send($user, EmailCodePurpose::Reset);
+            }
+        });
 
-        // Same answer whether or not the account exists: no account enumeration.
         return response()->json(['message' => 'If that email has an account, a reset code has been sent.'], 202);
     }
 
     public function reset(ResetPasswordRequest $request, EmailCodes $codes): Response
     {
-        $user = $this->activeUser($request->validated('email'))
-            ?? throw new ApiException(ApiError::InvalidCode);
+        $user = $this->activeUser($request->validated('email'));
 
-        $codes->consume($user, EmailCodePurpose::Reset, $request->validated('code'));
+        // Every failure on this guest route is the same `invalid_code` (unknown account, wrong, expired or
+        // burned code), so the response never tells an attacker whether the account exists.
+        $error = $user ? DB::transaction(function () use ($user, $request, $codes): ?ApiError {
+            if ($codes->consume($user, EmailCodePurpose::Reset, $request->validated('code'))) {
+                return ApiError::InvalidCode;
+            }
 
-        $user->forceFill(['password' => $request->validated('password')]);
-        if (! $user->hasVerifiedEmail()) { // receiving the code proves inbox control
-            $user->markEmailAsVerified();
+            $user->forceFill(['password' => $request->validated('password')]);
+            if (! $user->hasVerifiedEmail()) { // receiving the code proves inbox control
+                $user->markEmailAsVerified();
+            }
+            $user->save();
+            $user->tokens()->delete();
+
+            return null;
+        }) : $this->unknownAccount($request->validated('code'));
+
+        if ($error) {
+            throw new ApiException($error);
         }
-        $user->save();
-        $user->tokens()->delete();
 
         return response()->noContent();
+    }
+
+    private function unknownAccount(string $code): ApiError
+    {
+        DummyHash::check($code); // same hash cost as a real wrong code
+
+        return ApiError::InvalidCode;
     }
 
     private function activeUser(string $email): ?User

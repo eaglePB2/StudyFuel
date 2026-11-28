@@ -86,7 +86,7 @@ Revokes the current token only. **204**.
 ```json
 { "email": "...", "code": "483920", "password": "...", "password_confirmation": "..." }
 ```
-**204**. Revokes **all** the user's tokens; the user signs in again. Unknown email returns `invalid_code`, same as a wrong code.
+**204**. Revokes **all** the user's tokens; the user signs in again. **Every** failure on this guest route is `invalid_code`: unknown or deactivated account, wrong, expired or burned code (`code_expired` and `too_many_attempts` are never returned here, only by `/email/verify`; otherwise they would reveal that the account exists). The app shows one "wrong or expired code, request a new one" message.
 Resetting also marks the email verified (receiving the code proves inbox control).
 
 ## Account states

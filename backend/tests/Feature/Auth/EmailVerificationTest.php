@@ -1,7 +1,7 @@
 <?php
 
+use App\Enums\ApiError;
 use App\Enums\EmailCodePurpose;
-use App\Exceptions\ApiException;
 use App\Models\User;
 use App\Notifications\EmailCodeNotification;
 use App\Services\EmailCodes;
@@ -25,8 +25,7 @@ it('verifies with the right code and deletes it', function () {
         ->and(DB::table('email_codes')->count())->toBe(0);
 
     // A used code is gone; but an already-verified user is a 200 no-op, so check the service directly.
-    expect(fn () => app(EmailCodes::class)->consume($this->user, EmailCodePurpose::Verify, $code))
-        ->toThrow(ApiException::class);
+    expect(app(EmailCodes::class)->consume($this->user, EmailCodePurpose::Verify, $code))->toBe(ApiError::InvalidCode);
 });
 
 it('rejects a wrong code with invalid_code and counts the attempt', function () {

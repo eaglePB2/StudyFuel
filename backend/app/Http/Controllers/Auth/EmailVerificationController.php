@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\EmailCodePurpose;
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\VerifyEmailRequest;
 use App\Http\Resources\UserResource;
@@ -18,7 +19,9 @@ class EmailVerificationController extends Controller
         $user = $request->user();
 
         if (! $user->hasVerifiedEmail()) {
-            $codes->consume($user, EmailCodePurpose::Verify, $request->validated('code'));
+            if ($error = $codes->consume($user, EmailCodePurpose::Verify, $request->validated('code'))) {
+                throw new ApiException($error);
+            }
             $user->markEmailAsVerified();
             event(new Verified($user));
         }
