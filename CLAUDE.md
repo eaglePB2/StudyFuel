@@ -30,7 +30,7 @@ Finding / item IDs: `<builder_code>-<phase>-<module>-<NNN>`, e.g. `SF-P3-MENU-00
 | Code | App surface |
 |---|---|
 | SF | StudyFuel: student role (and shared foundation work the student role needs first) |
-| MF | MerchantFuel: merchant role |
+| PF | PartnerFuel: merchant role (merchants are "partners" in the brand) |
 | AF | AdminFuel: admin dashboard |
 
 Backend work takes the code of the surface it serves (e.g. cart API = SF).
@@ -45,7 +45,7 @@ Backend work takes the code of the surface it serves (e.g. cart API = SF).
 | P5 | Orders | current/history orders, order details, QR pickup, rating |
 | P6 | Profile & Support | profile, edit profile, change password, FAQ |
 
-MF and AF phases are defined once the merchant / admin screenshots are reviewed.
+PF and AF phases are defined once the merchant / admin screenshots are reviewed.
 
 ### module (StudyFuel)
 | Module | Legacy source |
