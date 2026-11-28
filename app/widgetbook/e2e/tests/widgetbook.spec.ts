@@ -6,7 +6,7 @@
  *
  * Scenarios:
  *  1. Catalogue loads with no console errors; sidebar shows Foundations,
- *     Components and all 16 Sf* components.
+ *     Components and all 19 Sf* components.
  *  2. First use case of every component opens without console/page errors.
  *  3. Status overview foundation page renders; the five status labels exist.
  *  4. Dark theme and 1.3x text scale apply via URL addons without errors.
@@ -23,7 +23,8 @@ const COMPONENTS = [
   'Sf Button', 'Sf Text Field', 'Sf Search Bar', 'Sf Chip', 'Sf Merchant Card',
   'Sf Food Card', 'Sf Price', 'Sf Quantity Stepper', 'Sf Status Badge',
   'Sf Order Card', 'Sf Qr Panel', 'Sf Rating Input', 'Sf Empty State',
-  'Sf Error State', 'Sf Skeleton', 'Sf App Shell',
+  'Sf Error State', 'Sf Skeleton', 'Sf App Shell', 'Sf Code Input',
+  'Sf Inline Banner', 'Sf Form Scaffold',
 ];
 
 type Check = (page: Page) => Locator;
@@ -48,6 +49,9 @@ const FIRST_USE_CASES: Record<string, { path: string; rendered: Check }> = {
   // Skeleton is decorative: no semantics of its own, so the preview group itself is the signal.
   'Sf Skeleton': { path: 'components/sf-skeleton/box', rendered: (p) => p.getByRole('tab', { name: 'Knobs' }) },
   'Sf App Shell': { path: 'components/sf-app-shell/compact', rendered: (p) => p.getByRole('tab', { name: 'Profile' }) },
+  'Sf Code Input': { path: 'components/sf-code-input/empty', rendered: (p) => p.getByRole('textbox', { name: /Verification code, 0 of 6 digits/ }) },
+  'Sf Inline Banner': { path: 'components/sf-inline-banner/error', rendered: (p) => p.getByText('Wrong email or password. Please try again.') },
+  'Sf Form Scaffold': { path: 'components/sf-form-scaffold/default', rendered: (p) => p.getByRole('button', { name: 'Log in' }) },
 };
 
 const STATUSES = ['Pending', 'Preparing', 'Ready', 'Collected', 'Cancelled'];
@@ -88,7 +92,7 @@ test('catalogue loads and sidebar lists every component', async ({ page }) => {
     await expect(page.getByRole('group', { name: 'Components', exact: true })).toBeVisible();
   });
 
-  await test.step('Sidebar shows all 16 Sf components', async () => {
+  await test.step('Sidebar shows all 19 Sf components', async () => {
     for (const name of COMPONENTS) {
       await expect(page.getByRole('group', { name, exact: true })).toBeVisible();
     }
