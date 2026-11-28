@@ -12,4 +12,10 @@ return [
         explode(',', (string) env('STUDYFUEL_STUDENT_EMAIL_DOMAINS', '')),
     ))),
 
+    /*
+    | Timezone of the campus. Opening hours are wall-clock times in this zone
+    | (merchant_hours has no zone), so `is_open_now` is computed here (phase P3).
+    */
+    'timezone' => env('STUDYFUEL_TIMEZONE', 'Asia/Kuala_Lumpur'),
+
 ];

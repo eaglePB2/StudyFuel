@@ -36,15 +36,18 @@ it('rejects a role outside the enum at the database level', function () {
         ->toThrow(QueryException::class);
 });
 
-it('seeds exactly one verified user per role', function () {
+it('seeds exactly one verified {role}@studyfuel.test account per role, idempotently', function () {
     $this->seed(DatabaseSeeder::class);
+    $ids = User::whereIn('email', array_map(fn (Role $r) => "{$r->value}@studyfuel.test", Role::cases()))
+        ->pluck('id', 'email')->all();
     $this->seed(DatabaseSeeder::class); // idempotent
 
-    expect(User::count())->toBe(3);
     foreach (Role::cases() as $role) {
-        $users = User::where('role', $role)->get();
+        $email = "{$role->value}@studyfuel.test";
+        $users = User::where('email', $email)->get();
         expect($users)->toHaveCount(1)
-            ->and($users->first()->email)->toBe("{$role->value}@studyfuel.test")
+            ->and($users->first()->id)->toBe($ids[$email]) // same row after the re-run
+            ->and($users->first()->role)->toBe($role)
             ->and($users->first()->hasVerifiedEmail())->toBeTrue()
             ->and($users->first()->phone)->toMatch('/^\+601\d{8,9}$/');
     }

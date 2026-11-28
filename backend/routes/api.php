@@ -3,6 +3,9 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Browse\FoodController;
+use App\Http\Controllers\Browse\MerchantController;
+use App\Http\Controllers\Browse\TagController;
 use App\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,4 +25,13 @@ Route::prefix('v1/auth')->group(function () {
         Route::post('/email/verify', [EmailVerificationController::class, 'verify']);
         Route::post('/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:auth-resend');
     });
+});
+
+// Browse API v1: docs/api/browse-v1.md. Read-only; any role. Ids are digits only (and short enough for bigint).
+Route::prefix('v1')->middleware(['auth:sanctum', 'active', 'verified'])->group(function () {
+    Route::get('/merchants', [MerchantController::class, 'index']);
+    Route::get('/merchants/{id}', [MerchantController::class, 'show'])->where('id', '[0-9]{1,18}');
+    Route::get('/foods', [FoodController::class, 'index']);
+    Route::get('/foods/{id}', [FoodController::class, 'show'])->where('id', '[0-9]{1,18}');
+    Route::get('/tags/popular', [TagController::class, 'popular']);
 });
