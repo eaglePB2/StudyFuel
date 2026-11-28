@@ -79,7 +79,10 @@ abstract final class SfTheme {
       fontFamily: SfText.fontFamily,
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
-    final text = base.textTheme;
+    // base.textTheme has no sizes until MaterialApp localizes it, so theme
+    // styles captured here (app bar, nav labels) would render at the default
+    // size. Merge in the M3 type scale explicitly.
+    final text = Typography.englishLike2021.merge(base.textTheme);
     return base.copyWith(
       scaffoldBackgroundColor: scheme.surface,
       extensions: <ThemeExtension<dynamic>>[sf],

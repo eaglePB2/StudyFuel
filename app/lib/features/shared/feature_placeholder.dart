@@ -31,6 +31,13 @@ class FeaturePlaceholder extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.construction_outlined,
+                    size: 64,
+                    color: context.sf.textSecondary,
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(SfSpacing.xl),
                   child: Text(
