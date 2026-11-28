@@ -226,6 +226,21 @@ void main() {
     expect(banner.variant, SfBannerVariant.success);
   });
 
+  testWidgets('shows the banner when Login stayed in the stack under Forgot', (
+    tester,
+  ) async {
+    // Real flow: Login -> push Forgot -> reset -> go(/login?reset=1), which
+    // reuses Login's existing state instead of creating a new one.
+    final c = await pumpAuthApp(tester, gatedRoutes({}));
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ForgotPasswordScreen), findsOneWidget);
+    c.read(routerProvider).go('/login?reset=1');
+    await tester.pumpAndSettle();
+    final banner = tester.widget<SfInlineBanner>(find.byType(SfInlineBanner));
+    expect(banner.message, 'Password updated. Log in.');
+  });
+
   testWidgets('links go to register and forgot', (tester) async {
     final c = await pumpAuthApp(tester, gatedRoutes({}));
     await tester.tap(find.text('Create account'));

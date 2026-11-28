@@ -53,6 +53,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  // go_router reuses this state when reset navigates to /login?reset=1 while
+  // Login is already in the stack, so initState alone misses the flag.
+  @override
+  void didUpdateWidget(covariant LoginScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.passwordUpdated && !oldWidget.passwordUpdated) {
+      _banner = successBanner('Password updated. Log in.');
+    }
+  }
+
   @override
   void dispose() {
     _email.dispose();

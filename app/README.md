@@ -110,6 +110,21 @@ lib/features/<name>  one folder per feature (screens, providers, feature-only wi
 
 Sources and regeneration steps are in [assets/branding/README.md](assets/branding/README.md). Config lives at the bottom of `pubspec.yaml` (`flutter_launcher_icons`, `flutter_native_splash`); regenerate with `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
 
+## Integration test (real backend)
+
+`integration_test/auth_flow_test.dart` runs the whole SF-P2 auth flow (register, verify email, logout, forgot/reset password, login) on an Android emulator against the real Laravel API, reading the emailed codes from Mailpit.
+
+Prerequisites:
+
+- `docker compose up -d` from the repo root (API on :8000, Mailpit on :8025).
+- An Android emulator running (the debug build allows cleartext to `10.0.2.2` and `localhost` only).
+
+```
+C:\devlutterinlutter.bat test integration_test/auth_flow_test.dart -d emulator-5554
+```
+
+Optional overrides: `--dart-define=API_BASE_URL=http://10.0.2.2:8000/api` and `--dart-define=MAILPIT_URL=http://10.0.2.2:8025`. Each run registers a fresh `it<timestamp>@student.example.edu` account.
+
 ## Known limitations
 
 - `SfQrPanel` draws a placeholder pattern. It is not a scannable QR code until the real order QR lands in P5.
