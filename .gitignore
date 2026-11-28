@@ -1,0 +1,9 @@
+﻿# Old FYP app: reference only, keeps its own .git history
+legacy/
+
+# Local Claude settings
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

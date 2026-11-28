@@ -1,0 +1,64 @@
+# Studyfuel
+
+University food pre-order system: students order ahead and pick up without queueing; merchants (campus stalls) prepare and hand over orders; admins manage the platform.
+
+Full rebuild (2026) of a 2023-24 diploma FYP. The old Flutter student app is in `legacy/`. It is reference only: gitignored, has its own history, and is never edited or imported.
+
+## Layout
+```
+backend/   Laravel API (runs in Docker, no local PHP)
+app/       Flutter app, ONE app for every role (role picked by the account after login)
+legacy/    old student app, reference only
+```
+
+## Stack decisions
+- **Backend:** Laravel + PostgreSQL in Docker Compose. Mailpit catches mail locally. Adminer is the DB browser.
+- **Auth:** Laravel Sanctum, email + password only. No Firebase anywhere.
+  - Students self-register. The email must end in an allowed university domain (from config/env, not hardcoded), and the account must verify the email (`MustVerifyEmail`) before it can order. Verifying proves the student controls the inbox; the domain check alone proves nothing.
+  - Merchants and admins are created by an admin, never self-registered.
+  - Every role check happens on the server (policies/middleware). The app only hides screens.
+- **Payment:** PayPal sandbox, server-side only, behind a `PaymentGateway` interface with a fake driver for tests. The server computes totals. No payment secret ever goes into the app.
+- **App UI:** component-based. Design tokens are a `ThemeExtension`, reusable `Sf*` widgets live in a shared design system, each feature has its own folder, and a Widgetbook catalogue shows every component. One widget per file, `const` constructors.
+- **Testing:** Laravel feature tests (Pest/PHPUnit); Flutter widget tests + `integration_test` on an emulator. Playwright only for web surfaces (admin dashboard, Widgetbook).
+- **Platforms:** Android first. iOS is a bonus: it needs Xcode 26 on macOS 15.6+.
+
+## QA codes
+Report title format: `<builder_code>-<phase> <Phase name> — <Module name>`, e.g. `SF-P3 Browse — Menu`.
+Finding / item IDs: `<builder_code>-<phase>-<module>-<NNN>`, e.g. `SF-P3-MENU-001`.
+
+### builder_code
+| Code | App surface |
+|---|---|
+| SF | StudyFuel: student role (and shared foundation work the student role needs first) |
+| MF | MerchantFuel: merchant role |
+| AF | AdminFuel: admin dashboard |
+
+Backend work takes the code of the surface it serves (e.g. cart API = SF).
+
+### phase (StudyFuel), derived from the legacy student pages
+| Phase | Name | Covers |
+|---|---|---|
+| P1 | Foundation | repo, Docker, Laravel skeleton, Flutter shell, design system, Widgetbook |
+| P2 | Auth | register, login, email verification, forgot/reset password, logout |
+| P3 | Browse | home/menu, merchant list + details, food details, search, tags |
+| P4 | Cart & Checkout | cart, checkout, PayPal payment |
+| P5 | Orders | current/history orders, order details, QR pickup, rating |
+| P6 | Profile & Support | profile, edit profile, change password, FAQ |
+
+MF and AF phases are defined once the merchant / admin screenshots are reviewed.
+
+### module (StudyFuel)
+| Module | Legacy source |
+|---|---|
+| CORE | theme, components, base_page (bottom nav shell), API client |
+| AUTH | login_page, register_page, forgot_password_page, renew_password, auth_page |
+| ONB | intro_page |
+| MENU | menu_page |
+| SRCH | search_page |
+| MRCH | partner_details_page (merchant / stall details) |
+| FOOD | food_details_page |
+| CART | cart_page |
+| CHKO | checkout_page, payment/paypal |
+| ORDR | order_page, order_details_page, QR scan, rating |
+| PROF | profile_page, profile_details_page |
+| FAQ | q_n_a |
