@@ -14,11 +14,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (Role::cases() as $role) {
+        foreach (Role::cases() as $i => $role) {
             // forceFill: `role` is deliberately not mass-assignable.
             User::firstOrNew(['email' => "{$role->value}@studyfuel.test"])
                 ->forceFill([
                     'name' => ucfirst($role->value).' Test',
+                    'phone' => '+6012345678'.($i + 1),
                     'password' => "{$role->value}-password",
                     'role' => $role,
                     'email_verified_at' => now(),
