@@ -70,3 +70,30 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+
+# Launcher icon: adaptive on Android (white background, SF mark foreground,
+# single-colour monochrome layer for Android 13 themed icons). Sources and
+# regeneration steps: assets/branding/README.md
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/icon-full.png
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/branding/icon-foreground.png
+  adaptive_icon_monochrome: assets/branding/icon-monochrome.png
+
+# Splash: white / dark-surface (SfPalette.darkSurface #121316) with the mark.
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#121316"
+  image: assets/branding/splash-mark.png
+  android: true
+  ios: true
+  web: false
+  android_12:
+    image: assets/branding/splash-mark.png
+    color: "#FFFFFF"
+    color_dark: "#121316"
+    icon_background_color: "#FFFFFF"
+    icon_background_color_dark: "#121316"
