@@ -6,6 +6,7 @@ use App\Enums\ApiError;
 use App\Enums\EmailCodePurpose;
 use App\Models\User;
 use App\Notifications\EmailCodeNotification;
+use App\Support\DummyHash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -48,13 +49,21 @@ class EmailCodes
                 ->where('user_id', $user->id)->where('purpose', $purpose->value)
                 ->lockForUpdate()->first();
 
+            // Every failure costs exactly one hash check (the early exits burn a dummy one), so response
+            // time says nothing about whether a code exists, is burned or has expired.
             if (! $row) {
+                DummyHash::check($code);
+
                 return ApiError::InvalidCode;
             }
             if ($row->attempts >= self::MAX_ATTEMPTS) {
+                DummyHash::check($code);
+
                 return ApiError::TooManyAttempts;
             }
             if (now()->greaterThan($row->expires_at)) {
+                DummyHash::check($code);
+
                 return ApiError::CodeExpired;
             }
             if (! Hash::check($code, $row->code_hash)) {

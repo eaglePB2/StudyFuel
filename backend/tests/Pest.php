@@ -4,6 +4,8 @@ use App\Enums\EmailCodePurpose;
 use App\Models\User;
 use App\Notifications\EmailCodeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Hashing\HashManager;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -44,4 +46,28 @@ function sentCode(User $user, EmailCodePurpose $purpose): string
 function bearer(User $user): array
 {
     return ['Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken];
+}
+
+/** Swap in a hasher that counts check() calls; read the count from the returned object's `n`. */
+function countHashChecks(): object
+{
+    $counter = new stdClass;
+    $counter->n = 0;
+
+    Hash::swap(new class($counter) extends HashManager
+    {
+        public function __construct(private object $counter)
+        {
+            parent::__construct(app());
+        }
+
+        public function check($value, $hashedValue, array $options = []): bool
+        {
+            $this->counter->n++;
+
+            return parent::check($value, $hashedValue, $options);
+        }
+    });
+
+    return $counter;
 }

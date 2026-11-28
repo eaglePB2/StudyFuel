@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-001"
 name: Login throttle bypass via whitespace
 type: Bug
-status: Open
+status: Closed
 severity: High
 module: "AUTH"
 ---
@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: Normalise (trim + lowercase, non-string falls back to IP only) inside the limiter closure exactly as LoginRequest does; add a test that ' A@x.edu ' and 'a@x.edu' share one bucket.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Limiter key now uses App\Support\Email::normalise (trim+lowercase, non-string gives IP-only) at backend/app/Providers/AppServiceProvider.php:26-27, the same helper the requests use via backend/app/Http/Requests/Auth/NormalisesEmail.php:9-14; padded and array cases tested in backend/tests/Feature/Auth/LoginTest.php.
+> - **Sign-off:** 

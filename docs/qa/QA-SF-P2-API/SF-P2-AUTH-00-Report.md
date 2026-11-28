@@ -3,9 +3,9 @@ phase: "P2"
 module: "AUTH"
 date: "2026-11-28"
 auditor: Ian
-bugs: 5
+bugs: 6
 wishlists: 3
-passes: 6
+passes: 7
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
 ---
@@ -13,7 +13,7 @@ sign-off: false
 # SF-P2 Auth — Auth API
 
 > [!tldr] Executive Summary
-> Verdict FAIL. The backend matches the contract on status codes, bodies, email-code rules, deactivation, role handling, token revocation and seeding, and all 79 Pest tests and Pint pass. The security goals are not fully met: the login throttle is bypassable with whitespace padding (High), account enumeration remains possible through login timing, forgot-password timing and the reset too_many_attempts oracle, and login returns 500 for an array email. Three wishlists cover abuse controls, atomicity and adversarial test coverage.
+> Re-audit 2026-11-28: Verdict FAIL. SF-P2-AUTH-001 to 005 are fixed (shared Email::normalise, one hash on every login path, uniform invalid_code on reset with the contract updated, deferred forgot, array email 422); 008 is closed, 007 partly, 006 is still open by choice. One new Medium bug, SF-P2-AUTH-015: reset skips the hash for known accounts with no live, expired or burned code, so timing still reveals account existence. 92 Pest tests and Pint pass.
 
 ## Overall List
 ![[SF-P2-AUTH-00-_Overview.base]]
@@ -27,6 +27,7 @@ sign-off: false
 ![[SF-P2-AUTH-003]]
 ![[SF-P2-AUTH-004]]
 ![[SF-P2-AUTH-005]]
+![[SF-P2-AUTH-015]]
 
 <div style="page-break-before: always;"></div>
 
@@ -44,3 +45,4 @@ sign-off: false
 ![[SF-P2-AUTH-012]]
 ![[SF-P2-AUTH-013]]
 ![[SF-P2-AUTH-014]]
+![[SF-P2-AUTH-016]]

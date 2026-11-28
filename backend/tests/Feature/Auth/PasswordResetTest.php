@@ -178,3 +178,27 @@ it('forgot does its work after the response, identically for every email', funct
     $this->postJson(AUTH.'/password/forgot', ['email' => $this->user->email])->assertStatus(202);
     Notification::assertSentToTimes($this->user, EmailCodeNotification::class, 1);
 });
+
+it('reset runs exactly one hash check per failure kind: unknown, no row, burned, expired, wrong', function () {
+    $mk = fn (string $name) => User::factory()->create(['email' => "$name@student.example.edu"]);
+    $row = fn (User $u, array $over = []) => DB::table('email_codes')->insert(array_merge([
+        'user_id' => $u->id, 'purpose' => 'reset', 'code_hash' => Hash::make('123456'),
+        'attempts' => 0, 'expires_at' => now()->addMinutes(10), 'created_at' => now(),
+    ], $over));
+
+    $noRow = $mk('norow');
+    $burned = $mk('burned');
+    $expired = $mk('expired');
+    $wrong = $mk('wrong');
+    $row($burned, ['attempts' => 5]);
+    $row($expired, ['expires_at' => now()->subMinute()]);
+    $row($wrong);
+
+    $checks = countHashChecks();
+    foreach (['ghost', 'norow', 'burned', 'expired', 'wrong'] as $name) {
+        $checks->n = 0;
+        $this->postJson(AUTH.'/password/reset', resetBody('000000', ['email' => "$name@student.example.edu"]))
+            ->assertJsonPath('code', 'invalid_code');
+        expect($checks->n)->toBe(1, "$name should cost exactly one hash check");
+    }
+});

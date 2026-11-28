@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: Add a per-email limiter on reset and a per-user limiter on verify; document the trade-off in the contract.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Still open
+> - **Resolution:** Not addressed (intentionally deferred); no per-email limiter on reset or per-user limiter on verify.
+> - **Sign-off:** 

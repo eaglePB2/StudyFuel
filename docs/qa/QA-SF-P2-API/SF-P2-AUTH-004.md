@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-004"
 name: Forgot password timing reveals accounts
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "AUTH"
 ---
@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: Queue the notification (ShouldQueue) and perform the hash work on both branches, or dispatch the whole send as a queued job so the request path is identical for known and unknown emails.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** forgot now defers lookup, hashing and mail until after the response (backend/app/Http/Controllers/Auth/PasswordResetController.php:22-26), so the request path is identical for every email. Mail failures in the deferred closure are reported, not surfaced to the client (acceptable for an always-202 endpoint).
+> - **Sign-off:** 

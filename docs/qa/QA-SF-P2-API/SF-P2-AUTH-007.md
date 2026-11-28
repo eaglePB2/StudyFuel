@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: Wrap reset steps (consume, password, tokens) in one DB transaction; map UniqueConstraintViolationException on register to the 422 email error; queue the mail.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Still open
+> - **Resolution:** Register and reset now run in DB transactions (AuthController.php:22-30, PasswordResetController.php:36-52), fixing two of three points. Still open: a concurrent duplicate register hits the unique index as a 500 (no UniqueConstraintViolationException mapping), and mail is not queued. Low severity, wishlist only.
+> - **Sign-off:** 

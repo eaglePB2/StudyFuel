@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-002"
 name: Login timing reveals unknown emails
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "AUTH"
 ---
@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: Compare against a static precomputed dummy bcrypt hash of the configured cost so both paths do exactly one Hash::check.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Login does exactly one hash check on every path (unknown: DummyHash::check, backend/app/Http/Controllers/Auth/AuthController.php:40-44; known: Hash::check line 45; deactivation checked after the hash, line 48). DummyHash at backend/app/Support/DummyHash.php:16 uses the configured hasher.
+> - **Sign-off:** 

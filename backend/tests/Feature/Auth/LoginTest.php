@@ -1,8 +1,6 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Hashing\HashManager;
-use Illuminate\Support\Facades\Hash;
 
 function loginBody(array $override = []): array
 {
@@ -92,24 +90,10 @@ it('throttles non-string emails together per IP', function () {
 });
 
 it('runs exactly one hash check on every failed path', function () {
-    $checks = 0;
-    Hash::swap(new class($checks) extends HashManager
-    {
-        public function __construct(private int &$n)
-        {
-            parent::__construct(app());
-        }
-
-        public function check($value, $hashedValue, array $options = []): bool
-        {
-            $this->n++;
-
-            return parent::check($value, $hashedValue, $options);
-        }
-    });
+    $checks = countHashChecks();
 
     $this->postJson(AUTH.'/login', loginBody(['password' => 'nope']))->assertUnprocessable();
-    expect($checks)->toBe(1);
+    expect($checks->n)->toBe(1);
     $this->postJson(AUTH.'/login', loginBody(['email' => 'ghost@student.example.edu']))->assertUnprocessable();
-    expect($checks)->toBe(2);
+    expect($checks->n)->toBe(2);
 });

@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-008"
 name: Test gaps around security rules
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "AUTH"
 ---
@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: Add the adversarial tests above when fixing 001-005.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Adversarial tests added: padded/array email throttle and login (LoginTest.php), enumeration-uniform reset and burned/expired as invalid_code (PasswordResetTest.php:88-126), register rollback on mail failure (RegisterTest.php:113). Suite is 92 tests. Concurrent consume remains untested.
+> - **Sign-off:** 

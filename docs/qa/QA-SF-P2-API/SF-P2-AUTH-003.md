@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-003"
 name: Reset reveals account via too_many_attempts
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "AUTH"
 ---
@@ -15,3 +15,8 @@ module: "AUTH"
 > - **Action Items:**
 >   - [ ] `Backend`: Make unknown/deactivated emails behave the same (for example a decoy per-email attempt counter in cache returning too_many_attempts after 5 wrong tries for any email), or return only invalid_code on the guest reset route. Add a test comparing the request sequence for known vs unknown email.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-11-28 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Guest reset returns only invalid_code for unknown, deactivated, wrong, expired and burned (backend/app/Http/Controllers/Auth/PasswordResetController.php:36-56); contract updated at docs/api/auth-v1.md:89 and the error table at line 17 still lists the codes for /email/verify (line 74). Residual timing oracle is a separate item, SF-P2-AUTH-015.
+> - **Sign-off:** 
