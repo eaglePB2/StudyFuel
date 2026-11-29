@@ -18,4 +18,22 @@ void main() {
     );
     expect(tester.getSize(find.byType(SfImagePlaceholder)), const Size(64, 64));
   });
+
+  testWidgets('width overrides the width only', (tester) async {
+    await pumpApp(
+      tester,
+      const SizedBox(
+        width: 300,
+        child: SfImagePlaceholder(
+          icon: Icons.restaurant,
+          size: 100,
+          width: double.infinity,
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(find.byType(SfImagePlaceholder)),
+      const Size(300, 100),
+    );
+  });
 }

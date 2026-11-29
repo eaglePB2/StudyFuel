@@ -14,6 +14,16 @@ abstract final class Routes {
   static const studentCart = '/student/cart';
   static const studentProfile = '/student/profile';
 
+  // Browse pages: top-level (pushed over the student shell, deep-linkable),
+  // students only (see redirect.dart).
+  static const search = '/search';
+  static const merchantsPrefix = '/merchants';
+  static const foodsPrefix = '/foods';
+  static const merchantDetailsPattern = '/merchants/:id';
+  static const foodDetailsPattern = '/foods/:id';
+  static String merchantDetails(int id) => '/merchants/$id';
+  static String foodDetails(int id) => '/foods/$id';
+
   static const merchantPrefix = '/merchant';
   static const merchantOrders = '/merchant/orders';
   static const merchantMenu = '/merchant/menu';

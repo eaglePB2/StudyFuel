@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
-import 'package:studyfuel/core/demo/demo_data.dart';
 import 'package:studyfuel/core/tokens/order_status.dart';
 import 'package:studyfuel/core/tokens/sf_colors.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/render_matrix.dart';
+import '../../support/demo_data.dart';
 
 SfOrderCard _card(DemoOrder o, {VoidCallback? onTap, OrderStatus? status}) =>
     SfOrderCard(

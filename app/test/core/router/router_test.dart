@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 import 'package:studyfuel/app.dart';
+import 'package:studyfuel/core/api/api_client.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
 import 'package:studyfuel/core/api/health_repository.dart';
 import 'package:studyfuel/core/router/app_router.dart';
@@ -11,6 +12,8 @@ import 'package:studyfuel/core/router/routes.dart';
 import 'package:studyfuel/features/auth/session_state.dart';
 import 'package:studyfuel/features/auth/user_role.dart';
 
+import '../../support/browse_fixtures.dart';
+import '../../support/browse_harness.dart';
 import '../../support/fakes.dart';
 import '../../support/session_overrides.dart';
 
@@ -22,6 +25,7 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       session,
+      dioProvider.overrideWithValue(browseDio(browseAdapter())),
       healthRepositoryProvider.overrideWithValue(
         const FakeHealthRepository(HealthStatus.ok),
       ),
@@ -82,6 +86,21 @@ void main() {
       ('unverified student', unverified, Routes.login, Routes.verify),
       ('unverified student', unverified, Routes.verify, null),
       ('student', student, Routes.studentCart, null),
+      ('student', student, Routes.search, null),
+      ('student', student, '/merchants/3', null),
+      ('student', student, '/foods/41', null),
+      ('student', student, '/merchants/abc', null),
+      ('student', student, '/merchantsX', Routes.studentMenu),
+      ('signed out', out, Routes.search, Routes.login),
+      ('signed out', out, '/merchants/3', Routes.login),
+      ('signed out', out, '/foods/41', Routes.login),
+      ('unverified student', unverified, '/foods/41', Routes.verify),
+      ('loading', loading, '/foods/41', Routes.splash),
+      ('merchant', merchant, '/merchants/3', Routes.merchantOrders),
+      ('merchant', merchant, '/foods/41', Routes.merchantOrders),
+      ('merchant', merchant, Routes.search, Routes.merchantOrders),
+      ('admin', admin, '/foods/41', Routes.admin),
+      ('admin', admin, Routes.search, Routes.admin),
       ('student', student, '/', Routes.studentMenu),
       ('student', student, Routes.login, Routes.studentMenu),
       ('student', student, Routes.register, Routes.studentMenu),
@@ -144,7 +163,7 @@ void main() {
     testWidgets('student lands on menu, blocked from /merchant', (t) async {
       final c = await _pump(t, signedInAs(UserRole.student));
       expect(_location(c), Routes.studentMenu);
-      expect(find.text('Menu — coming in P3'), findsOneWidget);
+      expect(find.text('Our partners'), findsOneWidget);
       c.read(routerProvider).go(Routes.merchantOrders);
       await t.pumpAndSettle();
       expect(_location(c), Routes.studentMenu);
@@ -171,6 +190,50 @@ void main() {
       await t.tap(find.text('Log out'));
       await t.pumpAndSettle();
       expect(_location(c), Routes.login);
+    });
+
+    testWidgets('deep links open for a verified student', (t) async {
+      final c = await _pump(t, signedInAs(UserRole.student));
+      final router = c.read(routerProvider);
+      for (final (path, text) in [
+        ('/merchants/3', 'Coffee and toast'),
+        ('/foods/41', 'Spicy'),
+        ('/search', 'Popular tags'),
+      ]) {
+        router.go(path);
+        await t.pumpAndSettle();
+        expect(_location(c), path);
+        expect(find.text(text), findsOneWidget, reason: path);
+      }
+    });
+
+    testWidgets('deep links redirect signed-out users to login', (t) async {
+      final c = await _pump(t, signedOut());
+      final router = c.read(routerProvider);
+      for (final path in ['/merchants/3', '/foods/41', '/search']) {
+        router.go(path);
+        await t.pumpAndSettle();
+        expect(_location(c), Routes.login, reason: path);
+      }
+    });
+
+    testWidgets('merchants cannot open student browse links', (t) async {
+      final c = await _pump(t, signedInAs(UserRole.merchant));
+      c.read(routerProvider).go('/foods/41');
+      await t.pumpAndSettle();
+      expect(_location(c), Routes.merchantOrders);
+    });
+
+    testWidgets('a link with a bad id shows the not-available state', (
+      t,
+    ) async {
+      final c = await _pump(t, signedInAs(UserRole.student));
+      c.read(routerProvider).go('/foods/abc');
+      await t.pumpAndSettle();
+      expect(find.text('This food is no longer available'), findsOneWidget);
+      c.read(routerProvider).go('/merchants/0');
+      await t.pumpAndSettle();
+      expect(find.text('This shop is no longer available'), findsOneWidget);
     });
 
     testWidgets('back from another tab returns to first tab, then exits', (

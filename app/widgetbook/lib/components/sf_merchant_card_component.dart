@@ -1,5 +1,5 @@
 import 'package:studyfuel/core/components/components.dart';
-import 'package:studyfuel/core/demo/demo_data.dart';
+import 'package:studyfuel_widgetbook/support/demo_data.dart';
 import 'package:studyfuel_widgetbook/support/stage.dart';
 import 'package:widgetbook/widgetbook.dart';
 

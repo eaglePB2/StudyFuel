@@ -4,17 +4,28 @@ import 'package:studyfuel/core/tokens/sf_sizes.dart';
 
 /// Neutral image slot (icon on a tonal fill). No network images are used.
 class SfImagePlaceholder extends StatelessWidget {
-  const SfImagePlaceholder({required this.icon, this.size = 80, super.key});
+  const SfImagePlaceholder({
+    required this.icon,
+    this.size = 80,
+    this.width,
+    super.key,
+  });
 
   final IconData icon;
+
+  /// Height (and width, unless [width] is given).
   final double size;
+
+  /// Overrides the width for a wide slot (e.g. `double.infinity`).
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: size,
+      child: SizedBox(
+        width: width ?? size,
+        height: size,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: scheme.secondaryContainer,

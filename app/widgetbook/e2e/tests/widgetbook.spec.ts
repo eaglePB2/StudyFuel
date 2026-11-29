@@ -6,7 +6,7 @@
  *
  * Scenarios:
  *  1. Catalogue loads with no console errors; sidebar shows Foundations,
- *     Components and all 19 Sf* components.
+ *     Components and all 24 Sf* components.
  *  2. First use case of every component opens without console/page errors.
  *  3. Status overview foundation page renders; the five status labels exist.
  *  4. Dark theme and 1.3x text scale apply via URL addons without errors.
@@ -24,7 +24,8 @@ const COMPONENTS = [
   'Sf Food Card', 'Sf Price', 'Sf Quantity Stepper', 'Sf Status Badge',
   'Sf Order Card', 'Sf Qr Panel', 'Sf Rating Input', 'Sf Empty State',
   'Sf Error State', 'Sf Skeleton', 'Sf App Shell', 'Sf Code Input',
-  'Sf Inline Banner', 'Sf Form Scaffold',
+  'Sf Inline Banner', 'Sf Form Scaffold', 'Sf Status Pill', 'Sf Rating Badge',
+  'Sf Section Header', 'Sf Info Row', 'Sf Hours Table',
 ];
 
 type Check = (page: Page) => Locator;
@@ -37,7 +38,7 @@ const FIRST_USE_CASES: Record<string, { path: string; rendered: Check }> = {
   'Sf Search Bar': { path: 'components/sf-search-bar/default', rendered: (p) => p.getByRole('searchbox', { name: 'Search food or stalls' }) },
   'Sf Chip': { path: 'components/sf-chip/unselected', rendered: (p) => p.getByRole('checkbox', { name: 'Sample Rice' }) },
   'Sf Merchant Card': { path: 'components/sf-merchant-card/open', rendered: (p) => p.getByRole('button', { name: /Demo Stall A/ }) },
-  'Sf Food Card': { path: 'components/sf-food-card/default', rendered: (p) => p.getByRole('group', { name: /Sample Chicken Rice.*RM 6\.50/ }) },
+  'Sf Food Card': { path: 'components/sf-food-card/default', rendered: (p) => p.getByRole('button', { name: /Sample Chicken Rice.*RM 6\.50/ }) },
   'Sf Price': { path: 'components/sf-price/default', rendered: (p) => p.getByText('RM 6.50') },
   'Sf Quantity Stepper': { path: 'components/sf-quantity-stepper/interactive', rendered: (p) => p.getByRole('button', { name: /Increase quantity/ }) },
   'Sf Status Badge': { path: 'components/sf-status-badge/pending', rendered: (p) => p.getByText('Order status: Pending') },
@@ -52,6 +53,11 @@ const FIRST_USE_CASES: Record<string, { path: string; rendered: Check }> = {
   'Sf Code Input': { path: 'components/sf-code-input/empty', rendered: (p) => p.getByRole('textbox', { name: /Verification code, 0 of 6 digits/ }) },
   'Sf Inline Banner': { path: 'components/sf-inline-banner/error', rendered: (p) => p.getByText('Wrong email or password. Please try again.') },
   'Sf Form Scaffold': { path: 'components/sf-form-scaffold/default', rendered: (p) => p.getByRole('button', { name: 'Log in' }) },
+  'Sf Status Pill': { path: 'components/sf-status-pill/open', rendered: (p) => p.getByText('Open') },
+  'Sf Rating Badge': { path: 'components/sf-rating-badge/default', rendered: (p) => p.getByText('rating 4.5 of 5, 12 ratings') },
+  'Sf Section Header': { path: 'components/sf-section-header/default', rendered: (p) => p.getByText('Our partners') },
+  'Sf Info Row': { path: 'components/sf-info-row/phone', rendered: (p) => p.getByRole('textbox', { name: 'Phone' }) },
+  'Sf Hours Table': { path: 'components/sf-hours-table/with-breaks', rendered: (p) => p.getByText(/Mon/) },
 };
 
 const STATUSES = ['Pending', 'Preparing', 'Ready', 'Collected', 'Cancelled'];
@@ -92,7 +98,7 @@ test('catalogue loads and sidebar lists every component', async ({ page }) => {
     await expect(page.getByRole('group', { name: 'Components', exact: true })).toBeVisible();
   });
 
-  await test.step('Sidebar shows all 19 Sf components', async () => {
+  await test.step('Sidebar shows all 24 Sf components', async () => {
     for (const name of COMPONENTS) {
       await expect(page.getByRole('group', { name, exact: true })).toBeVisible();
     }
