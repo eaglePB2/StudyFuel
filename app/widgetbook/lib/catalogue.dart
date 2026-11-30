@@ -8,16 +8,21 @@ import 'package:studyfuel_widgetbook/components/sf_empty_state_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_error_state_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_food_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_form_scaffold_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_hours_table_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_info_row_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_inline_banner_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_merchant_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_order_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_price_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_qr_panel_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_quantity_stepper_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_rating_badge_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_rating_input_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_search_bar_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_section_header_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_skeleton_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_status_badge_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_status_pill_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_text_field_component.dart';
 import 'package:studyfuel_widgetbook/foundations/foundations.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -89,16 +94,21 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfErrorStateComponent(),
             sfFoodCardComponent(),
             sfFormScaffoldComponent(),
+            sfHoursTableComponent(),
+            sfInfoRowComponent(),
             sfInlineBannerComponent(),
             sfMerchantCardComponent(),
             sfOrderCardComponent(),
             sfPriceComponent(),
             sfQrPanelComponent(),
             sfQuantityStepperComponent(),
+            sfRatingBadgeComponent(),
             sfRatingInputComponent(),
             sfSearchBarComponent(),
+            sfSectionHeaderComponent(),
             sfSkeletonComponent(),
             sfStatusBadgeComponent(),
+            sfStatusPillComponent(),
             sfTextFieldComponent(),
           ],
         ),

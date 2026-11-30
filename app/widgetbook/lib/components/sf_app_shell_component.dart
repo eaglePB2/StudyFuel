@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/components/sf_app_shell.dart';
 import 'package:studyfuel/core/components/sf_nav_destination.dart';
-import 'package:studyfuel/core/demo/demo_data.dart';
+import 'package:studyfuel_widgetbook/support/demo_data.dart';
 import 'package:studyfuel_widgetbook/support/stage.dart';
 import 'package:widgetbook/widgetbook.dart';
 

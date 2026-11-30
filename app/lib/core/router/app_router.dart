@@ -11,8 +11,11 @@ import 'package:studyfuel/features/auth/reset_password_screen.dart';
 import 'package:studyfuel/features/auth/session_notifier.dart';
 import 'package:studyfuel/features/auth/splash_screen.dart';
 import 'package:studyfuel/features/auth/verify_email_screen.dart';
+import 'package:studyfuel/features/browse/food_details_screen.dart';
+import 'package:studyfuel/features/browse/home_screen.dart';
+import 'package:studyfuel/features/browse/merchant_details_screen.dart';
+import 'package:studyfuel/features/browse/search_screen.dart';
 import 'package:studyfuel/features/cart/cart_screen.dart';
-import 'package:studyfuel/features/menu/menu_screen.dart';
 import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
@@ -24,6 +27,12 @@ StatefulShellBranch _branch(String path, Widget Function() screen) =>
     StatefulShellBranch(
       routes: [GoRoute(path: path, builder: (context, state) => screen())],
     );
+
+/// Route id as a positive int, or null (shown as "no longer available").
+int? _positiveInt(String? raw) {
+  final n = int.tryParse(raw ?? '');
+  return n != null && n > 0 ? n : null;
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -70,11 +79,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.admin,
         builder: (context, state) => const AdminPlaceholderScreen(),
       ),
+      // Browse pages sit beside the shell, so a push covers it and Back
+      // previews the page underneath. No PopScope on them.
+      GoRoute(
+        path: Routes.search,
+        builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantDetailsPattern,
+        builder: (context, state) =>
+            MerchantDetailsScreen(id: _positiveInt(state.pathParameters['id'])),
+      ),
+      GoRoute(
+        path: Routes.foodDetailsPattern,
+        builder: (context, state) =>
+            FoodDetailsScreen(id: _positiveInt(state.pathParameters['id'])),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>
             StudentShell(navigationShell: shell),
         branches: [
-          _branch(Routes.studentMenu, MenuScreen.new),
+          _branch(Routes.studentMenu, HomeScreen.new),
           _branch(Routes.studentOrders, OrdersScreen.new),
           _branch(Routes.studentCart, CartScreen.new),
           _branch(Routes.studentProfile, ProfileScreen.new),
