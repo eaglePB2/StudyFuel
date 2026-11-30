@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/features/browse/food_summary_card.dart';
 import 'package:studyfuel/features/browse/search_screen.dart';
 
 import '../../support/auth_fixtures.dart';
@@ -77,6 +78,98 @@ void main() {
     await settle(t);
     expect(_foodCalls(adapter), hasLength(2));
     expect(_foodCalls(adapter).last.queryParameters['q'], 'nasi');
+  });
+
+  testWidgets('entering 150 chars keeps 100 in the field and in q', (t) async {
+    final adapter = await _pump(t);
+    await t.enterText(find.byType(TextField), 'b' * 150);
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      'b' * 100,
+    );
+    await t.pump(const Duration(milliseconds: 400));
+    await settle(t);
+    expect(_foodCalls(adapter).last.queryParameters['q'], 'b' * 100);
+    expect(find.byType(SfErrorState), findsNothing);
+  });
+
+  testWidgets('results are virtualised: built lazily by a builder delegate', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      over: _foodsRoute(
+        (o) => pageJson(_items(100, 60), last: 1, total: 60),
+      ),
+    );
+    // A non-lazy list uses SliverChildListDelegate; the builder delegate is
+    // what creates card widgets on demand.
+    final lists = t
+        .widgetList(
+          find.byWidgetPredicate((w) => w is SliverMultiBoxAdaptorWidget),
+        )
+        .cast<SliverMultiBoxAdaptorWidget>();
+    expect(
+      lists.where((w) => w.delegate is SliverChildBuilderDelegate),
+      isNotEmpty,
+    );
+    expect(
+      lists.where((w) => w.delegate is SliverChildListDelegate),
+      isEmpty,
+    );
+    final built = find.byType(FoodSummaryCard).evaluate().length;
+    expect(built, greaterThan(0));
+    expect(built, lessThan(30));
+    expect(find.text('Nasi Lemak 159'), findsNothing);
+    await scrollTo(t, find.text('Nasi Lemak 159'));
+    expect(find.text('Nasi Lemak 159'), findsOneWidget);
+    expect(find.text('Nasi Lemak 100'), findsNothing);
+    expect(find.byType(FoodSummaryCard).evaluate().length, lessThan(30));
+  });
+
+  testWidgets('pull to refresh reloads page 1 and results reappear', (
+    t,
+  ) async {
+    final adapter = await _pump(t);
+    expect(_foodCalls(adapter), hasLength(1));
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await settle(t);
+    expect(_foodCalls(adapter), hasLength(2));
+    expect(_foodCalls(adapter).last.queryParameters['page'], 1);
+    expect(find.byType(SfFoodCard), findsNWidgets(2));
+    expect(find.text('2 results'), findsOneWidget);
+  });
+
+  testWidgets('Clear filters (controller.clear) then pasting 150 works', (
+    t,
+  ) async {
+    final adapter = await _pump(
+      t,
+      over: _foodsRoute((o) {
+        final hasFilter =
+            o.queryParameters.containsKey('q') ||
+            o.queryParameters.containsKey('tags[]');
+        return hasFilter
+            ? pageJson([])
+            : pageJson([foodSummaryJson(), foodSummaryJson(id: 42)]);
+      }),
+    );
+    final field = find.byType(TextField);
+    String text() => t.widget<TextField>(field).controller!.text;
+    await t.enterText(field, 'a' * 100);
+    await t.pump(const Duration(milliseconds: 400));
+    await settle(t);
+    expect(find.text('Clear filters'), findsOneWidget);
+    await t.tap(find.text('Clear filters'));
+    await settle(t);
+    expect(text(), '');
+    await t.enterText(field, 'b' * 150);
+    expect(text(), 'b' * 100);
+    await t.pump(const Duration(milliseconds: 400));
+    await settle(t);
+    expect(_foodCalls(adapter).last.queryParameters['q'], 'b' * 100);
   });
 
   testWidgets('tags toggle, are any-match and show a check', (t) async {
@@ -236,7 +329,7 @@ void main() {
 
   testWidgets('keyboard dismisses on scroll drag', (t) async {
     await _pump(t);
-    final list = t.widget<ListView>(find.byType(ListView));
+    final list = t.widget<CustomScrollView>(find.byType(CustomScrollView));
     expect(
       list.keyboardDismissBehavior,
       ScrollViewKeyboardDismissBehavior.onDrag,

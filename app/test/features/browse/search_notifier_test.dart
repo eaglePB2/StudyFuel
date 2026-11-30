@@ -98,6 +98,26 @@ void main() {
     expect(c.read(searchProvider).query, 'nasi');
   });
 
+  test('a 150-char query is clamped to 100 chars and loads fine', () async {
+    final repo = _FakeRepo((_) async => _page([1]));
+    final c = await _started(repo);
+    c.read(searchProvider.notifier).setQuery('  ${'a' * 150}');
+    await _settle();
+    expect(repo.calls.last.q, 'a' * 100);
+    final s = c.read(searchProvider);
+    expect(s.status, SearchStatus.loaded);
+    expect(s.error, isNull);
+  });
+
+  test('clamping never splits a surrogate pair', () async {
+    final repo = _FakeRepo((_) async => _page([1]));
+    final c = await _started(repo);
+    c.read(searchProvider.notifier).setQuery('😀' * 150);
+    await _settle();
+    expect(repo.calls.last.q, '😀' * 100);
+    expect(repo.calls.last.q!.runes.length, 100);
+  });
+
   test('identical query is ignored', () async {
     final repo = _FakeRepo((_) async => _page([1]));
     final c = await _started(repo);

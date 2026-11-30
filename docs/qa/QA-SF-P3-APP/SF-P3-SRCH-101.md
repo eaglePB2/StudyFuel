@@ -2,7 +2,7 @@
 issue_id: "SF-P3-SRCH-101"
 name: Search box has no length cap
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "SRCH"
 ---
@@ -15,3 +15,9 @@ module: "SRCH"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add a 100 character limit to SfSearchBar (maxLength, counter hidden) and use it in SearchScreen; add a widget test for a 101 character paste.
+
+
+> [!check] 2026-11-29 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** SearchNotifier.setQuery now trims, clamps to 100 code points and trims again (search_notifier.dart:44-50); SearchScreen passes LengthLimitingTextInputFormatter(100) through the new SfSearchBar.inputFormatters (search_screen.dart:87-89, sf_search_bar.dart:42-57). Tests: search_notifier_test (150 chars and surrogate pairs) and search_screen_test (150 chars stays 100). Removing the clamp made 2 notifier tests fail. A defect in the new formatter path (stale previous value after Clear) is tracked separately as SF-P3-SRCH-114.
+> - **Sign-off:** 

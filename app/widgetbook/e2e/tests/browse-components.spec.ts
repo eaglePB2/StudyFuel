@@ -91,14 +91,15 @@ test.describe('Sf Section Header', () => {
 });
 
 test.describe('Sf Info Row', () => {
-  // Flutter web exposes the merged row as a disabled text-field node whose
-  // aria-label is the row label ("Phone"); the value is only painted on the
-  // canvas (see report: textarea.value is empty), so only the label is asserted.
-  test('phone row is exposed with its label', async ({ page }) => {
+  // The row is one explicit semantics node. Flutter web renders a container's
+  // label as a text span ("<Label>: <value>"), not as an aria-label attribute.
+  const row = (page: Page, label: string) =>
+    page.getByText(new RegExp(`^${label}: \\S+`)).first();
+
+  test('phone row is exposed with label and value', async ({ page }) => {
     const errors = trackErrors(page);
     await openCatalogue(page, 'path=components/sf-info-row/phone');
-    await expect(page.getByRole('textbox', { name: 'Phone' })).toBeAttached();
-    await expect(page.getByRole('textbox')).toHaveCount(1);
+    await expect(row(page, 'Phone')).toBeAttached();
     expect(errors).toEqual([]);
   });
 
@@ -106,16 +107,15 @@ test.describe('Sf Info Row', () => {
     const errors = trackErrors(page);
     await openCatalogue(page, 'path=components/sf-info-row/contact-block');
     for (const l of ['Phone', 'Email', 'Address']) {
-      await expect(page.getByRole('textbox', { name: l })).toBeAttached();
+      await expect(row(page, l)).toBeAttached();
     }
-    await expect(page.getByRole('textbox')).toHaveCount(3);
     expect(errors).toEqual([]);
   });
 
   test('long address row is exposed', async ({ page }) => {
     const errors = trackErrors(page);
     await openCatalogue(page, 'path=components/sf-info-row/long-address');
-    await expect(page.getByRole('textbox', { name: 'Address' })).toBeAttached();
+    await expect(row(page, 'Address')).toBeAttached();
     expect(errors).toEqual([]);
   });
 });

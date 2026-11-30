@@ -56,7 +56,7 @@ const FIRST_USE_CASES: Record<string, { path: string; rendered: Check }> = {
   'Sf Status Pill': { path: 'components/sf-status-pill/open', rendered: (p) => p.getByText('Open') },
   'Sf Rating Badge': { path: 'components/sf-rating-badge/default', rendered: (p) => p.getByText('rating 4.5 of 5, 12 ratings') },
   'Sf Section Header': { path: 'components/sf-section-header/default', rendered: (p) => p.getByText('Our partners') },
-  'Sf Info Row': { path: 'components/sf-info-row/phone', rendered: (p) => p.getByRole('textbox', { name: 'Phone' }) },
+  'Sf Info Row': { path: 'components/sf-info-row/phone', rendered: (p) => p.getByText(/^Phone: \S+/) },
   'Sf Hours Table': { path: 'components/sf-hours-table/with-breaks', rendered: (p) => p.getByText(/Mon/) },
 };
 

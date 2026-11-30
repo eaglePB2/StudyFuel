@@ -21,7 +21,10 @@ class SfInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return MergeSemantics(
+    return Semantics(
+      container: true,
+      label: '$label: $value',
+      excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: SfSpacing.sm),
         child: Row(

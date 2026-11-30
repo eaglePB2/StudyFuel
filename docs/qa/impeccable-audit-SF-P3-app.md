@@ -2,7 +2,9 @@
 
 Evidence: source read plus the test runs reported in this session. I read in full: `search_screen`, `search_tags_section`, `home_screen`, `home_partners_section`, `food_details_body`, `merchant_details_body`, and the components `sf_info_row`, `sf_status_pill`, `sf_hours_table`, `sf_food_card`, `sf_merchant_card`. I did not re-read the remaining small helpers (`browse_*` state views, `food_merchant_row`, `sf_rating_badge`, `sf_section_header`), the router or `redirect.dart`; those rest on the QA report (`docs/qa/QA-SF-P3-APP/SF-P3-APP-100-Report.md`) and the tests. No emulator, TalkBack or device pass was done and nothing was profiled. Statements about TalkBack and Flutter web semantics come from reading framework behaviour or from the e2e run, and are marked "unverified on device" where it matters. The impeccable context launcher was not available in this worktree; PRODUCT.md and the SF-P2 audit were read directly.
 
-## Audit Health Score
+> **Re-audit status (second pass):** the three P2s below are fixed in source and re-checked; see "Re-audit (P2 fixes)" at the end. The sections that follow are the first-pass findings, kept for the record; each fixed item is marked FIXED. Current score: **17/20, 0 P0, 0 P1, 0 P2, 6 P3.**
+
+## Audit Health Score (first pass)
 
 | # | Dimension | Score | Key Finding |
 |---|-----------|-------|-------------|
@@ -29,7 +31,7 @@ Evidence: source read plus the test runs reported in this session. I read in ful
 ## Detailed Findings by Severity
 
 ### P2
-**[P2] Contact value may not be announced**
+**[P2] Contact value may not be announced — FIXED (see re-audit)**
 - Location: `app/lib/core/components/sf_info_row.dart:24-48` (`MergeSemantics` around label `Text` and `SelectableText(value)`), used by `merchant_details_body.dart:66-83`
 - Category: Accessibility
 - Impact: the e2e run (Flutter web) showed the merged node as a disabled textarea with `aria-label="Phone"` and an empty value, so the number is only painted. On Android, a `SelectableText` merges as a read-only text node; whether TalkBack then reads label and value is unverified on device. Phone, email and address are the only reason to open the contact block, so a silent value defeats it.
@@ -37,14 +39,14 @@ Evidence: source read plus the test runs reported in this session. I read in ful
 - Recommendation: put the value in the semantics explicitly: `Semantics(label: '$label: $value', excludeSemantics: true)` around the row, and keep `SelectableText` for sighted copy (inside `ExcludeSemantics`). Add a semantics test asserting the merged label contains the value (the existing component test only checks the label).
 - Suggested command: /impeccable harden
 
-**[P2] Search query has no 100-character cap**
+**[P2] Search query has no 100-character cap — FIXED (see re-audit)**
 - Location: `app/lib/features/browse/search_screen.dart:83-87` (`SfSearchBar(onChanged: notifier.setQuery)`); contract `docs/api/browse-v1.md` (`q` max 100)
 - Category: Adaptivity / robustness (QA `SF-P3-SRCH-101`)
 - Impact: a pasted long string is sent as is. A server that validates length returns 422, the screen shows its generic error with a Retry that repeats the same request.
 - Recommendation: cap input with `LengthLimitingTextInputFormatter(100)` on the field (or trim in the notifier), and test it.
 - Suggested command: /impeccable harden
 
-**[P2] Search results are not virtualised**
+**[P2] Search results are not virtualised — FIXED (see re-audit)**
 - Location: `app/lib/features/browse/search_screen.dart:142-170` (`ListView(children: [... for f in state.items ...])`)
 - Category: Performance
 - Impact: `ListView(children)` builds every child. Infinite scroll appends pages, so a user who scrolls through a few hundred foods keeps them all built and laid out, and each card has a nested `Card` plus `InkWell`. Harmless at today's seed size; the pagination exists exactly so the list can be long.
@@ -82,3 +84,37 @@ Evidence: source read plus the test runs reported in this session. I read in ful
 3. **[P3] `/impeccable clarify`**: show "Clear filters" only when filters exist.
 4. **[P3] `/impeccable polish`**: keep results visible during refresh; apply `cacheWidth` to network images when image URLs exist; wire `image_url` into the cards.
 5. Run one emulator pass (TalkBack, landscape, 2.0x, Android 14 back gesture, search with keyboard), then re-run `/impeccable audit`. End with `/impeccable polish`.
+
+## Re-audit (P2 fixes)
+
+Scope: delta re-audit of the three P2s. **Source read of `sf_info_row.dart`, `sf_search_bar.dart` and `search_screen.dart`, plus the QA reaudit (`docs/qa/QA-SF-P3-APP/`, PASS) and the test and e2e runs reported in this session. No device, emulator or TalkBack pass was done; nothing was profiled.** Facts: `flutter analyze` clean (app, widgetbook), `flutter test` 689 of 689, Playwright e2e on a freshly built Widgetbook 65 of 65 and 195 of 195 with `--repeat-each=3`.
+
+### P2 status
+| P2 | Status | Basis |
+|----|--------|-------|
+| Contact value may not be announced | **Fixed (code level)** | `Semantics(container: true, label: '$label: $value', excludeSemantics: true)` (`sf_info_row.dart:24-27`). The e2e run shows Flutter web exposes it as `group "Phone: +60 3 1234 5678"`, so the value is now in the accessible name. Reverting the label to label-only made 3 tests fail (QA SF-P3-CORE-117). TalkBack itself unverified. See N1. |
+| Search `q` has no 100-character cap | **Fixed** | Two layers: `LengthLimitingTextInputFormatter(100)` on the field (`search_screen.dart:87-89`, run by `SfSearchBar` because the platform `SearchBar` has no `inputFormatters`) and trim plus clamp by code point in `SearchNotifier.setQuery`. QA found and closed a bug in the first version of the field cap (SF-P3-SRCH-114: stale previous value lost a paste after Clear); the listener-based version (`sf_search_bar.dart:65-92`) skips IME composition, guards re-entry, and its regression tests fail against the old logic. Field counts grapheme clusters, notifier counts code points; the contract does not name a unit (QA SRCH-116, wishlist). |
+| Search results not virtualised | **Fixed** | `CustomScrollView` with `SliverList.builder` for results and `SliverToBoxAdapter` for the search field, tags, count, states and footer (`search_screen.dart:146-197`), so the field is never recycled. Controller, load-more trigger, drag-to-dismiss keyboard, refresh and width cap are unchanged. The test now asserts a builder delegate and fails on a non-lazy list (QA SRCH-115). |
+
+### New finding
+**[P3] N1: the contact value is announced but cannot be copied by a screen-reader user**
+- Location: `sf_info_row.dart:51` (`SelectableText` inside the excluded subtree)
+- Impact: the fix made the row one labelled node, which also hides the selectable text from accessibility, so copy through TalkBack is unavailable. Sighted users can still long-press to copy. Announcement was the stated priority and the right trade; a "Copy" custom semantics action would close the gap. Unverified on device.
+- Suggested command: /impeccable harden
+
+### Re-scored
+| # | Dimension | Before | After | Key Finding |
+|---|-----------|--------|-------|-------------|
+| 1 | Accessibility | 3 | 3 | Value announced and test-guarded; no TalkBack pass and no copy action keep it from 4 |
+| 2 | Performance | 3 | 3 | Search is lazy now; unprofiled, partner row and `Image.network` sizing remain P3 |
+| 3 | Appearance & Theming | 4 | 4 | Unchanged |
+| 4 | Platform Conformance | 4 | 4 | Unchanged; back gesture still unverified on a device |
+| 5 | Adaptivity | 3 | 3 | Search with keyboard open at 2.0x and landscape still untested |
+| **Total** | | **17/20** | **17/20** | **Good** |
+
+Counts now: **0 P0, 0 P1, 0 P2, 6 P3** (the 5 original P3s plus N1). The score does not move because every dimension's remaining gap is the same one as in SF-P2: nothing here was exercised on a device. A TalkBack, landscape, 2.0x and Android 14 back-gesture pass, and a keyboard-open search test at 2.0x, would justify 18.
+
+### Recommended Actions
+1. Run one emulator pass (TalkBack, landscape, 2.0x, search with the keyboard open, Android 14 back gesture), then re-run `/impeccable audit`.
+2. **[P3] `/impeccable harden`**: add a Copy semantics action to `SfInfoRow`; show "Clear filters" only when filters exist.
+3. **[P3] `/impeccable polish`**: keep results visible during refresh; wire `image_url` into the cards with `cacheWidth`. End with `/impeccable polish`.

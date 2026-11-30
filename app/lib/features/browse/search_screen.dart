@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
@@ -83,6 +84,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       SfSearchBar(
         controller: _text,
         autofocus: true,
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(SearchNotifier.maxQueryLength),
+        ],
         onChanged: notifier.setQuery,
       ),
       const SizedBox(height: SfSpacing.lg),
@@ -139,34 +143,57 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               constraints: const BoxConstraints(
                 maxWidth: SfSizes.maxContentWidth,
               ),
-              child: ListView(
+              child: CustomScrollView(
                 controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.all(SfSpacing.lg),
-                children: [
-                  ...header,
-                  if (count != null && hasResults)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: SfSpacing.sm),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          count == 1 ? '1 result' : '$count results',
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: context.sf.textSecondary,
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.all(SfSpacing.lg),
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        // Not a recycled builder item: the search field keeps
+                        // its focus and state.
+                        SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: header,
                           ),
                         ),
-                      ),
+                        if (count != null && hasResults)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: SfSpacing.sm,
+                              ),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  count == 1 ? '1 result' : '$count results',
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: context.sf.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (body != null) SliverToBoxAdapter(child: body),
+                        SliverList.builder(
+                          itemCount: state.items.length,
+                          itemBuilder: (context, i) =>
+                              FoodSummaryCard(food: state.items[i]),
+                        ),
+                        if (footer != null)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: SfSpacing.sm),
+                              child: footer,
+                            ),
+                          ),
+                      ],
                     ),
-                  ?body,
-                  for (final f in state.items) FoodSummaryCard(food: f),
-                  if (footer != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: SfSpacing.sm),
-                      child: footer,
-                    ),
+                  ),
                 ],
               ),
             ),

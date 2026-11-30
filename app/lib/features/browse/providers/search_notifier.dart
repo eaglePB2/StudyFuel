@@ -17,6 +17,9 @@ final searchProvider = NotifierProvider.autoDispose<SearchNotifier, SearchState>
 class SearchNotifier extends Notifier<SearchState> {
   static const pageSize = 20;
 
+  /// Longest `q` the API accepts (docs/api/browse-v1.md).
+  static const maxQueryLength = 100;
+
   Timer? _timer;
 
   /// Latest typed query (trimmed), applied or still waiting on the debounce.
@@ -38,7 +41,13 @@ class SearchNotifier extends Notifier<SearchState> {
 
   /// Trims, ignores a repeat, and loads after the debounce.
   void setQuery(String raw) {
-    final q = raw.trim();
+    var q = raw.trim();
+    // Contract: q is at most 100 characters. Cut by code point so a surrogate
+    // pair is never split.
+    final runes = q.runes;
+    if (runes.length > maxQueryLength) {
+      q = String.fromCharCodes(runes.take(maxQueryLength)).trim();
+    }
     if (q == _typed) return;
     _typed = q;
     _timer?.cancel();

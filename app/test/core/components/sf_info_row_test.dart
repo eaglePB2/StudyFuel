@@ -44,8 +44,28 @@ void main() {
       ),
     );
     final node = tester.getSemantics(find.byType(SfInfoRow));
-    expect((node.label, node.value), ('Email', 'kopi@example.test'));
+    expect(node.label, 'Email: kopi@example.test');
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+    handle.dispose();
+  });
+
+  testWidgets('one semantics node whose label has both label and value', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      const SfInfoRow(
+        icon: Icons.phone_outlined,
+        label: 'Phone',
+        value: '+60312345678',
+      ),
+    );
+    final node = tester.getSemantics(find.byType(SfInfoRow));
+    expect(node.label, contains('Phone'));
+    expect(node.label, contains('+60312345678'));
+    expect(node.label, 'Phone: +60312345678');
+    expect(node.childrenCount, 0);
     handle.dispose();
   });
 

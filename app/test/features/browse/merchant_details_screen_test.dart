@@ -214,9 +214,9 @@ void main() {
         t.getSemantics(find.text('Open')),
         matchesSemantics(label: 'Open'),
       );
-      // Label and value merge into one node (a read-only selectable field).
+      // Label and value are announced as one explicit node.
       final phone = t.getSemantics(find.byType(SfInfoRow).first);
-      expect((phone.label, phone.value), ('Phone', '+60312345678'));
+      expect(phone.label, 'Phone: +60312345678');
       expect(
         t.getSemantics(find.text('Mon')),
         matchesSemantics(label: 'Mon\n08:00–17:00\nBreak 13:00–14:00'),
