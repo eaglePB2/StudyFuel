@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:studyfuel/features/cart/cart_notifier.dart';
 
-/// Number of items in the cart, for the nav badge. Placeholder until P4.
-final cartCountProvider = Provider<int>((ref) => 0);
+/// Total quantity in the cart, for the nav badge.
+final cartCountProvider = Provider<int>(
+  (ref) => ref.watch(cartProvider.select((c) => c.totalQuantity)),
+);

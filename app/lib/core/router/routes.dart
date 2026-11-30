@@ -24,6 +24,11 @@ abstract final class Routes {
   static String merchantDetails(int id) => '/merchants/$id';
   static String foodDetails(int id) => '/foods/$id';
 
+  // Checkout pages: pushed over the shell, students only.
+  static const checkoutPrefix = '/checkout';
+  static const checkout = '/checkout';
+  static const checkoutPay = '/checkout/pay';
+
   static const merchantPrefix = '/merchant';
   static const merchantOrders = '/merchant/orders';
   static const merchantMenu = '/merchant/menu';

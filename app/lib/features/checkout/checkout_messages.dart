@@ -1,0 +1,72 @@
+import 'package:studyfuel/core/api/api_exception.dart';
+import 'package:studyfuel/features/checkout/data/quote.dart';
+
+/// Copy for checkout and payment failures. Mirrors BrowseMessages.
+abstract final class CheckoutMessages {
+  static const paymentDeclined = "Payment didn't go through. Try again.";
+  static const gatewayError = "PayPal isn't responding. Try again.";
+  static const orderTimedOut = 'That order timed out. Starting a new one.';
+  static const cartChanged =
+      'Something in your cart changed. Check the details below.';
+  static const outOfStock =
+      'Something in your order just sold out. Check the details below.';
+  static const paymentCancelled = 'Payment cancelled. Your cart is still here.';
+  static const notPayable =
+      "This order can't be paid any more. Go back and check out again.";
+
+  /// Failures of quote, create-order, capture and cancel calls.
+  static String messageFor(ApiException e) {
+    return switch (e.code) {
+      'payment_gateway_error' => gatewayError,
+      'payment_declined' => paymentDeclined,
+      'order_expired' => orderTimedOut,
+      'order_not_payable' => notPayable,
+      'out_of_stock' => outOfStock,
+      'not_found' =>
+        "We couldn't find that stall or order. It may have been "
+            'removed.',
+      _ => switch (e) {
+        ApiNetworkException(isTimeout: true) =>
+          'The server took too long to respond. Check your connection and '
+              'try again.',
+        ApiNetworkException() =>
+          'Could not reach the server. Check your connection and try again.',
+        ApiThrottledException() =>
+          'Too many attempts. Please wait a moment and try again.',
+        ApiServerException() =>
+          'Something went wrong on our side. Please try again shortly.',
+        ApiUnauthorizedException() =>
+          'Your session has ended. Please sign in again.',
+        ApiForbiddenException() => "Your account can't place orders.",
+        ApiValidationException() =>
+          "Your cart isn't valid. Remove items you don't need and try again.",
+        _ => 'Something went wrong. Please try again.',
+      },
+    };
+  }
+
+  /// Whether repeating the same capture call is safe and useful. Capture is
+  /// idempotent, so a lost connection or a gateway outage just retries.
+  static bool isTransient(ApiException e) =>
+      e is ApiNetworkException ||
+      e is ApiServerException ||
+      e is ApiThrottledException ||
+      e.code == 'payment_gateway_error';
+
+  static String blocking(QuoteBlocking b) => switch (b) {
+    QuoteBlocking.merchantClosed =>
+      'This stall is closed right now. You can order when it opens.',
+    QuoteBlocking.closingSoon =>
+      'This stall is about to close and is not taking new orders. Try '
+          'again when it reopens.',
+    QuoteBlocking.merchantUnavailable =>
+      'This stall is not available right now.',
+  };
+
+  static String problem(QuoteLine line) => switch (line.problem) {
+    LineProblem.soldOut => 'Sold out',
+    LineProblem.unavailable => 'No longer available',
+    LineProblem.insufficientStock => 'Only ${line.stock} left',
+    null => '',
+  };
+}

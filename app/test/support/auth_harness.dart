@@ -14,6 +14,7 @@ import 'package:studyfuel/core/theme/sf_theme.dart';
 import 'package:studyfuel/features/auth/session_notifier.dart';
 
 import 'auth_fixtures.dart';
+import 'cart_support.dart';
 import 'fakes.dart';
 
 /// Routed adapter that can hold every response until [release] is called, to
@@ -79,6 +80,7 @@ Future<ProviderContainer> pumpAuthApp(
   final store = InMemoryTokenStore(token);
   final container = ProviderContainer(
     overrides: [
+      await emptyPrefsOverride(),
       tokenStoreProvider.overrideWithValue(store),
       dioProvider.overrideWith(
         (ref) => createApiClient(

@@ -9,6 +9,7 @@ import 'package:studyfuel/core/theme/sf_theme.dart';
 
 import 'auth_fixtures.dart';
 import 'browse_fixtures.dart';
+import 'cart_support.dart';
 import 'fakes.dart';
 
 /// Phone portrait, landscape phone, as used by the stress tests.
@@ -57,6 +58,7 @@ Future<GoRouter> pumpBrowseScreen(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        await emptyPrefsOverride(),
         dioProvider.overrideWithValue(browseDio(adapter)),
         ...overrides,
       ],

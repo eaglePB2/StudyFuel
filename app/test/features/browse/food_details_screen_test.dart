@@ -67,7 +67,8 @@ void main() {
 
   testWidgets('sold out shows a text label and a muted price', (t) async {
     await _pump(t, over: _food(foodJson(available: false)));
-    expect(find.text('Sold out'), findsOneWidget);
+    // The pill by the price and the disabled add-to-cart button.
+    expect(find.text('Sold out'), findsNWidgets(2));
     final price = t.widget<Text>(find.text('RM 8.50'));
     final scheme = Theme.of(t.element(find.text('RM 8.50'))).colorScheme;
     expect(price.style!.color, scheme.onSurfaceVariant);
@@ -78,19 +79,6 @@ void main() {
     await _pump(t, over: _food(foodJson(merchantOpen: false)));
     expect(find.text('Closed'), findsOneWidget);
     expect(find.text('Open'), findsNothing);
-  });
-
-  testWidgets('P3 has no add-to-cart control at all', (t) async {
-    for (final available in [true, false]) {
-      await _pump(t, over: _food(foodJson(available: available)));
-      expect(find.byType(ElevatedButton), findsNothing);
-      expect(find.byType(FilledButton), findsNothing);
-      expect(find.byType(SfButton), findsNothing);
-      expect(find.byType(SfQuantityStepper), findsNothing);
-      expect(find.textContaining('Add'), findsNothing);
-      expect(find.textContaining('cart'), findsNothing);
-      expect(find.byIcon(Icons.add), findsNothing);
-    }
   });
 
   testWidgets('a broken image url falls back to the placeholder', (t) async {

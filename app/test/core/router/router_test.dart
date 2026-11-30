@@ -14,6 +14,7 @@ import 'package:studyfuel/features/auth/user_role.dart';
 
 import '../../support/browse_fixtures.dart';
 import '../../support/browse_harness.dart';
+import '../../support/cart_support.dart';
 import '../../support/fakes.dart';
 import '../../support/session_overrides.dart';
 
@@ -24,6 +25,7 @@ Future<ProviderContainer> _pump(
 }) async {
   final container = ProviderContainer(
     overrides: [
+      await emptyPrefsOverride(),
       session,
       dioProvider.overrideWithValue(browseDio(browseAdapter())),
       healthRepositoryProvider.overrideWithValue(

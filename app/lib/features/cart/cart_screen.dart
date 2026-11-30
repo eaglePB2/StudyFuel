@@ -1,14 +1,138 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/features/shared/feature_placeholder.dart';
+import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/core/router/routes.dart';
+import 'package:studyfuel/core/tokens/sf_sizes.dart';
+import 'package:studyfuel/core/tokens/sf_spacing.dart';
+import 'package:studyfuel/features/cart/cart_line.dart';
+import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/features/cart/cart_stall_header.dart';
+import 'package:studyfuel/features/cart/cart_state.dart';
 
-class CartScreen extends StatelessWidget {
+/// Student Cart tab: the stall, one row per food, subtotal and Checkout.
+class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
+
+  void _remove(BuildContext context, WidgetRef ref, CartLine line) {
+    final cart = ref.read(cartProvider);
+    final notifier = ref.read(cartProvider.notifier);
+    final index = cart.lines.indexOf(line);
+    final (merchantId, merchantName) = (cart.merchantId!, cart.merchantName!);
+    notifier.remove(line.foodId);
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Removed ${line.name}'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => notifier.restore(
+              merchantId: merchantId,
+              merchantName: merchantName,
+              line: line,
+              index: index,
+            ),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cart = ref.watch(cartProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Cart')),
+      body: cart.isEmpty
+          ? SfEmptyState(
+              icon: Icons.shopping_cart_outlined,
+              title: 'Your cart is empty',
+              message: 'Pick something tasty from the menu.',
+              actionLabel: 'Browse menu',
+              onAction: () => context.go(Routes.studentMenu),
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: _Lines(
+                    cart: cart,
+                    onRemove: (line) => _remove(context, ref, line),
+                  ),
+                ),
+                _CheckoutBar(cart: cart),
+              ],
+            ),
+    );
+  }
+}
+
+class _Lines extends ConsumerWidget {
+  const _Lines({required this.cart, required this.onRemove});
+
+  final CartState cart;
+  final ValueChanged<CartLine> onRemove;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(cartProvider.notifier);
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: SfSizes.maxContentWidth),
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: SfSpacing.lg),
+          children: [
+            CartStallHeader(
+              merchantId: cart.merchantId!,
+              name: cart.merchantName!,
+            ),
+            for (final line in cart.lines) ...[
+              const Divider(height: 1),
+              SfCartLine(
+                key: ValueKey(line.foodId),
+                name: line.name,
+                unitPriceSen: line.cachedPriceSen,
+                quantity: line.qty,
+                onQuantityChanged: (q) =>
+                    q == 0 ? onRemove(line) : notifier.setQty(line.foodId, q),
+                onRemove: () => onRemove(line),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckoutBar extends StatelessWidget {
+  const _CheckoutBar({required this.cart});
+
+  final CartState cart;
 
   @override
   Widget build(BuildContext context) {
-    return const FeaturePlaceholder(
-      title: 'Cart',
-      message: 'Cart — coming in P4',
+    final text = Theme.of(context).textTheme;
+    return SfBottomActionBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('Subtotal', style: text.titleMedium)),
+              Flexible(
+                child: SfPrice(sen: cart.subtotalSen, style: text.titleLarge),
+              ),
+            ],
+          ),
+          const SizedBox(height: SfSpacing.md),
+          SfButton(
+            label: 'Checkout',
+            fullWidth: true,
+            onPressed: () => context.push(Routes.checkout),
+          ),
+        ],
+      ),
     );
   }
 }

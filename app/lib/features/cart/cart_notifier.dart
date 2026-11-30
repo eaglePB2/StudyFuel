@@ -1,0 +1,146 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:studyfuel/features/cart/cart_line.dart';
+import 'package:studyfuel/features/cart/cart_state.dart';
+
+/// Overridden in `main` and in tests with a loaded instance.
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError('sharedPreferencesProvider not overridden'),
+);
+
+final cartProvider = NotifierProvider<CartNotifier, CartState>(
+  CartNotifier.new,
+);
+
+/// The cart, kept on the phone only (server prices everything at checkout).
+class CartNotifier extends Notifier<CartState> {
+  static const storageKey = 'cart.v1';
+
+  late final SharedPreferences _prefs;
+
+  @override
+  CartState build() {
+    _prefs = ref.watch(sharedPreferencesProvider);
+    final raw = _prefs.getString(storageKey);
+    if (raw == null) return const CartState();
+    try {
+      return CartState.tryParse(jsonDecode(raw)) ?? const CartState();
+    } on FormatException {
+      return const CartState();
+    }
+  }
+
+  /// Adds [line], merging quantity into an existing line (cap 20). The caller
+  /// asks the user first when [CartState.isOtherStall]; this then replaces.
+  void add({
+    required int merchantId,
+    required String merchantName,
+    required CartLine line,
+  }) {
+    if (state.isOtherStall(merchantId)) {
+      replaceWithStall(
+        merchantId: merchantId,
+        merchantName: merchantName,
+        line: line,
+      );
+      return;
+    }
+    final existing = state.lineFor(line.foodId);
+    final lines = existing == null
+        ? [...state.lines, _capped(line)]
+        : [
+            for (final l in state.lines)
+              l.foodId == line.foodId ? _capped(l, extra: line.qty) : l,
+          ];
+    _set(
+      CartState(
+        merchantId: merchantId,
+        merchantName: merchantName,
+        lines: lines,
+      ),
+    );
+  }
+
+  /// Sets a line's quantity (cap 20); 0 or less removes it.
+  void setQty(int foodId, int qty) {
+    if (qty <= 0) return remove(foodId);
+    _setLines([
+      for (final l in state.lines)
+        l.foodId == foodId ? l.copyWith(qty: qty.clamp(1, CartLine.maxQty)) : l,
+    ]);
+  }
+
+  void remove(int foodId) => _setLines([
+    for (final l in state.lines)
+      if (l.foodId != foodId) l,
+  ]);
+
+  /// Puts back a removed [line] at [index] (undo).
+  void restore({
+    required int merchantId,
+    required String merchantName,
+    required CartLine line,
+    required int index,
+  }) {
+    if (state.isOtherStall(merchantId) || state.lineFor(line.foodId) != null) {
+      return;
+    }
+    final lines = [...state.lines]
+      ..insert(index.clamp(0, state.lines.length), line);
+    _set(
+      CartState(
+        merchantId: merchantId,
+        merchantName: merchantName,
+        lines: lines,
+      ),
+    );
+  }
+
+  void replaceWithStall({
+    required int merchantId,
+    required String merchantName,
+    required CartLine line,
+  }) => _set(
+    CartState(
+      merchantId: merchantId,
+      merchantName: merchantName,
+      lines: [_capped(line)],
+    ),
+  );
+
+  void clear() => _set(const CartState());
+
+  void updateCachedPrice(int foodId, int priceSen) {
+    final line = state.lineFor(foodId);
+    if (line == null || line.cachedPriceSen == priceSen) return;
+    _setLines([
+      for (final l in state.lines)
+        l.foodId == foodId ? l.copyWith(cachedPriceSen: priceSen) : l,
+    ]);
+  }
+
+  CartLine _capped(CartLine l, {int extra = 0}) =>
+      l.copyWith(qty: (l.qty + extra).clamp(1, CartLine.maxQty));
+
+  void _setLines(List<CartLine> lines) => _set(
+    lines.isEmpty
+        ? const CartState()
+        : CartState(
+            merchantId: state.merchantId,
+            merchantName: state.merchantName,
+            lines: lines,
+          ),
+  );
+
+  void _set(CartState next) {
+    state = next;
+    if (next.isEmpty) {
+      unawaited(_prefs.remove(storageKey));
+    } else {
+      unawaited(_prefs.setString(storageKey, jsonEncode(next.toJson())));
+    }
+  }
+}
