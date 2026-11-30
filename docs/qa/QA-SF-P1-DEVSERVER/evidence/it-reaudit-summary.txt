@@ -1,0 +1,7 @@
+auth run1 dur=56s pass=1
+browse run1 dur=47s pass=1
+auth run2 dur=52s pass=1
+browse run2 dur=47s pass=1
+auth run3 dur=52s pass=1
+browse run3 dur=46s pass=1
+DONE

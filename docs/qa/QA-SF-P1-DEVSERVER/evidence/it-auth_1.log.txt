@@ -1,0 +1,7 @@
+00:00 +0: loading D:/Owner/Documents/GitHub/studyfuel/app/integration_test/auth_flow_test.dart
+Running Gradle task 'assembleDebug'...                             26.2s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...        1,928ms
+00:00 +0: SF-P2 auth flow against the real backend
+00:51 +1: (tearDownAll)
+00:51 +1: All tests passed!

@@ -1,0 +1,33 @@
+00:00 +0: loading D:/Owner/Documents/GitHub/studyfuel/app/integration_test/auth_flow_test.dart
+Running Gradle task 'assembleDebug'...                             37.2s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...        1,570ms
+00:00 +0: SF-P2 auth flow against the real backend
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TimeoutException was thrown running a test:
+Not found within 0:00:15.000000: Found 0 widgets with text "Check your email": []
+On screen: Create your account | Use your university email. We will send you a code to confirm it. |
+Full name | University email | you@your-university.edu | Phone number | 01X-XXX XXXX | Password | 8+
+characters, a letter and a number | Confirm password | Create account | I already have an account
+When the exception was thrown, this was the stack:
+#0      pumpUntilFound (file:///D:/Owner/Documents/GitHub/studyfuel/app/integration_test/support/helpers.dart:80:3)
+<asynchronous suspension>
+#1      main.<anonymous closure> (file:///D:/Owner/Documents/GitHub/studyfuel/app/integration_test/auth_flow_test.dart:38:5)
+<asynchronous suspension>
+#2      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#3      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+The test description was:
+  SF-P2 auth flow against the real backend
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:38 +0 -1: SF-P2 auth flow against the real backend [E]
+  Test failed. See exception logs above.
+  The test description was: SF-P2 auth flow against the real backend
+  
+00:38 +0 -1: (tearDownAll)
+00:40 +0 -1: Some tests failed.
+Failing tests:
+  D:/Owner/Documents/GitHub/studyfuel/app/integration_test/auth_flow_test.dart: SF-P2 auth flow against the real backend

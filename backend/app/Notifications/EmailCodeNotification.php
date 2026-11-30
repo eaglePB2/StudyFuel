@@ -3,16 +3,23 @@
 namespace App\Notifications;
 
 use App\Enums\EmailCodePurpose;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class EmailCodeNotification extends Notification
+/** Queued: rendering and sending the mail costs 1-3 s, too slow to hold the register/forgot request open. */
+class EmailCodeNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public function __construct(
         public readonly EmailCodePurpose $purpose,
         public readonly string $code,
         public readonly int $minutes,
-    ) {}
+    ) {
+        $this->afterCommit();
+    }
 
     /** @return array<int, string> */
     public function via(object $notifiable): array

@@ -140,12 +140,18 @@ docker compose exec db createdb -U studyfuel studyfuel_test
 
 ## Decisions
 
-- **PHP image:** the official `php:8.5-cli` (Debian) image plus `pdo_pgsql` and `pcntl`, with Composer copied from
-  the official `composer` image. Official, maintained, nothing else to trust. 8.5 is the newest PHP that
-  Laravel 13 supports (`php ^8.3`). The app is served by `php artisan serve` with 4 workers: fine for dev, **not**
-  a production setup (production needs php-fpm or Octane behind a real web server).
-- **Dev hot reload:** `./backend` is bind-mounted into the container; edits apply on the next request. Bind mounts
-  from Windows are slower than native; if that bites, move the repo into WSL2.
+- **PHP image:** the official `dunglas/frankenphp:1.14-php8.5` image plus `pdo_pgsql` and `pcntl`, with Composer
+  copied from the official `composer` image. 8.5 is the newest PHP that Laravel 13 supports (`php ^8.3`). The app is
+  served by `frankenphp php-server` (plain HTTP on :8000, opcache on, not Octane): fine for dev, **not** a
+  production setup (no TLS, no worker tuning).
+- **Dev reload:** `./backend` is bind-mounted. Opcache does not re-check file timestamps (`docker/php-dev.ini`):
+  checking over a Windows bind mount cost 1-4 s on the first request after a pause. After editing PHP, Blade or
+  mail views, config, or composer dependencies, run `docker compose restart app queue`; until then both serve the old code.
+- **Queue:** the `queue` service runs `queue:work`; verification and reset-code mail is queued (`ShouldQueue`), so
+  register returns in about 0.5 s instead of waiting on mail rendering (1-3 s). The worker restarts on crash
+  (`restart: unless-stopped`). A mail that fails 3 times lands in `failed_jobs` (`php artisan queue:failed`); the student
+  can request the code again. The access log is on (`docker compose logs app`).
+- **Why FrankenPHP, not `artisan serve`:** see [ADR 0001](../docs/decisions/0001-frankenphp-dev-server.md).
 - **PostgreSQL 18**, named volume, healthcheck; `app` waits for `db` to be healthy.
 - **Packages:** only Sanctum (required) and Pest + `pest-plugin-laravel` (test runner, as requested), on top of the
   Laravel skeleton. The skeleton's frontend tooling (Vite, `package.json`, welcome page) and its agent-instruction

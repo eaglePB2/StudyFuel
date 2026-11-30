@@ -22,7 +22,7 @@ class AuthController extends Controller
 {
     public function register(RegisterRequest $request): JsonResponse
     {
-        // Atomic: if the code mail fails, no half-registered account is left behind.
+        // Atomic: the code row and the account commit together; the queued mail is sent only after the commit.
         return DB::transaction(function () use ($request) {
             $user = new User($request->safe()->only(['name', 'email', 'phone', 'password']));
             $user->forceFill(['role' => Role::Student])->save();

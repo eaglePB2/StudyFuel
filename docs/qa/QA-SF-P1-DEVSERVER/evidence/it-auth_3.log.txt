@@ -1,0 +1,71 @@
+00:00 +0: loading D:/Owner/Documents/GitHub/studyfuel/app/integration_test/auth_flow_test.dart
+Running Gradle task 'assembleDebug'...                             42.5s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...        2,988ms
+00:00 +0: SF-P2 auth flow against the real backend
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+Finder specifies a widget that would not receive pointer events.
+A call to tap() with finder "Found 1 widget with type "TextField" descending from widget with widget
+matching predicate (ignoring all but last): [
+  TextField(controller: TextEditingController#f1d64(TextEditingValue(text: ┤├, selection:
+TextSelection.invalid, composing: TextRange(start: -1, end: -1))), focusNode: FocusNode#62120,
+enabled: true, decoration: InputDecoration(helperText: "8+ characters, a letter and a number",
+helperMaxLines: "3", errorMaxLines: "3", suffixIcon: IconButton(tooltip: Show password, disabled,
+disabled)), obscureText: true, textInputAction: next, dependencies: [DefaultSelectionStyle,
+InheritedCupertinoTheme, MediaQuery, UnmanagedRestorationScope, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#fc103], _ScrollableScope], state: _TextFieldState#6d2b5),
+]" derived an Offset (Offset(205.7, 587.3)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot
+receive pointer events.
+The finder corresponds to this RenderBox: RenderMouseRegion#1201c relayoutBoundary=up22(needs compositing, creator: MouseRegion ← TextField ← Semantics ← Column ← SfTextField ← Column ← _AutofillScope ← AutofillGroup ← Column ← IntrinsicHeight ← ConstrainedBox ← ConstrainedBox 
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#baf1c@Offset(205.7, 587.3),
+RenderPhysicalModel#473f0@Offset(205.7, 587.3), RenderSemanticsAnnotations#6a441@Offset(205.7,
+587.3), RenderRepaintBoundary#3cd09@Offset(205.7, 587.3), RenderIgnorePointer#8b03c@Offset(205.7,
+587.3), _RenderSnapshotWidget#20784@Offset(205.7, 587.3), RenderAnimatedOpacity#3d067@Offset(205.7,
+587.3), _RenderSnapshotWidget#b2589@Offset(205.7, 587.3), RenderAnimatedOpacity#93537@Offset(205.7,
+587.3), _RenderColoredBox#c2e33@Offset(205.7, 587.3), _RenderSnapshotWidget#753ba@Offset(205.7,
+587.3), RenderAnimatedOpacity#96807@Offset(205.7, 587.3), RenderIgnorePointer#fbc12@Offset(205.7,
+587.3), _RenderSnapshotWidget#4327f@Offset(205.7, 587.3), RenderAnimatedOpacity#30dc1@Offset(205.7,
+587.3), RenderRepaintBoundary#159da@Offset(205.7, 587.3),
+RenderSemanticsAnnotations#0129e@Offset(205.7, 587.3), RenderOffstage#30011@Offset(205.7, 587.3),
+RenderSemanticsAnnotations#789a9@Offset(205.7, 587.3), _RenderTheater#f405a@Offset(205.7, 587.3),
+RenderAbsorbPointer#3f68a@Offset(205.7, 587.3), RenderPointerListener#6f9d1@Offset(205.7, 587.3),
+RenderSemanticsAnnotations#c6268@Offset(205.7, 587.3),
+RenderAnnotatedRegion<SystemUiOverlayStyle>#2db35@Offset(205.7, 587.3),
+RenderCustomPaint#a0de1@Offset(205.7, 587.3), RenderSemanticsAnnotations#e143e@Offset(205.7, 587.3),
+RenderSemanticsAnnotations#1ff51@Offset(205.7, 587.3),
+RenderSemanticsAnnotations#30fd8@Offset(205.7, 587.3), RenderTapRegionSurface#0e219@Offset(205.7,
+587.3), RenderSemanticsAnnotations#208e3@Offset(205.7, 587.3),
+RenderSemanticsAnnotations#0f17b@Offset(205.7, 587.3),
+HitTestEntry<HitTestTarget>#4faa4(_ReusableRenderView#fb46e),
+HitTestEntry<HitTestTarget>#55d47(<IntegrationTestWidgetsFlutterBinding>))
+If you expected this target not to be able to receive pointer events, pass "warnIfMissed: false" to
+"tap()".
+To make this error into a non-fatal warning, set WidgetController.hitTestWarningShouldBeFatal to
+false.
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2132:11)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      typeInto (file:///D:/Owner/Documents/GitHub/studyfuel/app/integration_test/support/helpers.dart:116:16)
+<asynchronous suspension>
+#4      main.<anonymous closure> (file:///D:/Owner/Documents/GitHub/studyfuel/app/integration_test/auth_flow_test.dart:33:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+The test description was:
+  SF-P2 auth flow against the real backend
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:19 +0 -1: SF-P2 auth flow against the real backend [E]
+  Test failed. See exception logs above.
+  The test description was: SF-P2 auth flow against the real backend
+  
+00:19 +0 -1: (tearDownAll)
+00:23 +0 -1: Some tests failed.
+Failing tests:
+  D:/Owner/Documents/GitHub/studyfuel/app/integration_test/auth_flow_test.dart: SF-P2 auth flow against the real backend
