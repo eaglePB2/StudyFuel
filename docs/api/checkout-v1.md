@@ -1,0 +1,128 @@
+# Checkout API v1 (SF-P4)
+
+The contract between `backend/` and `app/` for phase SF-P4 Cart & Checkout. Both sides build against this file; a change to it is a change to both. Base URL: `{API_BASE_URL}/v1`. Conventions (JSON, bearer token, error format) are the ones in `auth-v1.md`; resources reused from `browse-v1.md`.
+
+## Decisions (agreed 2026-11-30)
+- **One stall per cart, one stall per order.** One order = one pickup = one QR code (P5).
+- **The cart lives on the phone.** There is no cart table. The app sends `food_id` + `quantity`; the server prices everything and computes the total. A price the app shows is only a hint until `quote` returns.
+- **Pickup is ASAP.** The order is ready from `paid_at + prep_minutes`. Time slots are a later feature, not P4.
+- **Payment is server-side only**, behind a `PaymentGateway` interface. No payment secret ever reaches the app.
+
+## Access
+Every endpoint needs `auth:sanctum`, an active account, a verified email, and role **student** (403 `forbidden` otherwise). A student only ever sees their own orders; another student's order is 404 `not_found`.
+
+## Data model
+| Table | Columns | Notes |
+|---|---|---|
+| `orders` | `id`, `code` (unique, e.g. `SF-7K3Q9P`), `user_id`, `merchant_id`, `status`, `total_sen` (int), `expires_at`, `paid_at` (nullable), timestamps | `code` is what students and stalls read out; 6 chars from an alphabet without 0/O/1/I. |
+| `order_items` | `id`, `order_id`, `food_id`, `name`, `unit_price_sen`, `quantity`, `line_total_sen` | `name` and `unit_price_sen` are **copied** at order time; later menu edits never change an old order. |
+| `payments` | `id`, `order_id`, `driver` (`paypal`/`fake`), `provider_order_id` (unique), `status` (`created`/`captured`/`failed`), `amount_sen`, `captured_at`, `payload` (json, provider response), timestamps | Unique `provider_order_id` makes capture idempotent. |
+
+`orders.status` in P4: `pending_payment`, `paid`, `failed`, `expired`, `cancelled`. P5 adds the kitchen and pickup states after `paid`.
+
+- Money is integer sen (MYR). `total_sen` = sum of `line_total_sen`; no fees, tax or service charge.
+- A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required.
+- Creating a new order sets the student's other `pending_payment` orders to `cancelled`.
+
+## Order rules
+Checked by `quote`, again by `POST /orders`, and stock again at capture.
+| Rule | Fails as |
+|---|---|
+| Merchant visible (`is_active`) | `merchant_unavailable` |
+| Merchant open now (`is_open_now`, browse-v1) | `merchant_closed` |
+| Not within `order_cutoff_minutes` (30) of `closes_at` or `break_starts_at` | `closing_soon` |
+| Every `food_id` belongs to `merchant_id` and is visible | line problem `unavailable` |
+| `stock > 0` | line problem `sold_out` |
+| `quantity <= stock` | line problem `insufficient_stock` (with `stock`) |
+| 1–20 lines, each `quantity` 1–20, no duplicate `food_id` | 422 field validation |
+
+`order_cutoff_minutes` and `prep_minutes` (30) live in `config/studyfuel.php`.
+
+## Request body (quote and create)
+```json
+{ "merchant_id": 3, "items": [ { "food_id": 41, "quantity": 2 }, { "food_id": 44, "quantity": 1 } ] }
+```
+
+## Resources
+**Quote**
+```json
+{
+  "merchant": { "id": 3, "name": "Kopi Corner (demo)", "image_url": null, "tags": ["coffee"], "is_open_now": true },
+  "lines": [
+    { "food_id": 41, "name": "Nasi Lemak Ayam", "unit_price_sen": 850, "quantity": 2, "line_total_sen": 1700, "stock": 12, "problem": null },
+    { "food_id": 44, "name": "Teh Tarik", "unit_price_sen": 250, "quantity": 1, "line_total_sen": 250, "stock": 0, "problem": "sold_out" }
+  ],
+  "total_sen": 1700,
+  "blocking": null,
+  "can_order": false,
+  "prep_minutes": 30
+}
+```
+- `problem`: `null`, `unavailable`, `sold_out`, `insufficient_stock`. For `unavailable`, `name`/`unit_price_sen` are `null` and `line_total_sen` is 0.
+- `total_sen` counts only lines with no problem.
+- `blocking`: `null`, `merchant_unavailable`, `merchant_closed`, `closing_soon`.
+- `can_order` = `blocking == null` and no line has a problem.
+- **Price changes are detected by the app**: it compares its cached price with `unit_price_sen` and marks the line "Price updated". The server does not know what the app showed.
+
+**Order**
+```json
+{
+  "id": 501, "code": "SF-7K3Q9P", "status": "paid",
+  "merchant": { "id": 3, "name": "Kopi Corner (demo)" },
+  "items": [ { "food_id": 41, "name": "Nasi Lemak Ayam", "unit_price_sen": 850, "quantity": 2, "line_total_sen": 1700 } ],
+  "total_sen": 1700,
+  "created_at": "2026-11-30T09:00:00+08:00", "expires_at": "2026-11-30T09:15:00+08:00",
+  "paid_at": "2026-11-30T09:01:10+08:00", "ready_at": "2026-11-30T09:31:10+08:00"
+}
+```
+`ready_at` = `paid_at + prep_minutes`, `null` until paid. Times are ISO 8601 in `config('studyfuel.timezone')`.
+
+## Endpoints
+
+### `POST /checkout/quote`
+Prices a cart. Never writes. **200** `{ "data": Quote }` even when `can_order` is false (problems are data, not errors). **404** `not_found` if `merchant_id` doesn't exist. **422** field validation for a malformed body.
+
+### `POST /orders`, throttled 10/min per user
+Runs the same rules, creates the order (`pending_payment`) and the gateway order, in one transaction.
+**201**
+```json
+{ "data": Order, "payment": { "approve_url": "https://www.sandbox.paypal.com/checkoutnow?token=...", "return_url": "http://10.0.2.2:8000/payments/return?order=501", "cancel_url": "http://10.0.2.2:8000/payments/cancel?order=501" } }
+```
+- The app opens `approve_url` in an in-app web view and watches navigation: a URL starting with `return_url` means approved (call capture); one starting with `cancel_url` means the student backed out (call cancel). The app never builds these URLs itself.
+- `return_url`/`cancel_url` and the fake driver's `approve_url` use the **request's** host, so they work from the emulator (`10.0.2.2`). `GET /payments/return` and `/payments/cancel` (web routes) render a plain "You can close this page" page in case a browser does load them.
+- **422** `{message, code: "cart_invalid", quote: Quote}` when any rule fails; the app shows the quote's problems.
+- **502** `{message, code: "payment_gateway_error"}` if the gateway can't create its order; nothing is saved.
+
+### `POST /orders/{id}/capture`
+Collects the payment. In one DB transaction: lock the order and its foods (`FOR UPDATE`), re-check stock, call the gateway's capture, decrement stock, set `paid` / `paid_at`, mark the payment `captured`.
+- **200** `{ "data": Order }` when paid. **Idempotent**: an already-paid order returns 200 with no second capture.
+- **422** `order_expired` past `expires_at`; `order_not_payable` if `cancelled`/`failed`.
+- **422** `out_of_stock`: stock dropped below a quantity before capture. The gateway capture is **not** called, the order becomes `failed`, the student is not charged.
+- **422** `payment_declined`: the gateway says the payment wasn't approved or was declined. The order stays `pending_payment` so the student can retry before expiry.
+- **502** `payment_gateway_error`: gateway unreachable. Nothing changes; retry is safe (PayPal `PayPal-Request-Id` = order `code`).
+
+### `POST /orders/{id}/cancel`
+Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "data": Order }`. Already cancelled: 200. Any other status: 422 `order_not_payable`.
+
+### `GET /orders/{id}`
+**200** `{ "data": Order }`. P5 adds the list endpoint.
+
+## Payment gateway
+`App\Payments\PaymentGateway` with `createOrder(Order): GatewayOrder{providerOrderId, approveUrl}` and `capture(Payment): CaptureResult{captured|declined, payload}`; transport failures throw `PaymentGatewayException` (→ 502).
+- **`paypal`**: Orders v2 REST (`intent: CAPTURE`, currency `MYR`), OAuth client-credentials token cached until expiry, `Http` client with timeouts. Base URL from `PAYPAL_MODE` (`sandbox` → `api-m.sandbox.paypal.com`, `live` → `api-m.paypal.com`). Keys from `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` via `config/services.php`, **only** in `backend/.env` (gitignored); `.env.example` lists the names with empty values.
+- **`fake`**: no network. `approve_url` is a dev-only page `GET /dev/fake-paypal/{providerOrderId}` with "Approve" and "Cancel" links that redirect to the order's return/cancel URL. Capture succeeds after Approve, returns `declined` otherwise. The route exists only when the fake driver is active and `APP_ENV` is `local` or `testing`.
+- Driver from `PAYMENT_DRIVER` (`fake` default). Pest and the emulator integration tests use `fake`. The real sandbox check sets `PAYMENT_DRIVER=paypal` and restarts `app queue`.
+- No webhooks in P4 (they need a public URL). Capture-on-return plus idempotent capture covers it.
+
+## Error codes added
+| Status | `code` |
+|---|---|
+| 403 | `forbidden` (non-student) |
+| 422 | `cart_invalid` (with `quote`), `order_expired`, `order_not_payable`, `out_of_stock`, `payment_declined` |
+| 502 | `payment_gateway_error` |
+
+## Seed data
+`BrowseDemoSeeder` already gives four demo stalls with stock. Add nothing real; any demo order data must be clearly fictional.
+
+## Out of scope for P4
+Order list, kitchen and pickup states, QR pickup, rating (P5). Time-slot pickup (future). Refunds, webhooks, live PayPal. Merchant views (PF).
