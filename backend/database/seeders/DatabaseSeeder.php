@@ -25,5 +25,7 @@ class DatabaseSeeder extends Seeder
                     'email_verified_at' => now(),
                 ])->save();
         }
+
+        $this->call(BrowseDemoSeeder::class); // fictional shops; the merchant user above owns one of them
     }
 }

@@ -16,7 +16,7 @@ Every endpoint needs `auth:sanctum`, an active account and a verified email (403
 
 - Money is integer sen (MYR). The app formats it.
 - A merchant's tags are **derived**: the distinct tags of its active foods. There is no merchant tag table, so a shop's tags can never disagree with what it sells.
-- `is_open_now` is computed on the server in `config('studyfuel.timezone')` (default `Asia/Kuala_Lumpur`): today has a row, now is within `opens_at`–`closes_at`, and not within the break. The app never computes opening state.
+- `is_open_now` is computed on the server in `config('studyfuel.timezone')` (default `Asia/Kuala_Lumpur`): today has a row, now is within `opens_at`–`closes_at`, and not within the break. The app never computes opening state. Boundaries: open from `opens_at` (inclusive) to `closes_at` (exclusive); closed from `break_starts_at` (inclusive), open again at `break_ends_at` (exclusive); same-day ranges only (no overnight hours), and a break with only one of its two times set is ignored.
 - Visible = `merchants.is_active` and, for food, `foods.is_active`. Invisible rows return 404 from detail endpoints and never appear in lists.
 - `available` = visible and `stock > 0`. Sold-out food is listed (greyed in the app), not hidden.
 - Image URLs are absolute (`Storage::disk('public')->url`) or `null`; the app shows `SfImagePlaceholder` for `null`. Seed data has no images.

@@ -1,17 +1,24 @@
 <?php
 
 use App\Enums\EmailCodePurpose;
+use App\Models\Food;
+use App\Models\Merchant;
+use App\Models\Tag;
 use App\Models\User;
 use App\Notifications\EmailCodeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Hashing\HashManager;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 // Tests run against the real PostgreSQL `studyfuel_test` database (see phpunit.xml),
 // so enum/CHECK-constraint behaviour matches production.
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
+
+// Unit tests boot the app (for config()) but never touch the database.
+pest()->extend(TestCase::class)->in('Unit');
 
 const AUTH = '/api/v1/auth';
 
@@ -70,4 +77,30 @@ function countHashChecks(): object
     });
 
     return $counter;
+}
+
+/** Auth headers of a verified user (a fresh student unless given). */
+function browseHeaders(?User $user = null): array
+{
+    return bearer($user ?? User::factory()->create());
+}
+
+/** A merchant (and its owner account); override any column. */
+function mkShop(array $attrs = []): Merchant
+{
+    return Merchant::factory()->create($attrs);
+}
+
+/** A food of the shop; `$tags` are tag names (created on demand). */
+function mkFood(Merchant $shop, array $attrs = [], array $tags = []): Food
+{
+    $food = Food::factory()->create(['merchant_id' => $shop->id] + $attrs);
+    $food->tags()->sync(array_map(fn (string $t) => mkTag($t)->id, $tags));
+
+    return $food;
+}
+
+function mkTag(string $name): Tag
+{
+    return Tag::firstOrCreate(['slug' => Str::slug($name)], ['name' => strtolower($name)]);
 }

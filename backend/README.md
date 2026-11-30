@@ -1,7 +1,7 @@
 # Studyfuel backend
 
 Laravel 13 API (PHP 8.5) on PostgreSQL 18. Everything runs in Docker; no local PHP needed.
-Phases so far: SF-P1 (foundation) and SF-P2 (auth API). Browse, cart and orders are added in later phases.
+Phases so far: SF-P1 (foundation), SF-P2 (auth API) and SF-P3 (browse API). Cart and orders are added in later phases.
 
 ## Start
 
@@ -75,6 +75,42 @@ http://localhost:8025 and read the 6-digit code from the newest message.
 The `verified` route middleware is replaced by `app/Http/Middleware/EnsureEmailIsVerified.php` (JSON 403
 `email_unverified`); `active` (`EnsureAccountActive`) returns 403 `account_deactivated` and sits on every
 authenticated auth route. No route needs `verified` yet; ordering (P4) will.
+
+## Browse API
+
+The contract is [`docs/api/browse-v1.md`](../docs/api/browse-v1.md). Read-only, base path `/api/v1`. Every route needs a
+bearer token, an active account and a verified email (`auth:sanctum`, `active`, `verified`); any role may read.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/merchants` | 200 `{data: MerchantSummary[]}` (visible shops, open now first, then name; not paginated) |
+| GET | `/merchants/{id}` | 200 `{data: Merchant}` (adds description, address, phone, email, `hours`) |
+| GET | `/foods` | 200 paginated `{data: FoodSummary[], links, meta}` |
+| GET | `/foods/{id}` | 200 `{data: Food}` (adds description, tags, stock, full merchant summary) |
+| GET | `/tags/popular` | 200 `{data: [{slug, name, food_count}]}` (top 10 by visible foods, ties by name) |
+
+`GET /foods` query parameters (all optional, combinable; invalid input is a 422):
+
+| Param | Meaning |
+|---|---|
+| `q` | Case-insensitive substring of food name or shop name (trimmed, max 100). `%`, `_` and `\` match literally. |
+| `tags[]` | Tag slugs (max 20), any-match. Unknown slugs are ignored, but if every slug is unknown the result is empty. |
+| `merchant_id` | Only this shop's food. |
+| `sort` | `popular` (default: rating desc, rating count desc, name), `name`, `price` (then name). Ties end on id. |
+| `per_page` | 1 to 50, default 20. |
+
+Unknown, inactive or non-numeric ids return 404 `{message, code: "not_found"}`; so does any unknown `/api` route.
+Inactive shops and food never appear anywhere (lists, details, derived tags, popular-tag counts).
+
+`is_open_now` is computed on the server from `merchant_hours` (one row per open day) in the campus timezone,
+`STUDYFUEL_TIMEZONE` (default `Asia/Kuala_Lumpur`, `config('studyfuel.timezone')`). Rules and boundaries:
+`app/Support/OpeningHours.php`. A shop's tags are derived from its active foods.
+
+**Demo data:** `php artisan migrate --seed` also runs `BrowseDemoSeeder`: 4 fictional "(demo)" shops plus 1 inactive
+shop, 20 foods and 10 tags, with every state present (closed today, lunch break 12:00 to 14:00, open all day, an inactive
+food, a sold-out food). No images, ratings stay 0. `merchant@studyfuel.test` owns Kopi Corner (demo); the other
+shops belong to `demo-merchant-2` to `demo-merchant-5@studyfuel.test` (password `demo-merchant-password`).
+Re-running is safe; hours are rebuilt, so "closed today" follows the weekday you seed on.
 
 ## Tests
 

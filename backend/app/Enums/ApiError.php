@@ -17,12 +17,14 @@ enum ApiError: string
     case CodeExpired = 'code_expired';
     case TooManyAttempts = 'too_many_attempts';
     case Throttled = 'throttled';
+    case NotFound = 'not_found';
 
     public function status(): int
     {
         return match ($this) {
             self::Unauthenticated => 401,
             self::AccountDeactivated, self::EmailUnverified => 403,
+            self::NotFound => 404,
             self::Throttled => 429,
             default => 422,
         };
@@ -39,6 +41,7 @@ enum ApiError: string
             self::CodeExpired => 'The code has expired. Request a new one.',
             self::TooManyAttempts => 'Too many wrong attempts. Request a new code.',
             self::Throttled => 'Too many requests. Try again later.',
+            self::NotFound => 'Not found.',
         };
     }
 
