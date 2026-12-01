@@ -23,7 +23,8 @@ Future<CheckoutHarness> _pump(
   WidgetTester t,
   FakeCheckoutRepository repo, {
   DateTime Function()? now,
-}) => pumpCheckoutApp(t, repo, now: now);
+  String start = '/checkout',
+}) => pumpCheckoutApp(t, repo, now: now, start: start);
 
 Future<void> _tap(WidgetTester t, String text) async {
   await t.tap(find.text(text));
@@ -179,25 +180,51 @@ void main() {
       expect(_state(h), isA<PaymentAwaitingApproval>());
     });
 
-    testWidgets('return_url is matched by prefix and swallowed', (t) async {
+    testWidgets('lookalike return and cancel URLs load and change nothing', (
+      t,
+    ) async {
       final h = await _pump(t, FakeCheckoutRepository());
       await _toPayPal(t);
       final notifier = h.container.read(paymentProvider.notifier);
-      expect(notifier.allowNavigation('$returnUrl&token=T&PayerID=P'), isFalse);
-      await settle(t);
-      expect(find.text('Payment successful'), findsOneWidget);
+      for (final url in [
+        'http://10.0.2.2:8000.evil.com/payments/return?order=501',
+        'http://10.0.2.2:8000/payments/return-evil?order=501',
+        'http://10.0.2.2:8000/payments/cancel-evil?order=501',
+        'http://10.0.2.2:9000/payments/return?order=501',
+      ]) {
+        expect(notifier.allowNavigation(url), isTrue, reason: url);
+      }
+      expect(_state(h), isA<PaymentAwaitingApproval>());
     });
 
-    testWidgets('cancel_url is matched by prefix and swallowed', (t) async {
-      final repo = FakeCheckoutRepository();
-      final h = await _pump(t, repo);
-      await _toPayPal(t);
-      final notifier = h.container.read(paymentProvider.notifier);
-      expect(notifier.allowNavigation('$cancelUrl&token=T'), isFalse);
-      await settle(t);
-      expect(repo.count('cancel:501'), 1);
-      expect(repo.count('capture:501'), 0);
-    });
+    testWidgets(
+      'return_url is matched exactly (extra params ok) and swallowed',
+      (t) async {
+        final h = await _pump(t, FakeCheckoutRepository());
+        await _toPayPal(t);
+        final notifier = h.container.read(paymentProvider.notifier);
+        expect(
+          notifier.allowNavigation('$returnUrl&token=T&PayerID=P'),
+          isFalse,
+        );
+        await settle(t);
+        expect(find.text('Payment successful'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'cancel_url is matched exactly (extra params ok) and swallowed',
+      (t) async {
+        final repo = FakeCheckoutRepository();
+        final h = await _pump(t, repo);
+        await _toPayPal(t);
+        final notifier = h.container.read(paymentProvider.notifier);
+        expect(notifier.allowNavigation('$cancelUrl&token=T'), isFalse);
+        await settle(t);
+        expect(repo.count('cancel:501'), 1);
+        expect(repo.count('capture:501'), 0);
+      },
+    );
 
     testWidgets('urls are ignored when no payment is waiting', (t) async {
       final h = await _pump(t, FakeCheckoutRepository());
@@ -603,6 +630,80 @@ void main() {
       gate.complete(createdOrderOf());
       await settle(t);
       expect(find.textContaining('Fake PayPal'), findsOneWidget);
+    });
+
+    testWidgets('Back while creating: order released, Pay works again', (
+      t,
+    ) async {
+      final gate = Completer<CreatedOrder>();
+      final repo = FakeCheckoutRepository(onCreate: (_) => gate.future);
+      final h = await _pump(t, repo, start: '/student/cart');
+      unawaited(h.router.push('/checkout'));
+      await settle(t);
+      await t.tap(find.text('Pay with PayPal · RM 17.00'));
+      await t.pump();
+      expect(_state(h), isA<PaymentCreating>());
+
+      h.router.pop();
+      await settle(t);
+      await t.pump(const Duration(milliseconds: 400));
+      gate.complete(createdOrderOf());
+      await settle(t);
+
+      expect(_state(h), isA<PaymentIdle>());
+      expect(repo.count('cancel:501'), 1);
+      expect(topPath(h.router), '/student/cart');
+
+      repo.onCreate = (_) async => createdOrderOf();
+      unawaited(h.router.push('/checkout'));
+      await settle(t);
+      await _toPayPal(t);
+      expect(repo.count('create'), 2);
+    });
+
+    testWidgets('a non-API error while capturing shows a retry', (t) async {
+      var captures = 0;
+      final repo = FakeCheckoutRepository(
+        onCapture: (_) async {
+          captures++;
+          if (captures == 1) throw StateError('boom');
+          return paidOrderOf();
+        },
+      );
+      await _pump(t, repo);
+      await _toPayPal(t);
+      await _tap(t, 'Approve at PayPal');
+      expect(
+        find.text(
+          'Something went wrong on our side. Please try again shortly.',
+        ),
+        findsOneWidget,
+      );
+      await _tap(t, 'Try again');
+      expect(find.text('Payment successful'), findsOneWidget);
+    });
+
+    testWidgets('a non-API error while creating shows a notice', (t) async {
+      final repo = FakeCheckoutRepository(
+        onCreate: (_) async => throw StateError('boom'),
+      );
+      final h = await _pump(t, repo);
+      await _tap(t, 'Pay with PayPal · RM 17.00');
+      expect(_state(h), isA<PaymentIdle>());
+      expect(find.textContaining('Something went wrong'), findsOneWidget);
+    });
+
+    testWidgets('a non-API error while cancelling still returns to checkout', (
+      t,
+    ) async {
+      final repo = FakeCheckoutRepository(
+        onCancel: (_) async => throw StateError('boom'),
+      );
+      final h = await _pump(t, repo);
+      await _toPayPal(t);
+      await _tap(t, 'Cancel at PayPal');
+      expect(_state(h), isA<PaymentIdle>());
+      expect(topPath(h.router), '/checkout');
     });
   });
 }

@@ -13,7 +13,10 @@ Future<(ProviderContainer, SharedPreferences)> _make([
 ]) async {
   final prefs = await testPrefs(stored);
   final c = ProviderContainer(
-    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      cartOwner(),
+    ],
   );
   addTearDown(c.dispose);
   return (c, prefs);
@@ -26,6 +29,18 @@ void _add(ProviderContainer c, CartLine line, {int merchant = 3}) => c
       merchantName: merchant == 3 ? 'Kopi Corner (demo)' : 'Mamak Express',
       line: line,
     );
+
+/// The signed-in user, changeable by a test.
+class _Owner extends Notifier<int?> {
+  _Owner(this.initial);
+
+  final int? initial;
+
+  @override
+  int? build() => initial;
+
+  void set(int? id) => state = id;
+}
 
 void main() {
   test('starts empty', () async {
@@ -166,7 +181,10 @@ void main() {
       _add(c, nasiLemak(qty: 2));
       _add(c, tehTarik());
       final c2 = ProviderContainer(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          cartOwner(),
+        ],
       );
       addTearDown(c2.dispose);
       final cart = c2.read(cartProvider);
@@ -181,9 +199,9 @@ void main() {
     test('an emptied cart is removed from storage', () async {
       final (c, prefs) = await _make();
       _add(c, nasiLemak());
-      expect(prefs.getString(CartNotifier.storageKey), isNotNull);
+      expect(prefs.getString(CartNotifier.keyFor(cartTestUserId)), isNotNull);
       c.read(cartProvider.notifier).clear();
-      expect(prefs.getString(CartNotifier.storageKey), isNull);
+      expect(prefs.getString(CartNotifier.keyFor(cartTestUserId)), isNull);
     });
 
     for (final bad in [
@@ -195,7 +213,7 @@ void main() {
       '{"merchant_id": 3, "merchant_name": "x", "lines": [{"food_id": 1, "name": "a", "price_sen": "1", "qty": 1}]}',
     ]) {
       test('corrupt storage starts empty: $bad', () async {
-        final (c, _) = await _make({CartNotifier.storageKey: bad});
+        final (c, _) = await _make({CartNotifier.keyFor(cartTestUserId): bad});
         expect(c.read(cartProvider).isEmpty, isTrue);
         _add(c, nasiLemak());
         expect(c.read(cartProvider).lines, hasLength(1));
@@ -204,11 +222,76 @@ void main() {
 
     test('a stored quantity over the limit is clamped', () async {
       final (c, _) = await _make({
-        CartNotifier.storageKey:
+        CartNotifier.keyFor(cartTestUserId):
             '{"merchant_id": 3, "merchant_name": "x", "lines": '
             '[{"food_id": 1, "name": "a", "price_sen": 100, "qty": 500}]}',
       });
       expect(c.read(cartProvider).lines.single.qty, 20);
+    });
+  });
+
+  group('per user', () {
+    final ownerProvider = NotifierProvider<_Owner, int?>(() => _Owner(1));
+
+    Future<ProviderContainer> make() async {
+      final c = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(await testPrefs()),
+          cartOwnerProvider.overrideWith((ref) => ref.watch(ownerProvider)),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    void switchTo(ProviderContainer c, int? id) {
+      c.read(ownerProvider.notifier).set(id);
+      c.read(cartProvider);
+    }
+
+    test('user B never sees the cart of user A', () async {
+      final c = await make();
+      _add(c, nasiLemak());
+      expect(c.read(cartProvider).lines, hasLength(1));
+      switchTo(c, 2);
+      expect(c.read(cartProvider).isEmpty, isTrue);
+      _add(c, tehTarik());
+      switchTo(c, 1);
+      expect(c.read(cartProvider).lines.single.foodId, 41);
+    });
+
+    test(
+      'logout clears the stored cart; logging back in starts empty',
+      () async {
+        final c = await make();
+        final prefs = c.read(sharedPreferencesProvider);
+        _add(c, nasiLemak());
+        switchTo(c, null);
+        expect(c.read(cartProvider).isEmpty, isTrue);
+        expect(prefs.getString(CartNotifier.keyFor(1)), isNull);
+        switchTo(c, 2);
+        expect(c.read(cartProvider).isEmpty, isTrue);
+        switchTo(c, 1);
+        expect(c.read(cartProvider).isEmpty, isTrue);
+      },
+    );
+
+    test('nothing is stored while nobody is signed in', () async {
+      final c = await make();
+      switchTo(c, null);
+      _add(c, nasiLemak());
+      expect(c.read(sharedPreferencesProvider).getKeys(), isEmpty);
+    });
+
+    test('a different user without logout gets their own cart', () async {
+      final c = await make();
+      _add(c, nasiLemak());
+      switchTo(c, 2);
+      expect(c.read(cartProvider).isEmpty, isTrue);
+      expect(
+        c.read(sharedPreferencesProvider).getString(CartNotifier.keyFor(1)),
+        isNotNull,
+      );
     });
   });
 }

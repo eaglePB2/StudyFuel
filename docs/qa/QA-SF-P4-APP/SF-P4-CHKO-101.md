@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-101"
 name: Pay disabled after Back during create
 type: Bug
-status: Open
+status: Closed
 severity: High
 module: "CHKO"
 ---
@@ -16,3 +16,9 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Block Back while PaymentCreating (PopScope on CheckoutScreen), or when start() finishes with the screen unmounted call cancel() / reset(); and make CheckoutPayBar recover from a stale AwaitingApproval. Add a widget test: tap Pay with a gated createOrder, pop, complete the gate, reopen checkout, expect Pay enabled.
+
+
+> [!check] 2026-12-01 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** checkout_pay_bar.dart:18-25: when the screen is unmounted after start() returns, _pay now calls payment.cancel(), so the server order is released (cancel runs after createOrder has returned, so the order id exists) and the state returns to Idle; Pay works on the next visit. Other exits checked: a failed or cart-invalid create ends Idle with a notice (payment_notifier.dart:42-46, 106-113), session expiry rebuilds paymentProvider (payment_notifier.dart:29-33) and the unmounted checkout screen then cancels the late order, Back during Capturing stays blocked. Side effect confirmed: after Back-during-create the next checkout visit shows an info notice 'Payment cancelled' (payment_notifier.dart:76-81); cosmetic, accepted. Test payment_flow_test.dart 'Back while creating: order released, Pay works again' would fail without the fix (state stays AwaitingApproval, cancel count 0).
+> - **Sign-off:** 

@@ -67,6 +67,7 @@ Future<CheckoutHarness> pumpCheckoutApp(
   final container = ProviderContainer(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
+      cartOwner(),
       dioProvider.overrideWithValue(browseDio(browse ?? browseAdapter())),
       checkoutRepositoryProvider.overrideWithValue(repo),
       paymentWebViewBuilderProvider.overrideWithValue(webView ?? fakePayPal()),

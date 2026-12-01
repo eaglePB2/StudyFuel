@@ -3,8 +3,8 @@ phase: "P4"
 module: "Cart & Checkout (CART, CHKO)"
 date: "2026-11-30"
 auditor: Ian
-bugs: 2
-wishlists: 5
+bugs: 0
+wishlists: 3
 passes: 5
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
@@ -13,7 +13,7 @@ sign-off: false
 # SF-P4 Cart & Checkout — Checkout app
 
 > [!tldr] Executive Summary
-> Verdict FAIL: two open bugs. SF-P4-CHKO-101 (High): if the student goes Back while the order is being created, the payment state stays at AwaitingApproval and Pay is disabled for the rest of the session. SF-P4-CART-102 (Medium): the cart is stored under one global key and is not cleared on logout, so the next account sees it. Five wishlists: loose prefix match of return/cancel URLs and an empty URL matching everything (CHKO-103), non-API errors freezing the capture screen (CHKO-104), no 20-line cap (CART-105), web view setState after dispose and no scheme filter (CHKO-106), blank payment route when Idle (CHKO-107). Verified: all contract error codes (CHKO-108), no double capture and a blocked Back during capture (CHKO-109), cart persistence, corrupt data and price cache (CART-110), no secrets, Pay gated on can_order and a11y basics (CHKO-111), and the reported deviations (CART-112). flutter analyze is clean in app/ and app/widgetbook/; flutter test in app/ runs 814 passed, 0 failed. Not run: integration_test/checkout_flow_test.dart (analyzes clean; its fake PayPal "Approve" link regex is unconfirmed because the backend route is absent in this worktree), the Widgetbook Playwright spec, and any device test.
+> Re-audit 2026-12-01: verdict PASS. The two bugs are fixed and re-verified: SF-P4-CHKO-101 (Back during order creation now cancels the order and frees Pay; a "Payment cancelled" notice shows on the next visit, accepted) and SF-P4-CART-102 (cart keyed per user id, cleared on sign-out, payment state reset on user change; an expired session then same-user login starts with an empty cart, accepted). Wishlists SF-P4-CHKO-103 (exact URL matching) and SF-P4-CHKO-104 (non-API errors give a generic retry) were also fixed and closed. Three wishlists stay open: no 20-line cap (CART-105), web view setState after dispose and no scheme filter (CHKO-106), blank payment route when Idle (CHKO-107). Counts in the frontmatter are open items. Five verified behaviours unchanged. flutter analyze is clean in app/; flutter test in app/ runs 840 passed, 0 failed. Not run: integration_test/checkout_flow_test.dart (analyzes clean), the Widgetbook Playwright spec, any device test.
 
 ## Overall List
 ![[SF-P4-APP-100-_Overview.base]]

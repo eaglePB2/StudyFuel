@@ -15,8 +15,14 @@ class CheckoutPayBar extends ConsumerWidget {
   final Quote quote;
 
   Future<void> _pay(BuildContext context, WidgetRef ref) async {
-    await ref.read(paymentProvider.notifier).start();
-    if (!context.mounted) return;
+    final payment = ref.read(paymentProvider.notifier);
+    await payment.start();
+    if (!context.mounted) {
+      // Backed out while the order was being made: nothing will open the
+      // PayPal page, so release the order and the Pay button.
+      await payment.cancel();
+      return;
+    }
     if (ref.read(paymentProvider) is PaymentAwaitingApproval) {
       await context.push(Routes.checkoutPay);
     }

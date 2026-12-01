@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:studyfuel/features/auth/session_notifier.dart';
 import 'package:studyfuel/features/cart/cart_line.dart';
 import 'package:studyfuel/features/cart/cart_state.dart';
 
@@ -11,20 +12,35 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('sharedPreferencesProvider not overridden'),
 );
 
+/// Whose cart this is: the signed-in user's id, null when nobody is signed in.
+final cartOwnerProvider = Provider<int?>(
+  (ref) => ref.watch(sessionProvider.select((s) => s.user?.id)),
+);
+
 final cartProvider = NotifierProvider<CartNotifier, CartState>(
   CartNotifier.new,
 );
 
 /// The cart, kept on the phone only (server prices everything at checkout).
 class CartNotifier extends Notifier<CartState> {
-  static const storageKey = 'cart.v1';
+  /// One stored cart per user, so accounts on one phone never share a cart.
+  static String keyFor(int userId) => 'cart.v1.$userId';
 
-  late final SharedPreferences _prefs;
+  late SharedPreferences _prefs;
+  int? _owner;
 
+  /// The signed-in user's cart; changing user rebuilds with that user's cart.
+  /// Signing out (logout, expired session) deletes the stored cart of the user
+  /// who left.
   @override
   CartState build() {
     _prefs = ref.watch(sharedPreferencesProvider);
-    final raw = _prefs.getString(storageKey);
+    final previous = _owner;
+    final owner = _owner = ref.watch(cartOwnerProvider);
+    if (previous != null && owner == null) {
+      unawaited(_prefs.remove(keyFor(previous)));
+    }
+    final raw = owner == null ? null : _prefs.getString(keyFor(owner));
     if (raw == null) return const CartState();
     try {
       return CartState.tryParse(jsonDecode(raw)) ?? const CartState();
@@ -137,10 +153,12 @@ class CartNotifier extends Notifier<CartState> {
 
   void _set(CartState next) {
     state = next;
+    final owner = _owner;
+    if (owner == null) return;
     if (next.isEmpty) {
-      unawaited(_prefs.remove(storageKey));
+      unawaited(_prefs.remove(keyFor(owner)));
     } else {
-      unawaited(_prefs.setString(storageKey, jsonEncode(next.toJson())));
+      unawaited(_prefs.setString(keyFor(owner), jsonEncode(next.toJson())));
     }
   }
 }

@@ -9,6 +9,7 @@ import 'package:studyfuel/features/checkout/data/checkout_repository.dart';
 import 'package:studyfuel/features/checkout/data/order.dart';
 import 'package:studyfuel/features/checkout/providers/checkout_quote_notifier.dart';
 import 'package:studyfuel/features/checkout/providers/payment_state.dart';
+import 'package:studyfuel/features/checkout/providers/payment_url.dart';
 
 /// "Now", replaceable in tests (an order expires 15 minutes after creation).
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -25,7 +26,11 @@ final paymentProvider = NotifierProvider<PaymentNotifier, PaymentState>(
 /// side. Widgets only render the state and call these methods.
 class PaymentNotifier extends Notifier<PaymentState> {
   @override
-  PaymentState build() => const PaymentIdle();
+  PaymentState build() {
+    // A different user (or none) never inherits another user's payment.
+    ref.watch(cartOwnerProvider);
+    return const PaymentIdle();
+  }
 
   CheckoutRepository get _repo => ref.read(checkoutRepositoryProvider);
 
@@ -42,16 +47,16 @@ class PaymentNotifier extends Notifier<PaymentState> {
   }
 
   /// Decides on a web-view navigation to [url]; true lets it load. A URL
-  /// starting with the server's return_url means approved, cancel_url means
-  /// the student backed out. Both are swallowed, never loaded.
+  /// matching the server's return_url (see [urlMatches]) means approved,
+  /// cancel_url means the student backed out. Both are swallowed, never loaded.
   bool allowNavigation(String url) {
     final s = state;
     if (s is! PaymentAwaitingApproval) return true;
-    if (url.startsWith(s.created.payment.returnUrl)) {
+    if (urlMatches(url, s.created.payment.returnUrl)) {
       unawaited(_capture(s.created));
       return false;
     }
-    if (url.startsWith(s.created.payment.cancelUrl)) {
+    if (urlMatches(url, s.created.payment.cancelUrl)) {
       unawaited(cancel());
       return false;
     }
@@ -65,7 +70,7 @@ class PaymentNotifier extends Notifier<PaymentState> {
     state = const PaymentCancelling();
     try {
       await _repo.cancel(s.created.order.id);
-    } on ApiException {
+    } on Object {
       // Best effort: the server expires the order by itself.
     }
     state = const PaymentIdle(
@@ -106,13 +111,19 @@ class PaymentNotifier extends Notifier<PaymentState> {
           SfBannerVariant.error,
         ),
       );
-    } on ApiException catch (e) {
+    } on Object catch (e) {
       state = PaymentFailed(
-        message: CheckoutMessages.messageFor(e),
+        message: CheckoutMessages.messageFor(_asApi(e)),
         retry: PaymentRetry.newOrder,
       );
     }
   }
+
+  /// A failure that is not an [ApiException] (a bug, a parse error) shows the
+  /// generic "something went wrong on our side" copy with a retry, never a
+  /// frozen screen.
+  ApiException _asApi(Object e) =>
+      e is ApiException ? e : const ApiServerException(500);
 
   Future<void> _reopen(CreatedOrder created) {
     if (created.order.expiresAt.isAfter(ref.read(clockProvider)())) {
@@ -128,8 +139,8 @@ class PaymentNotifier extends Notifier<PaymentState> {
       final order = await _repo.capture(created.order.id);
       ref.read(cartProvider.notifier).clear();
       state = PaymentSucceeded(order);
-    } on ApiException catch (e) {
-      await _captureFailed(e, created);
+    } on Object catch (e) {
+      await _captureFailed(_asApi(e), created);
     }
   }
 

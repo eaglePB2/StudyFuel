@@ -133,7 +133,7 @@ void main() {
           RegExp(r'^SF-[A-Z0-9]{6}$').hasMatch(w.data ?? ''),
     );
     expect(code, findsOneWidget);
-    expect(prefs.getString(CartNotifier.storageKey), isNull);
+    expect(prefs.getKeys().where((k) => k.startsWith('cart.v1.')), isEmpty);
 
     await tapOn(tester, find.text('Back to menu'));
     await _waitFor(tester, find.byType(StudentShell));

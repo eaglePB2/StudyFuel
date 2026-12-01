@@ -59,6 +59,7 @@ Future<GoRouter> pumpBrowseScreen(
     ProviderScope(
       overrides: [
         await emptyPrefsOverride(),
+        cartOwner(),
         dioProvider.overrideWithValue(browseDio(adapter)),
         ...overrides,
       ],
