@@ -121,6 +121,7 @@ does not exist in production):
 
 ```
 docker compose exec app php artisan orders:dev-advance SF-7K3Q9P ready   # preparing | ready | collected
+# same from HTTP (local/testing only, no auth): POST /dev/orders/SF-7K3Q9P/advance {"status":"ready"}
 ```
 
 ## Tests

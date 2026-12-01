@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 #[Fillable(['code', 'user_id', 'merchant_id', 'status', 'total_sen', 'expires_at', 'paid_at', 'pickup_token', 'preparing_at', 'marked_ready_at', 'collected_at'])]
@@ -49,6 +50,20 @@ class Order extends Model
      * Moves forward along paid -> preparing -> ready -> collected, stamping every step passed on the way.
      * Callers lock the row first (lockForUpdate in a transaction).
      */
+    /** Dev stand-in for stall actions: lock the row, check, advance. Throws ModelNotFoundException or LogicException. */
+    public static function advanceByCode(string $code, ?OrderStatus $to): static
+    {
+        return DB::transaction(function () use ($code, $to) {
+            $order = static::query()->where('code', $code)->lockForUpdate()->firstOrFail();
+
+            if ($to === null || ! $to->isPaidOrLater()) {
+                throw new LogicException('Status must be preparing, ready or collected.');
+            }
+
+            return $order->advanceTo($to); // throws LogicException on same/backwards/unpaid
+        });
+    }
+
     public function advanceTo(OrderStatus $to): static
     {
         if (! $this->status->canAdvanceTo($to)) {

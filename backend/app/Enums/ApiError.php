@@ -26,6 +26,7 @@ enum ApiError: string
     case PaymentDeclined = 'payment_declined';
     case PaymentGatewayError = 'payment_gateway_error';
     case OrderNotCollected = 'order_not_collected';
+    case InvalidTransition = 'invalid_transition'; // dev hook only
 
     public function status(): int
     {
@@ -59,6 +60,7 @@ enum ApiError: string
             self::PaymentDeclined => 'The payment was not approved or was declined. Try again.',
             self::PaymentGatewayError => 'The payment service is unavailable. Try again.',
             self::OrderNotCollected => 'You can rate an item once the order is collected.',
+            self::InvalidTransition => 'That status change is not allowed.',
         };
     }
 
