@@ -14,6 +14,35 @@ import 'package:studyfuel/features/cart/cart_state.dart';
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
 
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cart = ref.watch(cartProvider);
+    // The cart tab sits inside the shell's Scaffold, which would otherwise
+    // show snackbars itself, over this bar. Its own messenger shows them
+    // above the bar.
+    return ScaffoldMessenger(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Cart')),
+        body: cart.isEmpty
+            ? SfEmptyState(
+                icon: Icons.shopping_cart_outlined,
+                title: 'Your cart is empty',
+                message: 'Pick something tasty from the menu.',
+                actionLabel: 'Browse menu',
+                onAction: () => context.go(Routes.studentMenu),
+              )
+            : _Lines(cart: cart),
+        bottomNavigationBar: cart.isEmpty ? null : _CheckoutBar(cart: cart),
+      ),
+    );
+  }
+}
+
+class _Lines extends ConsumerWidget {
+  const _Lines({required this.cart});
+
+  final CartState cart;
+
   void _remove(BuildContext context, WidgetRef ref, CartLine line) {
     final cart = ref.read(cartProvider);
     final notifier = ref.read(cartProvider.notifier);
@@ -40,40 +69,6 @@ class CartScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cart = ref.watch(cartProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Cart')),
-      body: cart.isEmpty
-          ? SfEmptyState(
-              icon: Icons.shopping_cart_outlined,
-              title: 'Your cart is empty',
-              message: 'Pick something tasty from the menu.',
-              actionLabel: 'Browse menu',
-              onAction: () => context.go(Routes.studentMenu),
-            )
-          : Column(
-              children: [
-                Expanded(
-                  child: _Lines(
-                    cart: cart,
-                    onRemove: (line) => _remove(context, ref, line),
-                  ),
-                ),
-                _CheckoutBar(cart: cart),
-              ],
-            ),
-    );
-  }
-}
-
-class _Lines extends ConsumerWidget {
-  const _Lines({required this.cart, required this.onRemove});
-
-  final CartState cart;
-  final ValueChanged<CartLine> onRemove;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(cartProvider.notifier);
     return Align(
       alignment: Alignment.topCenter,
@@ -93,9 +88,10 @@ class _Lines extends ConsumerWidget {
                 name: line.name,
                 unitPriceSen: line.cachedPriceSen,
                 quantity: line.qty,
-                onQuantityChanged: (q) =>
-                    q == 0 ? onRemove(line) : notifier.setQty(line.foodId, q),
-                onRemove: () => onRemove(line),
+                onQuantityChanged: (q) => q == 0
+                    ? _remove(context, ref, line)
+                    : notifier.setQty(line.foodId, q),
+                onRemove: () => _remove(context, ref, line),
               ),
             ],
           ],
@@ -110,24 +106,33 @@ class _CheckoutBar extends StatelessWidget {
 
   final CartState cart;
 
+  /// Below this window height (phone landscape) the subtotal moves into the
+  /// button label, so the bar does not take most of the screen from the list.
+  static const double _compactHeight = 480;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final compact = MediaQuery.sizeOf(context).height < _compactHeight;
     return SfBottomActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text('Subtotal', style: text.titleMedium)),
-              Flexible(
-                child: SfPrice(sen: cart.subtotalSen, style: text.titleLarge),
-              ),
-            ],
-          ),
-          const SizedBox(height: SfSpacing.md),
+          if (!compact) ...[
+            Row(
+              children: [
+                Expanded(child: Text('Subtotal', style: text.titleMedium)),
+                Flexible(
+                  child: SfPrice(sen: cart.subtotalSen, style: text.titleLarge),
+                ),
+              ],
+            ),
+            const SizedBox(height: SfSpacing.md),
+          ],
           SfButton(
-            label: 'Checkout',
+            label: compact
+                ? 'Checkout · ${SfPrice.format(cart.subtotalSen)}'
+                : 'Checkout',
             fullWidth: true,
             onPressed: () => context.push(Routes.checkout),
           ),

@@ -42,9 +42,10 @@ Future<CheckoutHarness> pumpCheckoutApp(
   DateTime Function()? now,
   List<Override> overrides = const [],
   double textScale = 1.0,
+  Size size = portrait,
   FakeAdapter? browse,
 }) async {
-  tester.view.physicalSize = portrait;
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final prefs = await testPrefs(storedCart(cart ?? cartOf()));

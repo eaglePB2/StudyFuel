@@ -15,7 +15,9 @@ class PaymentProgressView extends StatelessWidget {
       child: Scaffold(
         body: SafeArea(
           child: Center(
-            child: Semantics(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(SfSpacing.lg),
+              child: Semantics(
               liveRegion: true,
               container: true,
               label: message,
@@ -33,6 +35,7 @@ class PaymentProgressView extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ),

@@ -1,45 +1,134 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/checkout/data/order.dart';
 import 'package:studyfuel/features/checkout/payment_web_view.dart';
 import 'package:studyfuel/features/checkout/payment_web_view_factory.dart';
 import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
 
-/// The PayPal page with its app bar. Closing it (button or system Back)
-/// cancels the payment.
-class PaymentWebViewPage extends ConsumerWidget {
+/// The PayPal page with its app bar. System Back steps back inside PayPal
+/// first; on the first page, and on the close button, it asks before
+/// cancelling the payment. A page that fails to load shows a retry.
+class PaymentWebViewPage extends ConsumerStatefulWidget {
   const PaymentWebViewPage({required this.created, super.key});
 
   final CreatedOrder created;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PaymentWebViewPage> createState() => _PaymentWebViewPageState();
+}
+
+class _PaymentWebViewPageState extends ConsumerState<PaymentWebViewPage> {
+  final _controls = PaymentWebViewControls();
+  bool _loadFailed = false;
+  // A new key rebuilds the web view, which loads the approve URL again.
+  int _attempt = 0;
+
+  Future<void> _back() async {
+    if (!_loadFailed && await _controls.goBack()) return;
+    if (mounted) await _confirmCancel();
+  }
+
+  Future<void> _confirmCancel() async {
+    final cancel = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cancel payment?'),
+        content: const Text('Your cart stays as it is.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Keep paying'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Cancel payment'),
+          ),
+        ],
+      ),
+    );
+    if (cancel ?? false) await ref.read(paymentProvider.notifier).cancel();
+  }
+
+  void _retry() => setState(() {
+    _loadFailed = false;
+    _attempt++;
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final notifier = ref.read(paymentProvider.notifier);
     final build = ref.watch(paymentWebViewBuilderProvider);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) notifier.cancel();
+        if (!didPop) _back();
       },
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
             tooltip: 'Cancel payment',
             icon: const Icon(Icons.close),
-            onPressed: notifier.cancel,
+            onPressed: _confirmCancel,
           ),
           title: const Text('PayPal'),
         ),
         body: SafeArea(
           top: false,
-          child: build(
-            PaymentWebViewSpec(
-              approveUrl: created.payment.approveUrl,
-              allowNavigation: notifier.allowNavigation,
+          child: _loadFailed
+              ? _LoadFailed(onRetry: _retry, onCancel: notifier.cancel)
+              : KeyedSubtree(
+                  key: ValueKey(_attempt),
+                  child: build(
+                    PaymentWebViewSpec(
+                      approveUrl: widget.created.payment.approveUrl,
+                      allowNavigation: notifier.allowNavigation,
+                      controls: _controls,
+                      onLoadError: () => setState(() => _loadFailed = true),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown instead of the web view when PayPal's page did not load. Cancel goes
+/// straight to cancelling (no dialog): nothing was entered on PayPal yet.
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.onRetry, required this.onCancel});
+
+  final VoidCallback onRetry;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            container: true,
+            child: SfErrorState(
+              title: "Couldn't load PayPal",
+              message: 'Check your connection and try again.',
+              retryLabel: 'Retry',
+              onRetry: onRetry,
             ),
           ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.all(SfSpacing.lg),
+          child: SfButton(
+            label: 'Cancel',
+            variant: SfButtonVariant.outlined,
+            fullWidth: true,
+            onPressed: onCancel,
+          ),
+        ),
+      ],
     );
   }
 }

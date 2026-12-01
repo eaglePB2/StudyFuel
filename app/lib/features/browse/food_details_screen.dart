@@ -12,6 +12,7 @@ import 'package:studyfuel/features/browse/browse_not_found.dart';
 import 'package:studyfuel/features/browse/data/food.dart';
 import 'package:studyfuel/features/browse/food_details_body.dart';
 import 'package:studyfuel/features/browse/providers/browse_providers.dart';
+import 'package:studyfuel/features/cart/add_to_cart_bar.dart';
 
 /// Food page. [id] is null when the link's id is not a number.
 class FoodDetailsScreen extends ConsumerWidget {
@@ -22,6 +23,8 @@ class FoodDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = this.id;
+    // Data already on screen keeps its bar during a reload.
+    final food = id == null ? null : ref.watch(foodDetailProvider(id)).value;
     return Scaffold(
       appBar: AppBar(
         leading: const BrowseBackButton(),
@@ -46,6 +49,8 @@ class FoodDetailsScreen extends ConsumerWidget {
                 data: (f) => FoodDetailsBody(food: f),
               ),
       ),
+      // Not in the body, so floating snackbars sit above it.
+      bottomNavigationBar: food == null ? null : AddToCartBar(food: food),
     );
   }
 }

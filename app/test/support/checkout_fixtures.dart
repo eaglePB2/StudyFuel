@@ -175,24 +175,47 @@ class FakeCheckoutRepository implements CheckoutRepository {
   }
 }
 
+/// The fake PayPal page's browsing history: [depth] pages behind the current
+/// one; [backs] counts the steps taken back.
+class FakePayPalHistory {
+  FakePayPalHistory({this.depth = 0});
+
+  int depth;
+  int backs = 0;
+}
+
 /// Stands in for the PayPal page. Its buttons navigate like PayPal would:
 /// approve goes to the return_url (with PayPal's extra params), cancel to
-/// the cancel_url.
+/// the cancel_url. "Fail to load" reports a main-page load error; [history]
+/// answers the page's step back.
 PaymentWebViewBuilder fakePayPal({
   String returnTo = returnUrl,
   String cancelTo = cancelUrl,
+  FakePayPalHistory? history,
 }) =>
-    (PaymentWebViewSpec spec) => Column(
-      children: [
-        Text('Fake PayPal ${spec.approveUrl}'),
-        TextButton(
-          onPressed: () =>
-              spec.allowNavigation('$returnTo&token=T1&PayerID=P1'),
-          child: const Text('Approve at PayPal'),
-        ),
-        TextButton(
-          onPressed: () => spec.allowNavigation(cancelTo),
-          child: const Text('Cancel at PayPal'),
-        ),
-      ],
-    );
+    (PaymentWebViewSpec spec) {
+      spec.controls.goBack = () async {
+        if (history == null || history.depth == 0) return false;
+        history.depth--;
+        history.backs++;
+        return true;
+      };
+      return Column(
+        children: [
+          Text('Fake PayPal ${spec.approveUrl}'),
+          TextButton(
+            onPressed: () =>
+                spec.allowNavigation('$returnTo&token=T1&PayerID=P1'),
+            child: const Text('Approve at PayPal'),
+          ),
+          TextButton(
+            onPressed: () => spec.allowNavigation(cancelTo),
+            child: const Text('Cancel at PayPal'),
+          ),
+          TextButton(
+            onPressed: spec.onLoadError,
+            child: const Text('Fail to load'),
+          ),
+        ],
+      );
+    };

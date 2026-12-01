@@ -271,24 +271,28 @@ void main() {
       expect(find.text('Pay with PayPal · RM 17.00'), findsOneWidget);
     });
 
-    testWidgets('the close button cancels (tooltip "Cancel payment")', (
-      t,
-    ) async {
+    testWidgets('the close button asks, then cancels (tooltip)', (t) async {
       final repo = FakeCheckoutRepository();
       final h = await _pump(t, repo);
       await _toPayPal(t);
       await t.tap(find.byTooltip('Cancel payment'));
       await settle(t);
+      expect(repo.count('cancel:501'), 0);
+      await _tap(t, 'Cancel payment');
       expect(repo.count('cancel:501'), 1);
       expect(topPath(h.router), '/checkout');
     });
 
-    testWidgets('system Back on the PayPal page cancels', (t) async {
+    testWidgets('system Back on the first PayPal page asks, then cancels', (
+      t,
+    ) async {
       final repo = FakeCheckoutRepository();
       final h = await _pump(t, repo);
       await _toPayPal(t);
       await t.binding.handlePopRoute();
       await settle(t);
+      expect(repo.count('cancel:501'), 0);
+      await _tap(t, 'Cancel payment');
       expect(repo.count('cancel:501'), 1);
       expect(topPath(h.router), '/checkout');
     });

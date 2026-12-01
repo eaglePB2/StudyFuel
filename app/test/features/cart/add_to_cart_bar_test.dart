@@ -184,6 +184,16 @@ void main() {
     expect(_sfButton(t).onPressed, isNull);
   });
 
+  testWidgets('the Added to cart snackbar sits above the bar', (t) async {
+    await _pump(t);
+    await t.tap(_button);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    final snack = t.getRect(find.byType(SnackBar));
+    final bar = t.getRect(find.byType(SfBottomActionBar));
+    expect(snack.bottom, lessThanOrEqualTo(bar.top));
+  });
+
   testWidgets('works at 2.0x text without overflow', (t) async {
     await _pump(t, textScale: 2.0);
     expect(find.byType(SfButton), findsOneWidget);

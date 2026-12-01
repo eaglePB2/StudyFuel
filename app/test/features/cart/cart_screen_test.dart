@@ -135,6 +135,22 @@ void main() {
     expect(h.cart.lines.map((l) => l.foodId), [41, 44]);
   });
 
+  testWidgets('the Undo snackbar sits above the Checkout bar, not over it', (
+    t,
+  ) async {
+    await _pump(t, cart: cartOf(lines: [nasiLemak(), tehTarik()]));
+    await t.tap(find.byTooltip('Remove Teh Tarik'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    final snack = t.getRect(find.byType(SnackBar));
+    final bar = t.getRect(find.byType(SfBottomActionBar));
+    expect(snack.bottom, lessThanOrEqualTo(bar.top));
+    // The primary action stays hittable while the snackbar is up.
+    await t.tap(find.text('Checkout'));
+    await settle(t);
+    expect(find.text('Self-pickup'), findsOneWidget);
+  });
+
   testWidgets('removing the only line shows the empty state; Undo returns it', (
     t,
   ) async {
