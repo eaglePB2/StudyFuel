@@ -97,10 +97,18 @@ Visible ratings **with a comment** for that food, newest `updated_at` first, 10 
 ## Dev-only command
 `php artisan orders:dev-advance {code} {status}`: moves an order forward one or more steps along `paid → preparing → ready → collected`, setting the matching timestamps. Refuses backwards moves and any order not yet `paid`. Registered only when `APP_ENV` is `local` or `testing`. It is a stand-in for the PF stall actions and is removed or kept dev-only when PF lands.
 
+### Dev-only HTTP hook
+`POST /dev/orders/{code}/advance` with JSON `{"status": "preparing" | "ready" | "collected"}`: same transition rules as the command (forward only, `paid` or later, skipped steps get their timestamps), for the app's integration tests. A web route outside `/api/v1`: no auth, no session, CSRF-exempt. Registered only when `APP_ENV` is `local` or `testing`; absent (404) otherwise. `{code}` must match the order-code format, else 404.
+- 200 `{"data": {"code": "SF-7K3Q9P", "status": "ready"}}` (the new status).
+- 404 `not_found` for an unknown code.
+- 422 `invalid_transition` for a same or backwards move, an order not yet paid (`pending_payment`, `expired`, `cancelled`, `failed`), or a missing or invalid `status`.
+- Errors use the usual `{message, code}` JSON whether or not `Accept: application/json` is sent.
+
 ## Error codes added
 | Status | `code` |
 |---|---|
 | 422 | `order_not_collected` |
+| 422 | `invalid_transition` (dev hook only) |
 
 ## App notes
 - The app's `OrderStatus` token enum (`app/lib/core/tokens/order_status.dart`) must use the server values above for the statuses it displays: `paid` (label "Order received", pending colour), `preparing`, `ready`, `collected`. Unpaid statuses are not displayed in lists.

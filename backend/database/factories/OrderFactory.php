@@ -30,11 +30,23 @@ class OrderFactory extends Factory
 
     public function paid(): static
     {
-        return $this->state(fn () => ['status' => OrderStatus::Paid, 'paid_at' => now()]);
+        return $this->status(OrderStatus::Paid);
     }
 
+    /** Paid-or-later statuses get a pickup token and every timestamp up to that step (the DB requires the token). */
     public function status(OrderStatus $status): static
     {
-        return $this->state(fn () => ['status' => $status]);
+        return $this->state(function () use ($status) {
+            $attributes = ['status' => $status];
+            if ($status->isPaidOrLater()) {
+                $attributes['pickup_token'] = Order::newPickupToken();
+                foreach (OrderStatus::Paid->stepsTo($status) as $step) {
+                    $attributes[$step->timestampColumn()] = now();
+                }
+                $attributes['paid_at'] = now();
+            }
+
+            return $attributes;
+        });
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Console\Dev\OrdersDevAdvance;
 use App\Support\Email;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -31,5 +32,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth-reset', fn (Request $r) => Limit::perMinute(5)->by($r->ip()));
         // docs/api/checkout-v1.md: 10 orders a minute per student.
         RateLimiter::for('orders-create', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?? $r->ip()));
+        // docs/api/orders-v1.md: 20 rating writes a minute per student.
+        RateLimiter::for('ratings-write', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?? $r->ip()));
+
+        if (self::devCommandsEnabled($this->app->environment())) {
+            $this->commands([OrdersDevAdvance::class]);
+        }
+    }
+
+    /** Stand-ins for stall actions exist only in local and testing (docs/api/orders-v1.md). */
+    public static function devCommandsEnabled(string $environment): bool
+    {
+        return in_array($environment, ['local', 'testing'], true);
     }
 }

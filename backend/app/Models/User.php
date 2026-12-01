@@ -34,6 +34,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Merchant::class);
     }
 
+    /** "Aina binti Rahman" -> "Aina R."; a single word stays as is. Never the email. */
+    public function reviewerName(): string
+    {
+        $words = preg_split('/\s+/u', trim($this->name), -1, PREG_SPLIT_NO_EMPTY);
+
+        return count($words) > 1
+            ? $words[0].' '.mb_strtoupper(mb_substr(end($words), 0, 1)).'.'
+            : ($words[0] ?? '');
+    }
+
     /**
      * Get the attributes that should be cast.
      *

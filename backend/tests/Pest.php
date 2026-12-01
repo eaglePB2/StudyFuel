@@ -1,11 +1,13 @@
 <?php
 
 use App\Enums\EmailCodePurpose;
+use App\Enums\OrderStatus;
 use App\Enums\Role;
 use App\Models\Food;
 use App\Models\Merchant;
 use App\Models\MerchantHour;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Tag;
 use App\Models\User;
@@ -180,4 +182,20 @@ function freezeAt(string $time): CarbonImmutable
     test()->travelTo($at);
 
     return $at;
+}
+
+/** An order of `$user` in `$status` with one line of `$food` (a new food when null); `$attrs` override order columns. */
+function mkOrder(User $user, OrderStatus $status = OrderStatus::Paid, array $attrs = [], ?Food $food = null): Order
+{
+    $food ??= mkFood(mkShop());
+    $order = Order::factory()->status($status)->create(['user_id' => $user->id, 'merchant_id' => $food->merchant_id] + $attrs);
+    OrderItem::factory()->create(['order_id' => $order->id, 'food_id' => $food->id, 'name' => $food->name]);
+
+    return $order;
+}
+
+/** The first line of an order made by `mkOrder`. */
+function lineOf(Order $order): OrderItem
+{
+    return $order->items()->firstOrFail();
 }

@@ -4,6 +4,7 @@ namespace App\Payments;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Providers\AppServiceProvider;
 use Illuminate\Support\Str;
 
 /**
@@ -33,6 +34,6 @@ class FakeGateway implements PaymentGateway
     /** The dev page exists only with this driver in a local/testing environment. */
     public static function devPageEnabled(): bool
     {
-        return config('services.payment_driver') === 'fake' && app()->environment(['local', 'testing']);
+        return config('services.payment_driver') === 'fake' && AppServiceProvider::devCommandsEnabled(app()->environment());
     }
 }

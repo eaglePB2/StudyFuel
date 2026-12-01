@@ -27,13 +27,15 @@ it('creates a pending order with its payment and three urls on the request host'
             'id' => $order->id, 'code' => $order->code, 'status' => 'pending_payment',
             'merchant' => ['id' => $shop->id, 'name' => 'Kopi Corner (demo)'],
             'items' => [
-                ['food_id' => $rice->id, 'name' => 'Nasi Lemak', 'unit_price_sen' => 850, 'quantity' => 2, 'line_total_sen' => 1700],
-                ['food_id' => $tea->id, 'name' => 'Teh Tarik', 'unit_price_sen' => 250, 'quantity' => 1, 'line_total_sen' => 250],
+                ['id' => $response->json('data.items.0.id'), 'food_id' => $rice->id, 'name' => 'Nasi Lemak', 'unit_price_sen' => 850, 'quantity' => 2, 'line_total_sen' => 1700, 'rating' => null],
+                ['id' => $response->json('data.items.1.id'), 'food_id' => $tea->id, 'name' => 'Teh Tarik', 'unit_price_sen' => 250, 'quantity' => 1, 'line_total_sen' => 250, 'rating' => null],
             ],
             'total_sen' => 1950,
             'created_at' => '2026-11-30T10:00:00+08:00',
             'expires_at' => '2026-11-30T10:15:00+08:00',
-            'paid_at' => null, 'ready_at' => null,
+            'paid_at' => null, 'ready_at' => null, 'pickup_token' => null,
+            'status_times' => ['paid' => null, 'preparing' => null, 'ready' => null, 'collected' => null],
+            'can_rate' => false,
         ],
         'payment' => [
             'approve_url' => $response->json('payment.approve_url'),
