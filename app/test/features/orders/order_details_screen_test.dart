@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
@@ -333,6 +334,74 @@ void main() {
       expect(find.text('Save rating'), findsNothing);
       expect(find.text('Sambal was great'), findsOneWidget);
       expect(find.text('Edit'), findsOneWidget);
+    });
+
+    testWidgets('rating controls are named with the food', (t) async {
+      final handle = t.ensureSemantics();
+      await pumpCollected(t);
+      expect(
+        find.bySemanticsLabel('Rate Nasi Lemak Ayam, 0 of 5 stars'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'Comment for Nasi Lemak Ayam')),
+        findsOneWidget,
+      );
+      final save = find.bySemanticsLabel('Save rating for Nasi Lemak Ayam');
+      expect(
+        t.getSemantics(save),
+        matchesSemantics(
+          label: 'Save rating for Nasi Lemak Ayam',
+          hint: 'Choose a star rating first',
+          isButton: true,
+          hasEnabledState: true,
+          hasTapAction: false,
+        ),
+      );
+      await _tap(t, find.bySemanticsLabel('4 stars'));
+      expect(t.getSemantics(save).hint, '');
+      handle.dispose();
+    });
+
+    testWidgets('save announces and moves focus to Edit', (t) async {
+      final handle = t.ensureSemantics();
+      final sent = <Object?>[];
+      t.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<Object?>(
+        SystemChannels.accessibility,
+        (m) async {
+          sent.add(m);
+          return null;
+        },
+      );
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<
+          Object?
+        >(SystemChannels.accessibility, null),
+      );
+      final repo = await pumpCollected(t);
+      await _tap(t, find.bySemanticsLabel('4 stars'));
+      repo.onGet = ((id) async => orderOf('collected', rating: ratingJson()));
+      await _tap(t, find.text('Save rating'));
+      await t.pump();
+
+      expect(
+        sent.whereType<Map<Object?, Object?>>().map((m) => m['data']),
+        contains(
+          predicate<Object?>(
+            (d) => '$d'.contains('Rating saved for Nasi Lemak Ayam'),
+          ),
+        ),
+      );
+      final edit = find.bySemanticsLabel('Edit rating for Nasi Lemak Ayam');
+      expect(edit, findsOneWidget);
+      final button = t.widget<TextButton>(
+        find.descendant(
+          of: find.widgetWithText(SfButton, 'Edit'),
+          matching: find.byType(TextButton),
+        ),
+      );
+      expect(button.focusNode!.hasPrimaryFocus, isTrue);
+      handle.dispose();
     });
 
     testWidgets('stars only sends no comment', (t) async {

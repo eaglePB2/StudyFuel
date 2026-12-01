@@ -14,6 +14,9 @@ class SfButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.fullWidth = false,
+    this.semanticLabel,
+    this.semanticHint,
+    this.focusNode,
     super.key,
   });
 
@@ -25,6 +28,15 @@ class SfButton extends StatelessWidget {
 
   /// Stretch to the available width.
   final bool fullWidth;
+
+  /// Screen-reader name when the visible [label] is not enough out of context
+  /// (e.g. "Edit rating for Nasi Lemak"). Replaces the label in semantics.
+  final String? semanticLabel;
+
+  /// Screen-reader hint, e.g. why the button is disabled.
+  final String? semanticHint;
+
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -66,21 +78,35 @@ class SfButton extends StatelessWidget {
     final Widget button = switch (variant) {
       SfButtonVariant.filled => FilledButton(
         onPressed: effective,
+        focusNode: focusNode,
         child: content,
       ),
       SfButtonVariant.tonal => FilledButton.tonal(
         onPressed: effective,
+        focusNode: focusNode,
         child: content,
       ),
       SfButtonVariant.outlined => OutlinedButton(
         onPressed: effective,
+        focusNode: focusNode,
         child: content,
       ),
-      SfButtonVariant.text => TextButton(onPressed: effective, child: content),
+      SfButtonVariant.text => TextButton(
+        onPressed: effective,
+        focusNode: focusNode,
+        child: content,
+      ),
     };
+    final named = semanticLabel;
     return Semantics(
       container: true,
-      label: isLoading ? '$label, loading' : null,
+      label: isLoading ? '${named ?? label}, loading' : named,
+      hint: semanticHint,
+      // A custom name replaces the visible label, so rebuild the button node.
+      excludeSemantics: named != null,
+      button: named != null,
+      enabled: named != null ? effective != null : null,
+      onTap: named != null ? effective : null,
       child: fullWidth
           ? SizedBox(width: double.infinity, child: button)
           : button,

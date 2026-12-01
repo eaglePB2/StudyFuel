@@ -15,3 +15,9 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Show a small 'Could not refresh, retrying' banner after a failed poll, cleared on success. Then delete the shortcut comment.
+
+
+> [!check] 2026-12-01 Re-Audit (delta: impeccable P2 fixes + advanceOrder)
+> - **Status:** Still open
+> - **Resolution:** Still open. Not touched by the uncommitted delta (a11y wording, SfButton semantics, spokenCode, advance_order helper); behaviour unchanged.
+> - **Sign-off:** 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/theme/sf_text.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
+import 'package:studyfuel/features/orders/orders_format.dart';
 
 /// The pickup QR with the order code beneath as a typed fallback.
 class OrderPickupPanel extends StatelessWidget {
@@ -28,10 +29,14 @@ class OrderPickupPanel extends StatelessWidget {
         ),
         const SizedBox(height: SfSpacing.md),
         Text('Or read out this code', style: text.bodyMedium),
-        SelectableText(
-          orderCode,
-          style: SfText.tabular(
-            text.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+        Semantics(
+          label: spokenCode(orderCode),
+          excludeSemantics: true,
+          child: SelectableText(
+            orderCode,
+            style: SfText.tabular(
+              text.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
         ),
       ],

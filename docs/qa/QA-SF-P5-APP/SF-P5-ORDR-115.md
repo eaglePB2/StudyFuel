@@ -15,3 +15,9 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: In poll(), return when status is loadingMore or loadMoreError; call refresh() only for loading or error with no rows. Add a test with a slow loadMore and a poll.
+
+
+> [!check] 2026-12-01 Re-Audit (delta: impeccable P2 fixes + advanceOrder)
+> - **Status:** Still open
+> - **Resolution:** Still open. Not touched by the uncommitted delta (a11y wording, SfButton semantics, spokenCode, advance_order helper); behaviour unchanged.
+> - **Sign-off:** 

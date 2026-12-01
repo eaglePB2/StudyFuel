@@ -15,3 +15,9 @@ module: "FOOD"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Accepted for P5. Optionally let the rating badge open See all reviews, and move clockProvider to core.
+
+
+> [!check] 2026-12-01 Re-Audit (delta: impeccable P2 fixes + advanceOrder)
+> - **Status:** Still open
+> - **Resolution:** Still open. Not touched by the uncommitted delta (a11y wording, SfButton semantics, spokenCode, advance_order helper); behaviour unchanged.
+> - **Sign-off:** 

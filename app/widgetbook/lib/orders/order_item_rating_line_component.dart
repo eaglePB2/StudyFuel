@@ -19,12 +19,19 @@ WidgetbookComponent orderItemRatingLineComponent() {
       WidgetbookUseCase(
         name: 'Unrated',
         builder: (context) =>
-            const Stage(child: OrderItemRatingLine(saved: null, onSave: _save)),
+            const Stage(
+              child: OrderItemRatingLine(
+                itemName: 'Nasi Lemak Ayam',
+                saved: null,
+                onSave: _save,
+              ),
+            ),
       ),
       WidgetbookUseCase(
         name: 'Saved',
         builder: (context) => Stage(
           child: OrderItemRatingLine(
+            itemName: 'Nasi Lemak Ayam',
             saved: _rating(4, 'Sambal was great'),
             onSave: _save,
           ),
@@ -34,6 +41,7 @@ WidgetbookComponent orderItemRatingLineComponent() {
         name: 'Save Fails',
         builder: (context) => Stage(
           child: OrderItemRatingLine(
+            itemName: 'Nasi Lemak Ayam',
             saved: null,
             onSave: (stars, comment) async =>
                 throw const ApiNetworkException(),

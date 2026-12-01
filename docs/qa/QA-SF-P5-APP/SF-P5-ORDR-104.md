@@ -15,3 +15,9 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add a text Cancel button when _saved != null that sets _editing false and clears _error.
+
+
+> [!check] 2026-12-01 Re-Audit (delta: impeccable P2 fixes + advanceOrder)
+> - **Status:** Still open
+> - **Resolution:** Still open. order_item_rating_line.dart (this delta) adds item-named semantics, announcement and focus to Edit, but the editing branch still has only Save (line 139-147) and no Cancel.
+> - **Sign-off:** 

@@ -23,4 +23,8 @@ void main() {
   test('a time in the future (clock skew) reads as just now', () {
     expect(relativeDate(now.add(const Duration(minutes: 5)), now), 'Just now');
   });
+
+  test('spokenCode spells the code for a screen reader', () {
+    expect(spokenCode('SF-7K3Q9P'), 'S F, 7, K, 3, Q, 9, P');
+  });
 }

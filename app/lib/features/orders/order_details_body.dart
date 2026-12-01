@@ -76,10 +76,14 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
               runSpacing: SfSpacing.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  '#${order.code}',
-                  style: SfText.tabular(
-                    text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                Semantics(
+                  label: 'Order ${spokenCode(order.code)}',
+                  excludeSemantics: true,
+                  child: Text(
+                    '#${order.code}',
+                    style: SfText.tabular(
+                      text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
                 // Live region on the status text only: TalkBack announces a
@@ -170,6 +174,7 @@ class _ItemRow extends ConsumerWidget {
               ),
             ),
             OrderItemRatingLine(
+              itemName: item.name,
               saved: item.rating,
               onSave: (stars, comment) => ref
                   .read(orderDetailProvider(order.id).notifier)

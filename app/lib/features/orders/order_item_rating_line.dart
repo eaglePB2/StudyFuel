@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
@@ -12,11 +13,14 @@ import 'package:studyfuel/features/orders/orders_messages.dart';
 /// an [ApiException] on failure; the message shows inline.
 class OrderItemRatingLine extends StatefulWidget {
   const OrderItemRatingLine({
+    required this.itemName,
     required this.saved,
     required this.onSave,
     super.key,
   });
 
+  /// Food name, so each line's controls are read out with it.
+  final String itemName;
   final ItemRating? saved;
   final Future<ItemRating> Function(int stars, String? comment) onSave;
 
@@ -33,6 +37,7 @@ class _OrderItemRatingLineState extends State<OrderItemRatingLine> {
   bool _editing = false;
   bool _saving = false;
   String? _error;
+  final _editFocus = FocusNode();
 
   @override
   void initState() {
@@ -52,6 +57,7 @@ class _OrderItemRatingLineState extends State<OrderItemRatingLine> {
   @override
   void dispose() {
     _comment.dispose();
+    _editFocus.dispose();
     super.dispose();
   }
 
@@ -79,12 +85,26 @@ class _OrderItemRatingLineState extends State<OrderItemRatingLine> {
         _saved = r;
         _editing = false;
       });
+      _announceSaved();
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _error = OrdersMessages.messageFor(ApiException.of(e)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  // The Save button is gone after the rebuild: say it worked, and put focus on
+  // the Edit button that replaced it.
+  void _announceSaved() {
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      'Rating saved for ${widget.itemName}',
+      Directionality.of(context),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _editFocus.requestFocus();
+    });
   }
 
   @override
@@ -96,11 +116,12 @@ class _OrderItemRatingLineState extends State<OrderItemRatingLine> {
       children: [
         SfRatingInput(
           value: _stars,
+          itemName: widget.itemName,
           onChanged: _saving ? null : (v) => setState(() => _stars = v),
         ),
         const SizedBox(height: SfSpacing.sm),
         SfTextField(
-          label: 'Comment (optional)',
+          label: 'Comment for ${widget.itemName} (optional)',
           controller: _comment,
           enabled: !_saving,
           maxLines: 3,
@@ -118,6 +139,8 @@ class _OrderItemRatingLineState extends State<OrderItemRatingLine> {
         const SizedBox(height: SfSpacing.sm),
         SfButton(
           label: 'Save rating',
+          semanticLabel: 'Save rating for ${widget.itemName}',
+          semanticHint: _stars == 0 ? 'Choose a star rating first' : null,
           isLoading: _saving,
           onPressed: _stars == 0 ? null : _save,
         ),
@@ -132,10 +155,16 @@ class _OrderItemRatingLineState extends State<OrderItemRatingLine> {
       children: [
         Row(
           children: [
-            SfRatingInput(value: saved.stars, starSize: 20),
+            SfRatingInput(
+              value: saved.stars,
+              starSize: 20,
+              itemName: widget.itemName,
+            ),
             const Spacer(),
             SfButton(
               label: 'Edit',
+              semanticLabel: 'Edit rating for ${widget.itemName}',
+              focusNode: _editFocus,
               variant: SfButtonVariant.text,
               onPressed: _edit,
             ),

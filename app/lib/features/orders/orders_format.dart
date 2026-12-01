@@ -18,3 +18,11 @@ String relativeDate(DateTime when, DateTime now) {
   if (d.inDays < 365) return ago(d.inDays ~/ 30, 'month');
   return ago(d.inDays ~/ 365, 'year');
 }
+
+/// "SF-7K3Q9P" -> "S F, 7, K, 3, Q, 9, P" so a screen reader spells the code.
+String spokenCode(String code) {
+  final parts = code.split('-');
+  String spell(String s, String sep) => s.split('').join(sep);
+  return [spell(parts.first, ' '), ...parts.skip(1).map((p) => spell(p, ', '))]
+      .join(', ');
+}

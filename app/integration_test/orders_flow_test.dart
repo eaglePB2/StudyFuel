@@ -1,8 +1,5 @@
-// NOT RUN: needs the merged backend and a way to drive `orders:dev-advance`
-// from outside the device (see support/advance_order.dart). Open question for
-// the manager: a dev-only HTTP hook would be a contract change, so
-// `advanceOrder` is a stub that throws. The test is split into phases so a
-// host-side driver can be slotted in at the marked points.
+// NOT YET RUN: requires the merged backend (the dev-only
+// POST /dev/orders/{code}/advance route behind `advanceOrder`).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -84,7 +81,7 @@ void main() {
     expect(find.text('Order received'), findsWidgets);
     expect(find.byType(SfQrPanel), findsOneWidget);
 
-    // [host advances to preparing, then ready]
+    // The dev route advances the order like the stall would.
     await advanceOrder(code, 'preparing');
     await advanceOrder(code, 'ready');
 
@@ -95,7 +92,7 @@ void main() {
     );
     expect(find.byType(SfQrPanel), findsOneWidget);
 
-    // [host advances to collected]
+    // Collected.
     await advanceOrder(code, 'collected');
 
     // Phase 4: no QR any more; rate the line with a comment.
@@ -106,7 +103,7 @@ void main() {
       matching: find.byType(InkResponse),
     );
     await tapOn(tester, stars.at(4));
-    await typeInto(tester, sfField('Comment (optional)'), 'Crispy and hot');
+    await typeInto(tester, sfField('Comment for Cheese Fries (optional)'), 'Crispy and hot');
     await tapOn(tester, find.text('Save rating'));
     await _waitFor(tester, find.text('Edit'));
 

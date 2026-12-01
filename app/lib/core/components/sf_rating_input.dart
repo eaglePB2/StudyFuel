@@ -13,6 +13,7 @@ class SfRatingInput extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.starSize = SfSizes.iconLg,
+    this.itemName,
     super.key,
   });
 
@@ -20,6 +21,10 @@ class SfRatingInput extends StatelessWidget {
   final int value;
   final ValueChanged<int>? onChanged;
   final double starSize;
+
+  /// What is being rated; read out with the rating so repeated inputs on one
+  /// screen are told apart. Null keeps the generic labels.
+  final String? itemName;
 
   static const int maxStars = 5;
 
@@ -69,12 +74,17 @@ class SfRatingInput extends StatelessWidget {
     if (onChanged != null) {
       return Semantics(
         container: true,
-        label: 'Rating, $value of $maxStars',
+        label: itemName == null
+            ? 'Rating, $value of $maxStars'
+            : 'Rate $itemName, $value of $maxStars stars',
         child: row,
       );
     }
     return Semantics(
-      label: value == 0 ? 'Not rated' : 'Rated $value out of $maxStars',
+      label: [
+        if (itemName != null) '$itemName: ',
+        value == 0 ? 'Not rated' : 'Rated $value out of $maxStars',
+      ].join(),
       excludeSemantics: true,
       child: row,
     );

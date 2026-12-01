@@ -65,4 +65,25 @@ void main() {
     await tester.pump();
     expect(v, 1);
   });
+
+  testWidgets('itemName prefixes the semantics labels', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      SfRatingInput(value: 4, itemName: 'Nasi Lemak Ayam', onChanged: (_) {}),
+    );
+    expect(
+      find.bySemanticsLabel('Rate Nasi Lemak Ayam, 4 of 5 stars'),
+      findsOneWidget,
+    );
+    await pumpApp(
+      tester,
+      const SfRatingInput(value: 4, itemName: 'Nasi Lemak Ayam'),
+    );
+    expect(
+      find.bySemanticsLabel('Nasi Lemak Ayam: Rated 4 out of 5'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
 }

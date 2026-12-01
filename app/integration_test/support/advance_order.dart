@@ -1,15 +1,37 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:studyfuel/core/config/app_config.dart';
+
+/// Backend origin for web routes outside `/api`:
+/// `http://10.0.2.2:8000/api` -> `http://10.0.2.2:8000`.
+String backendOrigin(String apiBaseUrl) {
+  final u = Uri.parse(apiBaseUrl);
+  return Uri(
+    scheme: u.scheme,
+    host: u.host,
+    port: u.hasPort ? u.port : null,
+  ).toString();
+}
+
 /// Moves order [code] forward to [status] (`preparing`, `ready`, `collected`),
-/// like the stall would. The real thing is the backend's dev-only
-/// `php artisan orders:dev-advance {code} {status}`.
-///
-/// NOT IMPLEMENTED. A test runs on the device and cannot run artisan. Open
-/// question for the manager: the options are (a) a host-side driver that runs
-/// the command between test phases, or (b) a dev-only HTTP hook, which would
-/// be a change to docs/api/orders-v1.md (a contract change, so not done here).
-Future<void> advanceOrder(String code, String status) {
-  throw UnimplementedError(
-    'advanceOrder($code, $status): orders:dev-advance runs on the host, not '
-    'on the device. Drive it from a host-side script between the phases of '
-    'orders_flow_test.dart, or add a dev-only hook (needs a contract change).',
-  );
+/// like the stall would, via the backend's dev-only, unauthenticated
+/// `POST /dev/orders/{code}/advance` (docs/api/orders-v1.md). Throws on any
+/// response other than 200 (404 not_found, 422 invalid_transition).
+Future<void> advanceOrder(String code, String status) async {
+  final client = HttpClient();
+  try {
+    final url = '${backendOrigin(kApiBaseUrl)}/dev/orders/$code/advance';
+    final req = await client.postUrl(Uri.parse(url));
+    req.headers.contentType = ContentType.json;
+    req.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    req.write(jsonEncode({'status': status}));
+    final res = await req.close();
+    final body = await res.transform(utf8.decoder).join();
+    if (res.statusCode != 200) {
+      throw StateError('advanceOrder $code -> $status: ${res.statusCode} $body');
+    }
+  } finally {
+    client.close(force: true);
+  }
 }

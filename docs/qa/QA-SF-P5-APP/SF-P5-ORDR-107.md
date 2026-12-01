@@ -15,3 +15,9 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add Semantics(selected: s == status) or append 'current' to the merged label.
+
+
+> [!check] 2026-12-01 Re-Audit (delta: impeccable P2 fixes + advanceOrder)
+> - **Status:** Still open
+> - **Resolution:** Still open. The delta does not touch the timeline widget; the current step is still not announced.
+> - **Sign-off:** 
