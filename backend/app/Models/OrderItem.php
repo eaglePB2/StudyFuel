@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['order_id', 'food_id', 'name', 'unit_price_sen', 'quantity', 'line_total_sen'])]
 class OrderItem extends Model
@@ -32,5 +33,11 @@ class OrderItem extends Model
     public function food(): BelongsTo
     {
         return $this->belongsTo(Food::class);
+    }
+
+    /** @return HasOne<FoodRating, $this> */
+    public function rating(): HasOne
+    {
+        return $this->hasOne(FoodRating::class);
     }
 }

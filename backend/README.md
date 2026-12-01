@@ -112,6 +112,17 @@ food, a sold-out food). No images, ratings stay 0. `merchant@studyfuel.test` own
 shops belong to `demo-merchant-2` to `demo-merchant-5@studyfuel.test` (password `demo-merchant-password`).
 Re-running is safe; hours are rebuilt, so "closed today" follows the weekday you seed on.
 
+## Orders API
+
+Order list, pickup token, ratings and food reviews: see [docs/api/orders-v1.md](../docs/api/orders-v1.md).
+
+The stall actions come with PartnerFuel later. Until then, move a paid order along in local/testing only (the command
+does not exist in production):
+
+```
+docker compose exec app php artisan orders:dev-advance SF-7K3Q9P ready   # preparing | ready | collected
+```
+
 ## Tests
 
 ```powershell

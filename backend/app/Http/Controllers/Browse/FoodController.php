@@ -64,7 +64,7 @@ class FoodController extends Controller
     }
 
     /** Active food of an active merchant. @return Builder<Food> */
-    private static function visible(): Builder
+    public static function visible(): Builder
     {
         return Food::query()
             ->where('foods.is_active', true)

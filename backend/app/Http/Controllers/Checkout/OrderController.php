@@ -7,7 +7,9 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Checkout\CartRequest;
+use App\Http\Requests\Orders\OrderIndexRequest;
 use App\Http\Resources\OrderResource;
+use App\Http\Resources\OrderSummaryResource;
 use App\Models\Food;
 use App\Models\Order;
 use App\Payments\PaymentGateway;
@@ -16,6 +18,7 @@ use App\Services\CheckoutQuoter;
 use App\Support\OrderCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -64,7 +67,7 @@ class OrderController extends Controller
             ]);
 
             return response()->json([
-                'data' => (new OrderResource($order->load('merchant:id,name', 'items')))->resolve(),
+                'data' => (new OrderResource($order->load('merchant:id,name', 'items.rating')))->resolve(),
                 'payment' => [
                     'approve_url' => $created->approveUrl,
                     'return_url' => PaymentUrls::return($order),
@@ -72,6 +75,18 @@ class OrderController extends Controller
                 ],
             ], 201);
         });
+    }
+
+    /** The student's paid orders: `active` (oldest first: what to collect next) or `history` (newest collected first). */
+    public function index(OrderIndexRequest $request): AnonymousResourceCollection
+    {
+        $orders = Order::query()->where('user_id', $request->user()->id)->with('merchant:id,name', 'items');
+
+        $orders = $request->validated('scope') === 'active'
+            ? $orders->whereIn('status', OrderStatus::active())->orderBy('paid_at')->orderBy('id')
+            : $orders->where('status', OrderStatus::Collected)->orderByDesc('collected_at')->orderByDesc('id');
+
+        return OrderSummaryResource::collection($orders->paginate(15)->withQueryString());
     }
 
     public function show(Request $request, int $id): OrderResource
@@ -85,7 +100,7 @@ class OrderController extends Controller
         return DB::transaction(function () use ($request, $id, $gateway) {
             $order = $this->find($request, $id, lock: true)->expireIfDue();
 
-            if ($order->status === OrderStatus::Paid) {
+            if ($order->status->isPaidOrLater()) {
                 return new OrderResource($order);
             }
             if ($order->status !== OrderStatus::PendingPayment) {
@@ -113,7 +128,7 @@ class OrderController extends Controller
             foreach ($order->items as $item) {
                 $foods[$item->food_id]->decrement('stock', $item->quantity);
             }
-            $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
+            $order->update(['status' => OrderStatus::Paid, 'paid_at' => now(), 'pickup_token' => Order::newPickupToken()]);
             $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now()]);
 
             return new OrderResource($order);
@@ -138,7 +153,7 @@ class OrderController extends Controller
     /** The student's own order; anyone else's is 404 (ModelNotFoundException). */
     private function find(Request $request, int $id, bool $lock = false): Order
     {
-        $query = Order::query()->where('user_id', $request->user()->id)->with('merchant:id,name', 'items', 'payment');
+        $query = Order::query()->where('user_id', $request->user()->id)->with('merchant:id,name', 'items.rating', 'payment');
 
         return ($lock ? $query->lockForUpdate() : $query)->findOrFail($id);
     }
