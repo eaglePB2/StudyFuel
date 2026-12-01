@@ -102,26 +102,28 @@ void main() {
     await registerFreshStudent(tester);
     await _waitFor(tester, find.byType(StudentShell));
 
-    // 1. Add Kopi O from Kopi Corner (demo) to the cart.
-    await _waitFor(tester, _merchantCard('Kopi Corner (demo)'));
-    await tapOn(tester, _merchantCard('Kopi Corner (demo)'));
-    await _waitFor(tester, _foodCard('Kopi O'));
-    await tapOn(tester, _foodCard('Kopi O'));
-    await _waitFor(tester, find.text('Add to cart · RM 3.50'));
-    await tapOn(tester, find.text('Add to cart · RM 3.50'));
+    // 1. Add Cheese Fries from Midnight Bites (demo), the all-day stall, so the 30-min closing rule never trips.
+    await _waitFor(tester, _merchantCard('Midnight Bites (demo)'));
+    await tapOn(tester, _merchantCard('Midnight Bites (demo)'));
+    // Home also lists this food; wait for the stall page so the tap hits its card.
+    await _waitFor(tester, find.text('Opening hours'));
+    await _waitFor(tester, _foodCard('Cheese Fries'));
+    await tapOn(tester, _foodCard('Cheese Fries'));
+    await _waitFor(tester, find.text('Add to cart · RM 6.00'));
+    await tapOn(tester, find.text('Add to cart · RM 6.00'));
     await _waitFor(tester, find.text('Added to cart'));
     await tapOn(tester, find.text('View cart'));
 
     // 2. Cart tab, then checkout.
     await _waitFor(tester, find.text('Subtotal'));
-    expect(find.text('Kopi O'), findsOneWidget);
+    expect(find.text('Cheese Fries'), findsWidgets); // food details may still be under the shell
     await tapOn(tester, find.text('Checkout'));
     await _waitFor(tester, find.text('Invoice summary'));
     expect(find.text('Self-pickup'), findsOneWidget);
     expect(find.text('Ready about 30 min after payment'), findsOneWidget);
 
     // 3. Pay with PayPal (fake driver), approve on its page.
-    await tapOn(tester, find.text('Pay with PayPal · RM 3.50'));
+    await tapOn(tester, find.text('Pay with PayPal · RM 6.00'));
     await _waitFor(tester, find.text('Approve on fake PayPal'));
     await tapOn(tester, find.text('Approve on fake PayPal'));
 
