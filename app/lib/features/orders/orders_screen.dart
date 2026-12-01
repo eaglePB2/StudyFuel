@@ -1,14 +1,142 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/features/shared/feature_placeholder.dart';
+import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/core/router/routes.dart';
+import 'package:studyfuel/core/tokens/sf_sizes.dart';
+import 'package:studyfuel/core/tokens/sf_spacing.dart';
+import 'package:studyfuel/features/orders/data/order_summary.dart';
+import 'package:studyfuel/features/orders/data/orders_repository.dart';
+import 'package:studyfuel/features/orders/orders_format.dart';
+import 'package:studyfuel/features/orders/orders_polling.dart';
+import 'package:studyfuel/features/orders/paged_list_view.dart';
+import 'package:studyfuel/features/orders/providers/orders_providers.dart';
 
-class OrdersScreen extends StatelessWidget {
+/// Student Orders tab: Active / History lists. The active list is polled
+/// while the tab is on screen and the app is resumed.
+class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
 
   @override
+  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends ConsumerState<OrdersScreen> {
+  OrdersScope _scope = OrdersScope.active;
+  bool? _visible;
+
+  late final PollingTimer _poll = PollingTimer(
+    interval: ordersListPollInterval,
+    onTick: () =>
+        ref.read(ordersListProvider(OrdersScope.active).notifier).poll(),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The shell keeps tabs alive but disables tickers on hidden ones, and a
+    // page pushed over the shell does the same.
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && _visible == false) {
+      // Not during build: a provider may not change while the tree builds.
+      Future<void>.microtask(() {
+        if (mounted) ref.read(ordersListProvider(_scope).notifier).poll();
+      });
+    }
+    _visible = visible;
+    _syncPoll();
+  }
+
+  void _syncPoll() =>
+      _poll.enabled = (_visible ?? true) && _scope == OrdersScope.active;
+
+  @override
+  void dispose() {
+    _poll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const FeaturePlaceholder(
-      title: 'Orders',
-      message: 'Orders — coming in P5',
+    final provider = ordersListProvider(_scope);
+    final notifier = ref.read(provider.notifier);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Orders')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SfSpacing.lg,
+              SfSpacing.sm,
+              SfSpacing.lg,
+              0,
+            ),
+            child: SegmentedButton<OrdersScope>(
+              style: const ButtonStyle(
+                minimumSize: WidgetStatePropertyAll(
+                  Size(0, SfSizes.minTouchTarget),
+                ),
+              ),
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: OrdersScope.active, label: Text('Active')),
+                ButtonSegment(
+                  value: OrdersScope.history,
+                  label: Text('History'),
+                ),
+              ],
+              selected: {_scope},
+              onSelectionChanged: (s) => setState(() {
+                _scope = s.first;
+                _syncPoll();
+              }),
+            ),
+          ),
+          Expanded(
+            child: PagedListView<OrderSummary>(
+              state: ref.watch(provider),
+              loadingLabel: 'Loading orders',
+              onRefresh: notifier.refresh,
+              onLoadMore: notifier.loadMore,
+              onRetry: notifier.retry,
+              empty: _scope == OrdersScope.active
+                  ? SfEmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'No active orders',
+                      message: 'Orders you have paid for show up here.',
+                      actionLabel: 'Browse menu',
+                      onAction: () => context.go(Routes.studentMenu),
+                    )
+                  : const SfEmptyState(
+                      icon: Icons.history,
+                      title: 'No past orders yet',
+                      message: 'Collected orders show up here.',
+                    ),
+              itemBuilder: (context, o) => SfOrderCard(
+                orderCode: o.code,
+                merchantName: o.merchantName,
+                itemsSummary: o.itemsSummary,
+                totalSen: o.totalSen,
+                status: o.status,
+                timeLabel: _timeLabel(context, o),
+                onTap: () => context.push(Routes.orderDetails(o.id)),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  String _timeLabel(BuildContext context, OrderSummary o) {
+    final collected = o.collectedAt;
+    if (collected != null) {
+      final date = MaterialLocalizations.of(
+        context,
+      ).formatMediumDate(collected.toLocal());
+      return 'Collected $date, ${clockLabel(context, collected)}';
+    }
+    final ready = o.readyAt;
+    return ready == null ? '' : 'Ready around ${clockLabel(context, ready)}';
   }
 }

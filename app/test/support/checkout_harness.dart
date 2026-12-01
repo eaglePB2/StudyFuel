@@ -54,6 +54,11 @@ Future<CheckoutHarness> pumpCheckoutApp(
     initialLocation: start,
     routes: [
       GoRoute(path: '/student/menu', builder: (c, s) => stub('menu page')),
+      GoRoute(path: '/student/orders', builder: (c, s) => stub('orders tab')),
+      GoRoute(
+        path: '/student/orders/:id',
+        builder: (c, s) => stub('order ${s.pathParameters['id']}'),
+      ),
       GoRoute(path: '/student/cart', builder: (c, s) => const CartScreen()),
       GoRoute(path: '/checkout', builder: (c, s) => const CheckoutScreen()),
       GoRoute(path: '/checkout/pay', builder: (c, s) => const PaymentScreen()),

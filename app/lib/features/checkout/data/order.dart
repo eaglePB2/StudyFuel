@@ -1,7 +1,11 @@
+import 'package:studyfuel/core/tokens/order_status.dart';
 import 'package:studyfuel/features/browse/data/json_read.dart';
+import 'package:studyfuel/features/orders/data/food_rating.dart';
 
 class OrderItem {
   const OrderItem({
+    this.id,
+    this.rating,
     required this.foodId,
     required this.name,
     required this.unitPriceSen,
@@ -12,6 +16,8 @@ class OrderItem {
   factory OrderItem.fromJson(Object? json) {
     final m = asMap(json, 'order item');
     return OrderItem(
+      id: m.opt<num>('id')?.toInt(),
+      rating: m['rating'] == null ? null : ItemRating.fromJson(m['rating']),
       foodId: m.req<num>('food_id').toInt(),
       name: m.req<String>('name'),
       unitPriceSen: m.req<int>('unit_price_sen'),
@@ -20,6 +26,11 @@ class OrderItem {
     );
   }
 
+  /// Order item id; needed to rate. Null in P4 (checkout) responses.
+  final int? id;
+
+  /// The student's rating of this line; null until rated.
+  final ItemRating? rating;
   final int foodId;
   final String name;
   final int unitPriceSen;
@@ -27,8 +38,31 @@ class OrderItem {
   final int lineTotalSen;
 }
 
+/// Actual time of each lifecycle step; null for steps not reached.
+class StatusTimes {
+  const StatusTimes({this.paid, this.preparing, this.ready, this.collected});
+
+  factory StatusTimes.fromJson(Object? json) {
+    final m = asMap(json, 'status_times');
+    return StatusTimes(
+      paid: m.optTime('paid'),
+      preparing: m.optTime('preparing'),
+      ready: m.optTime('ready'),
+      collected: m.optTime('collected'),
+    );
+  }
+
+  final DateTime? paid;
+  final DateTime? preparing;
+  final DateTime? ready;
+  final DateTime? collected;
+}
+
 class Order {
   const Order({
+    this.pickupToken,
+    this.statusTimes = const StatusTimes(),
+    this.canRate = false,
     required this.id,
     required this.code,
     required this.status,
@@ -43,6 +77,11 @@ class Order {
   factory Order.fromJson(Object? json) {
     final m = asMap(json, 'order');
     return Order(
+      pickupToken: m.opt<String>('pickup_token'),
+      statusTimes: m['status_times'] == null
+          ? const StatusTimes()
+          : StatusTimes.fromJson(m['status_times']),
+      canRate: m.opt<bool>('can_rate') ?? false,
       id: m.req<num>('id').toInt(),
       code: m.req<String>('code'),
       status: m.req<String>('status'),
@@ -58,6 +97,13 @@ class Order {
   static DateTime? _time(String? iso) =>
       iso == null ? null : DateTime.parse(iso);
 
+  /// Present only while the order is active (P5 detail); the QR carries it.
+  final String? pickupToken;
+  final StatusTimes statusTimes;
+
+  /// True once the order is collected.
+  final bool canRate;
+
   final int id;
 
   /// What the student and the stall read out, e.g. `SF-7K3Q9P`.
@@ -71,6 +117,12 @@ class Order {
 
   /// `paid_at + prep_minutes`; null until paid.
   final DateTime? readyAt;
+
+  /// Null for unpaid statuses, which are never displayed.
+  OrderStatus? get orderStatus => OrderStatus.tryParseFulfilment(status);
+
+  /// Paid and not yet collected: the detail screen keeps polling.
+  bool get isActive => orderStatus?.isActive ?? false;
 }
 
 /// The gateway side of a new order. The app opens [approveUrl] and only

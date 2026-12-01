@@ -14,6 +14,12 @@ extension JsonRead on Map<String, dynamic> {
     return v;
   }
 
+  /// An ISO-8601 timestamp (with offset) or null.
+  DateTime? optTime(String key) {
+    final v = opt<String>(key);
+    return v == null ? null : DateTime.parse(v);
+  }
+
   Map<String, dynamic> obj(String key) => asMap(this[key], key);
 
   List<T> list<T>(String key, T Function(Object? e) f) {

@@ -5,6 +5,7 @@ import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/browse/data/food.dart';
 import 'package:studyfuel/features/browse/food_merchant_row.dart';
+import 'package:studyfuel/features/orders/food_reviews_section.dart';
 
 /// The loaded food page: one scrolling column, so it works at 2.0x text and
 /// in landscape. The Add to cart bar is the screen's bottom bar.
@@ -68,6 +69,8 @@ class FoodDetailsBody extends StatelessWidget {
                 children: [for (final t in f.tags) SfChip.plain(label: t)],
               ),
             ],
+            const SizedBox(height: SfSpacing.xl),
+            FoodReviewsSection(foodId: f.id),
           ],
         ),
       ),

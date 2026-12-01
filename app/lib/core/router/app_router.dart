@@ -21,6 +21,8 @@ import 'package:studyfuel/features/checkout/payment_screen.dart';
 import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
+import 'package:studyfuel/features/orders/food_reviews_screen.dart';
+import 'package:studyfuel/features/orders/order_details_screen.dart';
 import 'package:studyfuel/features/orders/orders_screen.dart';
 import 'package:studyfuel/features/profile/profile_screen.dart';
 import 'package:studyfuel/features/student_shell/student_shell.dart';
@@ -96,6 +98,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.foodDetailsPattern,
         builder: (context, state) =>
             FoodDetailsScreen(id: _positiveInt(state.pathParameters['id'])),
+      ),
+      GoRoute(
+        path: Routes.foodReviewsPattern,
+        builder: (context, state) =>
+            FoodReviewsScreen(id: _positiveInt(state.pathParameters['id'])),
+      ),
+      GoRoute(
+        path: Routes.orderDetailsPattern,
+        builder: (context, state) =>
+            OrderDetailsScreen(id: _positiveInt(state.pathParameters['id'])),
       ),
       GoRoute(
         path: Routes.checkout,
