@@ -5,10 +5,11 @@ import 'package:studyfuel/features/auth/user_role.dart';
 bool _isUnder(String location, String prefix) =>
     location == prefix || location.startsWith('$prefix/');
 
-/// The student tab shell plus the browse pages pushed over it.
+/// The student tab shell plus the browse and checkout pages pushed over it.
 bool _isStudentArea(String location) =>
     _isUnder(location, Routes.studentPrefix) ||
     location == Routes.search ||
+    _isUnder(location, Routes.checkoutPrefix) ||
     _isUnder(location, Routes.merchantsPrefix) ||
     _isUnder(location, Routes.foodsPrefix);
 

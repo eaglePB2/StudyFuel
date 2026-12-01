@@ -38,7 +38,7 @@ void main() {
   testWidgets('SF-P3 browse flow against the real backend', (tester) async {
     await const SecureTokenStore().clear();
 
-    app.main();
+    await app.main();
     await waitFor(tester, find.text('Welcome back'));
     await registerFreshStudent(tester);
     await waitFor(tester, find.byType(StudentShell));

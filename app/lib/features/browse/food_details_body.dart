@@ -7,7 +7,7 @@ import 'package:studyfuel/features/browse/data/food.dart';
 import 'package:studyfuel/features/browse/food_merchant_row.dart';
 
 /// The loaded food page: one scrolling column, so it works at 2.0x text and
-/// in landscape.
+/// in landscape. The Add to cart bar is the screen's bottom bar.
 class FoodDetailsBody extends StatelessWidget {
   const FoodDetailsBody({required this.food, super.key});
 
@@ -68,11 +68,6 @@ class FoodDetailsBody extends StatelessWidget {
                 children: [for (final t in f.tags) SfChip.plain(label: t)],
               ),
             ],
-            // P4: add-to-cart bar goes here. Room is reserved below so the
-            // bar can sit under the content without a layout change.
-            SizedBox(
-              height: SfSpacing.xxl + MediaQuery.paddingOf(context).bottom,
-            ),
           ],
         ),
       ),

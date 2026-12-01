@@ -16,6 +16,8 @@ import 'package:studyfuel/features/browse/home_screen.dart';
 import 'package:studyfuel/features/browse/merchant_details_screen.dart';
 import 'package:studyfuel/features/browse/search_screen.dart';
 import 'package:studyfuel/features/cart/cart_screen.dart';
+import 'package:studyfuel/features/checkout/checkout_screen.dart';
+import 'package:studyfuel/features/checkout/payment_screen.dart';
 import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
@@ -94,6 +96,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.foodDetailsPattern,
         builder: (context, state) =>
             FoodDetailsScreen(id: _positiveInt(state.pathParameters['id'])),
+      ),
+      GoRoute(
+        path: Routes.checkout,
+        builder: (context, state) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: Routes.checkoutPay,
+        builder: (context, state) => const PaymentScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>

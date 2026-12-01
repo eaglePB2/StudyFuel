@@ -20,7 +20,7 @@ void main() {
         'it${DateTime.now().millisecondsSinceEpoch}@student.example.edu';
     final seenMail = <String>{};
 
-    app.main();
+    await app.main();
     await pumpUntilFound(tester, find.text('Welcome back'));
 
     // Login -> Register.

@@ -1,0 +1,133 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/core/theme/sf_context_x.dart';
+import 'package:studyfuel/core/tokens/sf_sizes.dart';
+import 'package:studyfuel/core/tokens/sf_spacing.dart';
+import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/features/checkout/checkout_line_tile.dart';
+import 'package:studyfuel/features/checkout/checkout_messages.dart';
+import 'package:studyfuel/features/checkout/data/quote.dart';
+import 'package:studyfuel/features/checkout/providers/checkout_quote_notifier.dart';
+import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
+import 'package:studyfuel/features/checkout/providers/payment_state.dart';
+
+/// The scrolling part of checkout: notices, pickup and invoice summary.
+class CheckoutBody extends ConsumerWidget {
+  const CheckoutBody({required this.view, super.key});
+
+  final CheckoutView view;
+
+  Future<void> _fix(WidgetRef ref, void Function() change) {
+    change();
+    return ref.read(checkoutQuoteProvider.notifier).refresh();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final quote = view.quote;
+    final cart = ref.watch(cartProvider);
+    final cartNotifier = ref.read(cartProvider.notifier);
+    final text = Theme.of(context).textTheme;
+    final payment = ref.watch(paymentProvider);
+    final notice = payment is PaymentIdle ? payment.notice : null;
+    final blocking = quote.blocking;
+    return RefreshIndicator(
+      onRefresh: () => ref.read(checkoutQuoteProvider.notifier).refresh(),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: SfSizes.maxContentWidth),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(SfSpacing.lg),
+            children: [
+              if (notice != null) ...[
+                SfInlineBanner(
+                  message: notice.message,
+                  variant: notice.variant,
+                ),
+                const SizedBox(height: SfSpacing.lg),
+              ],
+              if (blocking != null) ...[
+                SfInlineBanner(message: CheckoutMessages.blocking(blocking)),
+                const SizedBox(height: SfSpacing.lg),
+              ],
+              const SfSectionHeader(title: 'Self-pickup'),
+              _Pickup(quote: quote),
+              const SizedBox(height: SfSpacing.xl),
+              const SfSectionHeader(title: 'Invoice summary'),
+              for (final line in quote.lines) ...[
+                CheckoutLineTile(
+                  key: ValueKey(line.foodId),
+                  line: line,
+                  name:
+                      line.name ??
+                      cart.lineFor(line.foodId)?.name ??
+                      'Unavailable food',
+                  unitPriceSen:
+                      line.unitPriceSen ??
+                      cart.lineFor(line.foodId)?.cachedPriceSen ??
+                      0,
+                  priceUpdated: view.priceUpdated.contains(line.foodId),
+                  onRemove: () =>
+                      _fix(ref, () => cartNotifier.remove(line.foodId)),
+                  onSetToStock: () => _fix(
+                    ref,
+                    () => cartNotifier.setQty(line.foodId, line.stock),
+                  ),
+                ),
+                const Divider(height: 1),
+              ],
+              const SizedBox(height: SfSpacing.md),
+              Row(
+                children: [
+                  Expanded(child: Text('Total', style: text.titleLarge)),
+                  Flexible(
+                    child: SfPrice(sen: quote.totalSen, style: text.titleLarge),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Pickup extends StatelessWidget {
+  const _Pickup({required this.quote});
+
+  final Quote quote;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.storefront,
+          size: SfSizes.iconMd,
+          color: context.sf.textSecondary,
+        ),
+        const SizedBox(width: SfSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(quote.merchant.name, style: text.titleMedium),
+              Text(
+                'Ready about ${quote.prepMinutes} min after payment',
+                style: text.bodyMedium?.copyWith(
+                  color: context.sf.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

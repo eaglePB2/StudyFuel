@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/theme/sf_theme.dart';
 import 'package:studyfuel_widgetbook/components/sf_app_shell_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_bottom_action_bar_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_button_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_cart_line_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_chip_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_code_input_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_empty_state_component.dart';
@@ -87,7 +89,9 @@ class StudyfuelWidgetbook extends StatelessWidget {
           name: 'Components',
           children: [
             sfAppShellComponent(),
+            sfBottomActionBarComponent(),
             sfButtonComponent(),
+            sfCartLineComponent(),
             sfChipComponent(),
             sfCodeInputComponent(),
             sfEmptyStateComponent(),
