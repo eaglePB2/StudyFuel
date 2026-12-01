@@ -23,6 +23,12 @@ abstract final class Routes {
   static const foodDetailsPattern = '/foods/:id';
   static String merchantDetails(int id) => '/merchants/$id';
   static String foodDetails(int id) => '/foods/$id';
+  static const foodReviewsPattern = '/foods/:id/reviews';
+  static String foodReviews(int id) => '/foods/$id/reviews';
+
+  // Order details: pushed over the shell like the pages above.
+  static const orderDetailsPattern = '/student/orders/:id';
+  static String orderDetails(int id) => '/student/orders/$id';
 
   // Checkout pages: pushed over the shell, students only.
   static const checkoutPrefix = '/checkout';

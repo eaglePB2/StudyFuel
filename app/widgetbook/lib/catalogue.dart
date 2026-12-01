@@ -27,6 +27,10 @@ import 'package:studyfuel_widgetbook/components/sf_status_badge_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_status_pill_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_text_field_component.dart';
 import 'package:studyfuel_widgetbook/foundations/foundations.dart';
+import 'package:studyfuel_widgetbook/orders/order_item_rating_line_component.dart';
+import 'package:studyfuel_widgetbook/orders/order_pickup_panel_component.dart';
+import 'package:studyfuel_widgetbook/orders/order_status_timeline_component.dart';
+import 'package:studyfuel_widgetbook/orders/review_tile_component.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// Phone and tablet viewports. Phone first so the default matches the app.
@@ -114,6 +118,15 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfStatusBadgeComponent(),
             sfStatusPillComponent(),
             sfTextFieldComponent(),
+          ],
+        ),
+        WidgetbookFolder(
+          name: 'Orders',
+          children: [
+            orderItemRatingLineComponent(),
+            orderPickupPanelComponent(),
+            orderStatusTimelineComponent(),
+            reviewTileComponent(),
           ],
         ),
       ],

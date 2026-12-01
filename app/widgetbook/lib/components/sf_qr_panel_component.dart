@@ -33,7 +33,7 @@ WidgetbookComponent sfQrPanelComponent() {
               label: 'Max size',
               initialValue: 240,
               min: 120,
-              max: 400,
+              max: 320,
             ),
           ),
         ),

@@ -22,6 +22,14 @@ class PaymentSuccessView extends ConsumerWidget {
     ref.read(paymentProvider.notifier).reset();
   }
 
+  /// Orders tab first, so Back from the order lands there.
+  void _viewOrder(BuildContext context, WidgetRef ref) {
+    context
+      ..go(Routes.studentOrders)
+      ..push(Routes.orderDetails(order.id));
+    ref.read(paymentProvider.notifier).reset();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
@@ -79,9 +87,15 @@ class PaymentSuccessView extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: SfSpacing.xxl),
-                    // TODO(P5): "View order"
+                    SfButton(
+                      label: 'View order',
+                      fullWidth: true,
+                      onPressed: () => _viewOrder(context, ref),
+                    ),
+                    const SizedBox(height: SfSpacing.md),
                     SfButton(
                       label: 'Back to menu',
+                      variant: SfButtonVariant.outlined,
                       fullWidth: true,
                       onPressed: () => _home(context, ref),
                     ),

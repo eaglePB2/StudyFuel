@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:studyfuel/core/components/components.dart';
 
 import '../../helpers/pump_app.dart';
@@ -34,6 +35,12 @@ void main() {
     await pumpApp(tester, const SfQrPanel(data: 'x'));
     // 328 available, capped at the 320 default max.
     expect(tester.getSize(find.byType(AspectRatio)).width, 320);
+  });
+
+  testWidgets('renders a real QR and clamps size above 320', (tester) async {
+    await pumpApp(tester, const SfQrPanel(data: 'x', maxSize: 900));
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(tester.getSize(find.byType(AspectRatio)).width, lessThanOrEqualTo(320));
   });
 
   testWidgets('semantic label', (tester) async {

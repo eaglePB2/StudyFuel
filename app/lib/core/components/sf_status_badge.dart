@@ -14,7 +14,7 @@ class SfStatusBadge extends StatelessWidget {
 
   /// Icon used for each status.
   static IconData iconFor(OrderStatus s) => switch (s) {
-    OrderStatus.pending => Icons.schedule,
+    OrderStatus.paid => Icons.schedule,
     OrderStatus.preparing => Icons.restaurant,
     OrderStatus.ready => Icons.check_circle,
     OrderStatus.collected => Icons.shopping_bag,

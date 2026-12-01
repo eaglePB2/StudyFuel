@@ -2,7 +2,7 @@ import 'package:studyfuel/core/tokens/sf_colors.dart';
 
 /// Order lifecycle states. Identical for student and merchant roles.
 enum OrderStatus {
-  pending('Pending'),
+  paid('Order received'),
   preparing('Preparing'),
   ready('Ready'),
   collected('Collected'),
@@ -13,20 +13,38 @@ enum OrderStatus {
   /// Human-readable label.
   final String label;
 
+  /// Paid and not yet collected: the order is still moving.
+  bool get isActive =>
+      this == OrderStatus.paid ||
+      this == OrderStatus.preparing ||
+      this == OrderStatus.ready;
+
+  /// A paid-flow state a student may see; `cancelled` never reaches the orders
+  /// screens (unpaid orders are never displayed).
+  bool get isFulfilment => this != OrderStatus.cancelled;
+
   /// Fill + on-colour pair for this status.
   SfStatusColor colors(SfColors c) => switch (this) {
-    OrderStatus.pending => c.pending,
+    OrderStatus.paid => c.pending,
     OrderStatus.preparing => c.preparing,
     OrderStatus.ready => c.ready,
     OrderStatus.collected => c.collected,
     OrderStatus.cancelled => c.cancelled,
   };
 
-  /// Parses a server value; returns null when unknown.
+  /// Parses a server value; null for unknown and unpaid values
+  /// (`pending_payment`, `expired`, `failed`), which are never displayed.
   static OrderStatus? tryParse(String? value) {
     for (final s in values) {
       if (s.name == value) return s;
     }
     return null;
+  }
+
+  /// [tryParse] limited to [isFulfilment]; null for every unpaid status
+  /// (`pending_payment`, `expired`, `cancelled`, `failed`).
+  static OrderStatus? tryParseFulfilment(String? value) {
+    final s = tryParse(value);
+    return s != null && s.isFulfilment ? s : null;
   }
 }

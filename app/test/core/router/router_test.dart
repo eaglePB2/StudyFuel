@@ -92,6 +92,13 @@ void main() {
       ('student', student, '/merchants/3', null),
       ('student', student, '/foods/41', null),
       ('student', student, '/merchants/abc', null),
+      ('student', student, '/student/orders/501', null),
+      ('student', student, '/foods/41/reviews', null),
+      ('signed out', out, '/student/orders/501', Routes.login),
+      ('signed out', out, '/foods/41/reviews', Routes.login),
+      ('merchant', merchant, '/student/orders/501', Routes.merchantOrders),
+      ('merchant', merchant, '/foods/41/reviews', Routes.merchantOrders),
+      ('admin', admin, '/student/orders/501', Routes.admin),
       ('student', student, '/merchantsX', Routes.studentMenu),
       ('signed out', out, Routes.search, Routes.login),
       ('signed out', out, '/merchants/3', Routes.login),
@@ -236,6 +243,33 @@ void main() {
       c.read(routerProvider).go('/merchants/0');
       await t.pumpAndSettle();
       expect(find.text('This shop is no longer available'), findsOneWidget);
+    });
+
+    testWidgets('order and review pages open over the shell', (t) async {
+      final c = await _pump(t, signedInAs(UserRole.student));
+      final router = c.read(routerProvider);
+
+      await t.tap(find.text('Orders'));
+      await t.pumpAndSettle();
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('History'), findsOneWidget);
+
+      // The test API has no orders: 404 is the not-available state.
+      router.go('/student/orders/501');
+      await t.pumpAndSettle();
+      expect(_location(c), '/student/orders/501');
+      expect(find.text('This order is no longer available'), findsOneWidget);
+      router.go('/student/orders/abc');
+      await t.pumpAndSettle();
+      expect(find.text('This order is no longer available'), findsOneWidget);
+
+      router.go('/foods/41/reviews');
+      await t.pumpAndSettle();
+      expect(_location(c), '/foods/41/reviews');
+      expect(find.text('No reviews yet'), findsOneWidget);
+      router.go('/foods/abc/reviews');
+      await t.pumpAndSettle();
+      expect(find.text('This food is no longer available'), findsOneWidget);
     });
 
     testWidgets('back from another tab returns to first tab, then exits', (

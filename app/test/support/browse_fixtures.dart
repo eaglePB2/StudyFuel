@@ -114,7 +114,7 @@ Dio browseDio(FakeAdapter adapter) => createApiClient(
   adapter: adapter,
 );
 
-/// `METHOD /path` routes for the five browse endpoints with small happy-path
+/// `METHOD /path` routes for the browse endpoints (plus empty food reviews) with small happy-path
 /// data. Spread into a map and override single entries per test.
 Map<String, ResponseBody Function(RequestOptions o)> browseRoutes() => {
   'GET /v1/merchants': (_) => jsonResponse(200, {
@@ -129,6 +129,7 @@ Map<String, ResponseBody Function(RequestOptions o)> browseRoutes() => {
     pageJson([foodSummaryJson(), foodSummaryJson(id: 42, rating: null)]),
   ),
   'GET /v1/foods/41': (_) => jsonResponse(200, {'data': foodJson()}),
+  'GET /v1/foods/41/reviews': (_) => jsonResponse(200, pageJson([])),
   'GET /v1/tags/popular': (_) => jsonResponse(200, {
     'data': [
       {'slug': 'rice', 'name': 'rice', 'food_count': 7},

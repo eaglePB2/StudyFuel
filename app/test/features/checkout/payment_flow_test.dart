@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
+import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/features/cart/cart_state.dart';
 import 'package:studyfuel/features/checkout/data/checkout_repository.dart';
 import 'package:studyfuel/features/checkout/data/order.dart';
@@ -122,6 +123,35 @@ void main() {
       await _tap(t, 'Back to menu');
       expect(topPath(h.router), '/student/menu');
       expect(_state(h), isA<PaymentIdle>());
+    });
+
+    testWidgets('View order is primary, opens the order over the Orders tab', (
+      t,
+    ) async {
+      final h = await _pump(t, FakeCheckoutRepository());
+      await _toPayPal(t);
+      await _tap(t, 'Approve at PayPal');
+      expect(find.widgetWithText(SfButton, 'View order'), findsOneWidget);
+      expect(
+        t.widget<SfButton>(find.widgetWithText(SfButton, 'View order')).variant,
+        SfButtonVariant.filled,
+      );
+      expect(
+        t
+            .widget<SfButton>(find.widgetWithText(SfButton, 'Back to menu'))
+            .variant,
+        SfButtonVariant.outlined,
+      );
+
+      await _tap(t, 'View order');
+      expect(topPath(h.router), '/student/orders/501');
+      expect(find.text('order 501'), findsOneWidget);
+      expect(_state(h), isA<PaymentIdle>());
+
+      // Back lands on the Orders tab, not the payment.
+      h.router.pop();
+      await settle(t);
+      expect(topPath(h.router), '/student/orders');
     });
 
     testWidgets('system Back on the result goes home, never back', (t) async {
