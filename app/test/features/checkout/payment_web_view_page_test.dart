@@ -119,6 +119,57 @@ void main() {
     });
   });
 
+  group('cancel dialog vs payment state', () {
+    testWidgets('approval while the dialog is open dismisses it', (t) async {
+      final gate = Completer<Order>();
+      final repo = FakeCheckoutRepository(onCapture: (_) => gate.future);
+      final h = await _onPayPal(t, repo);
+      await t.tap(find.byTooltip('Cancel payment'));
+      await settle(t);
+      expect(find.text('Cancel payment?'), findsOneWidget);
+      h.container
+          .read(paymentProvider.notifier)
+          .allowNavigation('$returnUrl&token=T1&PayerID=P1');
+      await settle(t);
+      expect(find.text('Cancel payment?'), findsNothing);
+      expect(find.text('Cancel payment'), findsNothing);
+      expect(find.text('Confirming payment…'), findsOneWidget);
+      gate.complete(paidOrderOf());
+      await settle(t);
+      expect(t.takeException(), isNull);
+      expect(repo.count('cancel:501'), 0);
+      expect(find.text('Cancel payment?'), findsNothing);
+    });
+
+    testWidgets('cancel_url while the dialog is open dismisses it', (t) async {
+      final repo = FakeCheckoutRepository();
+      final h = await _onPayPal(t, repo);
+      await _back(t);
+      expect(find.text('Cancel payment?'), findsOneWidget);
+      h.container.read(paymentProvider.notifier).allowNavigation(cancelUrl);
+      await settle(t);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Cancel payment?'), findsNothing);
+      expect(t.takeException(), isNull);
+      expect(topPath(h.router), '/checkout');
+    });
+
+    testWidgets('a second Back while the dialog is open adds no dialog', (
+      t,
+    ) async {
+      await _onPayPal(t, FakeCheckoutRepository());
+      await Future.wait([
+        t.binding.handlePopRoute(),
+        t.binding.handlePopRoute(),
+      ]);
+      await settle(t);
+      expect(find.text('Cancel payment?'), findsOneWidget);
+      await t.tap(find.text('Keep paying'));
+      await settle(t);
+      expect(find.text('Cancel payment?'), findsNothing);
+    });
+  });
+
   group('load error', () {
     Future<CheckoutHarness> failed(
       WidgetTester t,

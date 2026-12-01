@@ -52,6 +52,22 @@ void main() {
     expect(find.text('Checkout'), findsOneWidget);
   });
 
+  testWidgets('the compact checkout bar announces the subtotal', (t) async {
+    final handle = t.ensureSemantics();
+    await pumpCheckoutApp(
+      t,
+      FakeCheckoutRepository(),
+      cart: cartOf(lines: [nasiLemak(), tehTarik(qty: 3)]),
+      start: '/student/cart',
+      size: const Size(800, 360),
+    );
+    expect(
+      find.bySemanticsLabel('Checkout, subtotal RM 24.50'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   testWidgets('a stall that fails to load just has no pill', (t) async {
     final browse = browseAdapter({
       'GET /v1/merchants/3': (_) =>

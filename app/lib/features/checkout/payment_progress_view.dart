@@ -18,24 +18,24 @@ class PaymentProgressView extends StatelessWidget {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(SfSpacing.lg),
               child: Semantics(
-              liveRegion: true,
-              container: true,
-              label: message,
-              child: ExcludeSemantics(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: SfSpacing.xl),
-                    Text(
-                      message,
-                      style: Theme.of(context).textTheme.titleLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+                liveRegion: true,
+                container: true,
+                label: message,
+                child: ExcludeSemantics(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: SfSpacing.xl),
+                      Text(
+                        message,
+                        style: Theme.of(context).textTheme.titleLarge,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             ),
           ),
         ),

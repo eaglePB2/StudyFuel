@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-113"
 name: Cancel dialog outlives payment state
 type: Bug
-status: Open
+status: Closed
 severity: High
 module: "CHKO"
 ---
@@ -16,3 +16,8 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Read the notifier before the await (or check `mounted`), and dismiss the dialog when the payment state leaves AwaitingApproval (e.g. `ref.listen` on paymentProvider that pops the dialog route). Add a test: dialog open + approve, expect no dialog and no exception.
+
+> [!check] 2026-12-01 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** `_confirmCancel` (payment_web_view_page.dart:36-66) reads the notifier and the root navigator before the await (:39-40), listens with `ref.listenManual` and pops the dialog with `false` when the state leaves AwaitingApproval (:42-44), closes the subscription and clears `_dialogOpen` right after the dialog returns (:63-64), and calls `cancel()` on the pre-read notifier (:65), which is itself a no-op unless the state is AwaitingApproval (payment_notifier.dart:61-62), so no second server cancel after capture. A listener pop returns `false`, so it never counts as a confirm. The three new tests in payment_web_view_page_test.dart:122-171 fail against the HEAD version of the page (2 of 3 hit the exception/dialog assertions; the approval test also guards the dialog) and pass with the fix. Residual, not a bug: the listener pops the top root route, so two state changes in the same synchronous block would pop a second route; no code path does that today (each transition out of AwaitingApproval is one assignment).
+> - **Sign-off:** 

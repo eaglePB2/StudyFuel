@@ -6,6 +6,7 @@ import 'package:studyfuel/features/checkout/data/order.dart';
 import 'package:studyfuel/features/checkout/payment_web_view.dart';
 import 'package:studyfuel/features/checkout/payment_web_view_factory.dart';
 import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
+import 'package:studyfuel/features/checkout/providers/payment_state.dart';
 
 /// The PayPal page with its app bar. System Back steps back inside PayPal
 /// first; on the first page, and on the close button, it asks before
@@ -24,6 +25,8 @@ class _PaymentWebViewPageState extends ConsumerState<PaymentWebViewPage> {
   bool _loadFailed = false;
   // A new key rebuilds the web view, which loads the approve URL again.
   int _attempt = 0;
+  // Back and the close button are ignored while the cancel dialog is up.
+  bool _dialogOpen = false;
 
   Future<void> _back() async {
     if (!_loadFailed && await _controls.goBack()) return;
@@ -31,6 +34,15 @@ class _PaymentWebViewPageState extends ConsumerState<PaymentWebViewPage> {
   }
 
   Future<void> _confirmCancel() async {
+    if (_dialogOpen) return;
+    _dialogOpen = true;
+    // Read before the await: the page may be disposed by the time it returns.
+    final notifier = ref.read(paymentProvider.notifier);
+    final nav = Navigator.of(context, rootNavigator: true);
+    // Approval, cancel_url or any other state change closes the dialog.
+    final sub = ref.listenManual(paymentProvider, (_, state) {
+      if (state is! PaymentAwaitingApproval) nav.pop(false);
+    });
     final cancel = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -48,7 +60,9 @@ class _PaymentWebViewPageState extends ConsumerState<PaymentWebViewPage> {
         ],
       ),
     );
-    if (cancel ?? false) await ref.read(paymentProvider.notifier).cancel();
+    sub.close();
+    _dialogOpen = false;
+    if (cancel ?? false) await notifier.cancel();
   }
 
   void _retry() => setState(() {

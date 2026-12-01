@@ -129,12 +129,21 @@ class _CheckoutBar extends StatelessWidget {
             ),
             const SizedBox(height: SfSpacing.md),
           ],
-          SfButton(
+          Semantics(
+            // The visible "Checkout · RM x" reads badly; say the subtotal.
             label: compact
-                ? 'Checkout · ${SfPrice.format(cart.subtotalSen)}'
-                : 'Checkout',
-            fullWidth: true,
-            onPressed: () => context.push(Routes.checkout),
+                ? 'Checkout, subtotal ${SfPrice.format(cart.subtotalSen)}'
+                : null,
+            excludeSemantics: compact,
+            button: compact,
+            onTap: compact ? () => context.push(Routes.checkout) : null,
+            child: SfButton(
+              label: compact
+                  ? 'Checkout · ${SfPrice.format(cart.subtotalSen)}'
+                  : 'Checkout',
+              fullWidth: true,
+              onPressed: () => context.push(Routes.checkout),
+            ),
           ),
         ],
       ),

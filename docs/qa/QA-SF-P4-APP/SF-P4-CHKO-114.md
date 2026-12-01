@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-114"
 name: Compact label, format, double dialog
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CHKO"
 ---
@@ -15,3 +15,8 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Wrap the compact button in Semantics with a label like "Checkout, subtotal RM 24.50"; run `dart format`; ignore Back while a dialog is open.
+
+> [!check] 2026-12-01 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** (1) cart_screen.dart:132-146: compact bar now exposes one node "Checkout, subtotal RM 24.50" with button role and tap action (checked with a scratch semantics test, one match for "Checkout", button=true, tap=true; deleted after); wide layout unchanged. Note: `excludeSemantics` drops the child's enabled-state flag, harmless here because the button is always enabled. (2) payment_progress_view.dart:18-39 is formatted (`dart format` reports 0 changed over checkout and cart). (3) `_dialogOpen` guard at payment_web_view_page.dart:37-38 and :64, covered by the "second Back" test (payment_web_view_page_test.dart:157-169).
+> - **Sign-off:** 
