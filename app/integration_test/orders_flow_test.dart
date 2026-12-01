@@ -1,5 +1,4 @@
-// NOT YET RUN: requires the merged backend (the dev-only
-// POST /dev/orders/{code}/advance route behind `advanceOrder`).
+// Needs the dev-only POST /dev/orders/{code}/advance route (APP_ENV=local).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -98,12 +97,14 @@ void main() {
     // Phase 4: no QR any more; rate the line with a comment.
     await _waitFor(tester, find.text('Save rating'));
     expect(find.byType(SfQrPanel), findsNothing);
+    // Unique per run: earlier runs leave their reviews on the food page.
+    final comment = 'Crispy and hot ${DateTime.now().microsecondsSinceEpoch}';
     final stars = find.descendant(
       of: find.byType(SfRatingInput),
       matching: find.byType(InkResponse),
     );
     await tapOn(tester, stars.at(4));
-    await typeInto(tester, sfField('Comment for Cheese Fries (optional)'), 'Crispy and hot');
+    await typeInto(tester, sfField('Comment for Cheese Fries (optional)'), comment);
     await tapOn(tester, find.text('Save rating'));
     await _waitFor(tester, find.text('Edit'));
 
@@ -115,7 +116,7 @@ void main() {
     await _waitFor(tester, _foodCard('Cheese Fries'));
     await tapOn(tester, _foodCard('Cheese Fries'));
     await _waitFor(tester, find.text('Add to cart · RM 6.00'));
-    final review = find.text('Crispy and hot');
+    final review = find.text(comment);
     await tester.scrollUntilVisible(
       review,
       300,
