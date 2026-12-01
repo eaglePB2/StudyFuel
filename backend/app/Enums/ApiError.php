@@ -18,14 +18,22 @@ enum ApiError: string
     case TooManyAttempts = 'too_many_attempts';
     case Throttled = 'throttled';
     case NotFound = 'not_found';
+    case Forbidden = 'forbidden';
+    case CartInvalid = 'cart_invalid';
+    case OrderExpired = 'order_expired';
+    case OrderNotPayable = 'order_not_payable';
+    case OutOfStock = 'out_of_stock';
+    case PaymentDeclined = 'payment_declined';
+    case PaymentGatewayError = 'payment_gateway_error';
 
     public function status(): int
     {
         return match ($this) {
             self::Unauthenticated => 401,
-            self::AccountDeactivated, self::EmailUnverified => 403,
+            self::AccountDeactivated, self::EmailUnverified, self::Forbidden => 403,
             self::NotFound => 404,
             self::Throttled => 429,
+            self::PaymentGatewayError => 502,
             default => 422,
         };
     }
@@ -42,6 +50,13 @@ enum ApiError: string
             self::TooManyAttempts => 'Too many wrong attempts. Request a new code.',
             self::Throttled => 'Too many requests. Try again later.',
             self::NotFound => 'Not found.',
+            self::Forbidden => 'This action is not available to your account.',
+            self::CartInvalid => 'Your cart cannot be ordered as it is.',
+            self::OrderExpired => 'This order has expired. Place a new order.',
+            self::OrderNotPayable => 'This order can no longer be paid.',
+            self::OutOfStock => 'An item in your order is out of stock. You were not charged.',
+            self::PaymentDeclined => 'The payment was not approved or was declined. Try again.',
+            self::PaymentGatewayError => 'The payment service is unavailable. Try again.',
         };
     }
 

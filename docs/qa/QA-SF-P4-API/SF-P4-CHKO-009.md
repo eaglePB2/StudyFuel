@@ -1,0 +1,17 @@
+---
+issue_id: "SF-P4-CHKO-009"
+name: Concurrent creates can leave two pending
+type: Wishlist
+status: Open
+severity: Low
+module: "CHKO"
+---
+### Two simultaneous POST /orders by one student can both stay pending_payment, because nothing serialises per user.
+> [!warning]  Detailed UX / Refactoring Anatomy
+> - **Issue Classification:** Concurrency
+> - **Observation:** backend/app/Http/Controllers/Checkout/OrderController.php:39-41 cancels the student's other pending orders with a bulk update, but a parallel transaction does not see the other's uncommitted insert. No test covers concurrency; the only brake is the 10/min throttle.
+> - **Root Cause:** No per-user lock (for example lockForUpdate on the users row first).
+> - **Impact:** Student may hold two payable orders; stock is only checked at capture, so no overselling.
+> - **Action Items:**
+>   - [ ] `Backend`: Optionally lock the user row at the start of store.
+>   - [ ] `Frontend`: None

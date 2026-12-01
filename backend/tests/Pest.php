@@ -1,11 +1,21 @@
 <?php
 
 use App\Enums\EmailCodePurpose;
+use App\Enums\Role;
 use App\Models\Food;
 use App\Models\Merchant;
+use App\Models\MerchantHour;
+use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Tag;
 use App\Models\User;
 use App\Notifications\EmailCodeNotification;
+use App\Payments\CaptureResult;
+use App\Payments\FakeGateway;
+use App\Payments\GatewayOrder;
+use App\Payments\PaymentGateway;
+use App\Payments\PaymentGatewayException;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Hashing\HashManager;
 use Illuminate\Support\Facades\Hash;
@@ -103,4 +113,71 @@ function mkFood(Merchant $shop, array $attrs = [], array $tags = []): Food
 function mkTag(string $name): Tag
 {
     return Tag::firstOrCreate(['slug' => Str::slug($name)], ['name' => strtolower($name)]);
+}
+
+/** An active shop open every day 08:00-22:00 campus time (add a break with `$hours` columns). */
+function mkOpenShop(array $attrs = [], array $hours = []): Merchant
+{
+    $shop = mkShop($attrs);
+    foreach (range(1, 7) as $weekday) {
+        MerchantHour::factory()->create(['merchant_id' => $shop->id, 'weekday' => $weekday, 'opens_at' => '08:00', 'closes_at' => '22:00'] + $hours);
+    }
+
+    return $shop;
+}
+
+/** Request body of quote / create: `$lines` are [Food, quantity] pairs. */
+function cartBody(Merchant $shop, array $lines): array
+{
+    return [
+        'merchant_id' => $shop->id,
+        'items' => array_map(fn (array $l) => ['food_id' => $l[0]->id, 'quantity' => $l[1]], $lines),
+    ];
+}
+
+/** A user with the given role (`role` is not mass-assignable). */
+function userWithRole(Role $role): User
+{
+    $user = User::factory()->create();
+    $user->forceFill(['role' => $role])->save();
+
+    return $user;
+}
+
+/** What pressing Approve on the fake PayPal page does. */
+function approveFakePayment(int $orderId): void
+{
+    $payment = Payment::query()->where('order_id', $orderId)->firstOrFail();
+    $payment->update(['payload' => ['approved' => true]]);
+}
+
+/** Replaces the gateway with one that is unreachable (capture calls are still counted). */
+function gatewayDown(): FakeGateway
+{
+    $gateway = new class extends FakeGateway
+    {
+        public function createOrder(Order $order): GatewayOrder
+        {
+            throw new PaymentGatewayException('down');
+        }
+
+        public function capture(Payment $payment): CaptureResult
+        {
+            $this->captureCalls++;
+
+            throw new PaymentGatewayException('down');
+        }
+    };
+    app()->instance(PaymentGateway::class, $gateway);
+
+    return $gateway;
+}
+
+/** Freeze the clock at a campus wall-clock time (2026-11-30 is a Monday). */
+function freezeAt(string $time): CarbonImmutable
+{
+    $at = CarbonImmutable::parse("2026-11-30 {$time}", 'Asia/Kuala_Lumpur');
+    test()->travelTo($at);
+
+    return $at;
 }

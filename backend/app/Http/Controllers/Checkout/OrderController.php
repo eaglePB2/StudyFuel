@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Http\Controllers\Checkout;
+
+use App\Enums\ApiError;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Checkout\CartRequest;
+use App\Http\Resources\OrderResource;
+use App\Models\Food;
+use App\Models\Order;
+use App\Payments\PaymentGateway;
+use App\Payments\PaymentUrls;
+use App\Services\CheckoutQuoter;
+use App\Support\OrderCode;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * docs/api/checkout-v1.md. Money-moving steps return their error responses (instead of throwing) so that a
+ * status change made on the way, e.g. `expired` or `failed`, is committed with the transaction.
+ */
+class OrderController extends Controller
+{
+    public function store(CartRequest $request, CheckoutQuoter $quoter, PaymentGateway $gateway): JsonResponse
+    {
+        $user = $request->user();
+
+        // One transaction: a gateway failure (PaymentGatewayException, 502) rolls back everything, including
+        // the cancelling of the student's other pending orders.
+        return DB::transaction(function () use ($request, $quoter, $gateway, $user) {
+            $quote = $quoter->quote($request->integer('merchant_id'), $request->cartItems());
+            if (! $quote['can_order']) {
+                return ApiError::CartInvalid->response(['quote' => $quote]);
+            }
+
+            $pending = Order::query()->where('user_id', $user->id)->where('status', OrderStatus::PendingPayment);
+            (clone $pending)->where('expires_at', '<=', now())->update(['status' => OrderStatus::Expired]);
+            $pending->update(['status' => OrderStatus::Cancelled]);
+
+            $order = Order::query()->create([
+                'code' => OrderCode::unique(),
+                'user_id' => $user->id,
+                'merchant_id' => $quote['merchant']['id'],
+                'status' => OrderStatus::PendingPayment,
+                'total_sen' => $quote['total_sen'],
+                'expires_at' => now()->addMinutes(config('studyfuel.order_ttl_minutes')),
+            ]);
+            // Name and price are copied: later menu edits never change an old order.
+            $order->items()->createMany(array_map(
+                fn (array $l) => array_intersect_key($l, array_flip(['food_id', 'name', 'unit_price_sen', 'quantity', 'line_total_sen'])),
+                $quote['lines'],
+            ));
+
+            $created = $gateway->createOrder($order);
+            $order->payment()->create([
+                'driver' => config('services.payment_driver'),
+                'provider_order_id' => $created->providerOrderId,
+                'status' => PaymentStatus::Created,
+                'amount_sen' => $order->total_sen,
+                'payload' => $created->payload,
+            ]);
+
+            return response()->json([
+                'data' => (new OrderResource($order->load('merchant:id,name', 'items')))->resolve(),
+                'payment' => [
+                    'approve_url' => $created->approveUrl,
+                    'return_url' => PaymentUrls::return($order),
+                    'cancel_url' => PaymentUrls::cancel($order),
+                ],
+            ], 201);
+        });
+    }
+
+    public function show(Request $request, int $id): OrderResource
+    {
+        return new OrderResource($this->find($request, $id)->expireIfDue());
+    }
+
+    /** Collects the payment. Idempotent: a paid order answers 200 without calling the gateway again. */
+    public function capture(Request $request, int $id, PaymentGateway $gateway): JsonResponse|OrderResource
+    {
+        return DB::transaction(function () use ($request, $id, $gateway) {
+            $order = $this->find($request, $id, lock: true)->expireIfDue();
+
+            if ($order->status === OrderStatus::Paid) {
+                return new OrderResource($order);
+            }
+            if ($order->status !== OrderStatus::PendingPayment) {
+                return ($order->status === OrderStatus::Expired ? ApiError::OrderExpired : ApiError::OrderNotPayable)->response();
+            }
+
+            // Lock the foods in id order (no deadlocks), then re-check stock before any money moves.
+            $foods = Food::query()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            if ($order->items->contains(fn ($item) => CheckoutQuoter::stockProblem($foods[$item->food_id], $item->quantity) !== null)) {
+                $order->update(['status' => OrderStatus::Failed]);
+
+                return ApiError::OutOfStock->response();
+            }
+
+            $payment = $order->payment;
+            $result = $gateway->capture($payment); // PaymentGatewayException rolls back: nothing changes
+            $payment->payload = $result->payload;
+
+            if (! $result->captured) {
+                $payment->save(); // order stays pending_payment: the student can retry before it expires
+
+                return ApiError::PaymentDeclined->response();
+            }
+
+            foreach ($order->items as $item) {
+                $foods[$item->food_id]->decrement('stock', $item->quantity);
+            }
+            $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
+            $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now()]);
+
+            return new OrderResource($order);
+        });
+    }
+
+    public function cancel(Request $request, int $id): JsonResponse|OrderResource
+    {
+        return DB::transaction(function () use ($request, $id) {
+            $order = $this->find($request, $id, lock: true)->expireIfDue();
+
+            if ($order->status === OrderStatus::PendingPayment) {
+                $order->update(['status' => OrderStatus::Cancelled]);
+            } elseif ($order->status !== OrderStatus::Cancelled) {
+                return ApiError::OrderNotPayable->response();
+            }
+
+            return new OrderResource($order);
+        });
+    }
+
+    /** The student's own order; anyone else's is 404 (ModelNotFoundException). */
+    private function find(Request $request, int $id, bool $lock = false): Order
+    {
+        $query = Order::query()->where('user_id', $request->user()->id)->with('merchant:id,name', 'items', 'payment');
+
+        return ($lock ? $query->lockForUpdate() : $query)->findOrFail($id);
+    }
+}
