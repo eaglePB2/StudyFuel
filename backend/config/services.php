@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Payment gateway (docs/api/checkout-v1.md): `fake` (default, no network) or `paypal`.
+    'payment_driver' => env('PAYMENT_DRIVER', 'fake'),
+
+    'paypal' => [
+        'mode' => env('PAYPAL_MODE', 'sandbox'), // sandbox | live
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

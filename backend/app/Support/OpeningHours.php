@@ -44,6 +44,37 @@ final class OpeningHours
         return false; // no row for today = closed
     }
 
+    /**
+     * While open: seconds until the shop next stops taking orders (closing time, or the start of today's break
+     * if that comes first). Null when closed now. At the exact closing/break instant the shop is closed (null).
+     *
+     * @param  iterable<object>  $hours
+     */
+    public static function secondsUntilClose(iterable $hours, CarbonImmutable $now, ?string $timezone = null): ?int
+    {
+        if (! self::isOpen($hours, $now, $timezone)) {
+            return null;
+        }
+
+        $local = $now->setTimezone($timezone ?? config('studyfuel.timezone'));
+        $seconds = $local->hour * 3600 + $local->minute * 60 + $local->second;
+
+        foreach ($hours as $row) {
+            if ((int) $row->weekday !== $local->dayOfWeekIso) {
+                continue;
+            }
+
+            $stops = [self::seconds($row->closes_at)];
+            if ($row->break_starts_at !== null && $row->break_ends_at !== null && $seconds < self::seconds($row->break_starts_at)) {
+                $stops[] = self::seconds($row->break_starts_at);
+            }
+
+            return min($stops) - $seconds;
+        }
+
+        return null; // unreachable: isOpen() found a row for today
+    }
+
     /** 'HH:MM' or 'HH:MM:SS' as seconds since midnight. */
     private static function seconds(string $time): int
     {

@@ -3,6 +3,7 @@
 use App\Enums\ApiError;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\EnsureStudent;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureAccountActive::class,
             'verified' => EnsureEmailIsVerified::class, // JSON 403 email_unverified, not the stock redirect
+            'student' => EnsureStudent::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

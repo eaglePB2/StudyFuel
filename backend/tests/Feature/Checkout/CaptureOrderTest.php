@@ -1,0 +1,141 @@
+<?php
+
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
+use App\Payments\PaymentGateway;
+
+/** A pending order of 2 x a food with stock 5 (price 850), made through the API. */
+function pendingOrder(object $test, ?User $student = null): array
+{
+    $shop = mkOpenShop();
+    $food = mkFood($shop, ['price_sen' => 850, 'stock' => 5]);
+    $headers = bearer($student ?? User::factory()->create());
+    $id = $test->postJson('/api/v1/orders', cartBody($shop, [[$food, 2]]), $headers)->assertCreated()->json('data.id');
+
+    return [$id, $food, $headers];
+}
+
+beforeEach(fn () => freezeAt('10:00:00'));
+
+it('captures an approved payment: paid, ready 30 minutes later, stock down, payment captured', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    freezeAt('10:01:10');
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)
+        ->assertOk()
+        ->assertJsonPath('data.status', 'paid')
+        ->assertJsonPath('data.paid_at', '2026-11-30T10:01:10+08:00')
+        ->assertJsonPath('data.ready_at', '2026-11-30T10:31:10+08:00');
+
+    $payment = Payment::where('order_id', $id)->firstOrFail();
+    expect($food->fresh()->stock)->toBe(3)
+        ->and(Order::find($id)->status)->toBe(OrderStatus::Paid)
+        ->and($payment->status)->toBe(PaymentStatus::Captured)
+        ->and($payment->captured_at)->not->toBeNull();
+});
+
+it('is idempotent: a second capture answers 200 and does not charge again', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk();
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk()->assertJsonPath('data.status', 'paid');
+
+    expect(app(PaymentGateway::class)->captureCalls)->toBe(1)->and($food->fresh()->stock)->toBe(3);
+});
+
+it('answers 422 payment_declined when not approved and keeps the order retryable', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'payment_declined');
+
+    expect(Order::find($id)->status)->toBe(OrderStatus::PendingPayment)
+        ->and(Payment::where('order_id', $id)->first()->status)->toBe(PaymentStatus::Created)
+        ->and($food->fresh()->stock)->toBe(5);
+
+    approveFakePayment($id);
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk()->assertJsonPath('data.status', 'paid');
+    expect($food->fresh()->stock)->toBe(3);
+});
+
+it('answers 422 out_of_stock, fails the order and never calls the gateway', function (int $stockLeft) {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    $food->update(['stock' => $stockLeft]); // sold elsewhere between create and capture
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'out_of_stock');
+
+    expect(app(PaymentGateway::class)->captureCalls)->toBe(0)
+        ->and(Order::find($id)->status)->toBe(OrderStatus::Failed) // the status change is committed
+        ->and(Payment::where('order_id', $id)->first()->status)->toBe(PaymentStatus::Created)
+        ->and($food->fresh()->stock)->toBe($stockLeft);
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'order_not_payable');
+})->with([0, 1]);
+
+it('captures when stock exactly covers the quantity', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    $food->update(['stock' => 2]);
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk();
+
+    expect($food->fresh()->stock)->toBe(0);
+});
+
+it('answers 422 order_expired past expires_at and saves the order as expired', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    freezeAt('10:15:01');
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'order_expired');
+
+    expect(Order::find($id)->status)->toBe(OrderStatus::Expired)
+        ->and(app(PaymentGateway::class)->captureCalls)->toBe(0)->and($food->fresh()->stock)->toBe(5);
+});
+
+it('can still capture at the expiry instant minus a second', function () {
+    [$id, , $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    freezeAt('10:14:59');
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk();
+});
+
+it('answers 422 order_not_payable for cancelled and failed orders', function (OrderStatus $status) {
+    $student = User::factory()->create();
+    $order = Order::factory()->status($status)->create(['user_id' => $student->id]);
+
+    $this->postJson("/api/v1/orders/{$order->id}/capture", [], bearer($student))
+        ->assertUnprocessable()->assertJsonPath('code', 'order_not_payable');
+})->with([OrderStatus::Cancelled, OrderStatus::Failed]);
+
+it('answers 502 and changes nothing when the gateway is unreachable, then succeeds on retry', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    $real = app(PaymentGateway::class);
+    $down = gatewayDown();
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertStatus(502)->assertJsonPath('code', 'payment_gateway_error');
+
+    expect($down->captureCalls)->toBe(1)
+        ->and(Order::find($id)->status)->toBe(OrderStatus::PendingPayment)
+        ->and(Payment::where('order_id', $id)->first()->status)->toBe(PaymentStatus::Created)
+        ->and($food->fresh()->stock)->toBe(5);
+
+    app()->instance(PaymentGateway::class, $real); // the provider is back
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk();
+    expect($food->fresh()->stock)->toBe(3);
+});
+
+it('commits the expired status even though the capture is refused', function () {
+    [$id, , $headers] = pendingOrder($this);
+    freezeAt('10:20:00');
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable();
+    $this->getJson("/api/v1/orders/{$id}", $headers)->assertOk()->assertJsonPath('data.status', 'expired');
+});

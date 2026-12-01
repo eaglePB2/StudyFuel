@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Browse\FoodController;
 use App\Http\Controllers\Browse\MerchantController;
 use App\Http\Controllers\Browse\TagController;
+use App\Http\Controllers\Checkout\CheckoutController;
+use App\Http\Controllers\Checkout\OrderController;
 use App\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,4 +36,13 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active', 'verified'])->group(f
     Route::get('/foods', [FoodController::class, 'index']);
     Route::get('/foods/{id}', [FoodController::class, 'show'])->where('id', '[0-9]{1,18}');
     Route::get('/tags/popular', [TagController::class, 'popular']);
+});
+
+// Checkout API v1: docs/api/checkout-v1.md. Students only; another student's order is 404.
+Route::prefix('v1')->middleware(['auth:sanctum', 'active', 'verified', 'student'])->group(function () {
+    Route::post('/checkout/quote', [CheckoutController::class, 'quote']);
+    Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:orders-create');
+    Route::get('/orders/{id}', [OrderController::class, 'show'])->where('id', '[0-9]{1,18}');
+    Route::post('/orders/{id}/capture', [OrderController::class, 'capture'])->where('id', '[0-9]{1,18}');
+    Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel'])->where('id', '[0-9]{1,18}');
 });

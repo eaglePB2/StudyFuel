@@ -18,4 +18,12 @@ return [
     */
     'timezone' => env('STUDYFUEL_TIMEZONE', 'Asia/Kuala_Lumpur'),
 
+    /*
+    | Ordering rules (docs/api/checkout-v1.md). No new order within `order_cutoff_minutes` of a stall closing or
+    | starting its break; an order is ready `prep_minutes` after payment; an unpaid order expires after `order_ttl_minutes`.
+    */
+    'order_cutoff_minutes' => (int) env('STUDYFUEL_ORDER_CUTOFF_MINUTES', 30),
+    'prep_minutes' => (int) env('STUDYFUEL_PREP_MINUTES', 30),
+    'order_ttl_minutes' => (int) env('STUDYFUEL_ORDER_TTL_MINUTES', 15),
+
 ];
