@@ -20,6 +20,8 @@ class UserResource extends JsonResource
             'role' => $this->role->value,
             'email_verified' => $this->hasVerifiedEmail(),
             'created_at' => $this->created_at->toIso8601ZuluString(),
+            // From the request host so the emulator (10.0.2.2) can reach it; never APP_URL.
+            'avatar_url' => $this->avatar_path ? url('/avatars/'.basename($this->avatar_path)) : null,
         ];
     }
 }

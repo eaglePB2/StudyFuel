@@ -24,7 +24,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', 'unique:users,email', $this->universityEmail(...)],
-            'phone' => ['required', 'string', 'regex:/^\+601\d{8,9}$/'],
+            'phone' => ['required', 'string', 'regex:'.MalaysianPhone::PATTERN],
             'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
             'device_name' => ['required', 'string', 'max:100'],
         ];
@@ -33,7 +33,7 @@ class RegisterRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['phone.regex' => 'The phone must be a Malaysian mobile number.'];
+        return ['phone.regex' => MalaysianPhone::MESSAGE];
     }
 
     private function universityEmail(string $attribute, mixed $value, Closure $fail): void
