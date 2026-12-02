@@ -43,3 +43,10 @@ String? redirectFor({required SessionState session, required String location}) {
       }
   }
 }
+
+/// Whether [redirectFor] could answer differently for [next] than for [prev].
+/// Profile edits change the user but not these inputs.
+bool redirectInputsChanged(SessionState prev, SessionState next) =>
+    prev.runtimeType != next.runtimeType ||
+    prev.role != next.role ||
+    prev.user?.needsEmailVerification != next.user?.needsEmailVerification;

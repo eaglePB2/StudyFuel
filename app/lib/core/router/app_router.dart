@@ -43,7 +43,10 @@ int? _positiveInt(String? raw) {
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
-  ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.listen(sessionProvider, (prev, next) {
+    // A profile edit must not rebuild the stack.
+    if (prev == null || redirectInputsChanged(prev, next)) refresh.value++;
+  });
 
   final router = GoRouter(
     initialLocation: '/',

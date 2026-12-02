@@ -53,6 +53,12 @@ void main() {
     await typeInto(tester, sfField('Name'), 'Renamed Tester');
     await typeInto(tester, sfField('Phone'), '013-555 0101');
     await tapOn(tester, find.text('Save'));
+    // The field itself holds the new name, so wait for the screen to close.
+    await pumpUntilGone(
+      tester,
+      find.text('Save'),
+      timeout: const Duration(seconds: 15),
+    );
     await _waitFor(tester, find.text('Renamed Tester'));
 
     // Change password: stays signed in and says so.
