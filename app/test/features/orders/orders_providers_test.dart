@@ -165,7 +165,7 @@ void main() {
     expect(sub.read().error, isNotNull);
   });
 
-  test('poll keeps loaded pages; a failing poll keeps rows quietly', () async {
+  test('poll keeps loaded pages; a failing poll keeps rows and records it', () async {
     var calls = 0;
     var fail = false;
     final repo = _FakeRepo()
@@ -192,8 +192,12 @@ void main() {
     await n.poll();
     expect(sub.read().items, hasLength(3));
     expect(sub.read().status, PagedStatus.loaded);
-    expect(sub.read().error, isNull);
+    expect(sub.read().error, isNotNull);
     expect(calls, 4);
+
+    fail = false;
+    await n.poll();
+    expect(sub.read().error, isNull);
   });
 
   test('reviews paginate by food id', () async {

@@ -43,6 +43,9 @@ dependencies:
   shared_preferences: ^2.5.6
   qr_flutter: ^4.1.0
   image_picker: ^1.2.4
+  mobile_scanner: ^7.5.0
+  audioplayers: ^6.8.1
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:
@@ -65,6 +68,8 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  assets:
+    - assets/sounds/new_order.wav
   fonts:
     - family: Inter
       fonts:

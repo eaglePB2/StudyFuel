@@ -6,7 +6,7 @@
  *
  * Scenarios:
  *  1. Catalogue loads with no console errors; sidebar shows Foundations,
- *     Components and all 26 Sf* components.
+ *     Components and all 28 Sf* components.
  *  2. First use case of every component opens without console/page errors.
  *  3. Status overview foundation page renders; the five status labels exist.
  *  4. Dark theme and 1.3x text scale apply via URL addons without errors.
@@ -26,7 +26,7 @@ const COMPONENTS = [
   'Sf Error State', 'Sf Skeleton', 'Sf App Shell', 'Sf Code Input',
   'Sf Inline Banner', 'Sf Form Scaffold', 'Sf Status Pill', 'Sf Rating Badge',
   'Sf Section Header', 'Sf Info Row', 'Sf Hours Table', 'Sf Cart Line',
-  'Sf Bottom Action Bar',
+  'Sf Bottom Action Bar', 'Sf Partner Order Card', 'Sf Result Sheet',
 ];
 
 type Check = (page: Page) => Locator;
@@ -61,6 +61,8 @@ const FIRST_USE_CASES: Record<string, { path: string; rendered: Check }> = {
   'Sf Hours Table': { path: 'components/sf-hours-table/with-breaks', rendered: (p) => p.getByText(/Mon/) },
   'Sf Cart Line': { path: 'components/sf-cart-line/interactive', rendered: (p) => p.getByRole('button', { name: 'Remove Sample Chicken Rice' }) },
   'Sf Bottom Action Bar': { path: 'components/sf-bottom-action-bar/add-to-cart', rendered: (p) => p.getByRole('button', { name: 'Add to cart · RM 17.00' }) },
+  'Sf Partner Order Card': { path: 'components/sf-partner-order-card/paid', rendered: (p) => p.getByRole('button', { name: 'Start preparing' }) },
+  'Sf Result Sheet': { path: 'components/sf-result-sheet/success', rendered: (p) => p.getByRole('button', { name: 'Scan next' }) },
 };
 
 const STATUSES = ['Pending', 'Preparing', 'Ready', 'Collected', 'Cancelled'];
@@ -101,7 +103,7 @@ test('catalogue loads and sidebar lists every component', async ({ page }) => {
     await expect(page.getByRole('group', { name: 'Components', exact: true })).toBeVisible();
   });
 
-  await test.step('Sidebar shows all 26 Sf components', async () => {
+  await test.step('Sidebar shows all 28 Sf components', async () => {
     for (const name of COMPONENTS) {
       await expect(page.getByRole('group', { name, exact: true })).toBeVisible();
     }
