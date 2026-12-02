@@ -12,6 +12,7 @@ class User {
     required this.emailVerified,
     required this.createdAt,
     this.phone,
+    this.avatarUrl,
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
@@ -22,6 +23,7 @@ class User {
     role: UserRole.values.byName(json['role'] as String),
     emailVerified: json['email_verified'] as bool,
     createdAt: DateTime.parse(json['created_at'] as String),
+    avatarUrl: json['avatar_url'] as String?,
   );
 
   final int id;
@@ -30,6 +32,9 @@ class User {
 
   /// E.164, or null (admin-created accounts may have none).
   final String? phone;
+
+  /// Absolute URL of the profile photo, or null.
+  final String? avatarUrl;
   final UserRole role;
   final bool emailVerified;
   final DateTime createdAt;
@@ -45,6 +50,7 @@ class User {
     role: role,
     emailVerified: emailVerified ?? this.emailVerified,
     createdAt: createdAt,
+    avatarUrl: avatarUrl,
   );
 
   @override
@@ -56,9 +62,19 @@ class User {
       other.phone == phone &&
       other.role == role &&
       other.emailVerified == emailVerified &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.avatarUrl == avatarUrl;
 
   @override
   int get hashCode =>
-      Object.hash(id, name, email, phone, role, emailVerified, createdAt);
+      Object.hash(
+    id,
+    name,
+    email,
+    phone,
+    role,
+    emailVerified,
+    createdAt,
+    avatarUrl,
+  );
 }
