@@ -14,6 +14,7 @@ class SfButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.fullWidth = false,
+    this.minHeight,
     this.semanticLabel,
     this.semanticHint,
     this.focusNode,
@@ -28,6 +29,10 @@ class SfButton extends StatelessWidget {
 
   /// Stretch to the available width.
   final bool fullWidth;
+
+  /// Taller than the 48 dp default, e.g. [SfSizes.primaryAction] for a stall
+  /// cook's main action. Grows with the text scale.
+  final double? minHeight;
 
   /// Screen-reader name when the visible [label] is not enough out of context
   /// (e.g. "Edit rating for Nasi Lemak"). Replaces the label in semantics.
@@ -98,6 +103,9 @@ class SfButton extends StatelessWidget {
       ),
     };
     final named = semanticLabel;
+    final sized = fullWidth
+        ? SizedBox(width: double.infinity, child: button)
+        : button;
     return Semantics(
       container: true,
       label: isLoading ? '${named ?? label}, loading' : named,
@@ -107,9 +115,12 @@ class SfButton extends StatelessWidget {
       button: named != null,
       enabled: named != null ? effective != null : null,
       onTap: named != null ? effective : null,
-      child: fullWidth
-          ? SizedBox(width: double.infinity, child: button)
-          : button,
+      child: minHeight == null
+          ? sized
+          : ConstrainedBox(
+              constraints: BoxConstraints(minHeight: minHeight!),
+              child: sized,
+            ),
     );
   }
 }

@@ -135,6 +135,14 @@ Future<GoRouter> pumpProfile(
         path: Routes.studentProfileFaq,
         builder: (_, _) => const FaqScreen(),
       ),
+      GoRoute(
+        path: Routes.merchantProfileEdit,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantProfilePassword,
+        builder: (_, _) => const ChangePasswordScreen(),
+      ),
     ],
   );
   addTearDown(router.dispose);

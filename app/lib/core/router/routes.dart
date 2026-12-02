@@ -42,4 +42,9 @@ abstract final class Routes {
   static const merchantPrefix = '/merchant';
   static const merchantOrders = '/merchant/orders';
   static const merchantMenu = '/merchant/menu';
+  static const merchantProfile = '/merchant/profile';
+  // Pushed over the shell like the student profile pages.
+  static const merchantProfileEdit = '/merchant/profile/edit';
+  static const merchantProfilePassword = '/merchant/profile/password';
+  static const merchantScan = '/merchant/scan';
 }

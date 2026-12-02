@@ -1,0 +1,125 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/app.dart';
+import 'package:studyfuel/core/api/api_client.dart';
+import 'package:studyfuel/core/api/health_repository.dart';
+import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/core/router/app_router.dart';
+import 'package:studyfuel/features/auth/user_role.dart';
+import 'package:studyfuel/features/merchant_orders/data/partner_orders_repository.dart';
+import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
+import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
+import 'package:studyfuel/features/merchant_orders/scanner/camera_access.dart';
+import 'package:studyfuel/features/merchant_orders/scanner/scanner_view.dart';
+import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
+
+import '../../support/browse_fixtures.dart';
+import '../../support/browse_harness.dart';
+import '../../support/cart_support.dart';
+import '../../support/fakes.dart';
+import '../../support/partner_harness.dart';
+import '../../support/session_overrides.dart';
+
+Future<ProviderContainer> _pump(
+  WidgetTester t, {
+  Size size = portrait,
+  FakePartnerRepo? repo,
+}) async {
+  t.view.physicalSize = size;
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final container = ProviderContainer(
+    overrides: [
+      await emptyPrefsOverride(),
+      signedInAs(UserRole.merchant),
+      dioProvider.overrideWithValue(browseDio(browseAdapter())),
+      healthRepositoryProvider.overrideWithValue(
+        const FakeHealthRepository(HealthStatus.ok),
+      ),
+      partnerOrdersRepositoryProvider.overrideWithValue(
+        repo ?? FakePartnerRepo(),
+      ),
+      alertPlayerProvider.overrideWithValue(FakeAlertPlayer()),
+      cameraAccessProvider.overrideWithValue(FakeCameraAccess()),
+      scannerViewBuilderProvider.overrideWithValue(FakeCamera().builder),
+    ],
+  );
+  addTearDown(container.dispose);
+  await t.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const StudyfuelApp(),
+    ),
+  );
+  await t.pumpAndSettle();
+  return container;
+}
+
+String _location(ProviderContainer c) => c
+    .read(routerProvider)
+    .routerDelegate
+    .currentConfiguration
+    .last
+    .matchedLocation;
+
+void main() {
+  testWidgets('three tabs: Orders, Menu, Profile; lands on Orders', (t) async {
+    final c = await _pump(t);
+    expect(find.byType(MerchantShell), findsOneWidget);
+    expect(find.byType(MerchantOrdersScreen), findsOneWidget);
+    expect(_location(c), '/merchant/orders');
+    for (final label in ['Orders', 'Menu', 'Profile']) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('Menu stays the placeholder; Profile is the shared screen', (
+    t,
+  ) async {
+    final c = await _pump(t);
+    Finder tab(String label) => find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(label),
+    );
+    await t.tap(tab('Menu'));
+    await t.pumpAndSettle();
+    expect(find.text('Menu management — coming soon'), findsOneWidget);
+    expect(_location(c), '/merchant/menu');
+
+    await t.tap(tab('Profile'));
+    await t.pumpAndSettle();
+    expect(_location(c), '/merchant/profile');
+    expect(find.text('Edit profile'), findsOneWidget);
+    expect(find.text('FAQ'), findsNothing);
+  });
+
+  testWidgets('Scan opens the scanner outside the shell; Back returns', (
+    t,
+  ) async {
+    final c = await _pump(t);
+    await t.tap(find.widgetWithText(SfButton, 'Scan'));
+    await t.pumpAndSettle();
+    expect(_location(c), '/merchant/scan');
+    expect(find.text('Scan pickup code'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    expect(_location(c), '/merchant/orders');
+  });
+
+  testWidgets('no detail pane on a wide screen', (t) async {
+    await _pump(t, size: const Size(1100, 800));
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(MerchantOrdersScreen), findsOneWidget);
+    // The empty-detail placeholder of twoPane shells is not shown.
+    expect(find.text('Select an order'), findsNothing);
+  });
+}

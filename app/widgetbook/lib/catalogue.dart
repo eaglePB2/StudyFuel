@@ -17,11 +17,13 @@ import 'package:studyfuel_widgetbook/components/sf_inline_banner_component.dart'
 import 'package:studyfuel_widgetbook/components/sf_list_row_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_merchant_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_order_card_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_partner_order_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_price_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_qr_panel_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_quantity_stepper_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_rating_badge_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_rating_input_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_result_sheet_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_search_bar_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_section_header_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_skeleton_component.dart';
@@ -111,11 +113,13 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfListRowComponent(),
             sfMerchantCardComponent(),
             sfOrderCardComponent(),
+            sfPartnerOrderCardComponent(),
             sfPriceComponent(),
             sfQrPanelComponent(),
             sfQuantityStepperComponent(),
             sfRatingBadgeComponent(),
             sfRatingInputComponent(),
+            sfResultSheetComponent(),
             sfSearchBarComponent(),
             sfSectionHeaderComponent(),
             sfSkeletonComponent(),

@@ -20,6 +20,7 @@ import 'package:studyfuel/features/checkout/checkout_screen.dart';
 import 'package:studyfuel/features/checkout/payment_screen.dart';
 import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
+import 'package:studyfuel/features/merchant_orders/scanner/merchant_scan_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 import 'package:studyfuel/features/orders/food_reviews_screen.dart';
 import 'package:studyfuel/features/orders/order_details_screen.dart';
@@ -145,12 +146,25 @@ final routerProvider = Provider<GoRouter>((ref) {
           _branch(Routes.studentProfile, ProfileScreen.new),
         ],
       ),
+      GoRoute(
+        path: Routes.merchantProfileEdit,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantProfilePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantScan,
+        builder: (context, state) => const MerchantScanScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>
             MerchantShell(navigationShell: shell),
         branches: [
           _branch(Routes.merchantOrders, MerchantOrdersScreen.new),
           _branch(Routes.merchantMenu, MerchantMenuScreen.new),
+          _branch(Routes.merchantProfile, ProfileScreen.new),
         ],
       ),
     ],

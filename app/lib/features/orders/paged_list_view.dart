@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/api/api_exception.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
@@ -17,6 +18,7 @@ class PagedListView<T> extends StatelessWidget {
     required this.onRetry,
     required this.empty,
     required this.loadingLabel,
+    this.messageFor = OrdersMessages.messageFor,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class PagedListView<T> extends StatelessWidget {
   final VoidCallback onRetry;
   final Widget empty;
   final String loadingLabel;
+
+  /// Copy for a failure; the student orders by default.
+  final String Function(ApiException e) messageFor;
 
   static const double _loadMoreExtent = 240;
 
@@ -41,7 +46,7 @@ class PagedListView<T> extends StatelessWidget {
         liveRegion: true,
         container: true,
         child: SfErrorState(
-          message: OrdersMessages.messageFor(error),
+          message: messageFor(error),
           onRetry: onRetry,
         ),
       );
@@ -76,7 +81,7 @@ class PagedListView<T> extends StatelessWidget {
                         const SizedBox(height: SfSpacing.md),
                     itemBuilder: (context, i) => i < state.items.length
                         ? itemBuilder(context, state.items[i])
-                        : _Footer(state: state, onRetry: onRetry),
+                        : _Footer(state: state, onRetry: onRetry, messageFor: messageFor),
                   ),
                 ),
               ),
@@ -86,10 +91,15 @@ class PagedListView<T> extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.state, required this.onRetry});
+  const _Footer({
+    required this.state,
+    required this.onRetry,
+    required this.messageFor,
+  });
 
   final PagedState<Object?> state;
   final VoidCallback onRetry;
+  final String Function(ApiException e) messageFor;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +107,7 @@ class _Footer extends StatelessWidget {
     if (state.status == PagedStatus.loadMoreError && error != null) {
       return Column(
         children: [
-          SfInlineBanner(message: OrdersMessages.messageFor(error)),
+          SfInlineBanner(message: messageFor(error)),
           SfButton(
             label: 'Try again',
             icon: Icons.refresh,
