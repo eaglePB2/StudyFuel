@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use Carbon\CarbonImmutable;
+use Closure;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,24 +48,34 @@ class Order extends Model
         return $this->paid_at?->toImmutable()->addMinutes(config('studyfuel.prep_minutes'));
     }
 
-    /**
-     * Moves forward along paid -> preparing -> ready -> collected, stamping every step passed on the way.
-     * Callers lock the row first (lockForUpdate in a transaction).
-     */
-    /** Dev stand-in for stall actions: lock the row, check, advance. Throws ModelNotFoundException or LogicException. */
+    /** Dev stand-in for stall actions. Throws ModelNotFoundException or LogicException. */
     public static function advanceByCode(string $code, ?OrderStatus $to): static
     {
-        return DB::transaction(function () use ($code, $to) {
-            $order = static::query()->where('code', $code)->lockForUpdate()->firstOrFail();
+        return static::advanceLocked(static::query()->where('code', $code), $to);
+    }
 
-            if ($to === null || ! $to->isPaidOrLater()) {
-                throw new LogicException('Status must be preparing, ready or collected.');
-            }
+    /**
+     * The one locked transition (dev command, partner advance and handover): finds the order in `$scope` under
+     * lockForUpdate, runs `$guard` on it (inside the lock), then advances. Throws ModelNotFoundException or
+     * LogicException (null `$to`, same/backwards move, or an order that was never paid).
+     *
+     * @param  Builder<static>  $scope
+     * @param  (Closure(static): void)|null  $guard
+     */
+    public static function advanceLocked(Builder $scope, ?OrderStatus $to, ?Closure $guard = null): static
+    {
+        return DB::transaction(function () use ($scope, $to, $guard) {
+            $order = $scope->lockForUpdate()->firstOrFail();
+            $guard?->__invoke($order);
 
-            return $order->advanceTo($to); // throws LogicException on same/backwards/unpaid
+            return $order->advanceTo($to ?? throw new LogicException('Status must be preparing, ready or collected.'));
         });
     }
 
+    /**
+     * Moves forward along paid -> preparing -> ready -> collected, stamping every step passed on the way.
+     * Callers lock the row first (see `advanceLocked`).
+     */
     public function advanceTo(OrderStatus $to): static
     {
         if (! $this->status->canAdvanceTo($to)) {
