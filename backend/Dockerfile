@@ -5,7 +5,7 @@ FROM dunglas/frankenphp:1.14-php8.5
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/* \
-    && install-php-extensions pdo_pgsql pcntl
+    && install-php-extensions pdo_pgsql pcntl gd exif
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php-dev.ini /usr/local/etc/php/conf.d/zz-dev.ini

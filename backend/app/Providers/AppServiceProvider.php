@@ -35,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
         // docs/api/orders-v1.md: 20 rating writes a minute per student.
         RateLimiter::for('ratings-write', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?? $r->ip()));
 
+        // docs/api/profile-v1.md: per user.
+        RateLimiter::for('profile-write', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?? $r->ip()));
+        RateLimiter::for('profile-password', fn (Request $r) => Limit::perMinute(5)->by($r->user()?->id ?? $r->ip()));
+        RateLimiter::for('profile-avatar', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?? $r->ip()));
+
         if (self::devCommandsEnabled($this->app->environment())) {
             $this->commands([OrdersDevAdvance::class]);
         }

@@ -12,7 +12,7 @@ beforeEach(fn () => Notification::fake());
 it('registers an unverified student, returns a token and emails a hashed verify code', function () {
     $res = $this->postJson(AUTH.'/register', registerBody())
         ->assertCreated()
-        ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'phone', 'role', 'email_verified', 'created_at']])
+        ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'phone', 'role', 'email_verified', 'created_at', 'avatar_url']])
         ->assertJsonPath('user.role', 'student')
         ->assertJsonPath('user.email_verified', false)
         ->assertJsonPath('user.phone', '+60123456789');

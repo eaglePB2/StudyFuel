@@ -12,6 +12,7 @@ it('returns the current user on /me', function () {
             'id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'phone' => '+60123456789',
             'role' => 'student', 'email_verified' => true,
             'created_at' => $user->created_at->toIso8601ZuluString(),
+            'avatar_url' => null,
         ]]);
 });
 
