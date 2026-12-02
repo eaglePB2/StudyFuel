@@ -5,7 +5,7 @@ date: "2026-12-02"
 auditor: Ian
 bugs: 0
 wishlists: 6
-passes: 8
+passes: 10
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
 ---
@@ -13,6 +13,8 @@ sign-off: false
 # PF-P2 Menu — Menu App
 
 > [!tldr] Executive Summary
+> **Re-audit 2 (2026-12-03, uncommitted fixes for impeccable P1s): PASS. No bug is open. flutter analyze: no issues. flutter test in app/: 1285 passed, 0 failed. The tag chip delete fix is correct and its test fails without it (MENU-119). The refresh physics fix is correct (MENU-120). MENU-118 (tests passing without the physics line) was a false positive: the primary ListView already defaults to AlwaysScrollableScrollPhysics, so the explicit line is harmless insurance; the tightened tests guard the pull-to-refresh behaviour and 118 is Closed with no action. Integration test and device gesture not run.**
+>
 > **Re-audit 2026-12-03: PASS. MENU-101 (toggle vs refresh race), MENU-103 (form left mid-save) and MENU-104 (setState after await) are Closed; no bug is open. flutter analyze: no issues. flutter test in app/: 1282 passed, 0 failed (3 new tests). Only four files changed since the first audit (partner_menu_providers.dart, food_form.dart and their two test files). Six wishlist items remain open (102, 105-109). Integration test not run.**
 >
 > First audit (kept for the record):
@@ -67,6 +69,10 @@ sign-off: false
 
 <div style="page-break-before: always;"></div>
 
+![[PF-P2-MENU-118]]
+
+<div style="page-break-before: always;"></div>
+
 ## 🟢 3. Verified Behaviours
 ![[PF-P2-MENU-110]]
 
@@ -83,3 +89,7 @@ sign-off: false
 ![[PF-P2-MENU-116]]
 
 ![[PF-P2-MENU-117]]
+
+![[PF-P2-MENU-119]]
+
+![[PF-P2-MENU-120]]

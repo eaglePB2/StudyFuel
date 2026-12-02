@@ -117,6 +117,20 @@ class _FoodTagInputState extends ConsumerState<FoodTagInput> {
                   key: Key('food-tag-$i'),
                   label: Text(widget.tags[i]),
                   deleteButtonTooltipMessage: 'Remove tag ${widget.tags[i]}',
+                  // 48 dp wide here; the padded tap target adds the 48 dp height.
+                  deleteIconBoxConstraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 32,
+                  ),
+                  deleteIcon: Semantics(
+                    label: 'Remove tag ${widget.tags[i]}',
+                    button: true,
+                    excludeSemantics: true,
+                    child: const SizedBox(
+                      width: 48,
+                      child: Icon(Icons.close, size: 18),
+                    ),
+                  ),
                   onDeleted: () => _remove(widget.tags[i]),
                   side: widget.errors.containsKey(i)
                       ? BorderSide(color: scheme.error, width: 2)

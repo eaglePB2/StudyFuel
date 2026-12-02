@@ -64,6 +64,26 @@ void main() {
       expect(repo.lists.last.filter, MenuFilter.all);
     });
 
+    testWidgets('pull-to-refresh reloads a short list', (t) async {
+      final repo = FakePartnerMenuRepo([food(id: 1), food(id: 2)]);
+      await pumpMenu(t, repo);
+      await pumpMore(t);
+      final before = repo.lists.length;
+      await t.fling(find.byKey(const Key('food-row-1')), const Offset(0, 300), 1000);
+      await pumpMore(t);
+      expect(repo.lists.length, before + 1);
+    });
+
+    testWidgets('pull-to-refresh reloads an empty list', (t) async {
+      final repo = FakePartnerMenuRepo();
+      await pumpMenu(t, repo);
+      await pumpMore(t);
+      final before = repo.lists.length;
+      await t.fling(find.text('No food yet'), const Offset(0, 300), 1000);
+      await pumpMore(t);
+      expect(repo.lists.length, before + 1);
+    });
+
     testWidgets('error shows copy, Try again recovers', (t) async {
       var fail = true;
       final repo = _repo()

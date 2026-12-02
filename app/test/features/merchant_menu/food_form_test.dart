@@ -340,6 +340,21 @@ void main() {
       );
     });
 
+    testWidgets('chip delete target is 48 dp and labelled', (t) async {
+      final h = t.ensureSemantics();
+      await _openAdd(t);
+      await _addTag(t, 'spicy');
+      expect(find.bySemanticsLabel('Remove tag spicy'), findsOneWidget);
+      final tip = find.byTooltip('Remove tag spicy');
+      expect(t.getSize(tip).width, greaterThanOrEqualTo(48));
+      // The chip pads its tap target to 48 dp tall: a tap 22 dp below the
+      // icon's centre still removes the tag.
+      await t.tapAt(t.getCenter(tip) + const Offset(0, 22));
+      await t.pump();
+      expect(find.byKey(const Key('food-tag-0')), findsNothing);
+      h.dispose();
+    });
+
     testWidgets('422 tags.N is shown on chip N; other fields stay clean', (
       t,
     ) async {

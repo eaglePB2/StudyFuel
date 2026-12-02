@@ -161,10 +161,12 @@ class _MerchantMenuScreenState extends ConsumerState<MerchantMenuScreen> {
       child: s.items.isEmpty
           ? LayoutBuilder(
               builder: (context, c) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [SizedBox(height: c.maxHeight, child: _empty(s))],
               ),
             )
           : ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
               // Clear of the FAB.
               padding: const EdgeInsets.only(bottom: 96),
               itemCount: s.items.length,

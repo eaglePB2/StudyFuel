@@ -1,5 +1,39 @@
 # Impeccable audit: PF-P2 Menu (app), native Android Flutter
 
+## Re-audit (2026-12-03, after the P1 round)
+
+Code-level re-audit against the uncommitted worktree (`impeccable context` launcher absent again; PRODUCT.md and tokens read directly). Re-ran `food_form_test.dart` and `menu_list_test.dart`: 80 tests pass.
+
+### Score: 16 / 20 (Good), up from 15
+
+| # | Dimension | First | Now | Why |
+|---|-----------|-------|-----|-----|
+| 1 | Accessibility | 3 | 3 | Chip delete target now proven (P1-2 closed). Still P2s: one-line names at large text, ambiguous switch label |
+| 2 | Performance | 3 | 3 | Unchanged: thumbnails still decoded at full size |
+| 3 | Appearance & Theming | 3 | 3 | Unchanged: `pending` token reuse, magic sizes |
+| 4 | Platform Conformance | 3 | 4 | The one conformance defect (dead pull-to-refresh) was a false positive; nothing else off-platform |
+| 5 | Adaptivity | 3 | 3 | Unchanged: no list max width on tablets, Save bar crowding |
+| | **Total** | **15** | **16** | |
+
+Remaining P0: none. Remaining P1: none. P2 and P3 items below are unchanged (code not touched), so they are not re-litigated.
+
+### What changed
+
+- **P1-1 withdrawn as a FALSE POSITIVE (my error).** A `ListView` with no controller under a `Scaffold` is the primary scroll view and already defaults to `AlwaysScrollableScrollPhysics`, so pull-to-refresh worked on short and empty lists. The first audit wrongly read the missing explicit physics as a defect. The explicit `physics: const AlwaysScrollableScrollPhysics()` now at `merchant_menu_screen.dart:164` and `:169` is redundant but harmless. Tests `menu_list_test.dart:67` (short list) and `:77` (empty list) cover refresh; the reported check with the physics lines removed still refreshed (list-call count 1 to 2), which I did not repeat. Platform Conformance goes 3 to 4 for this reason alone, not because of a fix.
+- **P1-2 fixed and verified in code.** `food_tag_input.dart:116-138`: `deleteIconBoxConstraints` `minWidth: 48, minHeight: 32` (`:121-124`), the icon wrapped in a `SizedBox(width: 48)` with `Semantics(label: 'Remove tag {name}', button: true)` (`:125-133`), tooltip `Remove tag {name}` (`:119`). Test `food_form_test.dart:343-356` asserts width >= 48 and taps 22 dp below the icon centre.
+  - **Caveat:** the 48 dp **width** is explicit in the widget. The 48 dp **height** holds only through the chip's padded tap target, which comes from the theme (`sf_theme.dart:80`, `MaterialTapTargetSize.padded`; the chip is 32 dp tall, padded to 48). If this widget is reused under a theme with `shrinkWrap`, the height drops to 32 dp. The test runs under the app theme, so it proves the shipped behaviour, not the widget in isolation. To make it self-contained, set `materialTapTargetSize: MaterialTapTargetSize.padded` on the `InputChip` itself (one line). This is a P3 robustness note, not a defect today.
+- P3 "tag chips `runSpacing` 4 dp" (`food_tag_input.dart:113`) still stands; with the padded 48 dp target the chips' hit areas sit adjacent rather than overlapping, so it is cosmetic only.
+
+### Open items after the re-audit
+- P0: none.
+- P1: none.
+- P2 (7, unchanged): thumbnails full size; one-line food name at large text; no list max width on tablets; stock warning borrows `pending` token; Save bar crowding; switch label wording; banner ink not clipped.
+- P3 (3 plus the robustness note above).
+
+---
+
+## First audit (superseded where noted above)
+
 Date 2026-12-03. Command: `impeccable audit` (native variant, `reference/audit.native.md` + `android.md`). Mode: Operate (stall owner between orders). Code-level audit only: no emulator, no goldens exist for these screens, `impeccable context` launcher not present in the worktree (read PRODUCT.md, the shape brief and tokens directly).
 
 ## Score: 15 / 20 (Good: address the weak dimensions)
