@@ -26,4 +26,7 @@ return [
     'prep_minutes' => (int) env('STUDYFUEL_PREP_MINUTES', 30),
     'order_ttl_minutes' => (int) env('STUDYFUEL_ORDER_TTL_MINUTES', 15),
 
+    // Foods at or below this stock are "low" (docs/api/partner-menu-v1.md).
+    'low_stock_threshold' => (int) env('STUDYFUEL_LOW_STOCK_THRESHOLD', 5),
+
 ];

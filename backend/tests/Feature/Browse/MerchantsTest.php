@@ -4,7 +4,6 @@ use App\Models\Merchant;
 use App\Models\MerchantHour;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 const MERCHANTS = '/api/v1/merchants';
 
@@ -103,12 +102,11 @@ it('returns an empty list when there are no merchants', function () {
 });
 
 it('gives an absolute image_url when image_path is set', function () {
-    Storage::fake('public', ['url' => 'http://localhost:8000/storage']); // same shape as config/filesystems.php
     $shop = mkShop(['image_path' => 'merchants/kopi.jpg']);
 
-    $url = $this->getJson(MERCHANTS, browseHeaders())->json('data.0.image_url');
+    $url = $this->getJson('http://10.0.2.2:8000'.MERCHANTS, browseHeaders())->json('data.0.image_url');
 
-    expect($url)->toBe('http://localhost:8000/storage/merchants/kopi.jpg');
+    expect($url)->toBe('http://10.0.2.2:8000/media/merchants/kopi.jpg');
     expect($shop->image_path)->not->toBeNull();
 });
 

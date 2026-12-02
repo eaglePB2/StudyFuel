@@ -33,6 +33,8 @@ pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
 pest()->extend(TestCase::class)->in('Unit');
 
 const AUTH = '/api/v1/auth';
+const MENU = '/api/v1/partner/foods';
+const TAGS = '/api/v1/partner/tags';
 
 /** Valid register body; override any field. */
 function registerBody(array $override = []): array
@@ -204,4 +206,52 @@ function mkPartnerOrder(Merchant $shop, OrderStatus $status = OrderStatus::Paid,
 function lineOf(Order $order): OrderItem
 {
     return $order->items()->firstOrFail();
+}
+
+/** Raw image bytes (jpeg|png|webp): left half red, right half blue; `$exif` splices a fake EXIF APP1 into a JPEG. */
+function imageBytes(string $type, int $w, int $h, bool $exif = false): string
+{
+    $im = imagecreatetruecolor($w, $h);
+    imagefill($im, 0, 0, 0xFF0000);
+    imagefilledrectangle($im, intdiv($w, 2), 0, $w, $h, 0x0000FF);
+    ob_start();
+    match ($type) {
+        'jpeg' => imagejpeg($im),
+        'png' => imagepng($im),
+        'webp' => imagewebp($im),
+    };
+    $bytes = ob_get_clean();
+
+    if ($exif) {
+        $payload = "Exif\0\0SECRET-GPS-DATA";
+        $bytes = substr($bytes, 0, 2)."\xFF\xE1".pack('n', strlen($payload) + 2).$payload.substr($bytes, 2);
+    }
+
+    return $bytes;
+}
+
+const RED = [255, 0, 0];
+const GREEN = [0, 255, 0];
+const BLUE = [0, 0, 255];
+const YELLOW = [255, 255, 0];
+
+/** 300x200 image, quadrants TL red, TR green, BL blue, BR yellow, as JPEG (with a real EXIF Orientation APP1) or PNG. */
+function quadrantBytes(string $type = 'jpeg', ?int $orientation = null, int $scale = 1): string
+{
+    $im = imagecreatetruecolor(300 * $scale, 200 * $scale);
+    foreach ([[0, 0, 0xFF0000], [150, 0, 0x00FF00], [0, 100, 0x0000FF], [150, 100, 0xFFFF00]] as [$x, $y, $c]) {
+        [$x, $y] = [$x * $scale, $y * $scale];
+        imagefilledrectangle($im, $x, $y, $x + 150 * $scale - 1, $y + 100 * $scale - 1, $c);
+    }
+    ob_start();
+    $type === 'png' ? imagepng($im) : imagejpeg($im, null, 100);
+    $bytes = ob_get_clean();
+
+    if ($orientation !== null) {
+        // big-endian TIFF, IFD0 with one SHORT entry: tag 0x0112 (Orientation)
+        $payload = "Exif\0\0MM\0*".pack('N', 8).pack('n', 1).pack('nnN', 0x0112, 3, 1).pack('n', $orientation)."\0\0".pack('N', 0);
+        $bytes = substr($bytes, 0, 2)."\xFF\xE1".pack('n', strlen($payload) + 2).$payload.substr($bytes, 2);
+    }
+
+    return $bytes;
 }

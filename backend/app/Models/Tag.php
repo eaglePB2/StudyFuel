@@ -16,6 +16,12 @@ class Tag extends Model
 
     public $timestamps = false;
 
+    /** Trim, collapse inner whitespace, lowercase: the form tags are stored and searched in. */
+    public static function normalise(string $name): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $name)));
+    }
+
     /** @return BelongsToMany<Food, $this> */
     public function foods(): BelongsToMany
     {

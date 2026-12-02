@@ -11,7 +11,9 @@ use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Checkout\OrderController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Orders\RatingController;
+use App\Http\Controllers\Partner\PartnerFoodController;
 use App\Http\Controllers\Partner\PartnerOrderController;
+use App\Http\Controllers\Partner\PartnerTagController;
 use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\Profile\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +64,16 @@ Route::prefix('v1/partner')->middleware(['auth:sanctum', 'active', 'verified', '
     Route::get('/orders/{id}', [PartnerOrderController::class, 'show'])->where('id', '[0-9]{1,18}');
     Route::post('/orders/{id}/advance', [PartnerOrderController::class, 'advance'])->where('id', '[0-9]{1,18}')->middleware('throttle:partner-advance');
     Route::post('/handover', [PartnerOrderController::class, 'handover'])->middleware('throttle:partner-handover');
+
+    // Partner Menu API v1: docs/api/partner-menu-v1.md.
+    Route::get('/foods', [PartnerFoodController::class, 'index']);
+    Route::post('/foods', [PartnerFoodController::class, 'store'])->middleware('throttle:partner-menu-write');
+    Route::get('/foods/{id}', [PartnerFoodController::class, 'show'])->where('id', '[0-9]{1,18}');
+    Route::patch('/foods/{id}', [PartnerFoodController::class, 'update'])->where('id', '[0-9]{1,18}')->middleware('throttle:partner-menu-write');
+    Route::delete('/foods/{id}', [PartnerFoodController::class, 'destroy'])->where('id', '[0-9]{1,18}')->middleware('throttle:partner-menu-write');
+    Route::post('/foods/{id}/image', [PartnerFoodController::class, 'storeImage'])->where('id', '[0-9]{1,18}')->middleware('throttle:partner-menu-image');
+    Route::delete('/foods/{id}/image', [PartnerFoodController::class, 'destroyImage'])->where('id', '[0-9]{1,18}');
+    Route::get('/tags', PartnerTagController::class);
 });
 
 // Profile API v1: docs/api/profile-v1.md. Any role, no verified email needed; only stats is student-only.

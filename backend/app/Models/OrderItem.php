@@ -32,7 +32,7 @@ class OrderItem extends Model
     /** @return BelongsTo<Food, $this> */
     public function food(): BelongsTo
     {
-        return $this->belongsTo(Food::class);
+        return $this->belongsTo(Food::class)->withTrashed(); // old orders keep their food
     }
 
     /** @return HasOne<FoodRating, $this> */

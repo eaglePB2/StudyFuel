@@ -16,6 +16,7 @@ class TagController extends Controller
             ->join('foods', 'foods.id', '=', 'food_tag.food_id')
             ->join('merchants', 'merchants.id', '=', 'foods.merchant_id')
             ->where('foods.is_active', true)
+            ->whereNull('foods.deleted_at')
             ->where('merchants.is_active', true)
             ->groupBy('tags.id', 'tags.slug', 'tags.name')
             ->orderByRaw('count(distinct foods.id) desc')
