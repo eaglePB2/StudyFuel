@@ -18,6 +18,7 @@ import 'package:studyfuel_widgetbook/components/sf_list_row_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_merchant_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_order_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_partner_order_card_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_photo_sheet_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_price_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_qr_panel_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_quantity_stepper_component.dart';
@@ -29,6 +30,7 @@ import 'package:studyfuel_widgetbook/components/sf_section_header_component.dart
 import 'package:studyfuel_widgetbook/components/sf_skeleton_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_status_badge_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_status_pill_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_stock_line_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_text_field_component.dart';
 import 'package:studyfuel_widgetbook/foundations/foundations.dart';
 import 'package:studyfuel_widgetbook/orders/order_item_rating_line_component.dart';
@@ -114,6 +116,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfMerchantCardComponent(),
             sfOrderCardComponent(),
             sfPartnerOrderCardComponent(),
+            sfPhotoSheetComponent(),
             sfPriceComponent(),
             sfQrPanelComponent(),
             sfQuantityStepperComponent(),
@@ -125,6 +128,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfSkeletonComponent(),
             sfStatusBadgeComponent(),
             sfStatusPillComponent(),
+            sfStockLineComponent(),
             sfTextFieldComponent(),
           ],
         ),

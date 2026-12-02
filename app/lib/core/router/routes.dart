@@ -47,4 +47,8 @@ abstract final class Routes {
   static const merchantProfileEdit = '/merchant/profile/edit';
   static const merchantProfilePassword = '/merchant/profile/password';
   static const merchantScan = '/merchant/scan';
+  // Food form: pushed over the shell like the profile pages.
+  static const merchantMenuAdd = '/merchant/menu/new';
+  static const merchantMenuEditPattern = '/merchant/menu/:id/edit';
+  static String merchantMenuEdit(int id) => '/merchant/menu/$id/edit';
 }
