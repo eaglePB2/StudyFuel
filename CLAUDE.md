@@ -45,7 +45,7 @@ Backend work takes the code of the surface it serves (e.g. cart API = SF).
 | P5 | Orders | current/history orders, order details, QR pickup, rating |
 | P6 | Profile & Support | profile, edit profile, change password, FAQ |
 
-PF and AF phases are defined once the merchant / admin screenshots are reviewed.
+PF and AF phases are derived from the legacy sources the same way: PF from `legacy/merchantfuel/` (Flutter merchant app), AF from `legacy/studyfuel-laravel/resources/views/admin` and its controllers. Same rule as above: read for feature parity, never copy.
 
 ### module (StudyFuel)
 | Module | Legacy source |
@@ -62,3 +62,23 @@ PF and AF phases are defined once the merchant / admin screenshots are reviewed.
 | ORDR | order_page, order_details_page, QR scan, rating |
 | PROF | profile_page, profile_details_page |
 | FAQ | q_n_a |
+
+### phase (PartnerFuel), agreed 2026-12-02
+| Phase | Name | Covers |
+|---|---|---|
+| P1 | Orders | incoming queue, preparing → ready, handover by QR scan or typed code, new-order alert, Profile tab (reuses SF-P6) |
+| P2 | Menu | add/edit/delete food, image, tags, stock, availability, low-stock warning |
+| P3 | Store | stall profile, image, opening hours and break per weekday, pause-orders toggle |
+| P4 | Dashboard | sales: today's orders and revenue, top foods, average rating |
+
+No stall refusal or refund of a paid order in PF (left to AF).
+
+### module (PartnerFuel)
+| Module | Legacy source (`legacy/merchantfuel/lib`) |
+|---|---|
+| CORE | base_page, custom_footer (merchant shell) |
+| ORDR | order_page, order_tile, gen_qr (direction reversed: the stall scans) |
+| MENU | product_list_page, add_product_page, product_item |
+| STOR | view_profile_page, custom_checkbox_days |
+| DASH | menu_page (its charts were sample data) |
+| PROF | profile_page, renew_password |
