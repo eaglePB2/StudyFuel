@@ -108,7 +108,7 @@ class OrderController extends Controller
             }
 
             // Lock the foods in id order (no deadlocks), then re-check stock before any money moves.
-            $foods = Food::query()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $foods = Food::withTrashed()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             if ($order->items->contains(fn ($item) => CheckoutQuoter::stockProblem($foods[$item->food_id], $item->quantity) !== null)) {
                 $order->update(['status' => OrderStatus::Failed]);
 

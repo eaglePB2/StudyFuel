@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\Orders\DevAdvanceController;
 use App\Http\Controllers\Partner\DevDemoOrderController;
 use App\Http\Controllers\Payments\PaymentPageController;
@@ -15,6 +16,11 @@ Route::withoutMiddleware('web')->group(function () {
 
     // Profile photos (docs/api/profile-v1.md): the random UUID name is the access control.
     Route::get('/avatars/{file}', [AvatarController::class, 'show'])
+        ->where('file', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg');
+
+    // Food images (docs/api/partner-menu-v1.md); `dir` is allowlisted (PF-P3 adds `merchants`).
+    Route::get('/media/{dir}/{file}', MediaController::class)
+        ->where('dir', 'foods')
         ->where('file', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg');
 
     if (AppServiceProvider::devCommandsEnabled(app()->environment())) {

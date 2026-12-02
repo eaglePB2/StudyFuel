@@ -6,7 +6,6 @@ use App\Models\Merchant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Fills the computed MerchantSummary fields (`derived_tags`, `is_open_now`) on a set of merchants
@@ -31,6 +30,7 @@ final class MerchantBrowse
             ->join('food_tag', 'food_tag.food_id', '=', 'foods.id')
             ->join('tags', 'tags.id', '=', 'food_tag.tag_id')
             ->where('foods.is_active', true)
+            ->whereNull('foods.deleted_at')
             ->whereIn('foods.merchant_id', $merchants->modelKeys())
             ->distinct()
             ->orderBy('tags.name')
@@ -47,9 +47,9 @@ final class MerchantBrowse
         return $merchants;
     }
 
-    /** Absolute URL of a stored image, or null. */
+    /** Absolute URL of a stored image on the request host (so the emulator at 10.0.2.2 can reach it; never APP_URL), or null. */
     public static function imageUrl(?string $path): ?string
     {
-        return $path === null ? null : Storage::disk('public')->url($path);
+        return $path === null ? null : url('/media/'.$path);
     }
 }

@@ -37,7 +37,7 @@ class RatingController extends Controller
 
         // The food row lock serialises writers of the same food, so the recompute never races another rating.
         $rating = DB::transaction(function () use ($item, $data) {
-            Food::query()->whereKey($item->food_id)->lockForUpdate()->first();
+            Food::withTrashed()->whereKey($item->food_id)->lockForUpdate()->first();
 
             $rating = FoodRating::query()->updateOrCreate(
                 ['order_item_id' => $item->id],
@@ -46,7 +46,7 @@ class RatingController extends Controller
 
             $stats = FoodRating::query()->where('food_id', $item->food_id)->whereNull('hidden_at')
                 ->selectRaw('count(*) as n, coalesce(round(avg(stars), 2), 0) as average')->first();
-            Food::query()->whereKey($item->food_id)->update(['rating_count' => $stats->n, 'rating_average' => $stats->average]);
+            Food::withTrashed()->whereKey($item->food_id)->update(['rating_count' => $stats->n, 'rating_average' => $stats->average]);
 
             return $rating;
         });

@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 const FOODS = '/api/v1/foods';
 
@@ -55,11 +54,11 @@ it('lists sold-out food as unavailable and hides inactive food and merchants', f
 });
 
 it('gives an absolute image_url when image_path is set', function () {
-    Storage::fake('public', ['url' => 'http://localhost:8000/storage']); // same shape as config/filesystems.php
     mkFood(mkShop(), ['image_path' => 'foods/a.jpg']);
 
-    expect($this->getJson(FOODS, browseHeaders())->json('data.0.image_url'))
-        ->toBe('http://localhost:8000/storage/foods/a.jpg');
+    // built from the request host (the emulator is 10.0.2.2), never APP_URL
+    expect($this->getJson('http://10.0.2.2:8000'.FOODS, browseHeaders())->json('data.0.image_url'))
+        ->toBe('http://10.0.2.2:8000/media/foods/a.jpg');
 });
 
 describe('q', function () {
