@@ -106,19 +106,29 @@ void main() {
     await tapOn(tester, _inRow(name, find.byType(Switch)));
     await pumpUntilGone(tester, _inRow(name, find.text('Off menu')));
 
-    // Quick stock to 20: the Low badge goes.
-    await tester.longPress(_inRow(name, find.text(name)));
+    // Quick stock to 20: the Low badge goes. Opened from the overflow menu:
+    // after a simulated tester.longPress the next row tap never reaches the
+    // row, although the same sequence done by hand on the emulator works
+    // (long-press is covered by the widget tests).
+    await tapOn(tester, find.byTooltip('More actions for $name'));
+    await tapOn(tester, find.text('Quick stock'));
     await pumpUntilFound(tester, find.text('Update stock'));
     await typeInto(tester, sfField('Stock'), '20');
     await tapOn(tester, find.text('Update stock'));
     await pumpUntilFound(tester, _inRow(name, find.text('20 left')));
     expect(_inRow(name, find.text('Low')), findsNothing);
+    // The sheet is still animating out when the row updates.
+    await pumpUntilGone(tester, find.text('Update stock'));
 
     // Delete through the form, with the confirm dialog.
     await tapOn(tester, _inRow(name, find.text(name)));
     await pumpUntilFound(tester, _byKey('food-delete'));
     await tapOn(tester, _byKey('food-delete'));
     await tapOn(tester, _byKey('food-delete-confirm'));
+    // The form covers the list, and finders skip the covered (off-stage)
+    // route, so the row looks "gone" while the form is still open and before
+    // the DELETE is even sent. Wait for the list to be back first.
+    await pumpUntilFound(tester, _byKey('menu-add-food'));
     await pumpUntilGone(tester, _row(name));
   });
 }
