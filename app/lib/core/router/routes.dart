@@ -13,6 +13,10 @@ abstract final class Routes {
   static const studentOrders = '/student/orders';
   static const studentCart = '/student/cart';
   static const studentProfile = '/student/profile';
+  // Pushed over the shell like order details.
+  static const studentProfileEdit = '/student/profile/edit';
+  static const studentProfilePassword = '/student/profile/password';
+  static const studentProfileFaq = '/student/profile/faq';
 
   // Browse pages: top-level (pushed over the student shell, deep-linkable),
   // students only (see redirect.dart).

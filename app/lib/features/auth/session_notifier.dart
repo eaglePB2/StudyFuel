@@ -74,6 +74,12 @@ class SessionNotifier extends Notifier<SessionState> {
     state = SessionSignedIn(user);
   }
 
+  /// Replaces the signed-in user with a fresher copy from the API (profile
+  /// edits, photo). No-op when nobody is signed in.
+  void updateUser(User user) {
+    if (state is SessionSignedIn) state = SessionSignedIn(user);
+  }
+
   Future<void> resendCode() => _repo.resendCode();
 
   /// Resets the password. The server revokes every token and does not sign

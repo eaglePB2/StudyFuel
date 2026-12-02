@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/theme/sf_theme.dart';
 import 'package:studyfuel_widgetbook/components/sf_app_shell_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_avatar_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_bottom_action_bar_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_button_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_cart_line_component.dart';
@@ -13,6 +14,7 @@ import 'package:studyfuel_widgetbook/components/sf_form_scaffold_component.dart'
 import 'package:studyfuel_widgetbook/components/sf_hours_table_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_info_row_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_inline_banner_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_list_row_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_merchant_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_order_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_price_component.dart';
@@ -93,6 +95,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
           name: 'Components',
           children: [
             sfAppShellComponent(),
+            sfAvatarComponent(),
             sfBottomActionBarComponent(),
             sfButtonComponent(),
             sfCartLineComponent(),
@@ -105,6 +108,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfHoursTableComponent(),
             sfInfoRowComponent(),
             sfInlineBannerComponent(),
+            sfListRowComponent(),
             sfMerchantCardComponent(),
             sfOrderCardComponent(),
             sfPriceComponent(),

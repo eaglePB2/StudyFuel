@@ -1,3 +1,4 @@
+export 'sf_avatar.dart';
 export 'sf_banner_variant.dart';
 export 'sf_bottom_action_bar.dart';
 export 'sf_button.dart';
@@ -15,6 +16,7 @@ export 'sf_image_placeholder.dart';
 export 'sf_info_row.dart';
 export 'sf_inline_banner.dart';
 export 'sf_label_position.dart';
+export 'sf_list_row.dart';
 export 'sf_merchant_card.dart';
 export 'sf_order_card.dart';
 export 'sf_price.dart';

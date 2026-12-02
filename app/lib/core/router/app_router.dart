@@ -24,6 +24,9 @@ import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 import 'package:studyfuel/features/orders/food_reviews_screen.dart';
 import 'package:studyfuel/features/orders/order_details_screen.dart';
 import 'package:studyfuel/features/orders/orders_screen.dart';
+import 'package:studyfuel/features/profile/change_password_screen.dart';
+import 'package:studyfuel/features/profile/edit_profile_screen.dart';
+import 'package:studyfuel/features/profile/faq_screen.dart';
 import 'package:studyfuel/features/profile/profile_screen.dart';
 import 'package:studyfuel/features/student_shell/student_shell.dart';
 
@@ -108,6 +111,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.orderDetailsPattern,
         builder: (context, state) =>
             OrderDetailsScreen(id: _positiveInt(state.pathParameters['id'])),
+      ),
+      GoRoute(
+        path: Routes.studentProfileEdit,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: Routes.studentProfilePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.studentProfileFaq,
+        builder: (context, state) => const FaqScreen(),
       ),
       GoRoute(
         path: Routes.checkout,
