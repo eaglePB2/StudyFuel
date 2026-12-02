@@ -18,6 +18,7 @@ import 'package:studyfuel/features/browse/search_screen.dart';
 import 'package:studyfuel/features/cart/cart_screen.dart';
 import 'package:studyfuel/features/checkout/checkout_screen.dart';
 import 'package:studyfuel/features/checkout/payment_screen.dart';
+import 'package:studyfuel/features/merchant_menu/food_form_screen.dart';
 import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/merchant_scan_screen.dart';
@@ -153,6 +154,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.merchantProfilePassword,
         builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantMenuAdd,
+        builder: (context, state) => const FoodFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantMenuEditPattern,
+        builder: (context, state) =>
+            FoodFormScreen.edit(id: _positiveInt(state.pathParameters['id'])),
       ),
       GoRoute(
         path: Routes.merchantScan,

@@ -18,6 +18,7 @@ class SfTextField extends StatefulWidget {
     this.errorText,
     this.obscureToggle = false,
     this.prefixIcon,
+    this.prefixText,
     this.suffix,
     this.keyboardType,
     this.textInputAction,
@@ -44,6 +45,9 @@ class SfTextField extends StatefulWidget {
   /// Password field: obscured by default with a visibility toggle.
   final bool obscureToggle;
   final IconData? prefixIcon;
+
+  /// Fixed text before the input, e.g. a currency ("RM").
+  final String? prefixText;
 
   /// Custom trailing widget (ignored when [obscureToggle] is true).
   final Widget? suffix;
@@ -97,6 +101,7 @@ class _SfTextFieldState extends State<SfTextField> {
             : SfFieldError(message: widget.errorText!),
         errorMaxLines: 3,
         prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
+        prefixText: widget.prefixText,
         suffixIcon: suffix,
       ),
     );

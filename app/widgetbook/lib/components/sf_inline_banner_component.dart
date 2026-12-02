@@ -33,6 +33,15 @@ WidgetbookComponent sfInlineBannerComponent() {
         ),
       ),
       WidgetbookUseCase(
+        name: 'Warning',
+        builder: (context) => const Stage(
+          child: SfInlineBanner(
+            message: '4 foods low on stock',
+            variant: SfBannerVariant.warning,
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
         name: 'Long Text',
         builder: (context) => const Stage(
           child: SfInlineBanner(

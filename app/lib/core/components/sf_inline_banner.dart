@@ -36,6 +36,11 @@ class SfInlineBanner extends StatelessWidget {
         scheme.onSecondaryContainer,
         Icons.info_outline,
       ),
+      SfBannerVariant.warning => (
+        context.sf.pending.bg,
+        context.sf.pending.fg,
+        Icons.warning_amber_rounded,
+      ),
     };
     return Semantics(
       liveRegion: true,

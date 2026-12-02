@@ -7,6 +7,8 @@ import 'package:studyfuel/core/api/health_repository.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/router/app_router.dart';
 import 'package:studyfuel/features/auth/user_role.dart';
+import 'package:studyfuel/features/merchant_menu/data/partner_menu_repository.dart';
+import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_orders/data/partner_orders_repository.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
@@ -19,6 +21,7 @@ import '../../support/browse_harness.dart';
 import '../../support/cart_support.dart';
 import '../../support/fakes.dart';
 import '../../support/partner_harness.dart';
+import '../../support/partner_menu_harness.dart';
 import '../../support/session_overrides.dart';
 
 Future<ProviderContainer> _pump(
@@ -40,6 +43,7 @@ Future<ProviderContainer> _pump(
       partnerOrdersRepositoryProvider.overrideWithValue(
         repo ?? FakePartnerRepo(),
       ),
+      partnerMenuRepositoryProvider.overrideWithValue(FakePartnerMenuRepo()),
       alertPlayerProvider.overrideWithValue(FakeAlertPlayer()),
       cameraAccessProvider.overrideWithValue(FakeCameraAccess()),
       scannerViewBuilderProvider.overrideWithValue(FakeCamera().builder),
@@ -80,7 +84,7 @@ void main() {
     }
   });
 
-  testWidgets('Menu stays the placeholder; Profile is the shared screen', (
+  testWidgets('Menu is the real screen; Profile is the shared screen', (
     t,
   ) async {
     final c = await _pump(t);
@@ -90,7 +94,7 @@ void main() {
     );
     await t.tap(tab('Menu'));
     await t.pumpAndSettle();
-    expect(find.text('Menu management — coming soon'), findsOneWidget);
+    expect(find.byType(MerchantMenuScreen), findsOneWidget);
     expect(_location(c), '/merchant/menu');
 
     await t.tap(tab('Profile'));
