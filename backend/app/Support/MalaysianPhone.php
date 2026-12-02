@@ -4,6 +4,11 @@ namespace App\Support;
 
 final class MalaysianPhone
 {
+    /** Shape of a normalised number, for validation. */
+    public const PATTERN = '/^\+601\d{8,9}$/';
+
+    public const MESSAGE = 'The phone must be a Malaysian mobile number.';
+
     /**
      * Normalise a Malaysian mobile number (01XXXXXXXX(X), 601…, +601…, spaces/dashes allowed)
      * to E.164 `+601…`. Anything else is returned unchanged for validation to reject.

@@ -11,6 +11,8 @@ use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Checkout\OrderController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Orders\RatingController;
+use App\Http\Controllers\Profile\AvatarController;
+use App\Http\Controllers\Profile\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
@@ -51,4 +53,13 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active', 'verified', 'student'
     Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel'])->where('id', '[0-9]{1,18}');
     // Ratings: docs/api/orders-v1.md.
     Route::put('/order-items/{id}/rating', [RatingController::class, 'update'])->where('id', '[0-9]{1,18}')->middleware('throttle:ratings-write');
+});
+
+// Profile API v1: docs/api/profile-v1.md. Any role, no verified email needed; only stats is student-only.
+Route::prefix('v1/me')->middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::patch('/', [ProfileController::class, 'update'])->middleware('throttle:profile-write');
+    Route::put('/password', [ProfileController::class, 'password'])->middleware('throttle:profile-password');
+    Route::post('/avatar', [AvatarController::class, 'store'])->middleware('throttle:profile-avatar');
+    Route::delete('/avatar', [AvatarController::class, 'destroy']);
+    Route::get('/stats', [ProfileController::class, 'stats'])->middleware('student');
 });

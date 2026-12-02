@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Orders\DevAdvanceController;
 use App\Http\Controllers\Payments\PaymentPageController;
+use App\Http\Controllers\Profile\AvatarController;
 use App\Payments\FakeGateway;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,10 @@ use Illuminate\Support\Facades\Route;
 Route::withoutMiddleware('web')->group(function () {
     Route::get('/payments/return', [PaymentPageController::class, 'returned']);
     Route::get('/payments/cancel', [PaymentPageController::class, 'cancelled']);
+
+    // Profile photos (docs/api/profile-v1.md): the random UUID name is the access control.
+    Route::get('/avatars/{file}', [AvatarController::class, 'show'])
+        ->where('file', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg');
 
     if (AppServiceProvider::devCommandsEnabled(app()->environment())) {
         Route::post('/dev/orders/{code}/advance', DevAdvanceController::class)->where('code', 'SF-[2-9A-HJ-NP-Z]{6}');
