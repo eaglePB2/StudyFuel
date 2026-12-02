@@ -52,13 +52,14 @@ class AvatarController extends Controller
         ]);
     }
 
-    /** Center-crop to a square and re-encode: the new JPEG carries no EXIF/GPS. shortcut: EXIF orientation is not applied. */
+    /** Upright by EXIF Orientation, center-crop to a square and re-encode: the new JPEG carries no EXIF/GPS. */
     private function squareJpeg(string $bytes): string
     {
         $src = @imagecreatefromstring($bytes);
         if (! $src) {
             throw ValidationException::withMessages(['avatar' => 'The avatar could not be read as an image.']);
         }
+        $src = $this->upright($src, $bytes);
 
         [$w, $h] = [imagesx($src), imagesy($src)];
         $side = min($w, $h);
@@ -70,5 +71,32 @@ class AvatarController extends Controller
         imagejpeg($dst, null, 85);
 
         return ob_get_clean();
+    }
+
+    /** Apply EXIF Orientation 2-8; anything else (non-JPEG, no tag, junk value) is left as is. */
+    private function upright(\GdImage $im, string $bytes): \GdImage
+    {
+        $stream = fopen('php://memory', 'w+');
+        fwrite($stream, $bytes);
+        $exif = @exif_read_data($stream);
+        fclose($stream);
+        $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
+
+        // [flip mode, counter-clockwise degrees] per orientation value
+        $steps = match ($orientation) {
+            2 => [IMG_FLIP_HORIZONTAL, 0],
+            3 => [null, 180],
+            4 => [IMG_FLIP_VERTICAL, 0],
+            5 => [IMG_FLIP_HORIZONTAL, 90],
+            6 => [null, 270],
+            7 => [IMG_FLIP_HORIZONTAL, 270],
+            8 => [null, 90],
+            default => [null, 0],
+        };
+        [$flip, $angle] = $steps;
+
+        $flip && imageflip($im, $flip);
+
+        return $angle ? (imagerotate($im, $angle, 0xFFFFFF) ?: $im) : $im;
     }
 }

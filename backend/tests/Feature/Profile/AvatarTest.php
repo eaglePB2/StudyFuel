@@ -28,6 +28,49 @@ function imageBytes(string $type, int $w, int $h, bool $exif = false): string
     return $bytes;
 }
 
+const RED = [255, 0, 0];
+const GREEN = [0, 255, 0];
+const BLUE = [0, 0, 255];
+const YELLOW = [255, 255, 0];
+
+/** 300x200 image, quadrants TL red, TR green, BL blue, BR yellow, as JPEG (with a real EXIF Orientation APP1) or PNG. */
+function quadrantBytes(string $type = 'jpeg', ?int $orientation = null): string
+{
+    $im = imagecreatetruecolor(300, 200);
+    foreach ([[0, 0, 0xFF0000], [150, 0, 0x00FF00], [0, 100, 0x0000FF], [150, 100, 0xFFFF00]] as [$x, $y, $c]) {
+        imagefilledrectangle($im, $x, $y, $x + 149, $y + 99, $c);
+    }
+    ob_start();
+    $type === 'png' ? imagepng($im) : imagejpeg($im, null, 100);
+    $bytes = ob_get_clean();
+
+    if ($orientation !== null) {
+        // big-endian TIFF, IFD0 with one SHORT entry: tag 0x0112 (Orientation)
+        $payload = "Exif\0\0MM\0*".pack('N', 8).pack('n', 1).pack('nnN', 0x0112, 3, 1).pack('n', $orientation)."\0\0".pack('N', 0);
+        $bytes = substr($bytes, 0, 2)."\xFF\xE1".pack('n', strlen($payload) + 2).$payload.substr($bytes, 2);
+    }
+
+    return $bytes;
+}
+
+/** Colours of the stored avatar at the centre of each quadrant: [TL, TR, BL, BR] as the nearest named colour. */
+function avatarQuadrants(User $user): array
+{
+    $im = imagecreatefromstring(storedAvatar($user));
+    $names = ['RED' => RED, 'GREEN' => GREEN, 'BLUE' => BLUE, 'YELLOW' => YELLOW, 'WHITE' => [255, 255, 255]];
+
+    return array_map(function ($at) use ($im, $names) {
+        $c = imagecolorsforindex($im, imagecolorat($im, ...$at));
+        foreach ($names as $name => [$r, $g, $b]) {
+            if (abs($c['red'] - $r) < 60 && abs($c['green'] - $g) < 60 && abs($c['blue'] - $b) < 60) {
+                return $name;
+            }
+        }
+
+        return 'OTHER';
+    }, [[128, 128], [384, 128], [128, 384], [384, 384]]);
+}
+
 function upload(object $test, string $bytes, string $name = 'a.jpg', string $host = '', ?array $headers = null)
 {
     $file = UploadedFile::fake()->createWithContent($name, $bytes);
@@ -76,6 +119,37 @@ it('center-crops a non-square input', function () {
     upload($this, imageBytes('png', 200, 400))->assertOk(); // tall input
     expect(getimagesizefromstring(storedAvatar($this->user)))->toMatchArray([0 => 512, 1 => 512]);
 });
+
+it('turns a JPEG upright by its EXIF Orientation', function (int $orientation, array $expected) {
+    $bytes = quadrantBytes('jpeg', $orientation);
+    $stream = fopen('php://memory', 'w+');
+    fwrite($stream, $bytes);
+    expect(exif_read_data($stream)['Orientation'])->toBe($orientation); // the fixture really carries the tag
+
+    upload($this, $bytes)->assertOk();
+    expect(avatarQuadrants($this->user))->toBe($expected);
+})->with([
+    '2 mirror' => [2, ['GREEN', 'RED', 'YELLOW', 'BLUE']],
+    '3 rotate 180' => [3, ['YELLOW', 'BLUE', 'GREEN', 'RED']],
+    '4 flip vertical' => [4, ['BLUE', 'YELLOW', 'RED', 'GREEN']],
+    '5 transpose' => [5, ['RED', 'BLUE', 'GREEN', 'YELLOW']],
+    '6 rotate 90 CW' => [6, ['BLUE', 'RED', 'YELLOW', 'GREEN']],
+    '7 transverse' => [7, ['YELLOW', 'GREEN', 'BLUE', 'RED']],
+    '8 rotate 90 CCW' => [8, ['GREEN', 'YELLOW', 'RED', 'BLUE']],
+]);
+
+it('leaves orientation 1, a missing tag, junk values and PNGs as they are', function (?int $orientation, string $type) {
+    upload($this, quadrantBytes($type, $orientation))->assertOk();
+
+    expect(avatarQuadrants($this->user))->toBe(['RED', 'GREEN', 'BLUE', 'YELLOW']);
+})->with([
+    'orientation 1' => [1, 'jpeg'],
+    'no EXIF' => [null, 'jpeg'],
+    'zero' => [0, 'jpeg'],
+    'nine' => [9, 'jpeg'],
+    'max' => [65535, 'jpeg'],
+    'png' => [null, 'png'],
+]);
 
 it('accepts png and webp', function (string $type) {
     upload($this, imageBytes($type, 300, 300), "a.$type")->assertOk();
