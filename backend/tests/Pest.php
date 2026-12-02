@@ -194,6 +194,12 @@ function mkOrder(User $user, OrderStatus $status = OrderStatus::Paid, array $att
     return $order;
 }
 
+/** An order of a new student at `$shop` (partner tests). */
+function mkPartnerOrder(Merchant $shop, OrderStatus $status = OrderStatus::Paid, array $attrs = []): Order
+{
+    return mkOrder(User::factory()->create(), $status, $attrs, mkFood($shop));
+}
+
 /** The first line of an order made by `mkOrder`. */
 function lineOf(Order $order): OrderItem
 {

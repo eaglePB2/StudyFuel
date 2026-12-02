@@ -11,6 +11,7 @@ use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Checkout\OrderController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Orders\RatingController;
+use App\Http\Controllers\Partner\PartnerOrderController;
 use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\Profile\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,14 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'active', 'verified', 'student'
     Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel'])->where('id', '[0-9]{1,18}');
     // Ratings: docs/api/orders-v1.md.
     Route::put('/order-items/{id}/rating', [RatingController::class, 'update'])->where('id', '[0-9]{1,18}')->middleware('throttle:ratings-write');
+});
+
+// Partner Orders API v1: docs/api/partner-orders-v1.md. Merchants with a shop only; another shop's order is 404.
+Route::prefix('v1/partner')->middleware(['auth:sanctum', 'active', 'verified', 'merchant'])->group(function () {
+    Route::get('/orders', [PartnerOrderController::class, 'index']);
+    Route::get('/orders/{id}', [PartnerOrderController::class, 'show'])->where('id', '[0-9]{1,18}');
+    Route::post('/orders/{id}/advance', [PartnerOrderController::class, 'advance'])->where('id', '[0-9]{1,18}')->middleware('throttle:partner-advance');
+    Route::post('/handover', [PartnerOrderController::class, 'handover'])->middleware('throttle:partner-handover');
 });
 
 // Profile API v1: docs/api/profile-v1.md. Any role, no verified email needed; only stats is student-only.

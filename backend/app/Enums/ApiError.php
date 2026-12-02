@@ -26,7 +26,8 @@ enum ApiError: string
     case PaymentDeclined = 'payment_declined';
     case PaymentGatewayError = 'payment_gateway_error';
     case OrderNotCollected = 'order_not_collected';
-    case InvalidTransition = 'invalid_transition'; // dev hook only
+    case InvalidTransition = 'invalid_transition'; // partner advance and the dev hook
+    case AlreadyCollected = 'already_collected'; // partner handover (docs/api/partner-orders-v1.md)
 
     public function status(): int
     {
@@ -61,6 +62,7 @@ enum ApiError: string
             self::PaymentGatewayError => 'The payment service is unavailable. Try again.',
             self::OrderNotCollected => 'You can rate an item once the order is collected.',
             self::InvalidTransition => 'That status change is not allowed.',
+            self::AlreadyCollected => 'This order has already been handed over.',
         };
     }
 
