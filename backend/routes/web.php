@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Orders\DevAdvanceController;
+use App\Http\Controllers\Partner\DevDemoOrderController;
 use App\Http\Controllers\Payments\PaymentPageController;
 use App\Http\Controllers\Profile\AvatarController;
 use App\Payments\FakeGateway;
@@ -18,6 +19,7 @@ Route::withoutMiddleware('web')->group(function () {
 
     if (AppServiceProvider::devCommandsEnabled(app()->environment())) {
         Route::post('/dev/orders/{code}/advance', DevAdvanceController::class)->where('code', 'SF-[2-9A-HJ-NP-Z]{6}');
+        Route::post('/dev/partner/demo-order', DevDemoOrderController::class);
     }
 
     if (FakeGateway::devPageEnabled()) {

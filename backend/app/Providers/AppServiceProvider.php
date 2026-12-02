@@ -40,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('profile-password', fn (Request $r) => Limit::perMinute(5)->by($r->user()?->id ?? $r->ip()));
         RateLimiter::for('profile-avatar', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?? $r->ip()));
 
+        // docs/api/partner-orders-v1.md: per stall user.
+        RateLimiter::for('partner-advance', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?? $r->ip()));
+        RateLimiter::for('partner-handover', fn (Request $r) => Limit::perMinute(30)->by($r->user()?->id ?? $r->ip()));
+
         if (self::devCommandsEnabled($this->app->environment())) {
             $this->commands([OrdersDevAdvance::class]);
         }
