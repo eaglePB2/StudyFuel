@@ -104,8 +104,12 @@ abstract class PagedNotifier<T> extends Notifier<PagedState<T>> {
         hasMore: last.hasMore,
         status: PagedStatus.loaded,
       );
-    } on Object {
-      // shortcut: a failed poll is silent; the next tick retries.
+    } on Object catch (e) {
+      // Keep the rows, record the failure (a screen may show "offline"); the
+      // next successful poll builds a fresh state and so clears it.
+      if (_current(gen) && state.status == PagedStatus.loaded) {
+        state = state.copyWith(error: ApiException.of(e));
+      }
     }
   }
 

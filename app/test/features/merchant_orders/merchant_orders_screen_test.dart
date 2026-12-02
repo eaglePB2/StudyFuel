@@ -306,6 +306,62 @@ void main() {
       expect(find.textContaining('new order'), findsNothing);
     });
 
+    testWidgets('a failed poll shows the offline banner over the last good '
+        'list; the next success clears it without a new alert', (t) async {
+      var fail = false;
+      final repo = FakePartnerRepo()
+        ..onList = (scope, page) async {
+          if (fail && scope == OrdersScope.active) {
+            throw const ApiNetworkException();
+          }
+          return scope == OrdersScope.active
+              ? partnerPage([partnerOrder(id: 1)])
+              : partnerPage(const []);
+        };
+      final app = await pumpPartner(t, repo: repo);
+      expect(find.text('Offline, retrying'), findsNothing);
+
+      fail = true;
+      await t.pump(const Duration(seconds: 15));
+      await settle(t);
+      expect(find.text('Offline, retrying'), findsOneWidget);
+      expect(find.byType(SfPartnerOrderCard), findsOneWidget);
+      expect(app.player.plays, 0);
+
+      fail = false;
+      await t.pump(const Duration(seconds: 15));
+      await settle(t);
+      expect(find.text('Offline, retrying'), findsNothing);
+      expect(find.byType(SfPartnerOrderCard), findsOneWidget);
+      expect(find.textContaining('New order'), findsNothing);
+      expect(app.player.plays, 0, reason: 'order 1 was already seen');
+    });
+
+    testWidgets('an order that arrives while offline alerts once on recovery',
+        (t) async {
+      var fail = false;
+      var ids = [1];
+      final repo = FakePartnerRepo()
+        ..onList = (scope, page) async {
+          if (fail && scope == OrdersScope.active) {
+            throw const ApiNetworkException();
+          }
+          return scope == OrdersScope.active
+              ? partnerPage([for (final i in ids) partnerOrder(id: i)])
+              : partnerPage(const []);
+        };
+      final app = await pumpPartner(t, repo: repo);
+      fail = true;
+      await t.pump(const Duration(seconds: 15));
+      await settle(t);
+      ids = [1, 2];
+      fail = false;
+      await t.pump(const Duration(seconds: 15));
+      await settle(t);
+      expect(app.player.plays, 1);
+      expect(find.text('New order SF-000002'), findsOneWidget);
+    });
+
     testWidgets('polling stops while the app is in the background', (t) async {
       final repo = _repoWith([(1, 'paid')]);
       await pumpPartner(t, repo: repo);
