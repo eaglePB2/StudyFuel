@@ -44,6 +44,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('partner-advance', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?? $r->ip()));
         RateLimiter::for('partner-handover', fn (Request $r) => Limit::perMinute(30)->by($r->user()?->id ?? $r->ip()));
 
+        // docs/api/partner-menu-v1.md: per stall user.
+        // One bucket on purpose: POST, PATCH and DELETE share the same 60/min.
+        RateLimiter::for('partner-menu-write', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?? $r->ip()));
+        RateLimiter::for('partner-menu-image', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?? $r->ip()));
+
         if (self::devCommandsEnabled($this->app->environment())) {
             $this->commands([OrdersDevAdvance::class]);
         }

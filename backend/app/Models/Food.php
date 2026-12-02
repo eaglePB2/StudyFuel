@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['merchant_id', 'name', 'description', 'price_sen', 'stock', 'image_path', 'is_active', 'rating_average', 'rating_count'])]
 class Food extends Model
 {
     /** @use HasFactory<FoodFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /** Laravel would pluralise "Food" to "food". */
     protected $table = 'foods';
