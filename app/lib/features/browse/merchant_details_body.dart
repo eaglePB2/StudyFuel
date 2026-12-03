@@ -6,6 +6,7 @@ import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/browse/data/merchant.dart';
 import 'package:studyfuel/features/browse/hours_rows.dart';
 import 'package:studyfuel/features/browse/merchant_foods_section.dart';
+import 'package:studyfuel/features/browse/merchant_status.dart';
 
 /// The loaded merchant page. Shows only what the server sent: open or
 /// closed comes from `is_open_now`, and the hours table is not marked for
@@ -43,7 +44,7 @@ class MerchantDetailsBody extends StatelessWidget {
             const SizedBox(height: SfSpacing.md),
             Align(
               alignment: Alignment.centerLeft,
-              child: SfStatusPill.ofOpen(isOpen: m.isOpenNow),
+              child: merchantStatusPill(context, m.summary),
             ),
             if (m.description != null) ...[
               const SizedBox(height: SfSpacing.lg),

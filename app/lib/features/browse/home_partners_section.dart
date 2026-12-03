@@ -9,6 +9,7 @@ import 'package:studyfuel/features/browse/browse_async_view.dart';
 import 'package:studyfuel/features/browse/browse_loading.dart';
 import 'package:studyfuel/features/browse/browse_section_error.dart';
 import 'package:studyfuel/features/browse/data/merchant_summary.dart';
+import 'package:studyfuel/features/browse/merchant_status.dart';
 import 'package:studyfuel/features/browse/providers/browse_providers.dart';
 
 /// Horizontal partner row. Card width and row height follow the text scale
@@ -60,6 +61,8 @@ class HomePartnersSection extends ConsumerWidget {
                       child: SfMerchantCard(
                         name: m.name,
                         isOpen: m.isOpenNow,
+                        isPaused: m.isPaused,
+                        pausedBackAt: pausedBackAt(context, m),
                         tags: m.tags,
                         onTap: () => context.push(Routes.merchantDetails(m.id)),
                       ),

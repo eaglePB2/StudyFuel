@@ -35,6 +35,27 @@ void main() {
     expect(find.byIcon(Icons.block), findsOneWidget);
   });
 
+  testWidgets('paused: warning tone, icon and text, with the time', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      Column(
+        children: [
+          SfStatusPill.paused(),
+          SfStatusPill.paused(backAt: '14:30'),
+        ],
+      ),
+    );
+    expect(find.text('Paused'), findsOneWidget);
+    expect(find.text('Paused · back at 14:30'), findsOneWidget);
+    expect(find.byIcon(Icons.pause_circle), findsNWidgets(2));
+    expect(
+      tester.widget<SfStatusPill>(find.byType(SfStatusPill).first).tone,
+      SfStatusPillTone.warning,
+    );
+  });
+
   testWidgets('ofOpen picks the state', (tester) async {
     await pumpApp(
       tester,

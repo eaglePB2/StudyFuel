@@ -12,6 +12,8 @@ class SfMerchantCard extends StatelessWidget {
   const SfMerchantCard({
     required this.name,
     required this.isOpen,
+    this.isPaused = false,
+    this.pausedBackAt,
     this.tags = const [],
     this.onTap,
     super.key,
@@ -20,13 +22,26 @@ class SfMerchantCard extends StatelessWidget {
   final String name;
   final bool isOpen;
 
+  /// Paused stalls show "Paused" instead of Open / Closed; [pausedBackAt] is a
+  /// clock label like `14:30`.
+  final bool isPaused;
+  final String? pausedBackAt;
+
   /// Cuisine / tags, joined with a middle dot.
   final List<String> tags;
   final VoidCallback? onTap;
 
   /// The merged screen-reader label.
-  String get semanticLabel =>
-      [name, if (isOpen) 'open' else 'closed', ...tags].join(', ');
+  String get semanticLabel => [
+    name,
+    if (isPaused)
+      pausedBackAt == null ? 'paused' : 'paused, back at $pausedBackAt'
+    else if (isOpen)
+      'open'
+    else
+      'closed',
+    ...tags,
+  ].join(', ');
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +89,10 @@ class SfMerchantCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         const SizedBox(height: SfSpacing.sm),
-                        SfStatusPill.ofOpen(isOpen: isOpen),
+                        if (isPaused)
+                          SfStatusPill.paused(backAt: pausedBackAt)
+                        else
+                          SfStatusPill.ofOpen(isOpen: isOpen),
                       ],
                     ),
                   ),

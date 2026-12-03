@@ -56,6 +56,8 @@ abstract final class CheckoutMessages {
   static String blocking(QuoteBlocking b) => switch (b) {
     QuoteBlocking.merchantClosed =>
       'This stall is closed right now. You can order when it opens.',
+    QuoteBlocking.merchantPaused =>
+      'This stall has paused new orders. Try again soon.',
     QuoteBlocking.closingSoon =>
       'This stall is about to close and is not taking new orders. Try '
           'again when it reopens.',

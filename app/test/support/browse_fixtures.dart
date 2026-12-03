@@ -10,24 +10,30 @@ Map<String, dynamic> merchantSummaryJson({
   int id = 3,
   String name = 'Kopi Corner (demo)',
   bool open = true,
+  bool paused = false,
+  String? pausedUntil,
   List<String> tags = const ['coffee', 'breakfast'],
 }) => {
   'id': id,
   'name': name,
   'image_url': null,
   'tags': tags,
-  'is_open_now': open,
+  'is_open_now': open && !paused,
+  'is_paused': paused,
+  'paused_until': pausedUntil,
 };
 
 Map<String, dynamic> merchantJson({
   bool open = true,
+  bool paused = false,
+  String? pausedUntil,
   String? description = 'Coffee and toast',
   String? address = 'Block B, ground floor',
   String? phone = '',
   String? email,
   List<Map<String, dynamic>>? hours,
 }) => {
-  ...merchantSummaryJson(open: open),
+  ...merchantSummaryJson(open: open, paused: paused, pausedUntil: pausedUntil),
   'description': description,
   'address': address,
   'phone': phone,
@@ -72,6 +78,8 @@ Map<String, dynamic> foodJson({
   Object? rating = const {'average': 4.5, 'count': 12},
   bool available = true,
   bool merchantOpen = true,
+  bool merchantPaused = false,
+  String? merchantPausedUntil,
   String? description = 'Spicy',
   String? imageUrl,
 }) => {
@@ -79,7 +87,11 @@ Map<String, dynamic> foodJson({
   'description': description,
   'tags': ['rice'],
   'stock': available ? 4 : 0,
-  'merchant': merchantSummaryJson(open: merchantOpen),
+  'merchant': merchantSummaryJson(
+    open: merchantOpen,
+    paused: merchantPaused,
+    pausedUntil: merchantPausedUntil,
+  ),
 };
 
 Map<String, dynamic> pageJson(

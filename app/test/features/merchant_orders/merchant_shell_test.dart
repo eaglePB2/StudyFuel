@@ -15,6 +15,9 @@ import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/camera_access.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/scanner_view.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
+import 'package:studyfuel/features/merchant_store/merchant_store_screen.dart';
+import 'package:studyfuel/features/merchant_store/pause_card.dart';
+import 'package:studyfuel/features/merchant_store/pause_chip.dart';
 
 import '../../support/browse_fixtures.dart';
 import '../../support/browse_harness.dart';
@@ -22,6 +25,7 @@ import '../../support/cart_support.dart';
 import '../../support/fakes.dart';
 import '../../support/partner_harness.dart';
 import '../../support/partner_menu_harness.dart';
+import '../../support/partner_store_harness.dart';
 import '../../support/session_overrides.dart';
 
 Future<ProviderContainer> _pump(
@@ -44,6 +48,7 @@ Future<ProviderContainer> _pump(
         repo ?? FakePartnerRepo(),
       ),
       partnerMenuRepositoryProvider.overrideWithValue(FakePartnerMenuRepo()),
+      ...storeOverrides(FakePartnerStoreRepo()),
       alertPlayerProvider.overrideWithValue(FakeAlertPlayer()),
       cameraAccessProvider.overrideWithValue(FakeCameraAccess()),
       scannerViewBuilderProvider.overrideWithValue(FakeCamera().builder),
@@ -68,12 +73,14 @@ String _location(ProviderContainer c) => c
     .matchedLocation;
 
 void main() {
-  testWidgets('three tabs: Orders, Menu, Profile; lands on Orders', (t) async {
+  testWidgets('four tabs: Orders, Menu, Store, Profile; lands on Orders', (
+    t,
+  ) async {
     final c = await _pump(t);
     expect(find.byType(MerchantShell), findsOneWidget);
     expect(find.byType(MerchantOrdersScreen), findsOneWidget);
     expect(_location(c), '/merchant/orders');
-    for (final label in ['Orders', 'Menu', 'Profile']) {
+    for (final label in ['Orders', 'Menu', 'Store', 'Profile']) {
       expect(
         find.descendant(
           of: find.byType(NavigationBar),
@@ -102,6 +109,26 @@ void main() {
     expect(_location(c), '/merchant/profile');
     expect(find.text('Edit profile'), findsOneWidget);
     expect(find.text('FAQ'), findsNothing);
+  });
+
+  testWidgets('Store tab shows the pause card; the Orders chip agrees', (
+    t,
+  ) async {
+    final c = await _pump(t);
+    expect(find.byType(PauseChip), findsOneWidget);
+    expect(find.text('Taking orders'), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Store'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(MerchantStoreScreen), findsOneWidget);
+    expect(find.byType(PauseCard), findsOneWidget);
+    expect(_location(c), '/merchant/store');
+    // The chip is still alive (tabs are kept) and shows the same state.
+    expect(find.text('Taking orders', skipOffstage: false), findsNWidgets(2));
   });
 
   testWidgets('Scan opens the scanner outside the shell; Back returns', (

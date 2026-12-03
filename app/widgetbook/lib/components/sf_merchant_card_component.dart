@@ -32,6 +32,19 @@ WidgetbookComponent sfMerchantCardComponent() {
         ),
       ),
       WidgetbookUseCase(
+        name: 'Paused',
+        builder: (context) => Stage(
+          child: SfMerchantCard(
+            name: open.name,
+            isOpen: false,
+            isPaused: true,
+            pausedBackAt: '14:30',
+            tags: open.tags,
+            onTap: () {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
         name: 'Long Name Overflow',
         builder: (context) => Stage(
           child: SfMerchantCard(
