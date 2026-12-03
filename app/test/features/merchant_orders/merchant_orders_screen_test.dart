@@ -11,11 +11,13 @@ import 'package:studyfuel/features/merchant_orders/data/partner_order.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
 import 'package:studyfuel/features/merchant_orders/providers/partner_orders_providers.dart';
+import 'package:studyfuel/features/merchant_store/pause_chip.dart';
 import 'package:studyfuel/features/orders/data/orders_repository.dart';
 
 import '../../support/browse_harness.dart';
 import '../../support/orders_harness.dart' show setBackground;
 import '../../support/partner_harness.dart';
+import '../../support/partner_store_harness.dart';
 
 Finder _button(String label) => find.widgetWithText(SfButton, label);
 
@@ -158,6 +160,9 @@ void main() {
     testWidgets('one primary action per status', (t) async {
       await pumpPartner(
         t,
+        // Taller than the default: the status chip takes room from the list,
+        // and a lazy list only builds the cards on screen.
+        size: const Size(360, 1000),
         repo: _repoWith([(1, 'paid'), (2, 'preparing'), (3, 'ready')]),
       );
       expect(_button('Start preparing'), findsOneWidget);
@@ -414,6 +419,63 @@ void main() {
       await pumpPartner(t, prefs: {alertMutedKey: true});
       expect(find.byTooltip('Sound off'), findsOneWidget);
     });
+  });
+
+  group('pause chip', () {
+    testWidgets('sits in the app bar and pauses from the Orders tab', (
+      t,
+    ) async {
+      final repo = FakePartnerStoreRepo();
+      await pumpPartner(t, storeRepo: repo);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(PauseChip),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Taking orders'), findsOneWidget);
+      await tapAndSettle(t, find.byType(PauseChip));
+      await tapAndSettle(t, find.text('15 min'));
+      expect(repo.pauses, [15]);
+      expect(find.text('Paused · until 2:15 PM'), findsOneWidget);
+    });
+
+    testWidgets('an unreachable store never blocks the queue', (t) async {
+      final repo = FakePartnerStoreRepo()
+        ..failWith = const ApiNetworkException();
+      await pumpPartner(
+        t,
+        storeRepo: repo,
+        repo: _repoWith([(1, 'paid')]),
+      );
+      expect(find.text('Order status'), findsOneWidget);
+      expect(_button('Start preparing'), findsOneWidget);
+    });
+
+    for (final (name, mode) in [
+      ('light', ThemeMode.light),
+      ('dark', ThemeMode.dark),
+    ]) {
+      testWidgets('paused at text scale 2.0 in $name: nothing overflows', (
+        t,
+      ) async {
+        final clock = FakeClock();
+        await pumpPartner(
+          t,
+          storeRepo: FakePartnerStoreRepo(
+            storeOf(paused: true, pausedUntil: clock.inMinutes(15)),
+            clock,
+          ),
+          repo: _repoWith([(1, 'paid')]),
+          textScale: 2.0,
+          themeMode: mode,
+        );
+        expect(t.takeException(), isNull);
+        expect(find.text('Paused · until 2:15 PM'), findsOneWidget);
+        expect(_button('Scan'), findsOneWidget);
+      });
+    }
   });
 
   group('layout', () {

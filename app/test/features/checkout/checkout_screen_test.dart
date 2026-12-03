@@ -235,6 +235,7 @@ void main() {
         'merchant_closed',
         'This stall is closed right now. You can order when it opens.',
       ),
+      ('merchant_paused', 'This stall has paused new orders. Try again soon.'),
       (
         'closing_soon',
         'This stall is about to close and is not taking new orders. Try again '

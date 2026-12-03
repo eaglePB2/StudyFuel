@@ -20,15 +20,29 @@ WidgetbookComponent sfStatusPillComponent() {
         builder: (context) => const Stage(child: SfStatusPill.soldOut()),
       ),
       WidgetbookUseCase(
-        name: 'All States',
-        builder: (context) => const Stage(
+        name: 'Paused',
+        builder: (context) => Stage(
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              SfStatusPill.open(),
-              SfStatusPill.closed(),
-              SfStatusPill.soldOut(),
+              SfStatusPill.paused(),
+              SfStatusPill.paused(backAt: '14:30'),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'All States',
+        builder: (context) => Stage(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              const SfStatusPill.open(),
+              const SfStatusPill.closed(),
+              const SfStatusPill.soldOut(),
+              SfStatusPill.paused(backAt: '14:30'),
             ],
           ),
         ),

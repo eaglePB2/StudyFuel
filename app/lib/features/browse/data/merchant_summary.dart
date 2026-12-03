@@ -7,6 +7,8 @@ class MerchantSummary {
     required this.imageUrl,
     required this.tags,
     required this.isOpenNow,
+    this.isPaused = false,
+    this.pausedUntil,
   });
 
   factory MerchantSummary.fromJson(Object? json) =>
@@ -18,6 +20,8 @@ class MerchantSummary {
     imageUrl: m.opt<String>('image_url'),
     tags: m.list<String>('tags', (e) => e! as String),
     isOpenNow: m.req<bool>('is_open_now'),
+    isPaused: m.opt<bool>('is_paused') ?? false,
+    pausedUntil: m.optTime('paused_until'),
   );
 
   final int id;
@@ -25,4 +29,10 @@ class MerchantSummary {
   final String? imageUrl;
   final List<String> tags;
   final bool isOpenNow;
+
+  /// Taking no new orders (`is_open_now` is already false then).
+  final bool isPaused;
+
+  /// When a timed pause ends; null while paused until reopened.
+  final DateTime? pausedUntil;
 }

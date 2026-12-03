@@ -5,15 +5,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/router/routes.dart';
+import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/browse/data/food.dart';
+import 'package:studyfuel/features/browse/merchant_status.dart';
 import 'package:studyfuel/features/cart/cart_line.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/cart/new_cart_dialog.dart';
 
 /// Bottom bar of the food page: quantity stepper and "Add to cart" (or
 /// "Update cart" when the food is already in the cart). Disabled with the
-/// reason when the food is sold out or the stall is closed.
+/// reason when the food is sold out or the stall is closed or paused.
 class AddToCartBar extends ConsumerStatefulWidget {
   const AddToCartBar({required this.food, super.key});
 
@@ -36,6 +38,8 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
   /// Why the food cannot be ordered right now, or null.
   String? get _blockedReason {
     if (!_food.available || _food.stock <= 0) return 'Sold out';
+    // is_open_now already folds the pause in, so test the pause first.
+    if (_food.merchant.isPaused) return 'Stall paused';
     if (!_food.merchant.isOpenNow) return 'Stall closed';
     return null;
   }
@@ -93,22 +97,41 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
     } else {
       label = 'Add to cart · ${SfPrice.format(_food.priceSen * _qty)}';
     }
+    final backAt = pausedBackAt(context, _food.merchant);
     return SfBottomActionBar(
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SfQuantityStepper(
-            value: _qty,
-            min: 1,
-            max: _max,
-            itemLabel: _food.name,
-            onChanged: reason == null ? (q) => setState(() => _qty = q) : null,
-          ),
-          const SizedBox(width: SfSpacing.lg),
-          Expanded(
-            child: SfButton(
-              label: label,
-              onPressed: reason == null ? () => _submit(inCart: inCart) : null,
+          if (_food.merchant.isPaused) ...[
+            Text(
+              backAt == null ? 'Paused for now' : 'Paused, back at $backAt',
+              key: const Key('paused-helper'),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.sf.textSecondary),
             ),
+            const SizedBox(height: SfSpacing.sm),
+          ],
+          Row(
+            children: [
+              SfQuantityStepper(
+                value: _qty,
+                min: 1,
+                max: _max,
+                itemLabel: _food.name,
+                onChanged: reason == null
+                    ? (q) => setState(() => _qty = q)
+                    : null,
+              ),
+              const SizedBox(width: SfSpacing.lg),
+              Expanded(
+                child: SfButton(
+                  label: label,
+                  onPressed: reason == null
+                      ? () => _submit(inCart: inCart)
+                      : null,
+                ),
+              ),
+            ],
           ),
         ],
       ),

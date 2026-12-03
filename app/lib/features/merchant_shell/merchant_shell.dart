@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/sf_app_shell.dart';
 import 'package:studyfuel/core/components/sf_nav_destination.dart';
 
-/// Merchant navigation: Orders / Menu / Profile. No detail pane: an order is
+/// Merchant navigation: Orders / Menu / Store / Profile. No detail pane: an order is
 /// fully shown on its card.
 class MerchantShell extends StatelessWidget {
   const MerchantShell({required this.navigationShell, super.key});
@@ -32,6 +32,11 @@ class MerchantShell extends StatelessWidget {
             icon: Icons.restaurant_menu_outlined,
             selectedIcon: Icons.restaurant_menu,
             label: 'Menu',
+          ),
+          SfNavDestination(
+            icon: Icons.storefront_outlined,
+            selectedIcon: Icons.storefront,
+            label: 'Store',
           ),
           SfNavDestination(
             icon: Icons.person_outline,

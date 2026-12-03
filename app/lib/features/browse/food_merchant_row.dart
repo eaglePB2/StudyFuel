@@ -1,11 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/router/routes.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/browse/data/merchant_summary.dart';
+import 'package:studyfuel/features/browse/merchant_status.dart';
 
 /// "Sold by" row on the food page: shop name and open/closed, tapping opens
 /// the shop. One screen-reader node.
@@ -17,12 +17,14 @@ class FoodMerchantRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final state = merchant.isPaused
+        ? 'paused'
+        : (merchant.isOpenNow ? 'open' : 'closed');
     return Semantics(
       container: true,
       button: true,
       label:
-          '${merchant.name}, ${merchant.isOpenNow ? 'open' : 'closed'}, '
-          'view partner',
+          '${merchant.name}, $state, view partner',
       onTap: () => context.push(Routes.merchantDetails(merchant.id)),
       excludeSemantics: true,
       child: InkWell(
@@ -45,7 +47,7 @@ class FoodMerchantRow extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(merchant.name, style: text.titleMedium),
-                    SfStatusPill.ofOpen(isOpen: merchant.isOpenNow),
+                    merchantStatusPill(context, merchant),
                   ],
                 ),
               ),

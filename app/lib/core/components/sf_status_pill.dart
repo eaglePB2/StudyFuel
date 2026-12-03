@@ -33,6 +33,14 @@ class SfStatusPill extends StatelessWidget {
   final IconData icon;
   final SfStatusPillTone tone;
 
+  /// Stall paused new orders; [backAt] is a clock label like `14:30`.
+  static SfStatusPill paused({String? backAt, Key? key}) => SfStatusPill(
+    key: key,
+    label: backAt == null ? 'Paused' : 'Paused · back at $backAt',
+    icon: Icons.pause_circle,
+    tone: SfStatusPillTone.warning,
+  );
+
   /// Open or closed, from the server's `is_open_now`.
   static SfStatusPill ofOpen({required bool isOpen, Key? key}) =>
       isOpen ? SfStatusPill.open(key: key) : SfStatusPill.closed(key: key);
@@ -40,9 +48,17 @@ class SfStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final positive = tone == SfStatusPillTone.positive;
-    final bg = positive ? context.sf.ready.bg : scheme.surfaceContainerHighest;
-    final fg = positive ? context.sf.ready.fg : scheme.onSurfaceVariant;
+    final (bg, fg) = switch (tone) {
+      SfStatusPillTone.positive => (context.sf.ready.bg, context.sf.ready.fg),
+      SfStatusPillTone.warning => (
+        context.sf.pending.bg,
+        context.sf.pending.fg,
+      ),
+      SfStatusPillTone.neutral => (
+        scheme.surfaceContainerHighest,
+        scheme.onSurfaceVariant,
+      ),
+    };
     return Semantics(
       label: label,
       excludeSemantics: true,

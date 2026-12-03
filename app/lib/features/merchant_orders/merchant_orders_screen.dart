@@ -11,6 +11,7 @@ import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
 import 'package:studyfuel/features/merchant_orders/new_order_banner.dart';
 import 'package:studyfuel/features/merchant_orders/partner_orders_messages.dart';
 import 'package:studyfuel/features/merchant_orders/providers/partner_orders_providers.dart';
+import 'package:studyfuel/features/merchant_store/pause_chip.dart';
 import 'package:studyfuel/features/orders/data/orders_repository.dart'
     show OrdersScope;
 import 'package:studyfuel/features/orders/orders_format.dart';
@@ -85,6 +86,16 @@ class _MerchantOrdersScreenState extends ConsumerState<MerchantOrdersScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Orders'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(SfSizes.minTouchTarget),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: SfSpacing.lg),
+              child: PauseChip(),
+            ),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: muted ? 'Sound off' : 'Sound on',

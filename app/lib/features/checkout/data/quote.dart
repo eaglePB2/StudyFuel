@@ -20,12 +20,14 @@ enum LineProblem {
 enum QuoteBlocking {
   merchantUnavailable,
   merchantClosed,
+  merchantPaused,
   closingSoon;
 
   static QuoteBlocking? parse(String? code) => switch (code) {
     null => null,
     'merchant_unavailable' => merchantUnavailable,
     'merchant_closed' => merchantClosed,
+    'merchant_paused' => merchantPaused,
     'closing_soon' => closingSoon,
     _ => throw FormatException('unknown blocking reason "$code"'),
   };

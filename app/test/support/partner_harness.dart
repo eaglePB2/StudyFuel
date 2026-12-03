@@ -19,6 +19,7 @@ import 'package:studyfuel/features/orders/data/orders_repository.dart';
 
 import 'browse_harness.dart';
 import 'cart_support.dart';
+import 'partner_store_harness.dart';
 
 /// PartnerOrder JSON as in docs/api/partner-orders-v1.md.
 Map<String, dynamic> partnerOrderJson({
@@ -181,6 +182,7 @@ Future<PartnerApp> pumpPartner(
   Widget home = const MerchantOrdersScreen(),
   FakePartnerRepo? repo,
   FakeCameraAccess? access,
+  FakePartnerStoreRepo? storeRepo,
   Map<String, Object> prefs = const {},
   double textScale = 1.0,
   Size size = portrait,
@@ -212,6 +214,7 @@ Future<PartnerApp> pumpPartner(
         alertPlayerProvider.overrideWithValue(player),
         cameraAccessProvider.overrideWithValue(fakeAccess),
         scannerViewBuilderProvider.overrideWithValue(camera.builder),
+        ...storeOverrides(storeRepo ?? FakePartnerStoreRepo()),
         ...overrides,
       ],
       child: MaterialApp.router(
