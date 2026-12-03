@@ -49,6 +49,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('partner-menu-write', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?? $r->ip()));
         RateLimiter::for('partner-menu-image', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?? $r->ip()));
 
+        // docs/api/partner-store-v1.md: per stall user.
+        RateLimiter::for('partner-store-write', fn (Request $r) => Limit::perMinute(30)->by($r->user()?->id ?? $r->ip()));
+        RateLimiter::for('partner-store-image', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?? $r->ip()));
+
         if (self::devCommandsEnabled($this->app->environment())) {
             $this->commands([OrdersDevAdvance::class]);
         }

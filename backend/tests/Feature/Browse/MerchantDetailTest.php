@@ -20,6 +20,8 @@ it('returns the full Merchant resource', function () {
             'image_url' => null,
             'tags' => ['coffee'],
             'is_open_now' => true,
+            'is_paused' => false,
+            'paused_until' => null,
             'description' => 'Coffee.',
             'address' => 'Block B, ground floor',
             'phone' => '+60312345678',

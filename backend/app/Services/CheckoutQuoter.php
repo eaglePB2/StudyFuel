@@ -80,6 +80,10 @@ final class CheckoutQuoter
             return 'merchant_closed';
         }
 
+        if ($merchant->isPaused()) {
+            return 'merchant_paused';
+        }
+
         return $left < config('studyfuel.order_cutoff_minutes') * 60 ? 'closing_soon' : null;
     }
 }

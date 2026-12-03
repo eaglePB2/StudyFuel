@@ -154,13 +154,11 @@ describe('GET /media', function () {
     it('404s for other dirs, traversal, bad names and missing files', function (string $path) {
         Storage::disk('local')->put('foods/'.MEDIA_NAME, 'x');
         Storage::disk('local')->put('avatars/'.MEDIA_NAME, 'x');
-        Storage::disk('local')->put('merchants/'.MEDIA_NAME, 'x');
         Storage::disk('local')->put('secret.jpg', 'x');
 
         $this->get($path)->assertNotFound();
     })->with([
         'avatars dir' => '/media/avatars/'.MEDIA_NAME,
-        'merchants dir' => '/media/merchants/'.MEDIA_NAME,
         'unknown dir' => '/media/other/'.MEDIA_NAME,
         'traversal dir' => '/media/../'.MEDIA_NAME,
         'encoded traversal dir' => '/media/..%2Ffoods/'.MEDIA_NAME,

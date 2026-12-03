@@ -32,6 +32,8 @@ it('lists visible merchants with the MerchantSummary shape', function () {
             'image_url' => null,
             'tags' => ['breakfast', 'coffee'],
             'is_open_now' => true,
+            'is_paused' => false,
+            'paused_until' => null,
         ]]]);
 });
 
