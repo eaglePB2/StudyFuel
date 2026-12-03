@@ -21,7 +21,9 @@ class SalesRangeNotifier extends Notifier<SalesRange> {
 }
 
 /// One range's dashboard. Dropped when the range is not on screen, so coming
-/// back to a range (or opening the tab again) fetches afresh. No polling.
+/// back to a range fetches afresh. The tab itself stays mounted, so the shell
+/// invalidates this when Sales is selected; a refetch keeps the old value.
+/// No polling.
 final salesDashboardProvider = FutureProvider.autoDispose
     .family<SalesDashboard, SalesRange>(
       (ref, range) =>

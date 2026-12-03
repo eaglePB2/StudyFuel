@@ -1,8 +1,8 @@
 ---
-issue_id: "QA-PF-P4-101"
+issue_id: "QA-PF-P4-DASH-101"
 name: Sales tab not refreshed on revisit
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "DASH"
 ---
@@ -15,3 +15,9 @@ module: "DASH"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Invalidate salesDashboardProvider when the Sales branch becomes selected (e.g. in the shell's onDestinationSelected / goBranch), add a test that switches tabs and counts fetches, and fix the comment.
+
+
+> [!check] 2026-12-03 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** app/lib/features/merchant_shell/merchant_shell.dart:27-32 calls `ref.invalidate(salesDashboardProvider)` when the Sales tab (index 2) is selected; the old value stays on screen during the refetch. Comments corrected at sales_providers.dart:23-26 and merchant_sales_screen.dart:20-23. Test merchant_shell_test.dart:138-166 counts fetches (1, then 2 after re-select), holds the second fetch open, and asserts no SalesSkeleton and the old total still shown, then after completion too. Not vacuous: it fails without the invalidate (call count stays 1). Other tabs and the Orders pause chip tests still pass; redirectInputsChanged untouched. Accepted caveat: a deep link to Sales does not refetch.
+> - **Sign-off:**

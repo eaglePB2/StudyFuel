@@ -1,5 +1,5 @@
 ---
-issue_id: "QA-PF-P4-106"
+issue_id: "QA-PF-P4-DASH-106"
 name: Refresh, races, export and pagination are safe
 type: Verification
 status: Closed

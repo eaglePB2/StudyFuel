@@ -14,18 +14,38 @@ abstract interface class CsvSharer {
 
 final csvSharerProvider = Provider<CsvSharer>((ref) => const SystemCsvSharer());
 
-/// Writes the file to the temp directory and opens the system share sheet, so
-/// no storage permission is needed.
+Future<void> _openShareSheet(String path) => SharePlus.instance.share(
+  ShareParams(files: [XFile(path, mimeType: 'text/csv')]),
+);
+
+/// Writes the file to its own folder in the temp directory and opens the
+/// system share sheet, so no storage permission is needed. The export holds
+/// customer names, so it is deleted once the sheet returns (or fails), and
+/// leftovers from a killed run are swept before the next export.
 class SystemCsvSharer implements CsvSharer {
-  const SystemCsvSharer();
+  const SystemCsvSharer({
+    this.tempDir = getTemporaryDirectory,
+    this.openShareSheet = _openShareSheet,
+  });
+
+  /// Only this folder is ever cleared.
+  static const folderName = 'studyfuel-sales-exports';
+
+  final Future<Directory> Function() tempDir;
+  final Future<void> Function(String path) openShareSheet;
 
   @override
   Future<void> share(SalesExport file) async {
-    final dir = await getTemporaryDirectory();
-    final path = '${dir.path}${Platform.pathSeparator}${file.filename}';
-    await File(path).writeAsBytes(file.bytes, flush: true);
-    await SharePlus.instance.share(
-      ShareParams(files: [XFile(path, mimeType: 'text/csv')]),
-    );
+    final root = await tempDir();
+    final dir = Directory('${root.path}${Platform.pathSeparator}$folderName');
+    if (dir.existsSync()) await dir.delete(recursive: true);
+    await dir.create(recursive: true);
+    final out = File('${dir.path}${Platform.pathSeparator}${file.filename}');
+    try {
+      await out.writeAsBytes(file.bytes, flush: true);
+      await openShareSheet(out.path);
+    } finally {
+      if (out.existsSync()) await out.delete();
+    }
   }
 }

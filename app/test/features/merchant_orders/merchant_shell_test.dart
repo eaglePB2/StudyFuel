@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +17,10 @@ import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/camera_access.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/scanner_view.dart';
 import 'package:studyfuel/features/merchant_sales/data/partner_sales_repository.dart';
+import 'package:studyfuel/features/merchant_sales/data/sales_dashboard.dart';
+import 'package:studyfuel/features/merchant_sales/data/sales_range.dart';
 import 'package:studyfuel/features/merchant_sales/merchant_sales_screen.dart';
+import 'package:studyfuel/features/merchant_sales/widgets/sales_skeleton.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 import 'package:studyfuel/features/merchant_store/merchant_store_screen.dart';
 import 'package:studyfuel/features/merchant_store/pause_card.dart';
@@ -35,6 +40,7 @@ Future<ProviderContainer> _pump(
   WidgetTester t, {
   Size size = portrait,
   FakePartnerRepo? repo,
+  FakeSalesRepo? sales,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -52,7 +58,7 @@ Future<ProviderContainer> _pump(
       ),
       partnerMenuRepositoryProvider.overrideWithValue(FakePartnerMenuRepo()),
       ...storeOverrides(FakePartnerStoreRepo()),
-      partnerSalesRepositoryProvider.overrideWithValue(FakeSalesRepo()),
+      partnerSalesRepositoryProvider.overrideWithValue(sales ?? FakeSalesRepo()),
       alertPlayerProvider.overrideWithValue(FakeAlertPlayer()),
       cameraAccessProvider.overrideWithValue(FakeCameraAccess()),
       scannerViewBuilderProvider.overrideWithValue(FakeCamera().builder),
@@ -127,6 +133,36 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(_location(c), '/merchant/orders');
+  });
+
+  testWidgets('Sales refetches each time its tab is selected, no loader', (
+    t,
+  ) async {
+    final repo = FakeSalesRepo();
+    await _pump(t, sales: repo);
+    Finder tab(String label) => find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(label),
+    );
+    await t.tap(tab('Sales'));
+    await t.pumpAndSettle();
+    expect(repo.dashboardCalls, hasLength(1));
+
+    await t.tap(tab('Store'));
+    await t.pumpAndSettle();
+    final gate = Completer<SalesDashboard>();
+    repo.onDashboard = (_) => gate.future;
+    await t.tap(tab('Sales'));
+    await t.pump();
+    // Refetch is in flight; the old numbers stay, no skeleton.
+    expect(repo.dashboardCalls, hasLength(2));
+    expect(find.byType(SalesSkeleton), findsNothing);
+    expect(find.text('RM 1,845.00'), findsOneWidget);
+
+    gate.complete(salesDashboard(range: SalesRange.today));
+    await t.pumpAndSettle();
+    expect(find.byType(SalesSkeleton), findsNothing);
+    expect(find.text('RM 1,845.00'), findsOneWidget);
   });
 
   testWidgets('Menu is the real screen; Profile is the shared screen', (

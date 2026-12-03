@@ -1,5 +1,5 @@
 ---
-issue_id: "QA-PF-P4-104"
+issue_id: "QA-PF-P4-DASH-104"
 name: Deltas and money follow the spec
 type: Verification
 status: Closed

@@ -18,8 +18,9 @@ import 'package:studyfuel/features/merchant_sales/widgets/sales_stat_grid.dart';
 import 'package:studyfuel/features/merchant_sales/widgets/top_foods_card.dart';
 
 /// Stall Sales tab: range control on top, then totals, revenue chart, busiest
-/// hours, top foods, rating and recent reviews. Fetches on open, on a range
-/// change and on pull-to-refresh; never on a timer.
+/// hours, top foods, rating and recent reviews. Fetches on open, each time the
+/// tab is selected (see the shell), on a range change and on pull-to-refresh;
+/// never on a timer.
 class MerchantSalesScreen extends ConsumerWidget {
   const MerchantSalesScreen({super.key});
 
