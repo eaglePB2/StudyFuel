@@ -11,6 +11,7 @@ use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Checkout\OrderController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Orders\RatingController;
+use App\Http\Controllers\Partner\PartnerDashboardController;
 use App\Http\Controllers\Partner\PartnerFoodController;
 use App\Http\Controllers\Partner\PartnerOrderController;
 use App\Http\Controllers\Partner\PartnerStoreController;
@@ -84,6 +85,11 @@ Route::prefix('v1/partner')->middleware(['auth:sanctum', 'active', 'verified', '
     Route::delete('/store/image', [PartnerStoreController::class, 'destroyImage']);
     Route::post('/store/pause', [PartnerStoreController::class, 'pause'])->middleware('throttle:partner-store-write');
     Route::delete('/store/pause', [PartnerStoreController::class, 'resume']);
+
+    // Partner Dashboard API v1: docs/api/partner-dashboard-v1.md.
+    Route::get('/dashboard', [PartnerDashboardController::class, 'show']);
+    Route::get('/dashboard/export', [PartnerDashboardController::class, 'export'])->middleware('throttle:partner-export');
+    Route::get('/reviews', [PartnerDashboardController::class, 'reviews']);
 });
 
 // Profile API v1: docs/api/profile-v1.md. Any role, no verified email needed; only stats is student-only.
