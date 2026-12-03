@@ -18,10 +18,16 @@ class SfPrice extends StatelessWidget {
   /// Overrides the base text style (default: titleMedium).
   final TextStyle? style;
 
-  /// Formats [sen] as `RM 12.50` (negative: `-RM 1.05`).
-  static String format(int sen) {
+  /// Formats [sen] as `RM 12.50` (negative: `-RM 1.05`). [grouped] adds
+  /// thousand separators: `RM 1,845.00` (sales totals).
+  static String format(int sen, {bool grouped = false}) {
     final abs = sen.abs();
-    final ringgit = abs ~/ 100;
+    final ringgit = grouped
+        ? (abs ~/ 100).toString().replaceAllMapped(
+            RegExp(r'\B(?=(\d{3})+$)'),
+            (_) => ',',
+          )
+        : '${abs ~/ 100}';
     final cents = (abs % 100).toString().padLeft(2, '0');
     return '${sen < 0 ? '-' : ''}RM $ringgit.$cents';
   }

@@ -42,6 +42,9 @@ abstract final class Routes {
   static const merchantPrefix = '/merchant';
   static const merchantOrders = '/merchant/orders';
   static const merchantMenu = '/merchant/menu';
+  static const merchantSales = '/merchant/sales';
+  // Full review list: pushed over the shell from the Sales tab.
+  static const merchantReviews = '/merchant/reviews';
   static const merchantStore = '/merchant/store';
   // Hours editor: pushed over the shell like the food form.
   static const merchantStoreHours = '/merchant/store/hours';

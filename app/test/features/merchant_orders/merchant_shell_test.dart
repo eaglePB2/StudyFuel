@@ -14,6 +14,8 @@ import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/camera_access.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/scanner_view.dart';
+import 'package:studyfuel/features/merchant_sales/data/partner_sales_repository.dart';
+import 'package:studyfuel/features/merchant_sales/merchant_sales_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 import 'package:studyfuel/features/merchant_store/merchant_store_screen.dart';
 import 'package:studyfuel/features/merchant_store/pause_card.dart';
@@ -25,6 +27,7 @@ import '../../support/cart_support.dart';
 import '../../support/fakes.dart';
 import '../../support/partner_harness.dart';
 import '../../support/partner_menu_harness.dart';
+import '../../support/partner_sales_harness.dart';
 import '../../support/partner_store_harness.dart';
 import '../../support/session_overrides.dart';
 
@@ -49,6 +52,7 @@ Future<ProviderContainer> _pump(
       ),
       partnerMenuRepositoryProvider.overrideWithValue(FakePartnerMenuRepo()),
       ...storeOverrides(FakePartnerStoreRepo()),
+      partnerSalesRepositoryProvider.overrideWithValue(FakeSalesRepo()),
       alertPlayerProvider.overrideWithValue(FakeAlertPlayer()),
       cameraAccessProvider.overrideWithValue(FakeCameraAccess()),
       scannerViewBuilderProvider.overrideWithValue(FakeCamera().builder),
@@ -73,14 +77,15 @@ String _location(ProviderContainer c) => c
     .matchedLocation;
 
 void main() {
-  testWidgets('four tabs: Orders, Menu, Store, Profile; lands on Orders', (
+  testWidgets('five tabs in order: Orders, Menu, Sales, Store, Profile', (
     t,
   ) async {
     final c = await _pump(t);
     expect(find.byType(MerchantShell), findsOneWidget);
     expect(find.byType(MerchantOrdersScreen), findsOneWidget);
     expect(_location(c), '/merchant/orders');
-    for (final label in ['Orders', 'Menu', 'Store', 'Profile']) {
+    const labels = ['Orders', 'Menu', 'Sales', 'Store', 'Profile'];
+    for (final label in labels) {
       expect(
         find.descendant(
           of: find.byType(NavigationBar),
@@ -89,6 +94,39 @@ void main() {
         findsOneWidget,
       );
     }
+    final dests = t
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .destinations
+        .cast<NavigationDestination>();
+    expect([for (final d in dests) d.label], labels);
+  });
+
+  testWidgets('Sales tab shows the dashboard and keeps Store and Profile', (
+    t,
+  ) async {
+    final c = await _pump(t);
+    Finder tab(String label) => find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(label),
+    );
+    await t.tap(tab('Sales'));
+    await t.pumpAndSettle();
+    expect(find.byType(MerchantSalesScreen), findsOneWidget);
+    expect(_location(c), '/merchant/sales');
+    expect(find.text('Today'), findsOneWidget);
+
+    await t.tap(tab('Store'));
+    await t.pumpAndSettle();
+    expect(_location(c), '/merchant/store');
+    await t.tap(tab('Profile'));
+    await t.pumpAndSettle();
+    expect(_location(c), '/merchant/profile');
+    // Back from any other tab goes to Orders, as before.
+    await t.tap(tab('Sales'));
+    await t.pumpAndSettle();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(_location(c), '/merchant/orders');
   });
 
   testWidgets('Menu is the real screen; Profile is the shared screen', (

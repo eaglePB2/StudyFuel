@@ -22,6 +22,8 @@ import 'package:studyfuel/features/merchant_menu/food_form_screen.dart';
 import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_orders/merchant_orders_screen.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/merchant_scan_screen.dart';
+import 'package:studyfuel/features/merchant_sales/merchant_sales_screen.dart';
+import 'package:studyfuel/features/merchant_sales/partner_reviews_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 import 'package:studyfuel/features/merchant_store/hours_editor_screen.dart';
 import 'package:studyfuel/features/merchant_store/merchant_store_screen.dart';
@@ -171,6 +173,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const HoursEditorScreen(),
       ),
       GoRoute(
+        path: Routes.merchantReviews,
+        builder: (context, state) => const PartnerReviewsScreen(),
+      ),
+      GoRoute(
         path: Routes.merchantScan,
         builder: (context, state) => const MerchantScanScreen(),
       ),
@@ -180,6 +186,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           _branch(Routes.merchantOrders, MerchantOrdersScreen.new),
           _branch(Routes.merchantMenu, MerchantMenuScreen.new),
+          _branch(Routes.merchantSales, MerchantSalesScreen.new),
           _branch(Routes.merchantStore, MerchantStoreScreen.new),
           _branch(Routes.merchantProfile, ProfileScreen.new),
         ],
