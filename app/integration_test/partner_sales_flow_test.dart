@@ -16,6 +16,7 @@ import 'package:studyfuel/core/api/token_store.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/merchant_sales/merchant_sales_screen.dart';
+import 'package:studyfuel/features/merchant_sales/partner_reviews_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 
 import 'support/helpers.dart';
@@ -92,7 +93,13 @@ void main() {
     await tapOn(tester, find.text('See all reviews'));
     await pumpUntilFound(tester, find.byType(SfReviewTile));
     expect(find.text('Reviews'), findsOneWidget);
-    await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+    await tester.drag(
+      find.descendant(
+        of: find.byType(PartnerReviewsScreen),
+        matching: find.byType(Scrollable),
+      ).first,
+      const Offset(0, -600),
+    );
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(SfErrorState), findsNothing);
     await tapOn(tester, find.byType(BackButton));
