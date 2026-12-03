@@ -25,4 +25,10 @@ class FoodRating extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /** @return BelongsTo<Food, $this> */
+    public function food(): BelongsTo
+    {
+        return $this->belongsTo(Food::class)->withTrashed(); // a removed food keeps its reviews
+    }
 }

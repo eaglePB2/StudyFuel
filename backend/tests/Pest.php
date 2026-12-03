@@ -4,6 +4,7 @@ use App\Enums\EmailCodePurpose;
 use App\Enums\OrderStatus;
 use App\Enums\Role;
 use App\Models\Food;
+use App\Models\FoodRating;
 use App\Models\Merchant;
 use App\Models\MerchantHour;
 use App\Models\Order;
@@ -254,4 +255,48 @@ function quadrantBytes(string $type = 'jpeg', ?int $orientation = null, int $sca
     }
 
     return $bytes;
+}
+
+/** Fixed "now" for the PF-P4 sales tests: Thursday 2026-12-03 14:05:00 in the campus zone (06:05 UTC). */
+function salesNow(): CarbonImmutable
+{
+    $at = CarbonImmutable::parse('2026-12-03 14:05:00', 'Asia/Kuala_Lumpur');
+    test()->travelTo($at);
+
+    return $at;
+}
+
+/**
+ * An order of `$shop` paid at the campus-local time `$paidAt` (null = never paid), with `$lines` as [Food, quantity] pairs
+ * (default: one 10.00 line). `$attrs` override the order columns.
+ *
+ * @param  list<array{Food, int}>  $lines
+ */
+function mkSale(Merchant $shop, ?string $paidAt, array $lines = [], OrderStatus $status = OrderStatus::Collected, array $attrs = [], ?User $user = null): Order
+{
+    $lines = $lines ?: [[mkFood($shop, ['price_sen' => 1000]), 1]];
+    $order = Order::factory()->status($status)->create(array_merge([
+        'user_id' => ($user ?? User::factory()->create())->id,
+        'merchant_id' => $shop->id,
+        'total_sen' => array_sum(array_map(fn ($l) => $l[0]->price_sen * $l[1], $lines)),
+        'paid_at' => $paidAt === null ? null : CarbonImmutable::parse($paidAt, 'Asia/Kuala_Lumpur')->utc(), // Eloquent stores the wall clock as given
+    ], $attrs));
+    foreach ($lines as [$food, $quantity]) {
+        OrderItem::factory()->create([
+            'order_id' => $order->id, 'food_id' => $food->id, 'name' => $food->name,
+            'unit_price_sen' => $food->price_sen, 'quantity' => $quantity, 'line_total_sen' => $food->price_sen * $quantity,
+        ]);
+    }
+
+    return $order;
+}
+
+/** A rating of `$food` (own sale behind it) created and last updated at the campus-local time `$at`. */
+function mkRating(Food $food, int $stars, string $at = '2026-12-03 10:00:00', ?string $comment = null, array $attrs = []): FoodRating
+{
+    $order = mkSale(Merchant::findOrFail($food->merchant_id), '2026-12-02 10:00:00', [[$food, 1]]);
+    $time = CarbonImmutable::parse($at, 'Asia/Kuala_Lumpur')->utc();
+
+    return FoodRating::factory()->forItem($order->items()->firstOrFail())
+        ->create(array_merge(['stars' => $stars, 'comment' => $comment, 'created_at' => $time, 'updated_at' => $time], $attrs));
 }
