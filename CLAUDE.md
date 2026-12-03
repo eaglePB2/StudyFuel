@@ -82,3 +82,31 @@ No stall refusal or refund of a paid order in PF (left to AF).
 | STOR | view_profile_page, custom_checkbox_days |
 | DASH | menu_page (its charts were sample data) |
 | PROF | profile_page, renew_password |
+
+### phase (AdminFuel), agreed 2026-12-03
+The admin dashboard is a **Filament** panel inside `backend/` at `/admin` (session login, Playwright-tested). It replaces the legacy Blade admin.
+| Phase | Name | Covers |
+|---|---|---|
+| P1 | Accounts | panel, admin login, admins (super admin manages admins), partners + their shop by invite link, students (deactivate/reactivate), audit log, CSV export of these tables |
+| P2 | Catalogue | shops (activate, view hours/pause), foods (hide/restore), tags (rename/merge/delete), ratings (hide/unhide), editable FAQ served to the app |
+| P3 | Orders | order search and detail, full refund through the PayPal gateway (new status `refunded`), orders CSV |
+| P4 | Dashboard | platform-wide sales, orders, active stalls and students, per-stall breakdown (real data only) |
+
+Decisions: new admins and partners get a one-time set-password invite link, never a default or admin-typed password. Payment types and the legacy 5% "profit" figure are dropped.
+
+### module (AdminFuel)
+| Module | Legacy source (`legacy/studyfuel-laravel`) |
+|---|---|
+| CORE | layouts, auth (panel, login, nav) |
+| ADMN | admins views, AdminController |
+| PART | partners views, PartnerController (account + shop) |
+| STUD | members views, MemberController |
+| AUDT | none (new: audit log) |
+| SHOP | partners views (shop status, hours) |
+| FOOD | products views, ProductController |
+| TAG | none (new: tag cleanup) |
+| RATE | RatingController (was a stub) |
+| FAQ | none (new: editable FAQ) |
+| ORDR | orders views, OrderController (was view only) |
+| PAY | none (new: refunds) |
+| DASH | dashboard views, DashboardController |
