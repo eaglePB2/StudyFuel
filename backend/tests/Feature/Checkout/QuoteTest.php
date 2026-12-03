@@ -16,7 +16,7 @@ it('prices a cart in request order', function () {
     $this->postJson(QUOTE, cartBody($shop, [[$tea, 1], [$rice, 2]]), browseHeaders())
         ->assertOk()
         ->assertExactJson(['data' => [
-            'merchant' => ['id' => $shop->id, 'name' => 'Kopi Corner (demo)', 'image_url' => null, 'tags' => ['drink', 'rice'], 'is_open_now' => true],
+            'merchant' => ['id' => $shop->id, 'name' => 'Kopi Corner (demo)', 'image_url' => null, 'tags' => ['drink', 'rice'], 'is_open_now' => true, 'is_paused' => false, 'paused_until' => null],
             'lines' => [
                 ['food_id' => $tea->id, 'name' => 'Teh Tarik', 'unit_price_sen' => 250, 'quantity' => 1, 'line_total_sen' => 250, 'stock' => 5, 'problem' => null],
                 ['food_id' => $rice->id, 'name' => 'Nasi Lemak', 'unit_price_sen' => 850, 'quantity' => 2, 'line_total_sen' => 1700, 'stock' => 12, 'problem' => null],

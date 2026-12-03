@@ -23,6 +23,8 @@ class MerchantSummaryResource extends JsonResource
             'image_url' => MerchantBrowse::imageUrl($this->image_path),
             'tags' => $this->getAttribute('derived_tags'),
             'is_open_now' => $this->getAttribute('is_open_now'),
+            'is_paused' => $this->isPaused(),
+            'paused_until' => $this->pausedUntilIso(),
         ];
     }
 }

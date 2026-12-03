@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Fills the computed MerchantSummary fields (`derived_tags`, `is_open_now`) on a set of merchants
+ * Fills the computed MerchantSummary fields (`derived_tags`, `is_open_now` = hours open and not paused) on a set of merchants
  * with a constant number of queries, however many merchants there are.
  */
 final class MerchantBrowse
@@ -41,7 +41,7 @@ final class MerchantBrowse
 
         foreach ($merchants as $merchant) {
             $merchant->setAttribute('derived_tags', ($tags[$merchant->id] ?? collect())->pluck('name')->all());
-            $merchant->setAttribute('is_open_now', OpeningHours::isOpen($merchant->hours, $now));
+            $merchant->setAttribute('is_open_now', ! $merchant->isPaused() && OpeningHours::isOpen($merchant->hours, $now));
         }
 
         return $merchants;
