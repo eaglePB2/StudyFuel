@@ -13,6 +13,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Orders\RatingController;
 use App\Http\Controllers\Partner\PartnerFoodController;
 use App\Http\Controllers\Partner\PartnerOrderController;
+use App\Http\Controllers\Partner\PartnerStoreController;
 use App\Http\Controllers\Partner\PartnerTagController;
 use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\Profile\ProfileController;
@@ -74,6 +75,15 @@ Route::prefix('v1/partner')->middleware(['auth:sanctum', 'active', 'verified', '
     Route::post('/foods/{id}/image', [PartnerFoodController::class, 'storeImage'])->where('id', '[0-9]{1,18}')->middleware('throttle:partner-menu-image');
     Route::delete('/foods/{id}/image', [PartnerFoodController::class, 'destroyImage'])->where('id', '[0-9]{1,18}');
     Route::get('/tags', PartnerTagController::class);
+
+    // Partner Store API v1: docs/api/partner-store-v1.md. Always the caller's own shop.
+    Route::get('/store', [PartnerStoreController::class, 'show']);
+    Route::patch('/store', [PartnerStoreController::class, 'update'])->middleware('throttle:partner-store-write');
+    Route::put('/store/hours', [PartnerStoreController::class, 'updateHours'])->middleware('throttle:partner-store-write');
+    Route::post('/store/image', [PartnerStoreController::class, 'storeImage'])->middleware('throttle:partner-store-image');
+    Route::delete('/store/image', [PartnerStoreController::class, 'destroyImage']);
+    Route::post('/store/pause', [PartnerStoreController::class, 'pause'])->middleware('throttle:partner-store-write');
+    Route::delete('/store/pause', [PartnerStoreController::class, 'resume']);
 });
 
 // Profile API v1: docs/api/profile-v1.md. Any role, no verified email needed; only stats is student-only.

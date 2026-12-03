@@ -18,7 +18,19 @@ class Merchant extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'paused_at' => 'datetime', 'paused_until' => 'datetime'];
+    }
+
+    /** Paused = paused_at set and not run out yet (docs/api/partner-store-v1.md); a timed pause just stops counting. */
+    public function isPaused(): bool
+    {
+        return $this->paused_at !== null && ($this->paused_until === null || $this->paused_until->isFuture());
+    }
+
+    /** ISO time a timed pause ends; null when not paused or paused until reopened. */
+    public function pausedUntilIso(): ?string
+    {
+        return $this->isPaused() ? $this->paused_until?->setTimezone(config('studyfuel.timezone'))->toIso8601String() : null;
     }
 
     /** @return BelongsTo<User, $this> */

@@ -31,6 +31,8 @@ it('returns the full Food resource with a MerchantSummary', function () {
                 'image_url' => null,
                 'tags' => ['coffee', 'rice', 'spicy'],
                 'is_open_now' => true,
+                'is_paused' => false,
+                'paused_until' => null,
             ],
         ]]);
 });

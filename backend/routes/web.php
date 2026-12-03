@@ -18,9 +18,9 @@ Route::withoutMiddleware('web')->group(function () {
     Route::get('/avatars/{file}', [AvatarController::class, 'show'])
         ->where('file', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg');
 
-    // Food images (docs/api/partner-menu-v1.md); `dir` is allowlisted (PF-P3 adds `merchants`).
+    // Food images (docs/api/partner-menu-v1.md); `dir` is allowlisted (foods, merchants).
     Route::get('/media/{dir}/{file}', MediaController::class)
-        ->where('dir', 'foods')
+        ->where('dir', 'foods|merchants')
         ->where('file', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg');
 
     if (AppServiceProvider::devCommandsEnabled(app()->environment())) {
