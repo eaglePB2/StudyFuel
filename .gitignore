@@ -10,3 +10,9 @@ Thumbs.db
 
 # Original FYP documentation (large binary; figures extracted to docs/reference/legacy-fyp/)
 docs/*.doc
+
+# Admin e2e
+e2e/admin/node_modules
+e2e/admin/test-results
+e2e/admin/playwright-report
+e2e/admin/a11y-violations.json
