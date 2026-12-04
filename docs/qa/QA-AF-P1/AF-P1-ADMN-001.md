@@ -2,7 +2,7 @@
 issue_id: "AF-P1-ADMN-001"
 name: Last-super-admin guard not locked
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "ADMN"
 ---
@@ -16,3 +16,9 @@ module: "ADMN"
 > - **Action Items:**
 >   - [ ] `Backend`: Move the status check and `guardRemoval` inside the `DB::transaction` closure in `deactivate()`; add a test that the guard query runs in a transaction (e.g. DB::transactionLevel() > 0).
 >   - [ ] `Frontend`: None
+
+
+> [!check] 2026-12-04 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** `deactivate()` now runs the status check (Accounts.php:134-137) and `guardRemoval()` (line 138) inside `DB::transaction`, after `lock()` (line 133, `SELECT ... FOR UPDATE` plus re-read, defined at line 204). The guard's own `FOR UPDATE ... LIMIT 1` (line 218) now holds its lock until commit; on Postgres it locks the one spare super admin row and rechecks the predicate if that row changed concurrently. New test AccountRulesTest.php:82-95 asserts every FOR UPDATE runs at a transaction level above the test's base level; against c4537bb the guard's lock ran at the base level, so it fails there (reasoned from the old source, not run). Limit: the test checks lock placement, not a true two-connection race. Residual: mutual deactivation by two super admins deadlocks on Postgres and the loser gets an unhandled QueryException (see AF-P1-ADMN-012); the outcome is still safe (one of the two commits).
+> - **Sign-off:** 

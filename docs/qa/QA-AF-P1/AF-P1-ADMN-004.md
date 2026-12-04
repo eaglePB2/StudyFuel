@@ -2,7 +2,7 @@
 issue_id: "AF-P1-ADMN-004"
 name: Vacuous test: never prints a token
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "ADMN"
 ---
@@ -15,3 +15,9 @@ module: "ADMN"
 > - **Action Items:**
 >   - [ ] `Backend`: Capture the output of the run that creates the token (or read the token after the run) and assert it is not in that output; use a real expect assertion.
 >   - [ ] `Frontend`: None
+
+
+> [!check] 2026-12-04 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** MakeAdminTest.php:35-43 now reads the token from the captured `InviteNotification` of the run that created it (`$sent->token`), asserts it is a non-empty string, then asserts the second run's output does not contain it. The test makes real assertions and no longer shows as risky.
+> - **Sign-off:** 

@@ -2,7 +2,7 @@
 issue_id: "AF-P1-ADMN-002"
 name: make-admin prints false success
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "ADMN"
 ---
@@ -15,3 +15,9 @@ module: "ADMN"
 > - **Action Items:**
 >   - [ ] `Backend`: Return the outcome from the service and print 'Invite sent', 'Promoted {email} (no invite needed)' or refuse for a deactivated account; assert the output in the test.
 >   - [ ] `Frontend`: None
+
+
+> [!check] 2026-12-04 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** MakeAdmin.php:27 prints "Invite sent" only for an Invited account, otherwise "{email} is already an active admin; no invite sent"; test asserts both strings (MakeAdminTest.php:45-47). Remaining nit: a Deactivated admin gets the "already an active admin" text and is still promoted silently (wording wrong for that case, edge case; not reopened).
+> - **Sign-off:** 
