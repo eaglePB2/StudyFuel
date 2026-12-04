@@ -3,9 +3,18 @@
 namespace App\Providers;
 
 use App\Console\Dev\OrdersDevAdvance;
+use App\Models\Accounts\Admin;
+use App\Models\Accounts\Partner;
+use App\Models\Accounts\Student;
+use App\Models\AdminAuditLog;
+use App\Policies\AdminAuditLogPolicy;
+use App\Policies\AdminPolicy;
+use App\Policies\PartnerPolicy;
+use App\Policies\StudentPolicy;
 use App\Support\Email;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The panel resources (docs/admin/af-p1-accounts.md). Account models are role views of `users`, so they are registered by hand.
+        Gate::policy(Admin::class, AdminPolicy::class);
+        Gate::policy(Partner::class, PartnerPolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(AdminAuditLog::class, AdminAuditLogPolicy::class);
+
         // Limits from docs/api/auth-v1.md.
         RateLimiter::for('auth-login', fn (Request $r) => Limit::perMinute(5)
             ->by((Email::normalise($r->input('email')) ?? '').'|'.$r->ip())); // non-string email: IP only
@@ -55,6 +70,9 @@ class AppServiceProvider extends ServiceProvider
 
         // docs/api/partner-dashboard-v1.md: per stall user.
         RateLimiter::for('partner-export', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?? $r->ip()));
+
+        // docs/admin/af-p1-accounts.md: the set-password form, per IP.
+        RateLimiter::for('invite-accept', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
         if (self::devCommandsEnabled($this->app->environment())) {
             $this->commands([OrdersDevAdvance::class]);

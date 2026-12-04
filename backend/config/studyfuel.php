@@ -29,4 +29,10 @@ return [
     // Foods at or below this stock are "low" (docs/api/partner-menu-v1.md).
     'low_stock_threshold' => (int) env('STUDYFUEL_LOW_STOCK_THRESHOLD', 5),
 
+    /*
+    | Password of the local demo super admin admin@studyfuel.test (DatabaseSeeder, local and testing only).
+    | Unset = the seeder skips that account; there is no default password.
+    */
+    'admin_demo_password' => env('ADMIN_DEMO_PASSWORD'),
+
 ];

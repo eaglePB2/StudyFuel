@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InviteController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\Orders\DevAdvanceController;
 use App\Http\Controllers\Partner\DevDemoOrderController;
@@ -32,3 +33,7 @@ Route::withoutMiddleware('web')->group(function () {
         Route::get('/dev/fake-paypal/{id}', [PaymentPageController::class, 'fakePayPal'])->where('id', 'FAKE-[A-Z0-9]{12}');
     }
 });
+
+// Set-password page of admin/partner invites and admin resets (docs/admin/af-p1-accounts.md). Needs the session and CSRF of the web group.
+Route::get('/invite/{token}', [InviteController::class, 'show'])->name('invite.show');
+Route::post('/invite', [InviteController::class, 'store'])->middleware('throttle:invite-accept');

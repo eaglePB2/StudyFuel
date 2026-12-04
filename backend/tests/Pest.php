@@ -300,3 +300,35 @@ function mkRating(Food $food, int $stars, string $at = '2026-12-03 10:00:00', ?s
     return FoodRating::factory()->forItem($order->items()->firstOrFail())
         ->create(array_merge(['stars' => $stars, 'comment' => $comment, 'created_at' => $time, 'updated_at' => $time], $attrs));
 }
+
+// ---- AdminFuel (docs/admin/af-p1-accounts.md) ----
+
+/** An active admin; `$super` makes it a super admin. */
+function mkAdmin(bool $super = false, array $attrs = []): User
+{
+    return User::factory()->admin($super)->create($attrs);
+}
+
+/** A not-yet-accepted partner (merchant-role user with a shop), or admin when `$role` says so. */
+function mkInvited(Role $role = Role::Merchant): User
+{
+    $user = User::factory()->unverified()->create(['role' => $role]);
+    $role === Role::Merchant && Merchant::factory()->create(['user_id' => $user->id]);
+
+    return $user;
+}
+
+/** The token of the invite mail sent to `$user` (needs Notification::fake()); the last one if several. */
+function inviteToken(User $user): string
+{
+    $sent = Notification::sent($user, App\Notifications\InviteNotification::class)->last();
+
+    return $sent?->token ?? throw new RuntimeException('No invite was sent.');
+}
+
+/** Act as `$admin` inside the Filament panel for Livewire tests. */
+function actingAsAdmin(User $admin): void
+{
+    test()->actingAs($admin);
+    Filament\Facades\Filament::setCurrentPanel('admin');
+}
