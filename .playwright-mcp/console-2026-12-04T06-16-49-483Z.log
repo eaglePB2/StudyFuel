@@ -1,0 +1,4 @@
+[    3781ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'private-aggregation'. @ :1
+[    3781ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'attribution-reporting'. @ :1
+[    3797ms] [LOG] [ocm-onetrust-fix] dormant (OneTrust not present); polling briefly @ https://www.testing.com/:126
+[    3832ms] [ERROR] Failed to load resource: net::ERR_BLOCKED_BY_CLIENT @ https://www.clarity.ms/tag/y0aebsjypd:1
