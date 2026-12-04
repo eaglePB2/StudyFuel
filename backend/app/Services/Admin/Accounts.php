@@ -62,6 +62,7 @@ class Accounts
     public function update(User $user, array $data, ?array $shop = null): void
     {
         DB::transaction(function () use ($user, $data, $shop): void {
+            $this->lock($user);
             $kind = $this->kind($user);
             $data = array_intersect_key($data, array_flip(['name', 'email', 'is_super_admin']));
             if (isset($data['email'])) {
@@ -104,11 +105,14 @@ class Accounts
 
     public function resendInvite(User $user): void
     {
-        if ($user->accountStatus() !== AccountStatus::Invited) {
-            throw new AccountRuleException('Only accounts that have not accepted their invite can be sent a new one.');
-        }
+        DB::transaction(function () use ($user): void {
+            $this->lock($user);
+            if ($user->accountStatus() !== AccountStatus::Invited) {
+                throw new AccountRuleException('Only accounts that have not accepted their invite can be sent a new one.');
+            }
 
-        DB::transaction(fn () => $this->invite($user, 'invite_resent'));
+            $this->invite($user, 'invite_resent');
+        });
     }
 
     /** Admins get a new invite-page link; partners get the app's own forgot-password code. */
@@ -131,12 +135,13 @@ class Accounts
 
     public function deactivate(User $user): void
     {
-        if ($user->accountStatus() !== AccountStatus::Active) {
-            throw new AccountRuleException('Only active accounts can be deactivated.');
-        }
-        $this->guardRemoval($user, 'deactivate yourself', 'deactivate the last active super admin');
-
         DB::transaction(function () use ($user): void {
+            $this->lock($user);
+            if ($user->accountStatus() !== AccountStatus::Active) {
+                throw new AccountRuleException('Only active accounts can be deactivated.');
+            }
+            $this->guardRemoval($user, 'deactivate yourself', 'deactivate the last active super admin');
+
             $user->forceFill(['deactivated_at' => now()])->save();
             $user->tokens()->delete();
             $this->audit->record($this->kind($user).'.deactivated', $user, Audit::diff([], ['deactivated_at' => $user->deactivated_at->toIso8601String()]));
@@ -154,11 +159,12 @@ class Accounts
     /** The shop stays unlisted: an admin lists it again in P2. */
     public function reactivate(User $user): void
     {
-        if ($user->accountStatus() !== AccountStatus::Deactivated) {
-            throw new AccountRuleException('Only deactivated accounts can be reactivated.');
-        }
-
         DB::transaction(function () use ($user): void {
+            $this->lock($user);
+            if ($user->accountStatus() !== AccountStatus::Deactivated) {
+                throw new AccountRuleException('Only deactivated accounts can be reactivated.');
+            }
+
             $before = $user->deactivated_at->toIso8601String();
             $user->forceFill(['deactivated_at' => null])->save();
             $this->audit->record($this->kind($user).'.reactivated', $user, ['deactivated_at' => [$before, null]]);
@@ -189,6 +195,12 @@ class Accounts
     {
         $user->notify(new InviteNotification(Password::broker('invites')->createToken($user)));
         $this->audit->record($this->kind($user).'.'.$action, $user);
+    }
+
+    /** Row lock plus a re-read, so the state checks that follow see what a concurrent request committed. */
+    private function lock(User $user): void
+    {
+        $user->setRawAttributes(User::whereKey($user->id)->lockForUpdate()->firstOrFail()->getAttributes(), true);
     }
 
     /** Self and last-active-super-admin guards of deactivate and demote. */

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\AccountStatus;
 use App\Services\Admin\AccountRuleException;
 use App\Services\Admin\Accounts;
 use Illuminate\Console\Command;
@@ -23,7 +24,7 @@ class MakeAdmin extends Command
             return self::FAILURE;
         }
 
-        $this->line("Invite sent to {$user->email}");
+        $this->line($user->accountStatus() === AccountStatus::Invited ? "Invite sent to {$user->email}" : "{$user->email} is already an active admin; no invite sent");
 
         return self::SUCCESS;
     }

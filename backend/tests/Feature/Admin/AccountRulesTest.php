@@ -5,6 +5,7 @@ use App\Models\Accounts\Admin;
 use App\Models\User;
 use App\Services\Admin\AccountRuleException;
 use App\Services\Admin\Accounts;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 it('refuses to deactivate yourself or remove your own super admin flag', function () {
@@ -76,4 +77,19 @@ it('refuses invites, resets and (re)activation in the wrong state', function () 
     expect(fn () => $accounts->sendPasswordReset($invited))->toThrow(AccountRuleException::class);
     expect(fn () => $accounts->reactivate($active))->toThrow(AccountRuleException::class);
     expect(fn () => $accounts->sendPasswordReset(User::factory()->create()))->toThrow(AccountRuleException::class);
+});
+
+it('runs the status check and guards under the row lock, inside the transaction', function () {
+    $actor = mkAdmin(true);
+    $target = mkAdmin(true);
+    $this->actingAs($actor);
+    $base = DB::transactionLevel(); // the test itself may already sit in a transaction
+    $locks = [];
+    DB::listen(function ($q) use (&$locks) {
+        str_contains(strtolower($q->sql), 'for update') && $locks[] = DB::transactionLevel();
+    });
+
+    app(Accounts::class)->deactivate($target);
+
+    expect($locks)->not->toBeEmpty()->each->toBeGreaterThan($base);
 });

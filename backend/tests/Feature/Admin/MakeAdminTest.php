@@ -33,16 +33,20 @@ it('is idempotent: running again resends the invite, with no second account and 
 });
 
 it('never prints a token', function () {
-    $this->artisan('studyfuel:make-admin', ['email' => 'boss@studyfuel.test', 'name' => 'B']);
-    $token = inviteToken(User::firstWhere('email', 'boss@studyfuel.test'));
+    $this->artisan('studyfuel:make-admin', ['email' => 'boss@studyfuel.test', 'name' => 'B'])->assertSuccessful();
 
+    // The token only exists in the mail; the command output must not contain it.
+    $sent = Notification::sent(User::firstWhere('email', 'boss@studyfuel.test'), InviteNotification::class)->first();
+    $token = $sent->token;
+    expect($token)->toBeString()->not->toBeEmpty();
     $this->artisan('studyfuel:make-admin', ['email' => 'boss@studyfuel.test', 'name' => 'B'])->doesntExpectOutputToContain($token);
 });
 
-it('promotes an existing active admin without a new invite', function () {
+it('promotes an existing active admin without a new invite, and says so', function () {
     $admin = mkAdmin();
 
-    $this->artisan('studyfuel:make-admin', ['email' => $admin->email, 'name' => 'ignored'])->assertSuccessful();
+    $this->artisan('studyfuel:make-admin', ['email' => $admin->email, 'name' => 'ignored'])
+        ->doesntExpectOutputToContain('Invite sent')->expectsOutputToContain('no invite sent')->assertSuccessful();
 
     expect($admin->fresh())->is_super_admin->toBeTrue()->name->toBe($admin->name);
     Notification::assertNothingSent();
