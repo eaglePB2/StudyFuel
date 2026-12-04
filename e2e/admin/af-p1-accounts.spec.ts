@@ -146,7 +146,6 @@ async function axeScan(page: Page, label: string, disableRules: string[] = []) {
  *  - label-content-name-mismatch on every table page: the table "Filter" icon button has aria-label="Filter"
  *    but also renders the active-filter count badge ("0") as visible text, so the visible text is not part of
  *    the accessible name. The markup is Filament's table toolbar; scoped to the list pages only.
- * Not disabled (app bug, see the expected-failure test below): link-name on the Admins table, "Last active".
  */
 const FILAMENT_AXE_DISABLED: Record<string, string[]> = {
   partners: ['label-content-name-mismatch'],
@@ -298,8 +297,8 @@ test('2. super admin deactivates a student and sees it in the audit log', async 
   });
 
   await test.step('The Audit log shows student.deactivated with admin and subject', async () => {
-    await page.getByRole('navigation', { name: 'Sidebar navigation' }).getByRole('link', { name: 'Audit Log' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Audit Log' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Sidebar navigation' }).getByRole('link', { name: 'Audit log' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible();
     const entry = page.getByRole('row').filter({ hasText: 'student.deactivated' }).filter({ hasText: student.name });
     await expect(entry).toBeVisible();
     await expect(entry).toContainText(superAdmin.name);
@@ -355,7 +354,7 @@ test('3. non-super admin has no Admins screen; students and partners cannot sign
     const nav = p.getByRole('navigation', { name: 'Sidebar navigation' });
     await expect(nav.getByRole('link', { name: 'Partners' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Students' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Audit Log' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Audit log' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Admins' })).toHaveCount(0);
   });
 
@@ -390,7 +389,7 @@ const SCREENS_TO_SCAN: Record<string, { url: string; heading: string }> = {
   partners: { url: '/admin/partners', heading: 'Partners' },
   students: { url: '/admin/students', heading: 'Students' },
   admins: { url: '/admin/admins', heading: 'Admins' },
-  'audit-log': { url: '/admin/audit-log', heading: 'Audit Log' },
+  'audit-log': { url: '/admin/audit-log', heading: 'Audit log' },
   'partner-create': { url: '/admin/partners/create', heading: 'Create Partner' },
 };
 
@@ -441,29 +440,12 @@ test('4. axe: no serious or critical violations on the main screens', async ({ b
   });
 
   await test.step('Resting screens in light mode', async () => {
-    await scanScreens(browser, false, ['partners', 'students', 'audit-log', 'partner-create']);
+    await scanScreens(browser, false, ['partners', 'students', 'admins', 'audit-log', 'partner-create']);
   });
-});
 
-test('4b. axe on Admins list (EXPECTED FAIL: empty link in the Last active column)', async ({ browser }) => {
-  // App bug found by this scan: the admins table renders an empty <a class="fi-ta-col"> for every row whose
-  // "Last active" is blank (rule link-name, serious). test.fail() keeps the suite green while the bug exists
-  // and turns red once it is fixed, which is the cue to delete this test and fold admins into test 4.
-  test.fail(true, 'AF-P1 bug: link-name on Admins table Last active column');
-  const { context, page } = await asAdmin(browser, 'super');
-  await page.goto('/admin/admins');
-  await expect(page.getByRole('heading', { level: 1, name: 'Admins' })).toBeVisible();
-  await expect(page.getByRole('table')).toBeVisible();
-  await axeScan(page, 'admins-light', FILAMENT_AXE_DISABLED['admins']);
-  await context.close();
-});
-
-test('4c. axe in dark mode on list pages (EXPECTED FAIL: #808080 muted text on dark background)', async ({ browser }) => {
-  // App bug found by this scan: in dark mode the "Per page" label (and other grey text) is #808080 on #2a2a2a,
-  // contrast 3.63:1 (needs 4.5:1, rule color-contrast, serious). The grey palette is set in AdminPanelProvider.
-  // Expected-failure: red once fixed, then merge into test 4.
-  test.fail(true, 'AF-P1 bug: color-contrast of grey text in dark mode');
-  await scanScreens(browser, true, ['partners', 'students', 'admins', 'audit-log']);
+  await test.step('List pages in dark mode', async () => {
+    await scanScreens(browser, true, ['partners', 'students', 'admins', 'audit-log']);
+  });
 });
 
 test('5. students CSV export has a BOM and is audited', async ({ browser }) => {
@@ -485,7 +467,7 @@ test('5. students CSV export has a BOM and is audited', async ({ browser }) => {
 
   await test.step('The Audit log has an export.students entry', async () => {
     await page.goto('/admin/audit-log');
-    await expect(page.getByRole('heading', { level: 1, name: 'Audit Log' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: 'export.students' }).first()).toBeVisible();
   });
 

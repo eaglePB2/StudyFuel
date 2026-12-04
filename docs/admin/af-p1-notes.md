@@ -24,7 +24,8 @@ Tests: `docker compose exec app php -d memory_limit=1G vendor/bin/pest` (the def
 - Filament v5 (`filament/filament ^5.12`), needs PHP `intl` and `zip` (both added to `backend/Dockerfile`).
 - Assets are published to `backend/public/{css,js,fonts}` with `php artisan filament:assets` and committed, so nothing loads from a CDN. Filament v5 ships Inter itself and serves it locally. The stock avatar provider calls ui-avatars.com, so `InitialsAvatarProvider` replaces it. After a Filament upgrade run `filament:assets` again and commit.
 - The invite page (`resources/views/invite`) uses the same Inter file and the brand mark in `public/brand/`.
-- Colours are set in `AdminPanelProvider`: primary `#004AAD` at shade 600, success `#7ED957` at 400 (darker shades carry text), grey `#808080` at 400 (500 is darker so small grey text keeps 4.5:1 on white).
+- Colours are set in `AdminPanelProvider`: primary `#004AAD` at shade 600, success `#7ED957` at 400 (darker shades carry text), grey scale below.
+- **Decision: #808080 is a brand token, not a text colour.** It is 3.6:1 on dark surfaces (`#2a2a2a`) and 3.9:1 on white. Panel `gray` 400 is `#a1a1a1` (secondary text on dark, 5.4:1 on `#2a2a2a`), 500 is `#6b6b6b` and 600 `#525252` (secondary text on light, 5.3:1 and 7.8:1 on white). Filament uses gray-400 for dark-mode text and gray-500/600 for light-mode text, so one shade cannot do both. Checked by axe in light and dark in the e2e spec.
 
 ## How it fits together
 - **One service writes accounts**: `App\Services\Admin\Accounts` (create, update, resend invite, send reset, deactivate, reactivate, make super admin). Rules (self, last active super admin, email only while Invited, wrong state) live there and throw `AccountRuleException`; the panel turns that into a red notification (`AccountActions::guard`). Every change runs in one DB transaction with its audit entry and its invite mail.

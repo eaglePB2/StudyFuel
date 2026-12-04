@@ -53,10 +53,10 @@ class AdminResource extends Resource
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('email')->searchable(),
                 AccountActions::statusColumn(),
-                TextColumn::make('is_super_admin')->label('Super admin')->badge()->color('primary')
+                TextColumn::make('is_super_admin')->label('Super admin')->badge()->color('primary')->placeholder('-')
                     ->state(fn (Admin $record) => $record->is_super_admin ? 'Super admin' : null),
                 // Last request of a live session; sessions of deactivated admins are deleted, so it is blank for them.
-                TextColumn::make('last_active_at')->label('Last active')->visible($sessions)
+                TextColumn::make('last_active_at')->label('Last active')->visible($sessions)->placeholder('-')
                     ->state(fn (Admin $record) => $record->last_active_at ? now()->setTimestamp($record->last_active_at) : null)->dateTime(),
                 TextColumn::make('created_at')->label('Created')->dateTime()->sortable(),
             ])

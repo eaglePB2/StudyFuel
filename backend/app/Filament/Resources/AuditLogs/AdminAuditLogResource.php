@@ -32,6 +32,8 @@ class AdminAuditLogResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Audit log';
 
+    protected static bool $hasTitleCaseModelLabel = false; // sentence case: nav, title and breadcrumb read "Audit log"
+
     protected static string|UnitEnum|null $navigationGroup = 'System';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';

@@ -51,9 +51,10 @@ class AdminPanelProvider extends PanelProvider
                     50 => '#f3fbee', 100 => '#e2f6d6', 200 => '#c6ecb0', 300 => '#a3e082', 400 => '#7ED957', 500 => '#3a9423',
                     600 => '#2c7a1d', 700 => '#25651a', 800 => '#205119', 900 => '#1c4317', 950 => '#0c2509',
                 ],
-                // #808080 at 400; 500 is darker so secondary text keeps 4.5:1 on white.
+                // #808080 is a brand token, not a text colour (it fails 4.5:1 on white and on dark surfaces).
+                // 400 is the secondary text on dark surfaces (4.5:1 on #2a2a2a), 500/600 on light (4.5:1 on white).
                 'gray' => [
-                    50 => '#f9f9f9', 100 => '#f1f1f1', 200 => '#e3e3e3', 300 => '#cfcfcf', 400 => '#808080', 500 => '#666666',
+                    50 => '#f9f9f9', 100 => '#f1f1f1', 200 => '#e3e3e3', 300 => '#cfcfcf', 400 => '#a1a1a1', 500 => '#6b6b6b',
                     600 => '#525252', 700 => '#404040', 800 => '#2e2e2e', 900 => '#1f1f1f', 950 => '#121212',
                 ],
             ])
