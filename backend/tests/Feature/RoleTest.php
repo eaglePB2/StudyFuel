@@ -37,6 +37,7 @@ it('rejects a role outside the enum at the database level', function () {
 });
 
 it('seeds exactly one verified {role}@studyfuel.test account per role, idempotently', function () {
+    config(['studyfuel.admin_demo_password' => 'demo-pass-1234']); // the admin account exists only with a password from the env
     $this->seed(DatabaseSeeder::class);
     $ids = User::whereIn('email', array_map(fn (Role $r) => "{$r->value}@studyfuel.test", Role::cases()))
         ->pluck('id', 'email')->all();

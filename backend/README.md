@@ -43,7 +43,7 @@ If a host port is taken, override it: `APP_PORT`, `DB_PORT`, `MAILPIT_UI_PORT`, 
 |---|---|---|
 | student | student@studyfuel.test | student-password |
 | merchant | merchant@studyfuel.test | merchant-password |
-| admin | admin@studyfuel.test | admin-password |
+| admin (super admin) | admin@studyfuel.test | the value of `ADMIN_DEMO_PASSWORD` in your `.env` (not seeded when empty) |
 
 ## Auth API
 

@@ -33,9 +33,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
-        $exceptions->render(fn (AuthenticationException $e) => ApiError::Unauthenticated->response());
+        // Only the API answers in JSON: the admin panel's guests must still be redirected to /admin/login.
+        $isApi = fn (Request $request) => $request->is('api/*') || $request->expectsJson();
+        $exceptions->render(fn (AuthenticationException $e, Request $request) => $isApi($request) ? ApiError::Unauthenticated->response() : null);
         // Any unknown /api route or missing model gets the same JSON shape as an unknown browse id.
-        $notFound = fn (Throwable $e, Request $request) => $request->is('api/*') || $request->expectsJson()
+        $notFound = fn (Throwable $e, Request $request) => $isApi($request)
             ? ApiError::NotFound->response()
             : null;
         $exceptions->render(fn (NotFoundHttpException $e, Request $request) => $notFound($e, $request));
