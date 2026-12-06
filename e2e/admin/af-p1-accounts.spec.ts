@@ -134,10 +134,9 @@ async function axeScan(page: Page, label: string, disableRules: string[] = []) {
     help: v.help,
   }));
   fs.writeFileSync(path.join(__dirname, 'a11y-violations.json'), JSON.stringify(violations, null, 2));
-  const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect.soft(
-    blocking.map((v) => `${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes[0]?.target}`),
-    `axe serious/critical on ${label}`,
+    results.violations.map((v) => `${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes[0]?.target}`),
+    `axe violations on ${label}`,
   ).toEqual([]);
 }
 
@@ -402,6 +401,11 @@ async function scanScreens(browser: Browser, dark: boolean, labels: string[]) {
       await expect(page.getByRole('heading', { level: 1, name: s.heading })).toBeVisible();
       if (dark) await expect(page.locator('html')).toHaveClass(/dark/);
       if (label !== 'partner-create') await expect(page.getByRole('table').first()).toBeVisible();
+      if (label === 'admins') {
+        // The invited admin has never signed in: real "Never" text, not Filament's grey placeholder (AF-P1-CORE-013).
+        await expect(page.getByRole('cell', { name: 'Never' }).first()).toBeVisible();
+        await expect(page.locator('.fi-ta-placeholder')).toHaveCount(0);
+      }
       await axeScan(page, `${label}-${dark ? 'dark' : 'light'}`, FILAMENT_AXE_DISABLED[label]);
     });
   }
@@ -421,6 +425,16 @@ test('4. axe: no serious or critical violations on the main screens', async ({ b
     await anon.close();
   });
 
+  await test.step('Login page (dark)', async () => {
+    const anon = await browser.newContext({ baseURL: BASE_URL });
+    await anon.addInitScript(() => localStorage.setItem('filament:theme:mode', 'dark'));
+    const p = await anon.newPage();
+    await p.goto('/admin/login');
+    await expect(p.locator('html')).toHaveClass(/dark/);
+    await axeScan(p, 'login-dark', FILAMENT_AXE_DISABLED['login']);
+    await anon.close();
+  });
+
   await test.step('Invite page (fresh token)', async () => {
     // A one-off invited admin gives a live, unused link to scan.
     const email = `e2e.axe.${RUN}@e2e.test`;
@@ -437,6 +451,14 @@ test('4. axe: no serious or critical violations on the main screens', async ({ b
     await expect(p.getByRole('heading', { name: 'Set your password' })).toBeVisible();
     await axeScan(p, 'invite-after-error');
     await anon.close();
+
+    // Dark mode: the invite page has its own theme, so only scan it if it follows the stored mode.
+    const dark = await browser.newContext({ baseURL: BASE_URL, colorScheme: 'dark' });
+    const dp = await dark.newPage();
+    await dp.goto(toBase(link));
+    await expect(dp.getByRole('heading', { name: 'Set your password' })).toBeVisible();
+    await axeScan(dp, 'invite-dark');
+    await dark.close();
   });
 
   await test.step('Resting screens in light mode', async () => {
@@ -444,7 +466,7 @@ test('4. axe: no serious or critical violations on the main screens', async ({ b
   });
 
   await test.step('List pages in dark mode', async () => {
-    await scanScreens(browser, true, ['partners', 'students', 'admins', 'audit-log']);
+    await scanScreens(browser, true, ['partners', 'students', 'admins', 'audit-log', 'partner-create']);
   });
 });
 

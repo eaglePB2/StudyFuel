@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: Use clearer placeholder text ('Never', 'No') on those two columns.
 >   - [ ] `Frontend`: Add dark-mode scans for partner-create and the modal; consider a 3:1 check for icons.
+
+> [!check] 2026-12-06 Re-Audit 
+> - **Status:** Still open (partly addressed)
+> - **Resolution:** (d) done: 'Never' and 'No' text at AdminResource.php:56-63. (b) partly done: dark scans added for login (af-p1-accounts.spec.ts:428-436) and partner-create (:469); the deactivate modal is still not scanned in dark mode. Invite dark (:455-461) does not count, see AF-P1-CORE-110. (a) light-mode input placeholder and icon contrast at gray-400 (#a1a1a1 on white, 2.58:1) is still untested by axe and unchanged (Filament kit).
+> - **Sign-off:** 

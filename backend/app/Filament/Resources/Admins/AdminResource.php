@@ -53,11 +53,14 @@ class AdminResource extends Resource
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('email')->searchable(),
                 AccountActions::statusColumn(),
-                TextColumn::make('is_super_admin')->label('Super admin')->badge()->color('primary')->placeholder('-')
-                    ->state(fn (Admin $record) => $record->is_super_admin ? 'Super admin' : null),
+                TextColumn::make('is_super_admin')->label('Super admin')->badge()->color('primary')
+                    ->state(fn (Admin $record) => $record->is_super_admin ? 'Super admin' : 'No'),
                 // Last request of a live session; sessions of deactivated admins are deleted, so it is blank for them.
-                TextColumn::make('last_active_at')->label('Last active')->visible($sessions)->placeholder('-')
-                    ->state(fn (Admin $record) => $record->last_active_at ? now()->setTimestamp($record->last_active_at) : null)->dateTime(),
+                TextColumn::make('last_active_at')->label('Last active')->visible($sessions)
+                    // Real text, not null: a null state renders Filament's grey placeholder, which fails contrast.
+                    ->state(fn (Admin $record) => $record->last_active_at
+                        ? now()->setTimestamp($record->last_active_at)->timezone(config('studyfuel.timezone'))->format('M j, Y H:i:s')
+                        : 'Never'),
                 TextColumn::make('created_at')->label('Created')->dateTime()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
