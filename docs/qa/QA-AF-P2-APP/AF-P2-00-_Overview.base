@@ -1,0 +1,26 @@
+properties:
+  file.name:
+    displayName: ID
+views:
+  - type: table
+    name: Table
+    filters:
+      and:
+        - file.folder != "_old"
+        - type != null
+        - file.name.contains("AF-P2-")
+    order:
+      - file.name
+      - status
+      - type
+      - severity
+      - module
+    sort:
+      - property: file.name
+        direction: DESC
+    columnSize:
+      file.name: 105
+      note.status: 113
+      note.type: 106
+      note.severity: 136
+    rowHeight: medium
