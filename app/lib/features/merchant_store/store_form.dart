@@ -200,14 +200,16 @@ class _StoreFormState extends ConsumerState<StoreForm> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const PauseCard(),
-                  if (!store.isActive) ...[
-                    const SizedBox(height: SfSpacing.lg),
-                    const SfInlineBanner(
-                      message: 'Your stall is hidden by an admin',
+                  if (!store.isActive || store.adminHidden != null) ...[
+                    SfInlineBanner(
+                      message: PartnerStoreMessages.hiddenBanner(
+                        store.adminHidden?.reason ?? '',
+                      ),
                       variant: SfBannerVariant.warning,
                     ),
+                    const SizedBox(height: SfSpacing.lg),
                   ],
+                  const PauseCard(),
                   const SizedBox(height: SfSpacing.lg),
                   FoodPhotoField(
                     pickedPath: null,

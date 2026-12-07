@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/components/sf_hidden_by_admin_badge.dart';
 import 'package:studyfuel/core/components/sf_rating_input.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
@@ -12,6 +13,7 @@ class SfReviewTile extends StatelessWidget {
     required this.foodName,
     required this.byline,
     this.comment,
+    this.hiddenReason,
     super.key,
   });
 
@@ -22,11 +24,18 @@ class SfReviewTile extends StatelessWidget {
   /// Null shows "No comment".
   final String? comment;
 
+  /// Non-null when an admin hid the review: shows the badge and this reason
+  /// (may be empty) and dims the text.
+  final String? hiddenReason;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final muted = context.sf.textSecondary;
     final comment = this.comment;
+    final hiddenReason = this.hiddenReason;
+    final hidden = hiddenReason != null;
+    final dim = hidden ? muted : null;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(SfSpacing.lg),
@@ -40,7 +49,13 @@ class SfReviewTile extends StatelessWidget {
                 child: SfRatingInput(value: stars, starSize: 20),
               ),
               const SizedBox(height: SfSpacing.xs),
-              Text(foodName, style: text.titleSmall),
+              if (hidden) ...[
+                const SfHiddenByAdminBadge(),
+                if (hiddenReason.isNotEmpty)
+                  Text(hiddenReason, style: text.bodyMedium),
+                const SizedBox(height: SfSpacing.xs),
+              ],
+              Text(foodName, style: text.titleSmall?.copyWith(color: dim)),
               const SizedBox(height: SfSpacing.xs),
               Text(
                 comment ?? 'No comment',
@@ -49,7 +64,7 @@ class SfReviewTile extends StatelessWidget {
                         color: muted,
                         fontStyle: FontStyle.italic,
                       )
-                    : text.bodyLarge,
+                    : text.bodyLarge?.copyWith(color: dim),
               ),
               const SizedBox(height: SfSpacing.xs),
               Text(byline, style: text.bodyMedium?.copyWith(color: muted)),

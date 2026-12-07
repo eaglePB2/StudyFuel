@@ -157,6 +157,39 @@ void main() {
     });
   });
 
+  group('admin-hidden food', () {
+    FakePartnerMenuRepo hiddenRepo() => FakePartnerMenuRepo([
+      food(id: 1, name: 'Nasi Lemak'),
+      food(id: 2, name: 'Teh Tarik', hiddenReason: 'Photo breaks the rules'),
+    ]);
+
+    testWidgets('row shows the badge (icon and text); others do not', (t) async {
+      await pumpMenu(t, hiddenRepo());
+      expect(_inRow(2, 'Hidden by admin'), findsOneWidget);
+      expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
+      expect(_inRow(1, 'Hidden by admin'), findsNothing);
+    });
+
+    testWidgets('counts and the Off filter agree: it is Off, not On', (t) async {
+      final repo = hiddenRepo();
+      await pumpMenu(t, repo);
+      expect(find.text('On menu 1'), findsOneWidget);
+      expect(find.text('Off menu 1'), findsOneWidget);
+      await tapKey(t, 'menu-chip-off');
+      expect(find.byKey(const Key('food-row-2')), findsOneWidget);
+    });
+
+    testWidgets('its switch stays usable and the counts do not move', (t) async {
+      final repo = hiddenRepo();
+      await pumpMenu(t, repo);
+      await tapKey(t, 'food-switch-2');
+      await pumpMore(t);
+      expect(repo.updates.single.patch, {'is_active': false});
+      expect(find.text('On menu 1'), findsOneWidget);
+      expect(find.text('Off menu 1'), findsOneWidget);
+    });
+  });
+
   group('low-stock banner', () {
     testWidgets('shows the count and selects the Low filter on tap', (t) async {
       final repo = _repo();

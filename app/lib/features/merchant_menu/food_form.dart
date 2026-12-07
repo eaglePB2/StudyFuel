@@ -355,6 +355,15 @@ class _FoodFormState extends ConsumerState<FoodForm> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (widget.food?.adminHidden case final hidden?) ...[
+                      SfInlineBanner(
+                        message: PartnerMenuMessages.hiddenNotice(
+                          hidden.reason,
+                        ),
+                        variant: SfBannerVariant.warning,
+                      ),
+                      const SizedBox(height: SfSpacing.lg),
+                    ],
                     FoodPhotoField(
                       pickedPath: _picked?.path,
                       imageUrl: _removePhoto ? null : _imageUrl,
@@ -405,7 +414,11 @@ class _FoodFormState extends ConsumerState<FoodForm> {
                       key: const Key('food-active'),
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Show on menu'),
-                      subtitle: const Text('Off keeps it as a draft'),
+                      subtitle: Text(
+                        widget.food?.adminHidden == null
+                            ? 'Off keeps it as a draft'
+                            : PartnerMenuMessages.hiddenSwitchHelp,
+                      ),
                       value: _active,
                       onChanged: (v) => setState(() => _active = v),
                     ),

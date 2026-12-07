@@ -1,5 +1,6 @@
 import 'package:studyfuel/features/browse/data/json_read.dart';
 import 'package:studyfuel/features/browse/data/merchant_hours.dart';
+import 'package:studyfuel/features/shared/admin_hidden.dart';
 
 /// `pause` of the Store resource. [pausedUntil] is null while not paused and
 /// while paused until reopened; tell them apart with [paused].
@@ -32,6 +33,7 @@ class PartnerStore {
     required this.isOpenNow,
     required this.pause,
     required this.hours,
+    this.adminHidden,
   });
 
   factory PartnerStore.fromJson(Object? json) {
@@ -48,6 +50,7 @@ class PartnerStore {
       isOpenNow: m.req<bool>('is_open_now'),
       pause: StorePause.fromJson(m['pause']),
       hours: m.list('hours', MerchantHours.fromJson),
+      adminHidden: AdminHidden.tryParse(m['admin_hidden']),
     );
   }
 
@@ -66,4 +69,7 @@ class PartnerStore {
 
   /// Open days only, ordered by weekday.
   final List<MerchantHours> hours;
+
+  /// Set when an admin hid the stall; null = not hidden.
+  final AdminHidden? adminHidden;
 }

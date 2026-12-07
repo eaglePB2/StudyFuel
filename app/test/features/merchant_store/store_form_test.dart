@@ -92,6 +92,20 @@ void main() {
       expect(banner.variant, SfBannerVariant.warning);
     });
 
+    testWidgets('admin-hidden stall: banner carries the reason', (t) async {
+      await _pump(
+        t,
+        repo: FakePartnerStoreRepo(
+          storeOf(isActive: false, hiddenReason: 'Hygiene check'),
+        ),
+      );
+      expect(
+        find.text('Your stall is hidden by an admin: Hygiene check'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+    });
+
     testWidgets('no notice while the stall is active', (t) async {
       await _pump(t);
       expect(find.text('Your stall is hidden by an admin'), findsNothing);

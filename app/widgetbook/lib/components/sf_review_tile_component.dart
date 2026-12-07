@@ -28,6 +28,18 @@ WidgetbookComponent sfReviewTileComponent() {
         ),
       ),
       WidgetbookUseCase(
+        name: 'Hidden By Admin',
+        builder: (context) => const Stage(
+          child: SfReviewTile(
+            stars: 1,
+            foodName: 'Nasi Lemak Ayam',
+            comment: 'Rude comment',
+            byline: 'Aina R. · 2 days ago',
+            hiddenReason: 'Abusive language',
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
         name: 'Long Comment',
         builder: (context) => Stage(
           scroll: true,

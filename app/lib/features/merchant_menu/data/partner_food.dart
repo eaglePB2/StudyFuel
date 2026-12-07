@@ -1,4 +1,5 @@
 import 'package:studyfuel/features/browse/data/json_read.dart';
+import 'package:studyfuel/features/shared/admin_hidden.dart';
 
 /// Filter chips of the Menu tab; [param] is the API's `filter` value.
 enum MenuFilter {
@@ -28,6 +29,7 @@ class PartnerFood {
     required this.ratingAverage,
     required this.ratingCount,
     required this.updatedAt,
+    this.adminHidden,
   });
 
   factory PartnerFood.fromJson(Object? json) {
@@ -45,6 +47,7 @@ class PartnerFood {
       ratingAverage: m.opt<num>('rating_average')?.toDouble(),
       ratingCount: m.opt<int>('rating_count') ?? 0,
       updatedAt: m.optTime('updated_at'),
+      adminHidden: AdminHidden.tryParse(m['admin_hidden']),
     );
   }
 
@@ -61,6 +64,12 @@ class PartnerFood {
   final int ratingCount;
   final DateTime? updatedAt;
 
+  /// Set when an admin hid the food; null = not hidden.
+  final AdminHidden? adminHidden;
+
+  /// What the server counts under "On menu": admin-hidden foods are Off.
+  bool get countsAsOn => isActive && adminHidden == null;
+
   PartnerFood copyWith({int? stock, bool? isActive, bool? lowStock}) =>
       PartnerFood(
         id: id,
@@ -75,6 +84,7 @@ class PartnerFood {
         ratingAverage: ratingAverage,
         ratingCount: ratingCount,
         updatedAt: updatedAt,
+        adminHidden: adminHidden,
       );
 }
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/router/routes.dart';
 import 'package:studyfuel/core/theme/sf_theme.dart';
@@ -14,6 +15,8 @@ import 'package:studyfuel/features/auth/session_notifier.dart';
 import 'package:studyfuel/features/auth/session_state.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/profile/change_password_screen.dart';
+import 'package:studyfuel/features/profile/data/faq.dart';
+import 'package:studyfuel/features/profile/data/faq_repository.dart';
 import 'package:studyfuel/features/profile/data/profile_repository.dart';
 import 'package:studyfuel/features/profile/data/profile_stats.dart';
 import 'package:studyfuel/features/profile/edit_profile_screen.dart';
@@ -79,6 +82,20 @@ class FakeProfileRepo extends ProfileRepository {
   Future<ProfileStats> stats() {
     calls.add('stats');
     return onStats();
+  }
+}
+
+/// A [FaqRepository] with no cache whose fetch is [onFetch].
+class FakeFaqRepo extends FaqRepository {
+  FakeFaqRepo(SharedPreferences prefs, this.onFetch) : super(Dio(), prefs);
+
+  Future<List<FaqCategory>> Function() onFetch;
+  var fetches = 0;
+
+  @override
+  Future<List<FaqCategory>> fetch() {
+    fetches++;
+    return onFetch();
   }
 }
 

@@ -13,6 +13,7 @@ export 'sf_empty_state.dart';
 export 'sf_error_state.dart';
 export 'sf_food_card.dart';
 export 'sf_form_scaffold.dart';
+export 'sf_hidden_by_admin_badge.dart';
 export 'sf_hour_strip.dart';
 export 'sf_hours_row.dart';
 export 'sf_hours_table.dart';

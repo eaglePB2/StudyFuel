@@ -27,6 +27,7 @@ Map<String, dynamic> reviewJson({
   int stars = 5,
   String? comment = 'Sambal was great',
   String food = 'Nasi Lemak Ayam',
+  String? hiddenReason,
 }) => {
   'id': id,
   'stars': stars,
@@ -34,6 +35,7 @@ Map<String, dynamic> reviewJson({
   'reviewer': 'Aina R.',
   'food_name': food,
   'updated_at': '2026-12-03T12:40:00+08:00',
+  'hidden': hiddenReason == null ? null : {'reason': hiddenReason},
 };
 
 PartnerReview review({int id = 77, String? comment = 'Sambal was great'}) =>

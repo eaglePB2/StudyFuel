@@ -36,6 +36,7 @@ class MenuFoodRow extends StatelessWidget {
     food.name,
     SfPrice.format(food.priceSen),
     SfStockLine.spoken(food.stock, low: food.lowStock),
+    if (food.adminHidden != null) 'hidden by admin',
     food.isActive ? 'on the menu' : 'off the menu',
   ].join(', ');
 
@@ -58,14 +59,14 @@ class MenuFoodRow extends StatelessWidget {
               errorBuilder: (_, _, _) => placeholder,
             ),
           );
-    return food.isActive ? image : Opacity(opacity: 0.6, child: image);
+    return food.countsAsOn ? image : Opacity(opacity: 0.6, child: image);
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     // Off-menu rows use the secondary text colour (AA) rather than opacity.
-    final dim = food.isActive ? null : context.sf.textSecondary;
+    final dim = food.countsAsOn ? null : context.sf.textSecondary;
     return Card(
       margin: const EdgeInsets.symmetric(
         horizontal: SfSpacing.lg,
@@ -123,6 +124,8 @@ class MenuFoodRow extends StatelessWidget {
                                       label: 'Off menu',
                                       icon: Icons.visibility_off_outlined,
                                     ),
+                                  if (food.adminHidden != null)
+                                    const SfHiddenByAdminBadge(),
                                 ],
                               ),
                             ],

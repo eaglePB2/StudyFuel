@@ -5,6 +5,13 @@ abstract final class PartnerMenuMessages {
   static const foodGone = 'That food no longer exists.';
   static const photoNotUploaded = 'Saved, but the photo could not be uploaded';
 
+  static const hiddenSwitchHelp =
+      "Students won't see this until an admin restores it";
+
+  static String hiddenNotice(String reason) => reason.isEmpty
+      ? 'Hidden by an admin.'
+      : 'Hidden by an admin: $reason';
+
   static String messageFor(ApiException e) {
     return switch (e.code) {
       'not_found' => foodGone,
