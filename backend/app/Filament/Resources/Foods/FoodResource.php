@@ -71,7 +71,10 @@ class FoodResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('photo')->state(fn (Food $f) => MerchantBrowse::imageUrl($f->image_path))->square()->checkFileExistence(false),
+                ImageColumn::make('photo')->state(fn (Food $f) => MerchantBrowse::imageUrl($f->image_path))->square()->checkFileExistence(false)
+                    // The img alt names Filament's click-to-view button (axe button-name); the blank default keeps an img when there is no photo.
+                    ->defaultImageUrl('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27/%3E')
+                    ->extraImgAttributes(fn (Food $f) => ['alt' => $f->name]),
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('merchant.name')->label('Shop')->searchable(),
                 TextColumn::make('price_sen')->label('Price')->formatStateUsing(fn (int $state) => self::money($state))->sortable(),

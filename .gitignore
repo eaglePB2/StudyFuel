@@ -17,3 +17,4 @@ e2e/admin/test-results
 e2e/admin/playwright-report
 e2e/admin/a11y-violations.json
 .playwright-mcp/
+e2e/admin/a11y-violations-p2.json

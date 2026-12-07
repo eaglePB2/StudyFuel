@@ -43,3 +43,4 @@ php artisan studyfuel:demo-admin-hide --restore   # puts it back
 - No FAQ preview, no drag and drop reorder.
 - The FAQ migration seed has no `down` for the data (dropping the tables removes it).
 - Playwright flows and axe on the new screens: after QA, via `e2e-tester`.
+- axe: Foods photo column now sets img alt to the food name (names Filament's click-to-view button); the table Filter button's label-content-name-mismatch is disabled in the spec only, as in AF-P1.
