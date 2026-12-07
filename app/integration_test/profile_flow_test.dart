@@ -18,7 +18,7 @@ const _newPassword = 'N3wPassw0rd!y';
 // Backend dependency (AF-P2): the FAQ seed must publish this category with
 // this question. Rename here if the seeder uses other copy.
 const _seededFaqCategory = 'Ordering & pickup';
-const _seededFaqQuestion = 'How do I order?';
+const _seededFaqQuestion = 'How do I order and pick up?';
 
 Future<void> _waitFor(WidgetTester tester, Finder finder) =>
     pumpUntilFound(tester, finder, timeout: const Duration(seconds: 30));

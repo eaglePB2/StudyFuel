@@ -15,10 +15,9 @@ import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 
 import 'support/helpers.dart';
 
-// Backend dependency (AF-P2): the seeded merchant owns a food with exactly
-// this name that an admin has hidden (admin_hidden set). Rename here if the
-// seeder uses another name.
-const _seededHiddenFood = 'Admin Hidden Food';
+// Backend dependency (AF-P2): run `php artisan studyfuel:demo-admin-hide` first
+// (dev hook, local only). It hides the first food of the merchant's demo shop.
+const _seededHiddenFood = 'Kopi O';
 
 Finder _byKey(String key) => find.byKey(Key(key));
 
