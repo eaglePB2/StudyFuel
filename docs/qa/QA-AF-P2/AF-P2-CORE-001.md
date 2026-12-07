@@ -2,7 +2,7 @@
 issue_id: "AF-P2-CORE-001"
 name: Placeholder text fails contrast
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -16,3 +16,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: Return the words as the column/entry state (`->state(fn $r => $r->rating_average ?? 'No ratings')`, `->default`-style) so no placeholder element renders, or override `.fi-ta-placeholder`/`.fi-in-placeholder` colours once in the panel theme (light >= #6b6b6b, dark >= #a1a1a1). Re-run axe on the Catalogue screens in light and dark.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-07 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** AdminPanelProvider.php:28-35 registers a `PanelsRenderHook::HEAD_END` style block: `.fi-ta-placeholder,.fi-in-placeholder{color:var(--gray-600)}` and `.dark .fi-ta-placeholder,.dark .fi-in-placeholder{color:var(--gray-400)}`. Checked on the running stack (localhost:8102): the block is in the /admin/login head (line 111, after the Filament stylesheet links, before `</head>`), so it is on every panel page. Selectors match Filament's real class names in public/css/filament/filament/app.css (`.fi-ta-cell .fi-ta-placeholder`, `.fi-in-entry .fi-in-placeholder`, and their dark variants). Filament's rules sit inside `@layer components`, and the hook's block is unlayered, so it wins whatever the specificity (Filament's light rule is 0,2,0 against the hook's 0,1,0). The rendered `--gray-600` is oklch(0.439) and `--gray-400` oklch(0.709), i.e. #525252 (7.8:1 on white) and #a1a1a1 (5.4:1 on #2a2a2a), both over 4.5:1. All Catalogue placeholders use these two classes (ShopResource.php:115,125-129,133; FoodResource.php:107,110,111; ReviewResource.php:49,84,85); no other `->placeholder()` exists in app/ (AdminResource.php:60 uses real text). Pest: PanelAccessTest and CsvExportTest 30 passed. Not checked in a browser or axe run (no spec covers the Catalogue screens, see AF-P2-CORE-007).
+> - **Sign-off:** 
