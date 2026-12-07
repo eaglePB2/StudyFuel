@@ -41,15 +41,17 @@ it('shows the contract fields only: no email or phone, null comment, trashed foo
 
     expect($response->json('data'))->toBe([[
         'id' => $rating->id, 'stars' => 4, 'comment' => null, 'reviewer' => 'Aina R.',
-        'food_name' => 'Nasi Lemak', 'updated_at' => '2026-12-03T12:40:00+08:00',
+        'food_name' => 'Nasi Lemak', 'hidden' => null, 'updated_at' => '2026-12-03T12:40:00+08:00',
     ]]);
     expect($response->getContent())->not->toContain($rating->user->email)->not->toContain('60123456789');
 });
 
-it('leaves out hidden ratings and other shops', function () {
-    $mine = mkRating($this->food, 5);
-    mkRating($this->food, 1, attrs: ['hidden_at' => now()]);
+it('lists hidden ratings, marked, but not other shops', function () {
+    $mine = mkRating($this->food, 5, '2026-12-03 10:00:00');
+    $hidden = mkRating($this->food, 1, '2026-12-03 09:00:00', attrs: ['hidden_at' => now(), 'hidden_reason' => 'Abusive']);
     mkRating(mkFood(mkShop()), 5);
 
-    expect(array_column($this->getJson(REVIEWS, $this->headers)->assertOk()->json('data'), 'id'))->toBe([$mine->id]);
+    $rows = $this->getJson(REVIEWS, $this->headers)->assertOk()->json('data');
+
+    expect(array_column($rows, 'id'))->toBe([$mine->id, $hidden->id])->and($rows[1]['hidden'])->toBe(['reason' => 'Abusive']);
 });

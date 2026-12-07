@@ -58,7 +58,7 @@ class AdminPanelProvider extends PanelProvider
                     600 => '#525252', 700 => '#404040', 800 => '#2e2e2e', 900 => '#1f1f1f', 950 => '#121212',
                 ],
             ])
-            ->navigationGroups(['Accounts', 'System'])
+            ->navigationGroups(['Accounts', 'Catalogue', 'System'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->middleware([
                 EncryptCookies::class,

@@ -12,7 +12,7 @@ use Livewire\Livewire;
 it('prefixes formula-looking cells with a quote', function (string $cell, string $expected) {
     expect(Csv::cell($cell))->toBe($expected);
 })->with([
-    ['=SUM(A1)', "'=SUM(A1)"], ['+1', "'+1"], ['-1', "'-1"], ['@cmd', "'@cmd"],
+    ['=SUM(A1)', "'=SUM(A1)"], ['+SUM(1)', "'+SUM(1)"], ['+1+1', "'+1+1"], ['+6012-345 6789', '+6012-345 6789'], ['+60 (12) 345', '+60 (12) 345'], ['0123456789', '0123456789'], ['+', "'+"], ['-1', "'-1"], ['@cmd', "'@cmd"],
     ["\tTab", "'\tTab"], ["\rCR", "'\rCR"],
     ['plain', 'plain'], ['a=b', 'a=b'], ['', ''],
 ]);

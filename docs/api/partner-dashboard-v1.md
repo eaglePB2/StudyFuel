@@ -24,7 +24,7 @@ The contract between `backend/` and `app/` for phase PF-P4 Dashboard: a stall se
 
   One rule covers all three: the previous window is the current one shifted back by its number of days, so "today so far" is compared with "yesterday up to the same time", not with a whole day.
 - **Money** is integer sen everywhere in JSON. Averages are rounded half up to whole sen.
-- **Ratings** belong to the shop when their food does, including soft-deleted foods (`withTrashed`). Hidden ratings (`hidden_at` set) never count and are never listed.
+- **Ratings** belong to the shop when their food does, including soft-deleted foods (`withTrashed`). Hidden ratings (`hidden_at` set, by an admin in AF-P2) never count in any stat, average or `recent_reviews`. They **are** listed by `GET /partner/reviews`, marked as hidden (changed in AF-P2; it used to leave them out).
 
 ## Data model
 | Table | Change |
@@ -74,11 +74,11 @@ The contract between `backend/` and `app/` for phase PF-P4 Dashboard: a stall se
 - `recent_reviews`: the 3 newest, as in `GET /partner/reviews`, regardless of `range`.
 
 ### `GET /partner/reviews?page=N`
-The shop's visible ratings, newest first by `updated_at`, then `id`. 20 per page, Laravel paginator `{data, meta, links}`.
+The shop's ratings, hidden ones included, newest first by `updated_at`, then `id`. 20 per page, Laravel paginator `{data, meta, links}`.
 ```json
-{ "id": 77, "stars": 5, "comment": "Sambal was great", "reviewer": "Aina R.", "food_name": "Nasi Lemak Ayam", "updated_at": "2026-12-03T12:40:00+08:00" }
+{ "id": 77, "stars": 5, "comment": "Sambal was great", "reviewer": "Aina R.", "food_name": "Nasi Lemak Ayam", "hidden": null, "updated_at": "2026-12-03T12:40:00+08:00" }
 ```
-This is a **PartnerReview**. `reviewer` uses the existing `reviewerName()`; never the email or phone. `comment` may be `null`.
+This is a **PartnerReview**. `reviewer` uses the existing `reviewerName()`; never the email or phone. `comment` may be `null`. `hidden` is `null`, or `{ "reason": "Abusive" }` when an admin hid the review; the app shows a "Hidden by admin" badge with the reason and dims the text. A hidden review never counts and is not in `recent_reviews`.
 
 ### `GET /partner/dashboard/export?range=today|7d|30d`, throttled 10/min per user
 **200** `text/csv; charset=UTF-8`, with a UTF-8 BOM so Excel reads it correctly, and `Content-Disposition: attachment; filename="studyfuel-sales-{range}-{YYYY-MM-DD}.csv"`.

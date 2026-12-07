@@ -26,10 +26,9 @@ final class CheckoutQuoter
         $merchant = Merchant::query()->find($merchantId) ?? throw new ApiException(ApiError::NotFound);
         MerchantBrowse::prepare($merchant->newCollection([$merchant])); // tags, is_open_now, hours
 
-        $foods = Food::query()
-            ->where('merchant_id', $merchant->id)
-            ->where('is_active', true)
-            ->whereIn('id', array_column($items, 'food_id'))
+        $foods = Food::visibleToStudents()
+            ->where('foods.merchant_id', $merchant->id)
+            ->whereIn('foods.id', array_column($items, 'food_id'))
             ->get()->keyBy('id');
 
         $lines = array_map(fn (array $item) => self::line($foods->get($item['food_id']), $item), $items);
@@ -58,7 +57,7 @@ final class CheckoutQuoter
     /** @param  array{food_id: int, quantity: int}  $item */
     private static function line(?Food $food, array $item): array
     {
-        if ($food === null) { // missing, another stall's, or inactive
+        if ($food === null) { // missing, another stall's, off the menu or hidden by an admin
             return ['food_id' => $item['food_id'], 'name' => null, 'unit_price_sen' => null, 'quantity' => $item['quantity'],
                 'line_total_sen' => 0, 'stock' => null, 'problem' => 'unavailable'];
         }

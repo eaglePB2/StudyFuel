@@ -2,13 +2,22 @@
 
 namespace App\Providers;
 
+use App\Console\Dev\DemoAdminHide;
 use App\Console\Dev\OrdersDevAdvance;
 use App\Models\Accounts\Admin;
 use App\Models\Accounts\Partner;
 use App\Models\Accounts\Student;
 use App\Models\AdminAuditLog;
+use App\Models\FaqCategory;
+use App\Models\FaqEntry;
+use App\Models\Food;
+use App\Models\FoodRating;
+use App\Models\Merchant;
+use App\Models\Tag;
 use App\Policies\AdminAuditLogPolicy;
 use App\Policies\AdminPolicy;
+use App\Policies\CataloguePolicy;
+use App\Policies\FaqPolicy;
 use App\Policies\PartnerPolicy;
 use App\Policies\StudentPolicy;
 use App\Support\Email;
@@ -38,6 +47,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Partner::class, PartnerPolicy::class);
         Gate::policy(Student::class, StudentPolicy::class);
         Gate::policy(AdminAuditLog::class, AdminAuditLogPolicy::class);
+        // docs/admin/af-p2-catalogue.md: moderated tables share one policy, the FAQ has its own.
+        foreach ([Merchant::class, Food::class, FoodRating::class, Tag::class] as $model) {
+            Gate::policy($model, CataloguePolicy::class);
+        }
+        Gate::policy(FaqCategory::class, FaqPolicy::class);
+        Gate::policy(FaqEntry::class, FaqPolicy::class);
 
         // Limits from docs/api/auth-v1.md.
         RateLimiter::for('auth-login', fn (Request $r) => Limit::perMinute(5)
@@ -75,7 +90,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('invite-accept', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
         if (self::devCommandsEnabled($this->app->environment())) {
-            $this->commands([OrdersDevAdvance::class]);
+            $this->commands([OrdersDevAdvance::class, DemoAdminHide::class]);
         }
     }
 

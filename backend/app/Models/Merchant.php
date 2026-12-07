@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Database\Factories\MerchantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'name', 'description', 'address', 'phone', 'email', 'image_path', 'is_active'])]
+#[Fillable(['user_id', 'name', 'description', 'address', 'phone', 'email', 'image_path', 'is_active', 'unlisted_reason'])]
 class Merchant extends Model
 {
     /** @use HasFactory<MerchantFactory> */
@@ -25,6 +26,15 @@ class Merchant extends Model
     public function isPaused(): bool
     {
         return $this->paused_at !== null && ($this->paused_until === null || $this->paused_until->isFuture());
+    }
+
+    /** In SQL, the same rule as isPaused(). @param Builder<Merchant> $query */
+    public function scopePausedNow(Builder $query, bool $paused = true): void
+    {
+        $isPaused = fn (Builder $w) => $w->whereNotNull('paused_at')
+            ->where(fn (Builder $u) => $u->whereNull('paused_until')->orWhere('paused_until', '>', now()));
+
+        $paused ? $query->where($isPaused) : $query->whereNot($isPaused);
     }
 
     /** ISO time a timed pause ends; null when not paused or paused until reopened. */

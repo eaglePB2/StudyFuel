@@ -22,6 +22,7 @@ class PartnerReviewResource extends JsonResource
             'comment' => $this->comment,
             'reviewer' => $this->user->reviewerName(),
             'food_name' => $this->food->name,
+            'hidden' => $this->hidden_at === null ? null : ['reason' => $this->hidden_reason],
             'updated_at' => OrderResource::iso($this->updated_at),
         ];
     }

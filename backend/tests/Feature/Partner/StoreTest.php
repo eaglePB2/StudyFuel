@@ -69,7 +69,7 @@ describe('GET /partner/store', function () {
         $this->getJson(STORE, $this->headers)->assertOk()->assertExactJson(['data' => [
             'id' => $this->shop->id, 'name' => 'Kopi Corner (demo)', 'description' => $this->shop->description,
             'address' => $this->shop->address, 'phone' => $this->shop->phone, 'email' => $this->shop->email,
-            'image_url' => null, 'is_active' => true, 'is_open_now' => true,
+            'image_url' => null, 'is_active' => true, 'admin_hidden' => null, 'is_open_now' => true,
             'pause' => ['paused' => false, 'paused_until' => null],
             'hours' => [
                 ['weekday' => 1, 'opens_at' => '08:00', 'closes_at' => '17:00', 'break_starts_at' => null, 'break_ends_at' => null],

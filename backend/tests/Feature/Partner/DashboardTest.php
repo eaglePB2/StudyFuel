@@ -235,5 +235,5 @@ it('lists the 3 newest visible reviews whatever the range', function () {
     $reviews = dash('today')->assertOk()->json('data.recent_reviews');
 
     expect(array_column($reviews, 'comment'))->toBe(['Comment 3', 'Comment 2', 'Comment 1'])
-        ->and(array_keys($reviews[0]))->toBe(['id', 'stars', 'comment', 'reviewer', 'food_name', 'updated_at']);
+        ->and(array_keys($reviews[0]))->toBe(['id', 'stars', 'comment', 'reviewer', 'food_name', 'hidden', 'updated_at']);
 });

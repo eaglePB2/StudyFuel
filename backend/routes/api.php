@@ -9,6 +9,7 @@ use App\Http\Controllers\Browse\ReviewController;
 use App\Http\Controllers\Browse\TagController;
 use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Checkout\OrderController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Orders\RatingController;
 use App\Http\Controllers\Partner\PartnerDashboardController;
@@ -21,6 +22,9 @@ use App\Http\Controllers\Profile\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
+
+// FAQ API v1: docs/api/faq-v1.md. Public, no auth.
+Route::get('/v1/faq', FaqController::class)->middleware('throttle:60,1');
 
 // Auth API v1: docs/api/auth-v1.md
 Route::prefix('v1/auth')->group(function () {

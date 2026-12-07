@@ -31,8 +31,8 @@ class PartnerFoodController extends Controller
         $foods = $shop->foods()->with('tags');
 
         match ($request->validated('filter')) {
-            'on' => $foods->where('is_active', true),
-            'off' => $foods->where('is_active', false),
+            'on' => $foods->onMenu(), // admin-hidden counts as off, whatever the stall's switch says
+            'off' => $foods->whereNot(fn ($f) => $f->onMenu()),
             'low_stock' => $foods->where('stock', '<=', $low),
             default => null,
         };
@@ -44,7 +44,7 @@ class PartnerFoodController extends Controller
 
         // One aggregate over all the shop's foods, ignoring q and filter.
         $counts = $shop->foods()->toBase()->selectRaw(
-            'count(*) as "all", count(*) filter (where is_active) as "on", count(*) filter (where not is_active) as "off", count(*) filter (where stock <= ?) as low_stock',
+            'count(*) as "all", count(*) filter (where is_active and admin_hidden_at is null) as "on", count(*) filter (where not (is_active and admin_hidden_at is null)) as "off", count(*) filter (where stock <= ?) as low_stock',
             [$low],
         )->first();
 

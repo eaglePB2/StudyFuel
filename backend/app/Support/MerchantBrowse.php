@@ -2,10 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Food;
 use App\Models\Merchant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Fills the computed MerchantSummary fields (`derived_tags`, `is_open_now` = hours open and not paused) on a set of merchants
@@ -25,12 +25,11 @@ final class MerchantBrowse
 
         $merchants->loadMissing('hours'); // one query for all merchants
 
-        // A merchant's tags are derived: distinct tag names of its ACTIVE foods. One query for all merchants.
-        $tags = DB::table('foods')
+        // A merchant's tags are derived: distinct tag names of its foods on the menu. One query for all merchants.
+        $tags = Food::onMenu()
             ->join('food_tag', 'food_tag.food_id', '=', 'foods.id')
             ->join('tags', 'tags.id', '=', 'food_tag.tag_id')
-            ->where('foods.is_active', true)
-            ->whereNull('foods.deleted_at')
+            ->toBase()
             ->whereIn('foods.merchant_id', $merchants->modelKeys())
             ->distinct()
             ->orderBy('tags.name')

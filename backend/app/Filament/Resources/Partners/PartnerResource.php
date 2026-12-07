@@ -53,7 +53,7 @@ class PartnerResource extends Resource
             ]),
             Section::make('Shop')
                 ->description(fn (?Model $record) => $record
-                    ? 'The photo and opening hours are the partner\'s own. Reactivating a deactivated partner does not list the shop again: that is managed with the menu (P2).'
+                    ? 'The photo and opening hours are the partner\'s own. Reactivating a deactivated partner does not list the shop again: use List again on the Shops screen.'
                     : 'The shop starts listed, with no hours and no food, so students do not see it as open until the partner sets it up.')
                 ->schema([
                     TextInput::make('shop_name')->label('Shop name')->required()->trim()->minLength(2)->maxLength(80)
@@ -92,7 +92,7 @@ class PartnerResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([AccountActions::statusFilter()])
             ->recordActions([
-                ...AccountActions::row(reactivateNote: 'The shop stays hidden from students until an admin lists it again (P2).'),
+                ...AccountActions::row(reactivateNote: 'The shop stays hidden from students until an admin uses List again on the Shops screen.'),
                 EditAction::make(),
             ])
             ->headerActions([AccountActions::exportCsv('partners', [

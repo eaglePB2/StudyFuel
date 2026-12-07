@@ -18,6 +18,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use UnitEnum;
 
@@ -41,7 +42,10 @@ class AdminAuditLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('admin'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with([
+                'admin',
+                'subject' => fn (MorphTo $subject) => $subject->morphWith([Merchant::class => ['user']]), // subjectUrl() reads a shop's partner
+            ]))
             ->columns([
                 TextColumn::make('created_at')->label('Time')->dateTime('j M Y H:i:s')->sortable(),
                 TextColumn::make('admin.name')->label('Admin'),
@@ -86,7 +90,9 @@ class AdminAuditLogResource extends Resource
     {
         $subject = $log->subject;
 
-        return $subject ? class_basename($subject).': '.$subject->name : ($log->subject_type ? class_basename($log->subject_type).' #'.$log->subject_id : '—');
+        $title = $subject?->name ?? $subject?->question; // reviews have neither: shown by id
+
+        return $subject ? class_basename($subject).': '.($title ?? '#'.$subject->getKey()) : ($log->subject_type ? class_basename($log->subject_type).' #'.$log->subject_id : '—');
     }
 
     /** Link only when the row still exists and this admin may open the page (Admins are super-admin only). */

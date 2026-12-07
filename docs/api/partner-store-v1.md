@@ -33,11 +33,13 @@ The contract between `backend/` and `app/` for phase PF-P3 Store: a stall edits 
   "id": 3, "name": "Kopi Corner (demo)", "description": "Coffee and kaya toast",
   "address": "Block B, ground floor", "phone": "03-1234 5678", "email": "kopi@example.test",
   "image_url": "http://10.0.2.2:8000/media/merchants/4b2e…91.jpg",
-  "is_active": true, "is_open_now": false,
+  "is_active": true, "admin_hidden": null, "is_open_now": false,
   "pause": { "paused": true, "paused_until": "2026-12-03T14:30:00+08:00" },
   "hours": [ { "weekday": 1, "opens_at": "08:00", "closes_at": "17:00", "break_starts_at": "13:00", "break_ends_at": "14:00" } ]
 }
 ```
+`admin_hidden` (AF-P2) is `null`, or `{ "reason": "Hygiene complaint" }` when the shop is hidden by an admin (`is_active` is false and `unlisted_reason` is set). The reason is also "Partner account deactivated" after a deactivation and reactivation, until an admin lists the shop again. The stall can still edit everything; only an admin lists it again.
+
 `hours` lists open days only, ordered by weekday, in the same shape as `browse-v1.md`. `pause.paused_until` is `null` while not paused, and also while paused until reopened. The app tells these apart with `pause.paused`.
 
 ## Endpoints
@@ -97,7 +99,7 @@ Resumes. Not paused: **200**, no-op. **200** `{ "data": Store }`.
   - Shop photo: same shared photo sheet; the server crops.
   - Profile fields form: name, description, address, phone, email.
   - "Opening hours" row opens the hours editor.
-  - `is_active=false` shows a notice: "Your stall is hidden by an admin".
+  - `admin_hidden` set shows a banner at the top: "Your stall is hidden by an admin: {reason}". `is_active=false` with `admin_hidden: null` shows the plain notice "Your stall is hidden by an admin".
 - **Hours editor**:
   - Seven rows, Monday to Sunday. Each has an Open switch, open and close time pickers, and an optional break with its own pickers.
   - "Copy to all weekdays" copies Monday to Tuesday–Friday.
