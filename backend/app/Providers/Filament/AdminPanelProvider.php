@@ -10,6 +10,8 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Facades\FilamentTimezone;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -23,6 +25,14 @@ class AdminPanelProvider extends PanelProvider
     public function boot(): void
     {
         FilamentTimezone::set(config('studyfuel.timezone'));
+
+        // Filament's placeholder text is gray-400 (light) / gray-500 (dark), 2.6:1 and 2.7:1 (AF-P2-CORE-001).
+        // Use the text shades instead: gray-600 on light (7.8:1 on white), gray-400 on dark (5.4:1 on #2a2a2a).
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            fn (): string => '<style>.fi-ta-placeholder,.fi-in-placeholder{color:var(--gray-600)}'
+                .'.dark .fi-ta-placeholder,.dark .fi-in-placeholder{color:var(--gray-400)}</style>',
+        );
     }
 
     public function panel(Panel $panel): Panel
