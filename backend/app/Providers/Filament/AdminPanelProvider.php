@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Support\InitialsAvatarProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -32,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->authGuard('web')
-            ->login() // Filament's own limiter: 5 attempts a minute. No self-service reset: admins get an invite link.
+            ->login(Login::class) // Filament's limiter, 5 attempts a minute (off only locally, see Login). No self-service reset: admins get an invite link.
             ->brandName('AdminFuel')
             ->brandLogo('/brand/studyfuel-mark.svg')
             ->darkModeBrandLogo('/brand/studyfuel-mark-dark.svg')

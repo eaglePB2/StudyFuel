@@ -35,4 +35,10 @@ return [
     */
     'admin_demo_password' => env('ADMIN_DEMO_PASSWORD'),
 
+    /*
+    | Filament's admin login limiter (5 attempts a minute). Only APP_ENV=local may turn it off, for Playwright
+    | runs that sign in many times (App\Filament\Pages\Auth\Login). Every other environment ignores this.
+    */
+    'admin_login_throttle' => (bool) env('ADMIN_LOGIN_THROTTLE', true),
+
 ];

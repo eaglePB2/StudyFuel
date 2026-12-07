@@ -1,9 +1,9 @@
 <?php
 
 use App\Enums\Role;
+use App\Filament\Pages\Auth\Login;
 use App\Models\User;
 use App\Services\Admin\Accounts;
-use Filament\Auth\Pages\Login;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
@@ -51,6 +51,36 @@ it('logs an admin in and rate-limits the form to 5 attempts a minute', function 
     Livewire::test(Login::class)->fillForm(['email' => $admin->email, 'password' => 'password'])->call('authenticate')->assertNotified();
     $this->assertGuest();
 });
+
+// Calls the limiter directly: under APP_ENV=local Filament's Livewire form test loses its filled data,
+// so a full login round trip can't run in that environment.
+it('lets only APP_ENV=local turn the login limiter off', function (string $env, bool $flag, bool $limited) {
+    config(['studyfuel.admin_login_throttle' => $flag]);
+    app()['env'] = $env;
+    $page = new class extends Login
+    {
+        public function hit(): void
+        {
+            $this->rateLimit(5);
+        }
+    };
+
+    $refused = false;
+    try {
+        foreach (range(1, 6) as $_) {
+            $page->hit();
+        }
+    } catch (DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException) {
+        $refused = true;
+    }
+
+    expect($refused)->toBe($limited);
+})->with([
+    'local, flag off: no limit' => ['local', false, false],
+    'local, flag on: limited' => ['local', true, true],
+    'production, flag off: still limited' => ['production', false, true],
+    'testing, flag off: still limited' => ['testing', false, true],
+]);
 
 it('rejects the existing session of an admin who gets deactivated', function () {
     $admin = mkAdmin();
