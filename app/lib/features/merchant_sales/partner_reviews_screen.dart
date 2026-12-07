@@ -36,6 +36,7 @@ class PartnerReviewsScreen extends ConsumerWidget {
             stars: r.stars,
             foodName: r.foodName,
             comment: r.comment,
+            hiddenReason: r.hidden?.reason,
             byline: '${r.reviewer} · ${relativeDate(r.updatedAt, now)}',
           ),
         ),

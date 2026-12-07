@@ -13,6 +13,7 @@ import 'package:studyfuel_widgetbook/components/sf_empty_state_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_error_state_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_food_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_form_scaffold_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_hidden_by_admin_badge_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_hour_strip_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_hours_table_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_info_row_component.dart';
@@ -119,6 +120,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfErrorStateComponent(),
             sfFoodCardComponent(),
             sfFormScaffoldComponent(),
+            sfHiddenByAdminBadgeComponent(),
             sfHourStripComponent(),
             sfHoursTableComponent(),
             sfInfoRowComponent(),

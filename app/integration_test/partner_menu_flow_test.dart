@@ -15,6 +15,10 @@ import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 
 import 'support/helpers.dart';
 
+// Backend dependency (AF-P2): run `php artisan studyfuel:demo-admin-hide` first
+// (dev hook, local only). It hides the first food of the merchant's demo shop.
+const _seededHiddenFood = 'Kopi O';
+
 Finder _byKey(String key) => find.byKey(Key(key));
 
 /// The text input inside the widget with [key].
@@ -130,5 +134,36 @@ void main() {
     // the DELETE is even sent. Wait for the list to be back first.
     await pumpUntilFound(tester, _byKey('menu-add-food'));
     await pumpUntilGone(tester, _row(name));
+  });
+
+  testWidgets('AF-P2 an admin-hidden food shows its badge in the Menu', (
+    tester,
+  ) async {
+    await const SecureTokenStore().clear();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: const StudyfuelApp(),
+      ),
+    );
+    await pumpUntilFound(tester, find.text('Welcome back'));
+    await typeInto(tester, sfField('Email'), 'merchant@studyfuel.test');
+    await typeInto(tester, sfField('Password'), 'merchant-password');
+    await tapOn(tester, find.text('Log in'));
+    await pumpUntilFound(tester, find.byType(MerchantShell));
+    await tapOn(
+      tester,
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Menu'),
+      ),
+    );
+    await pumpUntilFound(tester, _row(_seededHiddenFood));
+    expect(
+      _inRow(_seededHiddenFood, find.text('Hidden by admin')),
+      findsOneWidget,
+    );
   });
 }

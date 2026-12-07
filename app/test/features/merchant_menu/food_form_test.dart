@@ -680,4 +680,28 @@ void main() {
       h.dispose();
     });
   });
+
+  group('admin-hidden food', () {
+    testWidgets('shows the reason in a notice and the switch help', (t) async {
+      await _openEdit(
+        t,
+        repo: FakePartnerMenuRepo([food(id: 1, hiddenReason: 'Bad photo')]),
+      );
+      expect(find.text('Hidden by an admin: Bad photo'), findsOneWidget);
+      expect(
+        find.text("Students won't see this until an admin restores it"),
+        findsOneWidget,
+      );
+      expect(
+        t.widget<SwitchListTile>(find.byKey(const Key('food-active'))).onChanged,
+        isNotNull,
+      );
+    });
+
+    testWidgets('a visible food has no notice', (t) async {
+      await _openEdit(t);
+      expect(find.textContaining('Hidden by an admin'), findsNothing);
+      expect(find.text('Off keeps it as a draft'), findsOneWidget);
+    });
+  });
 }

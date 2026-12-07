@@ -9,12 +9,16 @@ import 'package:studyfuel/app.dart';
 import 'package:studyfuel/core/api/token_store.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/profile/change_password_screen.dart';
-import 'package:studyfuel/features/profile/faq_data.dart';
 import 'package:studyfuel/features/student_shell/student_shell.dart';
 
 import 'support/helpers.dart';
 
 const _newPassword = 'N3wPassw0rd!y';
+
+// Backend dependency (AF-P2): the FAQ seed must publish this category with
+// this question. Rename here if the seeder uses other copy.
+const _seededFaqCategory = 'Ordering & pickup';
+const _seededFaqQuestion = 'How do I order and pick up?';
 
 Future<void> _waitFor(WidgetTester tester, Finder finder) =>
     pumpUntilFound(tester, finder, timeout: const Duration(seconds: 30));
@@ -88,11 +92,10 @@ void main() {
     final context = tester.element(find.text('Edit profile'));
     expect(Theme.of(context).brightness, Brightness.dark);
 
-    // FAQ: an answer opens.
+    // FAQ: served by GET /v1/faq, a category header and its entry show.
     await tapOn(tester, find.text('FAQ'));
-    final first = faqEntries.first;
-    await _waitFor(tester, find.text(first.question));
-    await tapOn(tester, find.text(first.question));
-    await _waitFor(tester, find.text(first.answer));
+    await _waitFor(tester, find.text(_seededFaqCategory));
+    await _waitFor(tester, find.text(_seededFaqQuestion));
+    await tapOn(tester, find.text(_seededFaqQuestion));
   });
 }

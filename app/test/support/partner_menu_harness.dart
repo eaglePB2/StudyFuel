@@ -28,6 +28,7 @@ Map<String, dynamic> foodJson({
   List<String> tags = const [],
   String? description,
   String? imageUrl,
+  String? hiddenReason,
 }) => {
   'id': id,
   'name': name,
@@ -41,6 +42,9 @@ Map<String, dynamic> foodJson({
   'rating_average': null,
   'rating_count': 0,
   'updated_at': '2026-12-02T10:00:00+08:00',
+  'admin_hidden': hiddenReason == null
+      ? null
+      : {'at': '2026-12-03T09:00:00+08:00', 'reason': hiddenReason},
 };
 
 PartnerFood food({
@@ -52,6 +56,7 @@ PartnerFood food({
   List<String> tags = const [],
   String? description,
   String? imageUrl,
+  String? hiddenReason,
 }) => PartnerFood.fromJson(
   foodJson(
     id: id,
@@ -62,14 +67,15 @@ PartnerFood food({
     tags: tags,
     description: description,
     imageUrl: imageUrl,
+    hiddenReason: hiddenReason,
   ),
 );
 
 /// Counts as the server computes them (they ignore filter and search).
 MenuCounts countsOf(List<PartnerFood> all) => MenuCounts(
   all: all.length,
-  on: all.where((f) => f.isActive).length,
-  off: all.where((f) => !f.isActive).length,
+  on: all.where((f) => f.countsAsOn).length,
+  off: all.where((f) => !f.countsAsOn).length,
   lowStock: all.where((f) => f.lowStock).length,
 );
 
@@ -113,8 +119,8 @@ class FakePartnerMenuRepo extends PartnerMenuRepository {
     bool match(PartnerFood f) =>
         (switch (filter) {
           MenuFilter.all => true,
-          MenuFilter.on => f.isActive,
-          MenuFilter.off => !f.isActive,
+          MenuFilter.on => f.countsAsOn,
+          MenuFilter.off => !f.countsAsOn,
           MenuFilter.lowStock => f.lowStock,
         }) &&
         f.name.toLowerCase().contains(q.toLowerCase());

@@ -2,6 +2,10 @@ import 'package:studyfuel/core/api/api_exception.dart';
 
 /// Copy for stall-side store failures. Mirrors PartnerMenuMessages.
 abstract final class PartnerStoreMessages {
+  static String hiddenBanner(String reason) => reason.isEmpty
+      ? 'Your stall is hidden by an admin'
+      : 'Your stall is hidden by an admin: $reason';
+
   static String messageFor(ApiException e) => switch (e) {
     ApiNetworkException(isTimeout: true) =>
       'The server took too long to respond. Check your connection and try '

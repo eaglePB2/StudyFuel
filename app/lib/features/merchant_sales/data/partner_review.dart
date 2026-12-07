@@ -1,4 +1,5 @@
 import 'package:studyfuel/features/browse/data/json_read.dart';
+import 'package:studyfuel/features/shared/admin_hidden.dart';
 
 /// One visible rating of the stall's food (PartnerReview in
 /// docs/api/partner-dashboard-v1.md).
@@ -10,6 +11,7 @@ class PartnerReview {
     required this.reviewer,
     required this.foodName,
     required this.updatedAt,
+    this.hidden,
   });
 
   factory PartnerReview.fromJson(Object? json) {
@@ -21,6 +23,7 @@ class PartnerReview {
       reviewer: m.req<String>('reviewer'),
       foodName: m.req<String>('food_name'),
       updatedAt: DateTime.parse(m.req<String>('updated_at')),
+      hidden: AdminHidden.tryParse(m['hidden']),
     );
   }
 
@@ -30,4 +33,7 @@ class PartnerReview {
   final String reviewer;
   final String foodName;
   final DateTime updatedAt;
+
+  /// Set when an admin hid the review; null = visible.
+  final AdminHidden? hidden;
 }

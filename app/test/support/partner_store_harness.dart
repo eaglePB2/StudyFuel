@@ -63,6 +63,7 @@ Map<String, dynamic> storeJson({
   bool paused = false,
   String? pausedUntil,
   List<Map<String, dynamic>>? hours,
+  String? hiddenReason,
 }) => {
   'id': 3,
   'name': name,
@@ -75,6 +76,7 @@ Map<String, dynamic> storeJson({
   'is_open_now': !paused,
   'pause': {'paused': paused, 'paused_until': pausedUntil},
   'hours': hours ?? [for (var d = 1; d <= 5; d++) hoursJson(d)],
+  'admin_hidden': hiddenReason == null ? null : {'reason': hiddenReason},
 };
 
 PartnerStore storeOf({
@@ -85,6 +87,7 @@ PartnerStore storeOf({
   bool paused = false,
   String? pausedUntil,
   List<Map<String, dynamic>>? hours,
+  String? hiddenReason,
 }) => PartnerStore.fromJson(
   storeJson(
     name: name,
@@ -94,6 +97,7 @@ PartnerStore storeOf({
     paused: paused,
     pausedUntil: pausedUntil,
     hours: hours,
+    hiddenReason: hiddenReason,
   ),
 );
 

@@ -105,6 +105,10 @@ class PartnerMenuNotifier extends Notifier<MenuState> {
     return refresh();
   }
 
+  /// An admin-hidden food stays under Off whichever way its switch goes.
+  MenuCounts _counts(MenuCounts c, PartnerFood food, bool toOn) =>
+      food.adminHidden == null ? c.flipped(toOn: toOn) : c;
+
   /// Flips "On menu" at once, then PATCHes. On failure the row and counts go
   /// back and the message to show is returned; null on success.
   Future<String?> toggle(PartnerFood food) async {
@@ -116,7 +120,7 @@ class PartnerMenuNotifier extends Notifier<MenuState> {
     final before = state.counts;
     state = state.copyWith(
       items: _replace(food.copyWith(isActive: toOn)),
-      counts: before.flipped(toOn: toOn),
+      counts: _counts(before, food, toOn),
       busy: {...state.busy, food.id},
     );
     try {
@@ -124,7 +128,7 @@ class PartnerMenuNotifier extends Notifier<MenuState> {
       if (ref.mounted) {
         state = state.copyWith(
           items: _replace(saved),
-          counts: before.flipped(toOn: toOn),
+          counts: _counts(before, food, toOn),
         );
         unawaited(refresh());
       }

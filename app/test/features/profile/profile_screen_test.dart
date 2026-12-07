@@ -5,7 +5,10 @@ import 'package:studyfuel/core/api/api_exception.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/features/auth/session_notifier.dart';
 import 'package:studyfuel/features/auth/session_state.dart';
+import 'package:studyfuel/features/profile/data/faq.dart';
+import 'package:studyfuel/features/profile/data/faq_repository.dart';
 
+import '../../support/cart_support.dart' show testPrefs;
 import '../../support/profile_harness.dart';
 
 void main() {
@@ -51,7 +54,21 @@ void main() {
   });
 
   testWidgets('rows open their pages', (t) async {
-    await pumpProfile(t, FakeProfileRepo());
+    final faq = FakeFaqRepo(
+      await testPrefs(),
+      () async => [
+        const FaqCategory(
+          id: 1,
+          name: 'Basics',
+          entries: [FaqEntry(id: 1, question: 'What is Studyfuel?', answer: 'A')],
+        ),
+      ],
+    );
+    await pumpProfile(
+      t,
+      FakeProfileRepo(),
+      overrides: [faqRepositoryProvider.overrideWithValue(faq)],
+    );
     await tapAndWait(t, find.text('FAQ'));
     expect(find.text('What is Studyfuel?'), findsOneWidget);
   });

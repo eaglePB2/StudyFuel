@@ -143,4 +143,26 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.byType(SfReviewTile), findsWidgets);
   });
+
+  testWidgets('a hidden review shows the badge, reason and dimmed text', (
+    t,
+  ) async {
+    final repo = FakeSalesRepo()
+      ..onReviews = (page) async => reviewPage(
+        [
+          PartnerReview.fromJson(reviewJson(id: 1, comment: 'Visible one')),
+          PartnerReview.fromJson(
+            reviewJson(id: 2, comment: 'Rude one', hiddenReason: 'Abuse'),
+          ),
+        ],
+        current: 1,
+        last: 1,
+      );
+    await _pump(t, repo);
+    expect(find.text('Hidden by admin'), findsOneWidget);
+    expect(find.text('Abuse'), findsOneWidget);
+    Color? colorOf(String s) =>
+        t.widget<Text>(find.text(s)).style?.color;
+    expect(colorOf('Rude one'), isNot(colorOf('Visible one')));
+  });
 }

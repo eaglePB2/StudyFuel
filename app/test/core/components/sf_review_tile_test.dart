@@ -37,4 +37,20 @@ void main() {
     expect(label, contains('Aina R.'));
     handle.dispose();
   });
+
+  testWidgets('hidden: badge, reason and dimmed comment', (tester) async {
+    await pumpApp(
+      tester,
+      const SfReviewTile(
+        stars: 1,
+        foodName: 'Teh',
+        comment: 'Rude',
+        byline: 'x',
+        hiddenReason: 'Abuse',
+      ),
+    );
+    expect(find.text('Hidden by admin'), findsOneWidget);
+    expect(find.text('Abuse'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Rude')).style?.color, isNotNull);
+  });
 }
