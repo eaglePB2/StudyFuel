@@ -3,21 +3,18 @@
 namespace App\Http\Controllers\Browse;
 
 use App\Http\Controllers\Controller;
+use App\Models\Food;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class TagController extends Controller
 {
-    /** The 10 tags used by the most visible foods (active food of an active merchant); ties by name. */
+    /** The 10 tags used by the most visible foods (`Food::visibleToStudents()`); ties by name. */
     public function popular(): JsonResponse
     {
-        $tags = DB::table('tags')
-            ->join('food_tag', 'food_tag.tag_id', '=', 'tags.id')
-            ->join('foods', 'foods.id', '=', 'food_tag.food_id')
-            ->join('merchants', 'merchants.id', '=', 'foods.merchant_id')
-            ->where('foods.is_active', true)
-            ->whereNull('foods.deleted_at')
-            ->where('merchants.is_active', true)
+        $tags = Food::visibleToStudents()
+            ->join('food_tag', 'food_tag.food_id', '=', 'foods.id')
+            ->join('tags', 'tags.id', '=', 'food_tag.tag_id')
+            ->toBase()
             ->groupBy('tags.id', 'tags.slug', 'tags.name')
             ->orderByRaw('count(distinct foods.id) desc')
             ->orderBy('tags.name')

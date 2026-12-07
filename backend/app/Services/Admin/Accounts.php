@@ -20,6 +20,9 @@ use Illuminate\Support\Str;
  */
 class Accounts
 {
+    /** The shop's `unlisted_reason` while its partner is deactivated; the Shops screen tells this apart from an admin's own reason. */
+    public const DEACTIVATED_REASON = 'Partner account deactivated';
+
     public function __construct(private readonly Audit $audit, private readonly EmailCodes $codes) {}
 
     /**
@@ -150,13 +153,14 @@ class Accounts
                 $this->endPanelSessions($user);
             }
             if ($user->role === Role::Merchant && $shop = $user->merchant) {
-                $shop->update(['is_active' => false]); // nobody can order from an unmanned stall
-                $this->audit->record('shop.unlisted', $shop, ['is_active' => [true, false]]);
+                $old = $shop->unlisted_reason;
+                $shop->update(['is_active' => false, 'unlisted_reason' => self::DEACTIVATED_REASON]); // nobody can order from an unmanned stall
+                $this->audit->record('shop.unlisted', $shop, ['is_active' => [true, false], 'unlisted_reason' => [$old, self::DEACTIVATED_REASON]]);
             }
         });
     }
 
-    /** The shop stays unlisted: an admin lists it again in P2. */
+    /** The shop stays unlisted: an admin lists it again on the Shops screen. */
     public function reactivate(User $user): void
     {
         DB::transaction(function () use ($user): void {

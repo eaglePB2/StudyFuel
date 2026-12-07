@@ -33,7 +33,7 @@ it('creates a food with the defaults: on the menu, no tags, shop from the token'
 
     $res->assertExactJson(['data' => [
         'id' => $res->json('data.id'), 'name' => 'Nasi Lemak Ayam', 'description' => 'Coconut rice',
-        'price_sen' => 850, 'stock' => 12, 'is_active' => true, 'low_stock' => false, 'image_url' => null,
+        'price_sen' => 850, 'stock' => 12, 'is_active' => true, 'admin_hidden' => null, 'low_stock' => false, 'image_url' => null,
         'tags' => [], 'rating_average' => 0, 'rating_count' => 0,
         'updated_at' => now()->setTimezone('Asia/Kuala_Lumpur')->toIso8601String(),
     ]]);

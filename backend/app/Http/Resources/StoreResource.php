@@ -27,6 +27,7 @@ class StoreResource extends JsonResource
             'email' => $this->email,
             'image_url' => MerchantBrowse::imageUrl($this->image_path),
             'is_active' => $this->is_active,
+            'admin_hidden' => ! $this->is_active && $this->unlisted_reason !== null ? ['reason' => $this->unlisted_reason] : null,
             'is_open_now' => $this->getAttribute('is_open_now'),
             'pause' => ['paused' => $this->isPaused(), 'paused_until' => $this->pausedUntilIso()],
             'hours' => MerchantResource::hoursOf($this->resource),

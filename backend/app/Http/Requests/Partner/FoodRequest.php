@@ -48,9 +48,7 @@ class FoodRequest extends FormRequest
 
     private function validTag(string $attribute, mixed $value, Closure $fail): void
     {
-        $name = Tag::normalise($value);
-
-        if (! preg_match('/^[a-z0-9]+( [a-z0-9]+)*$/', $name) || mb_strlen($name) < 2 || mb_strlen($name) > 24) {
+        if (! Tag::isValidName(Tag::normalise($value))) {
             $fail('A tag must be 2-24 letters or digits, with single spaces between words.');
         }
     }

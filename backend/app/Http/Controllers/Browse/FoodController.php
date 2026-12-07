@@ -21,7 +21,7 @@ class FoodController extends Controller
         $slugs = $request->validated('tags');
         $merchantId = $request->validated('merchant_id');
 
-        $foods = self::visible()->with('merchant:id,name');
+        $foods = Food::visibleToStudents()->with('merchant:id,name');
 
         if ($q !== '') {
             // Case-insensitive substring; escape LIKE wildcards (and the escape char) so they match literally.
@@ -55,19 +55,11 @@ class FoodController extends Controller
 
     public function show(int $id): FoodResource
     {
-        $food = self::visible()->with(['merchant', 'tags'])->find($id)
+        $food = Food::visibleToStudents()->with(['merchant', 'tags'])->find($id)
             ?? throw new ApiException(ApiError::NotFound);
 
         MerchantBrowse::prepare($food->merchant->newCollection([$food->merchant]));
 
         return new FoodResource($food);
-    }
-
-    /** Active food of an active merchant. @return Builder<Food> */
-    public static function visible(): Builder
-    {
-        return Food::query()
-            ->where('foods.is_active', true)
-            ->whereHas('merchant', fn (Builder $m) => $m->where('is_active', true));
     }
 }

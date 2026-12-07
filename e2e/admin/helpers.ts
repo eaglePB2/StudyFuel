@@ -17,7 +17,19 @@ const composeEnv = {
 export function artisan(args: string[]): string {
   return execFileSync(
     'docker',
-    ['compose', '-p', process.env.COMPOSE_PROJECT ?? 'af1', 'exec', '-T', 'app', 'php', 'artisan', ...args],
+    [
+      'compose',
+      '-p',
+      process.env.COMPOSE_PROJECT ?? 'af1',
+      // Optional: a compose env file (ports/secrets) for stacks started with --env-file.
+      ...(process.env.COMPOSE_ENV_FILE ? ['--env-file', process.env.COMPOSE_ENV_FILE] : []),
+      'exec',
+      '-T',
+      'app',
+      'php',
+      'artisan',
+      ...args,
+    ],
     { cwd: REPO_ROOT, env: composeEnv, encoding: 'utf8' },
   );
 }

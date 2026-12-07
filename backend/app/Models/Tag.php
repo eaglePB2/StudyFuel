@@ -22,6 +22,12 @@ class Tag extends Model
         return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $name)));
     }
 
+    /** The partner tag input's rule for an already normalised name: letters and digits, single spaces, 2-24 characters. */
+    public static function isValidName(string $name): bool
+    {
+        return preg_match('/^[a-z0-9]+( [a-z0-9]+)*$/', $name) === 1 && mb_strlen($name) >= 2 && mb_strlen($name) <= 24;
+    }
+
     /** @return BelongsToMany<Food, $this> */
     public function foods(): BelongsToMany
     {

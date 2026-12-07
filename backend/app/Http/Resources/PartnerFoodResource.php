@@ -24,6 +24,7 @@ class PartnerFoodResource extends JsonResource
             'price_sen' => $this->price_sen,
             'stock' => $this->stock,
             'is_active' => $this->is_active,
+            'admin_hidden' => $this->admin_hidden_at === null ? null : ['at' => OrderResource::iso($this->admin_hidden_at), 'reason' => $this->admin_hidden_reason],
             'low_stock' => $this->stock <= config('studyfuel.low_stock_threshold'),
             'image_url' => MerchantBrowse::imageUrl($this->image_path),
             'tags' => $this->tags->sortBy('name')->pluck('name')->values()->all(),

@@ -56,7 +56,7 @@ class PartnerSales
             'by_hour' => $this->byHour(),
             'top_foods' => $this->topFoods(),
             'rating' => $this->rating(),
-            'recent_reviews' => PartnerReviewResource::collection($this->reviews()->limit(3)->get())->resolve(),
+            'recent_reviews' => PartnerReviewResource::collection($this->reviews(withHidden: false)->limit(3)->get())->resolve(),
         ];
     }
 
@@ -69,10 +69,10 @@ class PartnerSales
             ->with('user:id,name', 'items')->orderBy('paid_at')->orderBy('id');
     }
 
-    /** The shop's visible ratings, newest first; equal `updated_at` falls back to the higher id first. @return Builder<FoodRating> */
-    public function reviews(): Builder
+    /** The shop's ratings, hidden ones included (shown to the stall as hidden), newest first; equal `updated_at` falls back to the higher id first. @return Builder<FoodRating> */
+    public function reviews(bool $withHidden = true): Builder
     {
-        return $this->ratingsOf()->with('user:id,name', 'food:id,name')->orderByDesc('updated_at')->orderByDesc('id');
+        return $this->ratingsOf($withHidden)->with('user:id,name', 'food:id,name')->orderByDesc('updated_at')->orderByDesc('id');
     }
 
     /** @return array<string, mixed> */
@@ -176,10 +176,10 @@ class PartnerSales
         return ['average' => $count === 0 ? null : round($row->total / $count, 1), 'count' => $count];
     }
 
-    /** Visible ratings of this shop's foods, trashed ones included. @return Builder<FoodRating> */
-    private function ratingsOf(): Builder
+    /** Ratings of this shop's foods, trashed ones included; hidden ones only when asked (never for counting). @return Builder<FoodRating> */
+    private function ratingsOf(bool $withHidden = false): Builder
     {
-        return FoodRating::query()->whereNull('hidden_at')
+        return FoodRating::query()->when(! $withHidden, fn ($q) => $q->whereNull('hidden_at'))
             ->whereIn('food_id', Food::withTrashed()->where('merchant_id', $this->shop->id)->select('id'));
     }
 

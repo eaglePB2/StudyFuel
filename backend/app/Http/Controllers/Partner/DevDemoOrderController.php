@@ -34,7 +34,7 @@ class DevDemoOrderController extends Controller
         }
 
         // Same "visible" rule as browse: an active food of an active shop.
-        $foods = $shop->is_active ? $shop->foods()->where('is_active', true)->orderBy('id')->limit(2)->get() : collect();
+        $foods = $shop->is_active ? $shop->foods()->onMenu()->orderBy('id')->limit(2)->get() : collect();
         if ($foods->isEmpty()) {
             return $this->invalid('The shop has no visible food.');
         }

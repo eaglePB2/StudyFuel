@@ -7,12 +7,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** CSV download for the admin exports: UTF-8 with BOM (Excel), formula-looking cells neutralised. */
 final class Csv
 {
-    /** Cells starting with = + - @ tab or CR would run as formulas in a spreadsheet: prefix a quote. */
+    /** Cells starting with = + - @ tab or CR would run as formulas in a spreadsheet: prefix a quote. A phone number ("+60 12-345 6789") is left alone. */
     public static function cell(mixed $value): string
     {
         $text = (string) $value;
+        $risky = $text !== '' && str_contains("=+-@\t\r", $text[0]) && ! preg_match('/^\+?[0-9][0-9 ()-]*$/', $text);
 
-        return $text !== '' && str_contains("=+-@\t\r", $text[0]) ? "'".$text : $text;
+        return $risky ? "'".$text : $text;
     }
 
     /**

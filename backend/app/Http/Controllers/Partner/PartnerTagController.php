@@ -18,8 +18,7 @@ class PartnerTagController extends Controller
 
         $tags = Tag::query()
             ->where('name', 'ilike', addcslashes($prefix, '\\%_').'%')
-            // "Visible" as in Browse: an active food of an active shop (deleted foods are scoped out).
-            ->withCount(['foods as food_count' => fn ($f) => $f->where('is_active', true)->whereHas('merchant', fn ($m) => $m->where('is_active', true))])
+            ->withCount(['foods as food_count' => fn ($f) => $f->visibleToStudents()]) // "visible" as in Browse
             ->orderByDesc('food_count')->orderBy('name')->limit(10)->get();
 
         return response()->json(['data' => $tags->map(fn (Tag $t) => [

@@ -39,7 +39,7 @@ Input: an array of up to **5** strings. For each one: trim, collapse inner white
 ```json
 {
   "id": 41, "name": "Nasi Lemak Ayam", "description": "Coconut rice, sambal, fried chicken",
-  "price_sen": 850, "stock": 3, "is_active": true, "low_stock": true,
+  "price_sen": 850, "stock": 3, "is_active": true, "admin_hidden": null, "low_stock": true,
   "image_url": "http://10.0.2.2:8000/media/foods/9f1c…e2.jpg",
   "tags": ["rice", "spicy"],
   "rating_average": 4.25, "rating_count": 8,
@@ -47,6 +47,10 @@ Input: an array of up to **5** strings. For each one: trim, collapse inner white
 }
 ```
 `low_stock` = `stock <= threshold` (so `stock` 0 counts as well; the app shows 0 as "Sold out").
+
+`admin_hidden` (AF-P2) is `null`, or `{ "at": "2026-12-05T09:30:00+08:00", "reason": "Misleading photo" }` while an admin has hidden the food (`docs/admin/af-p2-catalogue.md`).
+- Students do not see an admin-hidden food, whatever `is_active` says. The stall can still edit it and change its stock and `is_active` (the app keeps the switch usable), but turning `is_active` on does not make it visible until an admin restores it. `is_active` keeps meaning the stall's own on/off switch.
+- It counts under **off** (`counts.off`, `filter=off`), never under **on**: `on` means on the menu and visible to students.
 
 ## Endpoints
 
@@ -56,7 +60,7 @@ The shop's non-deleted foods, ordered by name, not paginated (capped at 500). `f
 ```json
 { "data": [PartnerFood], "meta": { "counts": { "all": 24, "on": 21, "off": 3, "low_stock": 4 }, "low_stock_threshold": 5 } }
 ```
-`counts` ignore `q` and `filter`, so the app's filter chips always show totals.
+`counts` ignore `q` and `filter`, so the app's filter chips always show totals. `on` = `is_active` and not admin-hidden; `off` = everything else (the stall's own switch off, or hidden by an admin).
 
 ### `GET /partner/foods/{id}`
 **200** `{ "data": PartnerFood }`.
