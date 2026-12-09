@@ -326,6 +326,7 @@ test('5. axe: no violations on Orders list, order view and Refund modal, light a
       await expect(row(page, code)).toBeVisible();
       if (dark) await expect(page.locator('html')).toHaveClass(/dark/);
       await axeScan(page, `orders-list-${theme}`);
+      await page.screenshot({ path: `screens/af3-orders-list-${theme}.png`, fullPage: true });
     });
 
     await test.step(`Order view (${theme})`, async () => {
@@ -333,6 +334,7 @@ test('5. axe: no violations on Orders list, order view and Refund modal, light a
       await expect(page.getByRole('heading', { level: 1 })).toContainText(code);
       await expect(page.getByRole('button', { name: 'Refund…' })).toBeVisible();
       await axeScan(page, `order-view-${theme}`);
+      await page.screenshot({ path: `screens/af3-order-view-${theme}.png`, fullPage: true });
     });
 
     await test.step(`Refund modal (${theme})`, async () => {
@@ -340,6 +342,7 @@ test('5. axe: no violations on Orders list, order view and Refund modal, light a
       const modal = page.getByRole('dialog');
       await expect(modal.getByRole('button', { name: /^Refund RM/ })).toBeVisible();
       await axeScan(page, `refund-modal-${theme}`);
+      await page.screenshot({ path: `screens/af3-refund-modal-${theme}.png`, fullPage: true });
     });
 
     await context.close();
