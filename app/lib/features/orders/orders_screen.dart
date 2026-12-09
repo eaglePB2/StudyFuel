@@ -129,11 +129,11 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   }
 
   String _timeLabel(BuildContext context, OrderSummary o) {
+    final refund = o.refund;
+    if (refund != null) return 'Refunded ${dateLabel(context, refund.at)}';
     final collected = o.collectedAt;
     if (collected != null) {
-      final date = MaterialLocalizations.of(
-        context,
-      ).formatMediumDate(collected.toLocal());
+      final date = dateLabel(context, collected);
       return 'Collected $date, ${clockLabel(context, collected)}';
     }
     final ready = o.readyAt;

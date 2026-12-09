@@ -1,5 +1,6 @@
 import 'package:studyfuel/core/tokens/order_status.dart';
 import 'package:studyfuel/features/browse/data/json_read.dart';
+import 'package:studyfuel/features/orders/data/order_refund.dart';
 
 /// A row of the orders list. Only paid-or-later orders are listed, so an
 /// unpaid or unknown status is a contract break (the repository drops such rows).
@@ -16,6 +17,7 @@ class OrderSummary {
     required this.paidAt,
     required this.readyAt,
     required this.collectedAt,
+    this.refund,
   });
 
   factory OrderSummary.fromJson(Object? json) {
@@ -35,6 +37,7 @@ class OrderSummary {
       paidAt: m.optTime('paid_at'),
       readyAt: m.optTime('ready_at'),
       collectedAt: m.optTime('collected_at'),
+      refund: OrderRefund.maybe(m['refund']),
     );
   }
 
@@ -51,4 +54,5 @@ class OrderSummary {
   /// The estimate (`paid_at + prep_minutes`).
   final DateTime? readyAt;
   final DateTime? collectedAt;
+  final OrderRefund? refund;
 }

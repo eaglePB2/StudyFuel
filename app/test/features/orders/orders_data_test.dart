@@ -86,6 +86,39 @@ void main() {
       expect(OrderStatus.tryParseFulfilment('cancelled'), isNull);
       expect(OrderStatus.tryParseFulfilment('ready'), OrderStatus.ready);
     });
+
+    test('refunded is a terminal, displayable status; unknown stays null', () {
+      expect(OrderStatus.tryParse('refunded'), OrderStatus.refunded);
+      expect(OrderStatus.refunded.isActive, isFalse);
+      expect(
+        OrderStatus.tryParseFulfilment('refunded'),
+        OrderStatus.refunded,
+      );
+      expect(OrderStatus.tryParse('chargeback'), isNull);
+    });
+
+    test('refund parses on Order and OrderSummary; missing or null is null', () {
+      const refund = {'at': '2026-12-02T10:00:00+08:00', 'reason': 'Stall closed'};
+      final o = Order.fromJson({
+        ...orderDetailJson(status: 'refunded'),
+        'refund': refund,
+      });
+      expect(o.orderStatus, OrderStatus.refunded);
+      expect(o.refund!.reason, 'Stall closed');
+      expect(o.refund!.at, DateTime.parse('2026-12-02T10:00:00+08:00'));
+      final s = OrderSummary.fromJson({
+        ...orderSummaryJson(status: 'refunded'),
+        'refund': refund,
+      });
+      expect(s.status, OrderStatus.refunded);
+      expect(s.refund!.reason, 'Stall closed');
+      expect(Order.fromJson(orderDetailJson()).refund, isNull);
+      expect(
+        Order.fromJson({...orderDetailJson(), 'refund': null}).refund,
+        isNull,
+      );
+      expect(OrderSummary.fromJson(orderSummaryJson()).refund, isNull);
+    });
   });
 
   group('repository', () {

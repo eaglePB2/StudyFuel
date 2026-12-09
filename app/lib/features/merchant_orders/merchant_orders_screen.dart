@@ -212,13 +212,18 @@ class _MerchantOrdersScreenState extends ConsumerState<MerchantOrdersScreen> {
 
   Widget _historyCard(BuildContext context, PartnerOrder o) {
     final at = o.statusTimes.collected;
+    final refunded = o.refundedAt;
     return SfOrderCard(
       orderCode: o.code,
       merchantName: o.customer,
       itemsSummary: o.itemsSummary,
       totalSen: o.totalSen,
       status: o.status,
-      timeLabel: at == null ? '' : 'Handed over ${clockLabel(context, at)}',
+      timeLabel: refunded != null
+          ? 'Refunded ${clockLabel(context, refunded)}'
+          : at == null
+          ? ''
+          : 'Handed over ${clockLabel(context, at)}',
     );
   }
 }

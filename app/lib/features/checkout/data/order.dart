@@ -1,6 +1,7 @@
 import 'package:studyfuel/core/tokens/order_status.dart';
 import 'package:studyfuel/features/browse/data/json_read.dart';
 import 'package:studyfuel/features/orders/data/food_rating.dart';
+import 'package:studyfuel/features/orders/data/order_refund.dart';
 
 class OrderItem {
   const OrderItem({
@@ -63,6 +64,7 @@ class Order {
     this.pickupToken,
     this.statusTimes = const StatusTimes(),
     this.canRate = false,
+    this.refund,
     required this.id,
     required this.code,
     required this.status,
@@ -82,6 +84,7 @@ class Order {
           ? const StatusTimes()
           : StatusTimes.fromJson(m['status_times']),
       canRate: m.opt<bool>('can_rate') ?? false,
+      refund: OrderRefund.maybe(m['refund']),
       id: m.req<num>('id').toInt(),
       code: m.req<String>('code'),
       status: m.req<String>('status'),
@@ -103,6 +106,9 @@ class Order {
 
   /// True once the order is collected.
   final bool canRate;
+
+  /// Set once an admin has refunded the order (status `refunded`).
+  final OrderRefund? refund;
 
   final int id;
 

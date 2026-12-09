@@ -60,6 +60,23 @@ void main() {
       );
     });
 
+    test('refunded parses with refunded_at; absent refunded_at is null', () {
+      final o = PartnerOrder.fromJson(
+        partnerOrderJson(
+          status: 'refunded',
+          refundedAt: '2026-12-02T10:00:00+08:00',
+        ),
+      );
+      expect(o.status, OrderStatus.refunded);
+      expect(o.refundedAt, DateTime.parse('2026-12-02T10:00:00+08:00'));
+      expect(PartnerOrder.fromJson(partnerOrderJson()).refundedAt, isNull);
+      expect(
+        PartnerOrder.fromJson(partnerOrderJson()..remove('refunded_at'))
+            .refundedAt,
+        isNull,
+      );
+    });
+
     test('an unknown status or a missing field is a FormatException', () {
       expect(
         () =>

@@ -6,7 +6,8 @@ enum OrderStatus {
   preparing('Preparing'),
   ready('Ready'),
   collected('Collected'),
-  cancelled('Cancelled');
+  cancelled('Cancelled'),
+  refunded('Refunded');
 
   const OrderStatus(this.label);
 
@@ -30,6 +31,8 @@ enum OrderStatus {
     OrderStatus.ready => c.ready,
     OrderStatus.collected => c.collected,
     OrderStatus.cancelled => c.cancelled,
+    // shortcut: shares the neutral grey of `collected` (icon + label tell them apart), add a token if design wants a distinct hue.
+    OrderStatus.refunded => c.collected,
   };
 
   /// Parses a server value; null for unknown and unpaid values

@@ -137,6 +137,38 @@ void main() {
       expect(_button('Start preparing'), findsNothing);
     });
 
+    testWidgets('history shows a Refunded badge on a refunded order', (
+      t,
+    ) async {
+      final repo = FakePartnerRepo()
+        ..onList = (scope, page) async => scope == OrdersScope.history
+            ? partnerPage([
+                partnerOrder(
+                  id: 8,
+                  status: 'refunded',
+                  refundedAt: '2026-12-02T10:00:00+08:00',
+                ),
+              ])
+            : partnerPage(const []);
+      await pumpPartner(t, repo: repo);
+      await tapAndSettle(t, find.text('History'));
+      expect(find.text('Refunded'), findsOneWidget);
+      expect(find.byIcon(Icons.undo), findsOneWidget);
+      expect(find.textContaining('Refunded '), findsOneWidget);
+      expect(_button('Start preparing'), findsNothing);
+    });
+
+    testWidgets('a refunded order in the active feed is dropped', (t) async {
+      final repo = _repoWith([(501, 'paid'), (502, 'refunded')]);
+      await pumpPartner(t, repo: repo);
+      expect(find.text('SF-000501'), findsOneWidget);
+      expect(find.text('SF-000502'), findsNothing);
+      expect(
+        find.descendant(of: find.byType(Badge), matching: find.text('1')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('empty history', (t) async {
       await pumpPartner(t);
       await tapAndSettle(t, find.text('History'));

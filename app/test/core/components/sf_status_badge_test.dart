@@ -33,6 +33,12 @@ void main() {
     });
   }
 
+  testWidgets('refunded: Refunded text and the undo icon', (tester) async {
+    await pumpApp(tester, const SfStatusBadge(status: OrderStatus.refunded));
+    expect(find.text('Refunded'), findsOneWidget);
+    expect(find.byIcon(Icons.undo), findsOneWidget);
+  });
+
   test('every status has a distinct icon', () {
     final icons = OrderStatus.values.map(SfStatusBadge.iconFor).toSet();
     expect(icons.length, OrderStatus.values.length);

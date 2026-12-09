@@ -21,8 +21,20 @@ class PartnerOrdersNotifier extends PagedNotifier<PartnerOrder> {
   final OrdersScope scope;
 
   @override
-  Future<PagedResult<PartnerOrder>> fetch(int page) =>
-      ref.read(partnerOrdersRepositoryProvider).listOrders(scope, page: page);
+  Future<PagedResult<PartnerOrder>> fetch(int page) async {
+    final r = await ref
+        .read(partnerOrdersRepositoryProvider)
+        .listOrders(scope, page: page);
+    if (scope != OrdersScope.active) return r;
+    // The API never queues refunded orders; drop any that slip through.
+    return PagedResult(
+      items: r.items.where((o) => o.status != OrderStatus.refunded).toList(growable: false),
+      currentPage: r.currentPage,
+      lastPage: r.lastPage,
+      perPage: r.perPage,
+      total: r.total,
+    );
+  }
 }
 
 /// The status a card's button moves an order to; null when the order is not

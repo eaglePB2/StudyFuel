@@ -121,5 +121,13 @@ abstract final class DemoData {
       status: OrderStatus.collected,
       timeLabel: 'Yesterday, 1:05 PM',
     ),
+    DemoOrder(
+      code: 'DEMO-1039',
+      merchantName: 'Sample Noodle Bar',
+      itemsSummary: '1x Sample Fried Noodles',
+      totalSen: 590,
+      status: OrderStatus.refunded,
+      timeLabel: 'Refunded Dec 8, 2026',
+    ),
   ];
 }
