@@ -94,6 +94,9 @@ it('shapes a review and shortens the reviewer, never exposing the email', functi
 });
 
 it('runs a constant number of queries', function () {
+    // Frozen before any request: Sanctum writes last_used_at only when the second changes, so a request
+    // that crossed a second boundary cost one extra query and the counts flaked.
+    $this->freezeSecond();
     $count = function () {
         DB::flushQueryLog();
         DB::enableQueryLog();

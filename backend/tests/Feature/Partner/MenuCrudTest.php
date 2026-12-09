@@ -246,6 +246,9 @@ describe('list', function () {
     });
 
     it('flags low_stock per food and loads tags without N+1', function () {
+        // Frozen before any request: Sanctum writes last_used_at only when the second changes, so a request
+        // that crossed a second boundary cost one extra query and the counts flaked.
+        $this->freezeSecond();
         $rows = collect($this->getJson(MENU, $this->headers)->json('data'))->pluck('low_stock', 'name')->all();
         expect($rows)->toBe(['Apple' => false, 'banana' => true, 'cherry' => true, 'Date_100%' => false]);
 
