@@ -48,6 +48,11 @@ it('searches by code, student name, student email and shop name', function () {
     }
 });
 
+it('names the Filter button after its badge count (axe label-content-name-mismatch)', function () {
+    Livewire::test(ListOrders::class)->assertSeeHtml('aria-label="1 active filters"')
+        ->removeTableFilter('status')->assertSeeHtml('aria-label="Filter"');
+});
+
 it('filters by status', function () {
     $shop = mkShop();
     $collected = mkSale($shop, '2026-12-04 00:30:00');

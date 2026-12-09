@@ -13,6 +13,7 @@ use App\Models\Order;
 use BackedEnum;
 use Carbon\Carbon;
 use Closure;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -83,6 +84,8 @@ class OrderResource extends Resource
                 TextColumn::make('created_at')->label('Created')->dateTime('j M Y H:i')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
+            // The badge shows the active-filter count; the name must contain that visible text (axe label-content-name-mismatch).
+            ->filtersTriggerAction(fn (Action $action) => $action->label(($n = $table->getActiveFiltersCount()) ? "$n active filters" : 'Filter'))
             ->filters([
                 SelectFilter::make('status')->multiple()->options(self::statusOptions())
                     ->default(array_map(fn (OrderStatus $s) => $s->value, [...OrderStatus::chain(), OrderStatus::Refunded])) // "Paid and later": abandoned checkouts stay out of sight

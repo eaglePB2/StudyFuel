@@ -31,3 +31,5 @@ php artisan studyfuel:demo-refunded-order --refundable --fail   # same, but its 
 - `ProfileController`'s `orders_collected` counts `collected` only, so a collected order that is later refunded leaves that count.
 - The migration's `down()` turns refunded orders back into `collected` and refunded payments into `captured` (not reversible in spirit).
 - Not done here (out of backend scope): Flutter app changes, Playwright and axe runs.
+- Orders search (e2e): a `users ->> text` SQL error seen in the browser could not be reproduced in code. The Livewire/Pest search test already passes on Postgres for code, student name, email and shop, so the dev server had stale code (opcache `validate_timestamps=0` in `zz-dev.ini`: restart the `app` container after editing PHP). After a restart, e2e search works.
+- Orders Filter button: with the default status filter the badge shows "1" while the accessible name was "Filter" (axe label-content-name-mismatch); `OrderResource` now names it "N active filters".
