@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Console\Dev\DemoAdminHide;
+use App\Console\Dev\DemoRefundedOrder;
 use App\Console\Dev\OrdersDevAdvance;
 use App\Models\Accounts\Admin;
 use App\Models\Accounts\Partner;
@@ -13,6 +14,7 @@ use App\Models\FaqEntry;
 use App\Models\Food;
 use App\Models\FoodRating;
 use App\Models\Merchant;
+use App\Models\Order;
 use App\Models\Tag;
 use App\Policies\AdminAuditLogPolicy;
 use App\Policies\AdminPolicy;
@@ -47,8 +49,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Partner::class, PartnerPolicy::class);
         Gate::policy(Student::class, StudentPolicy::class);
         Gate::policy(AdminAuditLog::class, AdminAuditLogPolicy::class);
-        // docs/admin/af-p2-catalogue.md: moderated tables share one policy, the FAQ has its own.
-        foreach ([Merchant::class, Food::class, FoodRating::class, Tag::class] as $model) {
+        // docs/admin/af-p2-catalogue.md (and orders, af-p3-orders.md): look-and-manage tables share one policy, the FAQ has its own.
+        foreach ([Merchant::class, Food::class, FoodRating::class, Tag::class, Order::class] as $model) {
             Gate::policy($model, CataloguePolicy::class);
         }
         Gate::policy(FaqCategory::class, FaqPolicy::class);
@@ -90,7 +92,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('invite-accept', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
         if (self::devCommandsEnabled($this->app->environment())) {
-            $this->commands([OrdersDevAdvance::class, DemoAdminHide::class]);
+            $this->commands([OrdersDevAdvance::class, DemoAdminHide::class, DemoRefundedOrder::class]);
         }
     }
 

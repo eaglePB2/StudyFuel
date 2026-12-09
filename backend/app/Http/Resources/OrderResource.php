@@ -41,7 +41,14 @@ class OrderResource extends JsonResource
             'status_times' => collect(OrderStatus::chain())
                 ->mapWithKeys(fn (OrderStatus $s) => [$s->value => self::iso($this->{$s->timestampColumn()})])->all(),
             'can_rate' => $this->status === OrderStatus::Collected,
+            'refund' => self::refund($this->resource),
         ];
+    }
+
+    /** @return array{at: string, reason: string|null}|null */
+    public static function refund(Order $order): ?array
+    {
+        return $order->status === OrderStatus::Refunded ? ['at' => self::iso($order->refunded_at), 'reason' => $order->refund_reason] : null;
     }
 
     /** ISO 8601 in the campus timezone (+08:00). */

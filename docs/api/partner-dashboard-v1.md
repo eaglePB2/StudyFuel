@@ -13,7 +13,7 @@ The contract between `backend/` and `app/` for phase PF-P4 Dashboard: a stall se
 `auth:sanctum`, active, verified, role **merchant** (the `merchant` middleware; a merchant with no shop gets 403 `forbidden`). Everything is scoped to `auth()->user()->merchant`. There is no `{id}` in any path. A deactivated shop still sees its own sales.
 
 ## Definitions
-- **A sale** is an order of this shop with `paid_at` set and status `paid`, `preparing`, `ready` or `collected`. Never-paid orders never count. There are no refunds in PF, so a paid order always counts.
+- **A sale** is an order of this shop with `paid_at` set and status `paid`, `preparing`, `ready` or `collected`. Never-paid orders never count. A refunded order (`refunded`, set by an admin in AF-P3) is not a sale: it counts in neither orders, revenue, items, top foods nor the CSV, in the window it was paid or any other.
 - **Time zone**: everything is bucketed by `paid_at` in `config('studyfuel.timezone')`.
 - **Windows** (`now` in that time zone):
   | `range` | Current window | Previous window |

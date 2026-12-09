@@ -18,7 +18,7 @@ The contract between `backend/` and `app/` for phase PF-P1 Orders, the stall sid
   "customer": "Aina R.",
   "items": [ { "name": "Nasi Lemak Ayam", "quantity": 2 }, { "name": "Teh Tarik", "quantity": 1 } ],
   "item_count": 3, "total_sen": 1950,
-  "paid_at": "2026-12-02T09:01:10+08:00", "ready_at": "2026-12-02T09:31:10+08:00",
+  "paid_at": "2026-12-02T09:01:10+08:00", "ready_at": "2026-12-02T09:31:10+08:00", "refunded_at": null,
   "status_times": { "paid": "…", "preparing": "…", "ready": null, "collected": null }
 }
 ```
@@ -32,11 +32,11 @@ The contract between `backend/` and `app/` for phase PF-P1 Orders, the stall sid
 ### `GET /partner/orders?scope=active|history&page=N`
 `scope` is required (422 otherwise). 20 per page, Laravel paginator `{data: PartnerOrder[], meta, links}`.
 - `active`: `paid`, `preparing`, `ready`, ordered by `paid_at` ascending (oldest first: what to cook next).
-- `history`: `collected`, ordered by `collected_at` descending.
+- `history`: `collected` and `refunded` (AF-P3), newest first by `refunded_at` (else `collected_at`). A refunded order has `status: "refunded"` and `refunded_at` (ISO; `null` on every other order). The active queue never shows one.
 - Never-paid orders (`pending_payment`, `expired`, `cancelled`, `failed`) never appear.
 
 ### `GET /partner/orders/{id}`
-**200** `{ "data": PartnerOrder }`. **404** `not_found` if it isn't this shop's order or was never paid.
+**200** `{ "data": PartnerOrder }`. **404** `not_found` if it isn't this shop's order or was never paid. A refunded order can be read here (history detail) but never advanced or handed over.
 
 ### `POST /partner/orders/{id}/advance`, throttled 60/min per user
 Body `{ "status": "preparing" | "ready" }`. Forward only along `paid → preparing → ready`. A skipped step gets the same timestamp, as the dev command does. Runs under `lockForUpdate` on the order.
@@ -50,7 +50,7 @@ Body: exactly one of `{ "pickup_token": "…" }` (the part after `studyfuel:pick
 - Any active status (`paid`, `preparing`, `ready`) → `collected`, under `lockForUpdate`. Skipped steps get the same timestamp (a stall may hand over without tapping Ready first).
 - **200** `{ "data": PartnerOrder }`: the app shows the code, customer and items as "Handed over".
 - **422** `already_collected` with `{ message, code, order: PartnerOrder }`, so the stall can see when it was handed over.
-- **404** `not_found`: unknown token or code, another shop's order, or a never-paid order. These all get the same response, so the endpoint never confirms that someone else's order exists.
+- **404** `not_found`: unknown token or code, another shop's order, a never-paid order, or a refunded order. These all get the same response, so the endpoint never confirms that someone else's order exists.
 - **422** field validation: neither or both fields, or a malformed value.
 
 ## Dev-only helper (for integration tests)

@@ -12,6 +12,8 @@ enum OrderStatus: string
     case Failed = 'failed';
     case Expired = 'expired';
     case Cancelled = 'cancelled';
+    /** Final: set only by an admin refund (docs/admin/af-p3-orders.md). Kept out of the chain, so stall queues, sales and handover never see it. */
+    case Refunded = 'refunded';
 
     /** The paid lifecycle, forward only. The single source of truth for transitions and their timestamps. */
     private const CHAIN = [self::Paid, self::Preparing, self::Ready, self::Collected];
@@ -36,6 +38,12 @@ enum OrderStatus: string
     public function isPaidOrLater(): bool
     {
         return in_array($this, self::CHAIN, true);
+    }
+
+    /** An admin can refund any order that was paid: the chain statuses (refunded itself is final). */
+    public function isRefundable(): bool
+    {
+        return $this->isPaidOrLater();
     }
 
     /** Column that records when the order reached this step (null for statuses outside the chain). */

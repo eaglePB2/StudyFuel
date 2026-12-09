@@ -4,7 +4,7 @@ namespace App\Policies;
 
 use App\Models\User;
 
-/** Shops, foods, reviews and tags: every admin can look and moderate, nobody edits or deletes the rows themselves (the partner's content is theirs). */
+/** Shops, foods, reviews, tags and orders: every admin can look and moderate, nobody edits or deletes the rows themselves (the partner's content is theirs). */
 class CataloguePolicy
 {
     public function viewAny(User $actor): bool
@@ -27,7 +27,7 @@ class CataloguePolicy
         return false;
     }
 
-    /** Hide, restore, list again, tag rename, merge and delete (their own audited actions, not row edits). */
+    /** Hide, restore, list again, tag rename, merge and delete, order refund (their own audited actions, not row edits). */
     public function manage(User $actor): bool
     {
         return true;

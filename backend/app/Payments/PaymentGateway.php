@@ -13,4 +13,7 @@ interface PaymentGateway
 
     /** Collects the money. A student who did not approve (or a declined instrument) is a result, not an exception. */
     public function capture(Payment $payment): CaptureResult;
+
+    /** Full refund of a captured payment. Failure is a result (never an exception); retrying with the same order is safe. */
+    public function refund(Payment $payment, string $reason): RefundResult;
 }

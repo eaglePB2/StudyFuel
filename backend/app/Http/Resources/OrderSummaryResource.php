@@ -32,6 +32,7 @@ class OrderSummaryResource extends JsonResource
             'paid_at' => OrderResource::iso($this->paid_at),
             'ready_at' => OrderResource::iso($this->estimatedReadyAt()),
             'collected_at' => OrderResource::iso($this->collected_at),
+            'refund' => OrderResource::refund($this->resource),
         ];
     }
 }

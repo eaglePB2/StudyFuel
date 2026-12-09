@@ -27,6 +27,7 @@ class PartnerOrderResource extends JsonResource
             'item_count' => $this->items->sum('quantity'),
             'total_sen' => $this->total_sen,
             'paid_at' => OrderResource::iso($this->paid_at),
+            'refunded_at' => OrderResource::iso($this->refunded_at),
             'ready_at' => OrderResource::iso($this->estimatedReadyAt()),
             'status_times' => collect(OrderStatus::chain())
                 ->mapWithKeys(fn (OrderStatus $s) => [$s->value => OrderResource::iso($this->{$s->timestampColumn()})])->all(),

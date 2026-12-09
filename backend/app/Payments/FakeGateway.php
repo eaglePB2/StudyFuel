@@ -16,6 +16,15 @@ class FakeGateway implements PaymentGateway
     /** Capture calls made through this instance (tests assert a double capture charges once). */
     public int $captureCalls = 0;
 
+    /** Refund calls made through this instance. */
+    public int $refundCalls = 0;
+
+    /** Tests flip this to make every refund fail. */
+    public static bool $failRefunds = false;
+
+    /** Local/testing only: a refund of an order whose code starts with this fails (the e2e run's failure trigger). The code generator has no letter I, so a real order never matches. */
+    public const FAIL_CODE_PREFIX = 'SF-FAIL';
+
     public function createOrder(Order $order): GatewayOrder
     {
         $id = 'FAKE-'.Str::upper(Str::random(12));
@@ -28,7 +37,18 @@ class FakeGateway implements PaymentGateway
         $this->captureCalls++;
         $approved = (bool) ($payment->payload['approved'] ?? false);
 
-        return new CaptureResult($approved, ['approved' => $approved]);
+        return new CaptureResult($approved, ['approved' => $approved], $approved ? 'FAKE-CAP-'.Str::upper(Str::random(12)) : null);
+    }
+
+    public function refund(Payment $payment, string $reason): RefundResult
+    {
+        $this->refundCalls++;
+        $trigger = AppServiceProvider::devCommandsEnabled(app()->environment()) && str_starts_with($payment->order->code, self::FAIL_CODE_PREFIX);
+        if (self::$failRefunds || $trigger) {
+            return new RefundResult(false, error: 'Fake refund failure.');
+        }
+
+        return new RefundResult(true, 'FAKE-REF-'.Str::upper(Str::random(12)), 'COMPLETED');
     }
 
     /** The dev page exists only with this driver in a local/testing environment. */

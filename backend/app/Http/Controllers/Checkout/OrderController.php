@@ -84,7 +84,7 @@ class OrderController extends Controller
 
         $orders = $request->validated('scope') === 'active'
             ? $orders->whereIn('status', OrderStatus::active())->orderBy('paid_at')->orderBy('id')
-            : $orders->where('status', OrderStatus::Collected)->orderByDesc('collected_at')->orderByDesc('id');
+            : $orders->whereIn('status', [OrderStatus::Collected, OrderStatus::Refunded])->orderByRaw('coalesce(refunded_at, collected_at) desc')->orderByDesc('id');
 
         return OrderSummaryResource::collection($orders->paginate(15)->withQueryString());
     }
@@ -129,7 +129,7 @@ class OrderController extends Controller
                 $foods[$item->food_id]->decrement('stock', $item->quantity);
             }
             $order->update(['status' => OrderStatus::Paid, 'paid_at' => now(), 'pickup_token' => Order::newPickupToken()]);
-            $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now()]);
+            $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now(), 'capture_id' => $result->captureId]);
 
             return new OrderResource($order);
         });

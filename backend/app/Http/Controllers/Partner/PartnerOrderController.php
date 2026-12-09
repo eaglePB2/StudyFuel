@@ -22,18 +22,18 @@ class PartnerOrderController extends Controller
     /** `active` (oldest paid first: what to cook next) or `history` (latest handed over first). */
     public function index(OrderIndexRequest $request): AnonymousResourceCollection
     {
-        $orders = $this->orders($request)->with('user:id,name', 'items');
+        $orders = $this->orders($request, refunded: true)->with('user:id,name', 'items');
 
         $orders = $request->validated('scope') === 'active'
             ? $orders->whereIn('status', OrderStatus::active())->orderBy('paid_at')->orderBy('id')
-            : $orders->where('status', OrderStatus::Collected)->orderByDesc('collected_at')->orderByDesc('id');
+            : $orders->whereIn('status', [OrderStatus::Collected, OrderStatus::Refunded])->orderByRaw('coalesce(refunded_at, collected_at) desc')->orderByDesc('id');
 
         return PartnerOrderResource::collection($orders->paginate(20)->withQueryString());
     }
 
     public function show(Request $request, int $id): PartnerOrderResource
     {
-        return new PartnerOrderResource($this->orders($request)->with('user:id,name', 'items')->findOrFail($id));
+        return new PartnerOrderResource($this->orders($request, refunded: true)->with('user:id,name', 'items')->findOrFail($id));
     }
 
     /** Body `status`: preparing or ready. Anything else (collected, junk, an array) is 422 invalid_transition, after the 404 check. */
@@ -74,11 +74,11 @@ class PartnerOrderController extends Controller
         return new PartnerOrderResource($order->load('user:id,name', 'items'));
     }
 
-    /** @return Builder<Order> This shop's paid-or-later orders. */
-    private function orders(Request $request): Builder
+    /** @return Builder<Order> This shop's paid-or-later orders; refunded ones only where the stall may look (history, detail), never to act on. */
+    private function orders(Request $request, bool $refunded = false): Builder
     {
         return Order::query()
             ->where('merchant_id', $request->user()->merchant->id)
-            ->whereIn('status', OrderStatus::chain());
+            ->whereIn('status', $refunded ? [...OrderStatus::chain(), OrderStatus::Refunded] : OrderStatus::chain());
     }
 }
