@@ -19,6 +19,7 @@ class SfStatusBadge extends StatelessWidget {
     OrderStatus.ready => Icons.check_circle,
     OrderStatus.collected => Icons.shopping_bag,
     OrderStatus.cancelled => Icons.cancel,
+    OrderStatus.refunded => Icons.undo,
   };
 
   @override

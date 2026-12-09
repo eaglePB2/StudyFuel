@@ -7,6 +7,10 @@ String clockLabel(BuildContext context, DateTime time) =>
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
 
+/// Medium date in the device's zone, e.g. `Dec 9, 2026`.
+String dateLabel(BuildContext context, DateTime time) =>
+    MaterialLocalizations.of(context).formatMediumDate(time.toLocal());
+
 /// "Just now", "5 minutes ago", "2 days ago", "3 months ago".
 String relativeDate(DateTime when, DateTime now) {
   final d = now.difference(when);

@@ -4,10 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
 import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/features/browse/data/paged_result.dart';
+import 'package:studyfuel/features/orders/data/order_summary.dart';
 import 'package:studyfuel/features/orders/data/orders_repository.dart';
 import 'package:studyfuel/features/orders/orders_screen.dart';
 
 import '../../support/browse_harness.dart';
+import '../../support/orders_fixtures.dart';
 import '../../support/orders_harness.dart';
 
 Future<void> _tap(WidgetTester t, Finder f) async {
@@ -55,6 +58,35 @@ void main() {
 
     await _tap(t, find.text('Active'));
     expect(find.textContaining('Ready around'), findsOneWidget);
+  });
+
+  testWidgets('a refunded order sits in History with a Refunded badge', (
+    t,
+  ) async {
+    final repo = FakeOrdersRepo()
+      ..onList = (s, p) async => s == OrdersScope.active
+          ? orderPage(const [])
+          : PagedResult(
+              items: [
+                OrderSummary.fromJson({
+                  ...orderSummaryJson(status: 'refunded'),
+                  'refund': {
+                    'at': '2026-12-02T10:00:00+08:00',
+                    'reason': 'Stall closed',
+                  },
+                }),
+              ],
+              currentPage: 1,
+              lastPage: 1,
+              perPage: 15,
+              total: 1,
+            );
+    await pumpOrders(t, const OrdersScreen(), repo);
+    expect(find.byType(SfOrderCard), findsNothing);
+    await _tap(t, find.text('History'));
+    expect(find.text('Refunded'), findsOneWidget);
+    expect(find.byIcon(Icons.undo), findsOneWidget);
+    expect(find.textContaining('Refunded '), findsOneWidget);
   });
 
   testWidgets('empty active: message and Browse menu action', (t) async {

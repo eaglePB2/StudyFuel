@@ -102,6 +102,31 @@ void main() {
       expect(find.text('#SF-7K3Q9P'), findsOneWidget);
     });
 
+    testWidgets('refunded: notice with date and reason, no QR, no rating, '
+        'no progress', (t) async {
+      final repo = FakeOrdersRepo()
+        ..onGet = ((id) async => Order.fromJson({
+          ...orderDetailJson(status: 'refunded', pickupToken: 'leak'),
+          'refund': {
+            'at': '2026-12-02T10:00:00+08:00',
+            'reason': 'Stall closed early',
+          },
+        }));
+      await pumpOrders(t, const OrderDetailsScreen(id: 501), repo, size: tall);
+      final ctx = t.element(find.byType(Scaffold).first);
+      final date = dateLabel(ctx, DateTime.parse('2026-12-02T10:00:00+08:00'));
+      expect(
+        find.text('Refunded on $date: Stall closed early'),
+        findsOneWidget,
+      );
+      expect(find.text('Refunded'), findsOneWidget);
+      expect(find.byIcon(Icons.undo), findsOneWidget);
+      expect(find.byType(SfQrPanel), findsNothing);
+      expect(find.text('Rate this item'), findsNothing);
+      expect(find.text('Progress'), findsNothing);
+      expect(find.textContaining('Ready around'), findsNothing);
+    });
+
     testWidgets('active but no token: no QR', (t) async {
       final repo = FakeOrdersRepo()
         ..onGet = ((id) async => orderOf('paid', pickupToken: null));

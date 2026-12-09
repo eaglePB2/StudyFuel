@@ -32,6 +32,7 @@ class PartnerOrder {
     required this.paidAt,
     required this.readyAt,
     required this.statusTimes,
+    this.refundedAt,
   });
 
   factory PartnerOrder.fromJson(Object? json) {
@@ -51,6 +52,7 @@ class PartnerOrder {
       statusTimes: m['status_times'] == null
           ? const StatusTimes()
           : StatusTimes.fromJson(m['status_times']),
+      refundedAt: m.optTime('refunded_at'),
     );
   }
 
@@ -68,6 +70,9 @@ class PartnerOrder {
   /// The estimate (`paid_at + prep_minutes`).
   final DateTime? readyAt;
   final StatusTimes statusTimes;
+
+  /// Set for a refunded order (history only).
+  final DateTime? refundedAt;
 
   /// "2 x Nasi Lemak Ayam, 1 x Teh Tarik".
   String get itemsSummary =>

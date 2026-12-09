@@ -32,7 +32,7 @@ class OrderStatusTimeline extends StatelessWidget {
     OrderStatus.preparing => times.preparing,
     OrderStatus.ready => times.ready,
     OrderStatus.collected => times.collected,
-    OrderStatus.cancelled => null,
+    OrderStatus.cancelled || OrderStatus.refunded => null,
   };
 
   @override
@@ -44,7 +44,7 @@ class OrderStatusTimeline extends StatelessWidget {
         for (final s in steps)
           Builder(
             builder: (context) {
-              // Fulfilment steps only: a non-step status (cancelled) reaches none.
+              // Fulfilment steps only: a non-step status (cancelled, refunded) reaches none.
               final reached = steps.indexOf(s) <= steps.indexOf(status);
               final time = _timeOf(s);
               final when = !reached

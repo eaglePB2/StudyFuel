@@ -62,6 +62,7 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
     final text = Theme.of(context).textTheme;
     final token = order.pickupToken;
     final ready = order.readyAt;
+    final refund = order.refund;
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -97,6 +98,15 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
                 ),
               ],
             ),
+            if (status == OrderStatus.refunded && refund != null) ...[
+              const SizedBox(height: SfSpacing.lg),
+              SfInlineBanner(
+                message:
+                    'Refunded on ${dateLabel(context, refund.at)}'
+                    '${refund.reason.isEmpty ? '' : ': ${refund.reason}'}',
+                variant: SfBannerVariant.info,
+              ),
+            ],
             if (ready != null && order.isActive && status != OrderStatus.ready) ...[
               const SizedBox(height: SfSpacing.sm),
               Text(
@@ -120,9 +130,11 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
                 ),
               ),
             ],
-            const SizedBox(height: SfSpacing.xl),
-            const SfSectionHeader(title: 'Progress'),
-            OrderStatusTimeline(status: status, times: order.statusTimes),
+            if (status != OrderStatus.refunded) ...[
+              const SizedBox(height: SfSpacing.xl),
+              const SfSectionHeader(title: 'Progress'),
+              OrderStatusTimeline(status: status, times: order.statusTimes),
+            ],
             const SizedBox(height: SfSpacing.xl),
             const SfSectionHeader(title: 'Items'),
             for (final item in order.items) _ItemRow(order: order, item: item),
