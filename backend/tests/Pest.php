@@ -197,6 +197,17 @@ function mkOrder(User $user, OrderStatus $status = OrderStatus::Paid, array $att
     return $order;
 }
 
+/** A captured order in `$status` (2 x 5.00 of a food with stock 10), its payment holding a capture id. */
+function mkRefundable(OrderStatus $status = OrderStatus::Paid, ?Food $food = null): Order
+{
+    $order = mkOrder(User::factory()->create(['name' => 'Aina Rahman']), $status, ['total_sen' => 1000], $food ?? mkFood(mkShop(['name' => 'Kopi Corner']), ['stock' => 10]));
+    Payment::factory()->create([
+        'order_id' => $order->id, 'status' => \App\Enums\PaymentStatus::Captured, 'amount_sen' => 1000, 'captured_at' => now(), 'capture_id' => 'FAKE-CAP-1',
+    ]);
+
+    return $order;
+}
+
 /** An order of a new student at `$shop` (partner tests). */
 function mkPartnerOrder(Merchant $shop, OrderStatus $status = OrderStatus::Paid, array $attrs = []): Order
 {

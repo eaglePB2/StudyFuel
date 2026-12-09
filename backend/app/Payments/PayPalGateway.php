@@ -10,6 +10,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
  * PayPal Orders v2 over REST (intent CAPTURE, MYR). `PayPal-Request-Id` is the order code, so retrying a
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Http;
  */
 class PayPalGateway implements PaymentGateway
 {
+    private const NOTE_LIMIT = 255; // PayPal's cap on note_to_payer
+
     private const DECLINED_ISSUES = ['ORDER_NOT_APPROVED', 'INSTRUMENT_DECLINED'];
 
     public function __construct(
@@ -77,12 +80,36 @@ class PayPalGateway implements PaymentGateway
         throw new PaymentGatewayException("PayPal capture failed ({$response->status()}).");
     }
 
+    public function refund(Payment $payment, string $reason): RefundResult
+    {
+        $code = $payment->order->code;
+        $body = ['note_to_payer' => mb_substr($reason, 0, self::NOTE_LIMIT)]; // no amount = the whole capture
+
+        try {
+            $response = $this->send(fn (PendingRequest $http) => $http->post("/v2/payments/captures/{$payment->capture_id}/refund", $body), "refund-{$code}");
+        } catch (PaymentGatewayException $e) {
+            // Only the exception text (no token, secret or response body) goes to the log.
+            Log::warning("PayPal refund of {$code} failed: {$e->getMessage()}");
+
+            return new RefundResult(false, error: 'PayPal could not be reached or refused the request.');
+        }
+
+        $status = $response->json('status');
+        if ($response->successful() && in_array($status, ['COMPLETED', 'PENDING'], true) && is_string($response->json('id'))) {
+            return new RefundResult(true, $response->json('id'), $status);
+        }
+
+        Log::warning("PayPal refund of {$code} not accepted (HTTP {$response->status()}, status ".(is_string($status) ? $status : 'none').').');
+
+        return new RefundResult(false, error: "PayPal answered {$response->status()}.");
+    }
+
     private static function result(array $order): CaptureResult
     {
         $captured = ($order['status'] ?? null) === 'COMPLETED'
             && data_get($order, 'purchase_units.0.payments.captures.0.status') === 'COMPLETED';
 
-        return new CaptureResult($captured, $order);
+        return new CaptureResult($captured, $order, $captured ? data_get($order, 'purchase_units.0.payments.captures.0.id') : null);
     }
 
     /** Sen as an exact decimal string: 1700 => "17.00". */

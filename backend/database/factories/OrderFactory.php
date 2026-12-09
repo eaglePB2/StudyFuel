@@ -46,6 +46,10 @@ class OrderFactory extends Factory
                 $attributes['paid_at'] = now();
             }
 
+            if ($status === OrderStatus::Refunded) { // refunded after a normal paid order: token kept, paid, then refunded
+                $attributes += ['pickup_token' => Order::newPickupToken(), 'paid_at' => now(), 'refunded_at' => now(), 'refund_reason' => 'Refunded in a test'];
+            }
+
             return $attributes;
         });
     }

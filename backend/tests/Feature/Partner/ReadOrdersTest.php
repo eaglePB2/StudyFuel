@@ -21,7 +21,7 @@ it('shows exactly the contract fields and never the pickup token', function () {
         'id' => $order->id, 'code' => $order->code, 'status' => 'preparing', 'customer' => 'Aina R.',
         'items' => [['name' => 'Nasi Lemak', 'quantity' => 2], ['name' => 'Teh Tarik', 'quantity' => 1]],
         'item_count' => 3, 'total_sen' => $order->total_sen,
-        'paid_at' => '2026-11-30T10:00:00+08:00',
+        'paid_at' => '2026-11-30T10:00:00+08:00', 'refunded_at' => null,
         'ready_at' => now()->addMinutes(config('studyfuel.prep_minutes'))->setTimezone('Asia/Kuala_Lumpur')->toIso8601String(),
         'status_times' => ['paid' => '2026-11-30T10:00:00+08:00', 'preparing' => '2026-11-30T10:00:00+08:00', 'ready' => null, 'collected' => null],
     ]]);

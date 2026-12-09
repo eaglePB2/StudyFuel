@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
-#[Fillable(['code', 'user_id', 'merchant_id', 'status', 'total_sen', 'expires_at', 'paid_at', 'pickup_token', 'preparing_at', 'marked_ready_at', 'collected_at'])]
+#[Fillable(['code', 'user_id', 'merchant_id', 'status', 'total_sen', 'expires_at', 'paid_at', 'pickup_token', 'preparing_at', 'marked_ready_at', 'collected_at', 'refunded_at', 'refund_reason'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -33,6 +33,7 @@ class Order extends Model
             'preparing_at' => 'datetime',
             'marked_ready_at' => 'datetime',
             'collected_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 

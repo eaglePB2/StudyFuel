@@ -90,7 +90,7 @@ class AdminAuditLogResource extends Resource
     {
         $subject = $log->subject;
 
-        $title = $subject?->name ?? $subject?->question; // reviews have neither: shown by id
+        $title = $subject?->name ?? $subject?->question ?? $subject?->code; // reviews have none of these: shown by id
 
         return $subject ? class_basename($subject).': '.($title ?? '#'.$subject->getKey()) : ($log->subject_type ? class_basename($log->subject_type).' #'.$log->subject_id : '—');
     }

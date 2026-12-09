@@ -21,7 +21,7 @@ pending_payment ──capture──▶ paid ──stall──▶ preparing ─�
        ├─▶ cancelled  (student backed out of payment)
        └─▶ failed     (out of stock at capture)
 ```
-- **Active** = `paid`, `preparing`, `ready`. **History** = `collected`. Orders that were never paid (`pending_payment`, `expired`, `cancelled`, `failed`) never appear in either list; they remain reachable by id for the P4 flow only.
+- **Active** = `paid`, `preparing`, `ready`. **History** = `collected` and `refunded`. Orders that were never paid (`pending_payment`, `expired`, `cancelled`, `failed`) never appear in either list; they remain reachable by id for the P4 flow only.
 - Stall-side refusal/refund of a paid order is out of scope (PF/AF).
 - Each step sets its timestamp (`preparing_at`, `marked_ready_at`, `collected_at`; see Data model).
 
@@ -57,13 +57,15 @@ pending_payment ──capture──▶ paid ──stall──▶ preparing ─�
     { "id": 9001, "food_id": 41, "name": "Nasi Lemak Ayam", "unit_price_sen": 850, "quantity": 2, "line_total_sen": 1700,
       "rating": { "stars": 4, "comment": "Sambal was great", "updated_at": "…" } }
   ],
-  "can_rate": false
+  "can_rate": false,
+  "refund": null
 }
 ```
 - `items[].id` is the order item id (new; needed to rate). `items[].rating` is `null` until rated.
-- `pickup_token` is present only while the order is **active**; `null` otherwise.
+- `pickup_token` is present only while the order is **active**; `null` otherwise (so never on a refunded order).
+- `refund` (AF-P3): `null`, or `{ "at": ISO, "reason": "…" }` when an admin refunded the order (`status: "refunded"`). `OrderSummary` has the same field.
 - `ready_at` (P4, the estimate `paid_at + prep_minutes`) stays as is. `status_times` gives the actual times; `null` for steps not reached.
-- `can_rate` = status `collected`.
+- `can_rate` = status `collected`; `false` when refunded (an existing rating stays on the order).
 
 **Review**
 ```json
@@ -79,7 +81,7 @@ pending_payment ──capture──▶ paid ──stall──▶ preparing ─�
 ### `GET /orders?scope=active|history&page=N`
 `scope` required (422 otherwise). 15 per page, Laravel paginator `{data: OrderSummary[], meta, links}` as in `browse-v1.md` foods.
 - `active`: `paid`, `preparing`, `ready`, ordered by `paid_at` asc (oldest first: what to collect next).
-- `history`: `collected`, ordered by `collected_at` desc.
+- `history`: `collected` and `refunded`, newest first by `refunded_at` (else `collected_at`).
 
 ### `GET /orders/{id}`
 **200** `{ "data": Order }` (detail shape above). Unchanged rules from P4.

@@ -8,5 +8,6 @@ final readonly class CaptureResult
     public function __construct(
         public bool $captured, // false = declined / not approved
         public array $payload = [],
+        public ?string $captureId = null, // needed later to refund
     ) {}
 }
