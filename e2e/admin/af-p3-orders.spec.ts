@@ -11,6 +11,8 @@
  *   4. Export the CSV: UTF-8 BOM and the documented header columns.
  *   5. Strict axe (wcag2a/aa, 2.1 a/aa) on Orders list, order view and Refund modal, light AND dark mode.
  *      Violations are written to a11y-violations-p3.json.
+ *   6. AF-P3-PAY-002: a paid order without a PayPal capture id (`--no-capture`) shows the "can't be refunded here"
+ *      notice and no Refund... button; a normal paid order shows no notice. Strict axe, light AND dark.
  *
  * Preconditions: the AF-P3 compose stack (project af3) is running, migrated and seeded (`php artisan db:seed`),
  * PAYMENT_DRIVER=fake, dev hooks enabled (local env), queue worker + Mailpit up. The admin is created with
@@ -38,8 +40,13 @@ const admin = { email: `e2e.orders.${RUN}@e2e.test`, name: `E2E Orders Admin ${R
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Sidebar navigation' });
 
 /** Creates a paid order through the dev hook and returns its code (e.g. SF-6E5UUZ or SF-FAIL22). */
-function makeOrder(fail = false): string {
-  const out = artisan(['studyfuel:demo-refunded-order', '--refundable', ...(fail ? ['--fail'] : [])]);
+function makeOrder(fail = false, noCapture = false): string {
+  const out = artisan([
+    'studyfuel:demo-refunded-order',
+    '--refundable',
+    ...(fail ? ['--fail'] : []),
+    ...(noCapture ? ['--no-capture'] : []),
+  ]);
   const code = out.match(/(SF-[A-Z0-9]+):/)?.[1];
   if (!code) throw new Error(`demo hook printed no order code: ${out}`);
   return code;
@@ -343,6 +350,36 @@ test('5. axe: no violations on Orders list, order view and Refund modal, light a
       await expect(modal.getByRole('button', { name: /^Refund RM/ })).toBeVisible();
       await axeScan(page, `refund-modal-${theme}`);
       await page.screenshot({ path: `screens/af3-refund-modal-${theme}.png`, fullPage: true });
+    });
+
+    await context.close();
+  }
+});
+
+test('6. a paid order without a PayPal capture shows the notice instead of Refund..., axe clean', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const bareCode = makeOrder(false, true);
+  const normalCode = makeOrder();
+  const notice = (page: Page) => page.getByText("This order can't be refunded here");
+
+  for (const dark of [false, true]) {
+    const theme = dark ? 'dark' : 'light';
+    const { context, page } = await asAdmin(browser, { dark });
+
+    await test.step(`Capture-less order view (${theme}): notice shown, no Refund... button`, async () => {
+      await openOrderView(page, bareCode);
+      await expect(page.getByText('Paid', { exact: true }).first()).toBeVisible();
+      await expect(notice(page)).toBeVisible();
+      await expect(page.getByText('Refund it in the PayPal dashboard.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Refund…' })).toBeHidden();
+      if (dark) await expect(page.locator('html')).toHaveClass(/dark/);
+      await axeScan(page, `order-view-no-capture-${theme}`);
+    });
+
+    await test.step(`A normal paid order (${theme}): Refund... button, no notice`, async () => {
+      await openOrderView(page, normalCode);
+      await expect(page.getByRole('button', { name: 'Refund…' })).toBeVisible();
+      await expect(notice(page)).toHaveCount(0);
     });
 
     await context.close();
