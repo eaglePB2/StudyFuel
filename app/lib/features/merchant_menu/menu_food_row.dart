@@ -36,8 +36,11 @@ class MenuFoodRow extends StatelessWidget {
     food.name,
     SfPrice.format(food.priceSen),
     SfStockLine.spoken(food.stock, low: food.lowStock),
-    if (food.adminHidden != null) 'hidden by admin',
-    food.isActive ? 'on the menu' : 'off the menu',
+    // One status phrase: an admin hide overrides the stall's own switch.
+    if (food.adminHidden != null)
+      'hidden by admin'
+    else
+      food.isActive ? 'on the menu' : 'off the menu',
   ].join(', ');
 
   Widget _image(BuildContext context) {
@@ -46,6 +49,7 @@ class MenuFoodRow extends StatelessWidget {
       icon: Icons.restaurant_menu,
       size: _thumb,
     );
+    final px = (_thumb * MediaQuery.devicePixelRatioOf(context)).round();
     final image = url == null
         ? placeholder
         : ClipRRect(
@@ -54,6 +58,8 @@ class MenuFoodRow extends StatelessWidget {
               url,
               width: _thumb,
               height: _thumb,
+              cacheWidth: px,
+              cacheHeight: px,
               fit: BoxFit.cover,
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) => placeholder,
