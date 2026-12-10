@@ -107,6 +107,8 @@ void main() {
       final repo = FakeOrdersRepo()
         ..onGet = ((id) async => Order.fromJson({
           ...orderDetailJson(status: 'refunded', pickupToken: 'leak'),
+          // Hostile: the app must not trust can_rate on a refunded order.
+          'can_rate': true,
           'refund': {
             'at': '2026-12-02T10:00:00+08:00',
             'reason': 'Stall closed early',
@@ -125,6 +127,44 @@ void main() {
       expect(find.text('Rate this item'), findsNothing);
       expect(find.text('Progress'), findsNothing);
       expect(find.textContaining('Ready around'), findsNothing);
+    });
+
+    for (final (name, refund, notice) in <(String, Object?, String)>[
+      ('no refund object', null, 'Refunded'),
+      ('bad at, with reason', {'at': 'nope', 'reason': 'Closed'}, 'Refunded: Closed'),
+      ('missing at, with reason', {'reason': 'Closed'}, 'Refunded: Closed'),
+      ('missing at, no reason', <String, dynamic>{}, 'Refunded'),
+      ('refund is not an object', 'oops', 'Refunded'),
+    ]) {
+      testWidgets('refunded, $name: lenient notice, never throws', (t) async {
+        final repo = FakeOrdersRepo()
+          ..onGet = ((id) async => Order.fromJson({
+            ...orderDetailJson(status: 'refunded'),
+            'refund': refund,
+          }));
+        await pumpOrders(t, const OrderDetailsScreen(id: 501), repo, size: tall);
+        expect(t.takeException(), isNull);
+        expect(find.byType(SfErrorState), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(SfInlineBanner),
+            matching: find.text(notice),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('refunded, valid at without reason: date only', (t) async {
+      final repo = FakeOrdersRepo()
+        ..onGet = ((id) async => Order.fromJson({
+          ...orderDetailJson(status: 'refunded'),
+          'refund': {'at': '2026-12-02T10:00:00+08:00'},
+        }));
+      await pumpOrders(t, const OrderDetailsScreen(id: 501), repo, size: tall);
+      final ctx = t.element(find.byType(Scaffold).first);
+      final date = dateLabel(ctx, DateTime.parse('2026-12-02T10:00:00+08:00'));
+      expect(find.text('Refunded on $date'), findsOneWidget);
     });
 
     testWidgets('active but no token: no QR', (t) async {
