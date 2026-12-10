@@ -10,6 +10,7 @@ use App\Models\Merchant;
 use App\Models\User;
 use App\Notifications\InviteNotification;
 use App\Services\Admin\Accounts;
+use App\Services\Admin\Moderation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -82,6 +83,21 @@ it('deactivates a partner: shop hidden, tokens revoked, two audit entries', func
     expect($partner->fresh()->deactivated_at)->not->toBeNull()->and($partner->tokens()->count())->toBe(0)
         ->and($shop->fresh()->is_active)->toBeFalse();
     expect(AdminAuditLog::pluck('action')->sort()->values()->all())->toBe(['partner.deactivated', 'shop.unlisted']);
+});
+
+it('keeps an admin hide reason through deactivation and reactivation, and List again still works', function () {
+    $shop = mkShop();
+    app(Moderation::class)->hide($shop, 'Hygiene complaint');
+    app(Accounts::class)->deactivate($shop->user);
+
+    expect($shop->fresh())->is_active->toBeFalse()->unlisted_reason->toBe('Hygiene complaint')
+        ->and(AdminAuditLog::where('action', 'shop.unlisted')->count())->toBe(0);
+
+    app(Accounts::class)->reactivate($shop->user->fresh());
+    expect($shop->fresh())->is_active->toBeFalse()->unlisted_reason->toBe('Hygiene complaint');
+
+    app(Moderation::class)->restore($shop->fresh());
+    expect($shop->fresh())->is_active->toBeTrue()->unlisted_reason->toBeNull();
 });
 
 it('reactivates a partner but leaves the shop hidden', function () {
