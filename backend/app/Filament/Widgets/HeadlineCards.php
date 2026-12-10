@@ -16,7 +16,7 @@ class HeadlineCards extends StatsOverviewWidget
     #[Reactive]
     public string $window = PlatformSales::DEFAULT;
 
-    protected int|array|null $columns = ['default' => 1, 'sm' => 2, 'xl' => 6];
+    protected int|array|null $columns = ['default' => 1, 'sm' => 2, 'lg' => 3];
 
     protected ?string $pollingInterval = null;
 

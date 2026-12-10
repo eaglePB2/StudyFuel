@@ -275,3 +275,9 @@ it('runs the same number of queries whatever the number of shops', function () {
 
     expect($queries())->toBe($before);
 });
+
+it('never packs more than three headline cards in a row, so values are not clipped beside the sidebar', function () {
+    $columns = (fn () => $this->getColumns())->call(new HeadlineCards);
+
+    expect(max($columns))->toBeLessThanOrEqual(3);
+});
