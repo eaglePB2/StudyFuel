@@ -289,3 +289,22 @@ it('puts every chart dataset on a declared axis and uses the default y, which Ch
 
     expect($scales)->toEqualCanonicalizing($ids)->and($ids)->toContain('y');
 });
+
+it('pins the AF-P4 dashboard indexes: partial paid_at and plain refunded_at', function () {
+    $indexes = collect(DB::select("select indexname, indexdef from pg_indexes where tablename = 'orders'"))->pluck('indexdef', 'indexname');
+
+    expect($indexes['orders_paid_at_index'])->toContain('(paid_at)')->toContain('WHERE (paid_at IS NOT NULL)')
+        ->and($indexes['orders_refunded_at_index'])->toContain('(refunded_at)');
+});
+
+it('keeps the Dashboard as the first navigation item, outside any group, and as the panel home', function () {
+    $this->actingAs(mkAdmin());
+    Filament\Facades\Filament::setCurrentPanel('admin');
+
+    $first = collect(Filament\Facades\Filament::getNavigation())->first();
+
+    expect($first->getLabel())->toBeNull()->and($first->getItems()->first()->getLabel())->toBe('Dashboard')
+        ->and(Dashboard::getNavigationSort())->toBeLessThan(0)
+        ->and(Filament\Facades\Filament::getPanel('admin')->getPath())->toBe('admin');
+    $this->get('/admin')->assertOk()->assertSee('Dashboard');
+});
