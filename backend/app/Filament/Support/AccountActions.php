@@ -105,19 +105,20 @@ final class AccountActions
 
     /**
      * "Export CSV" of the table's current search, filters and sort, with one audit entry (`export.<name>`, row count).
+     * The file is `<name>.csv` unless `$filename` says otherwise.
      *
      * @param  array<string, Closure(User): mixed>  $columns  header => cell
      */
-    public static function exportCsv(string $name, array $columns): Action
+    public static function exportCsv(string $name, array $columns, ?string $filename = null): Action
     {
         return Action::make('export')->label('Export CSV')->icon('heroicon-o-arrow-down-tray')->color('gray')
             ->authorize('export')
-            ->action(function ($livewire) use ($name, $columns) {
+            ->action(function ($livewire) use ($name, $columns, $filename) {
                 // shortcut: rows are loaded in memory; these tables are campus-sized, switch to cursor() past ~50k rows.
                 $rows = $livewire->getFilteredSortedTableQuery()->get();
                 DB::transaction(fn () => app(Audit::class)->record("export.{$name}", null, ['rows' => [null, $rows->count()]]));
 
-                return Csv::download("{$name}.csv", array_keys($columns), $rows->map(fn ($record) => array_map(fn (Closure $cell) => $cell($record), $columns)));
+                return Csv::download($filename ?? "{$name}.csv", array_keys($columns), $rows->map(fn ($record) => array_map(fn (Closure $cell) => $cell($record), $columns)));
             });
     }
 }

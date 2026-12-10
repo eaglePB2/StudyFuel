@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\InitialsAvatarProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -70,6 +71,7 @@ class AdminPanelProvider extends PanelProvider
                 ],
             ])
             ->navigationGroups(['Accounts', 'Catalogue', 'Sales', 'System'])
+            ->pages([Dashboard::class])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->middleware([
                 EncryptCookies::class,

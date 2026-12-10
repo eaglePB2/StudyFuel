@@ -6,8 +6,6 @@ use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Resources\Shops\Pages\ListShops;
 use App\Filament\Support\AccountActions;
 use App\Filament\Support\ModerationActions;
-use App\Models\Food;
-use App\Models\FoodRating;
 use App\Models\Merchant;
 use App\Models\MerchantHour;
 use App\Support\MerchantBrowse;
@@ -50,8 +48,7 @@ class ShopResource extends Resource
     {
         return parent::getEloquentQuery()->with(['user', 'hours'])->select('merchants.*')
             ->withCount(['foods as visible_foods_count' => fn ($q) => $q->onMenu()])
-            ->addSelect(['rating_average' => FoodRating::query()->selectRaw('round(avg(stars), 1)')->whereNull('hidden_at')
-                ->whereIn('food_id', Food::withTrashed()->select('id')->whereColumn('merchant_id', 'merchants.id'))]);
+            ->withRatingAverage();
     }
 
     public static function status(Merchant $shop): string
