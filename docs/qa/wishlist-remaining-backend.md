@@ -73,6 +73,6 @@ Effort: S under 1 h, M 1 to 3 h, L more. Ranked by user impact (money and securi
 
 ## Edge cases found while reviewing the sweep commits (none is a bug)
 - Refunds: `Refunds` takes the gateway in its constructor and `ViewOrder.php:32` resolves it inside the action. In production with no `PAYMENT_DRIVER`, an admin's Refund click now throws PaymentGatewayException, which `AccountActions::guard` does not catch (only AccountRuleException). The same already happened for a PayPal transport error. Fails closed, but the admin sees a generic error: wishlist, S.
-- Hidden-food capture answers `out_of_stock` ("out of stock. You were not charged."), as the sweep row allowed. A soft-deleted food is refused too (default scope), with no test.
+- Hidden-food capture answers `out_of_stock` ("out of stock. You were not charged."), as the sweep row allowed. A food the partner soft-deleted while the order waited still captures (the check uses `withTrashed()`, fix 4cac742; the full suite caught this regression in c9ad6eb, `MenuSoftDeleteTest` proves it).
 - No queued job, console command or scheduler resolves the gateway (grep of `app/`: only OrderController and Refunds), so nothing else throws at boot when the driver is unset. The singleton is lazy.
 - `.env.example:65` still has `PAYMENT_DRIVER=fake`, which is right for local; a production `.env` copied from it would be refused with a 502 and a logged config error, as intended.
