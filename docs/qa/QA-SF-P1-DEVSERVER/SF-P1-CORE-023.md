@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-023"
 name: Queue worker has no restart policy
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CORE"
 ---
@@ -16,3 +16,7 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: Add `restart: unless-stopped` to the `queue` service; add a README line: "No email? check `docker compose logs queue` and `failed_jobs`", and that register no longer rolls back when mail fails (user uses resend); consider `queue:work --max-time=3600` so the worker also picks up code changes regularly.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `docker-compose.yml:19` has `restart: unless-stopped` on the queue service; `backend/README.md:163-166` explains queued mail, `failed_jobs` and `queue:failed`. The optional `--max-time` was not added.
+> - **Sign-off:** 

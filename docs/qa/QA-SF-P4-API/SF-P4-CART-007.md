@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CART-007"
 name: Quote exposes foods of a hidden stall
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CART"
 ---
@@ -15,3 +15,7 @@ module: "CART"
 > - **Action Items:**
 >   - [ ] `Backend`: When blocking is merchant_unavailable, return lines with name, price and stock null (as for unavailable).
 >   - [ ] `Frontend`: None, the app already handles null name and price
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (found already fixed, evidence only). `backend/app/Services/CheckoutQuoter.php:29` loads foods through `Food::visibleToStudents()`, which requires an active merchant (`backend/app/Models/Food.php:45`), so a hidden stall's foods come back as 'unavailable' with null name, price and stock (CheckoutQuoter.php:60-63).
+> - **Sign-off:** 

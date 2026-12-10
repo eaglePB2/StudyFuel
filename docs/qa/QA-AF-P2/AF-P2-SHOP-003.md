@@ -2,7 +2,7 @@
 issue_id: "AF-P2-SHOP-003"
 name: Deactivation overwrites admin hide reason
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "SHOP"
 ---
@@ -15,3 +15,7 @@ module: "SHOP"
 > - **Action Items:**
 >   - [ ] `Backend`: Only set the deactivation reason (and write the 'shop.unlisted' audit) when the shop is currently listed; add a Pest test for hide then deactivate then reactivate.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by 8d4b777. `backend/app/Services/Admin/Accounts.php:155-159` only unlists and sets the deactivation reason when the shop is still active, so an admin's reason is kept and no `shop.unlisted` audit row is written; reactivation leaves the shop hidden. Proof: `Admin/PartnerTest.php::keeps an admin hide reason through deactivation and reactivation, and List again still works` (fails before: reason became 'Partner account deactivated'). Edge noted, not a bug: Moderation::restore can relist a shop whose partner is still deactivated (same as before the fix).
+> - **Sign-off:** 

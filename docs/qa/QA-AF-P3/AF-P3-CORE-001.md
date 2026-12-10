@@ -2,7 +2,7 @@
 issue_id: "AF-P3-CORE-001"
 name: No axe coverage for Orders
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -15,3 +15,7 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None.
 >   - [ ] `Frontend`: None. e2e-tester adds an axe step per af-p3-orders.md (list, view, modal, light and dark).
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `e2e/admin/af-p3-orders.spec.ts:324-376` (tests 5 and 6) scans the Orders list, order view, Refund modal and the no-capture view, light and dark. Not re-run in this audit.
+> - **Sign-off:** 

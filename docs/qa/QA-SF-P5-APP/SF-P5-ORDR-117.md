@@ -2,7 +2,7 @@
 issue_id: "SF-P5-ORDR-117"
 name: Dev advance route undocumented
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "ORDR"
 ---
@@ -15,3 +15,7 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: Document the dev route (path, body, 200/404 not_found/422 invalid_transition, local/testing only) in docs/api/orders-v1.md, and confirm it is registered only when APP_ENV is local or testing.
 >   - [ ] `Frontend`: Run orders_flow_test.dart once the backend is merged and drop the "NOT YET RUN" header.
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `docs/api/orders-v1.md:103-107` documents `POST /dev/orders/{code}/advance` (body, 200/404/422, local/testing only); `backend/routes/web.php:27-28` registers it only when `devCommandsEnabled`; `backend/tests/Feature/Orders/DevAdvanceHttpTest.php:88-93` boots a production process and finds the route absent.
+> - **Sign-off:** 

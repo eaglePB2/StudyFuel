@@ -2,7 +2,7 @@
 issue_id: "AF-P4-DASH-004"
 name: Indexes and nav slot not pinned by tests
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "DASH"
 ---
@@ -15,3 +15,7 @@ module: "DASH"
 > - **Action Items:**
 >   - [ ] `Backend`: Optional Pest check on pg_indexes.
 >   - [ ] `Frontend`: None.
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by e65b150. `Admin/DashboardTest.php::pins the AF-P4 dashboard indexes: partial paid_at and plain refunded_at` (reads pg_indexes) and `::keeps the Dashboard as the first navigation item, outside any group, and as the panel home`. Both pass. These are pinning tests for existing behaviour, so they pass before the commit too.
+> - **Sign-off:** 

@@ -2,7 +2,7 @@
 issue_id: "AF-P1-STUD-006"
 name: Phone numbers exported with a leading quote
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "STUD"
 ---
@@ -15,3 +15,7 @@ module: "STUD"
 > - **Action Items:**
 >   - [ ] `Backend`: Optional: keep the rule but export phones as text-safe digits (country code without +), or note it in the spec.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `backend/app/Support/Csv.php:11-14`: a phone like `+60 12-345 6789` matches the digits-only regex and is left alone; other `+`/`=`/`-`/`@` cells keep the quote prefix.
+> - **Sign-off:** 
