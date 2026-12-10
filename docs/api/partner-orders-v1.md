@@ -24,7 +24,7 @@ The contract between `backend/` and `app/` for phase PF-P1 Orders, the stall sid
 ```
 - `customer` uses the same rule as `reviewer` in `orders-v1.md`: the first word of the name, plus the first letter of the last word, plus `.`. Never the email or phone.
 - `items` are the order lines' copied names and quantities, in line order.
-- `ready_at` is the estimate (`paid_at + prep_minutes`). `status_times` holds the actual times.
+- `ready_at` is the estimate (`paid_at + prep_minutes`). It is still sent for a refunded order; the app must not show it there (AF-P3-ORDR-004). `status_times` holds the actual times.
 - The pickup token is **never** returned to the stall.
 
 ## Endpoints
