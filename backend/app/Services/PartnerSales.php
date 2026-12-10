@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\OrderStatus;
 use App\Http\Resources\PartnerReviewResource;
 use App\Models\Food;
 use App\Models\FoodRating;
@@ -22,30 +21,23 @@ class PartnerSales
 {
     private const DAYS = ['today' => 1, '7d' => 7, '30d' => 30];
 
-    private const LOCAL = "orders.paid_at AT TIME ZONE 'UTC' AT TIME ZONE ?";
-
     public readonly string $zone;
 
-    /** @var array{CarbonImmutable, CarbonImmutable} */
-    private array $current;
+    private SalesWindow $current;
 
-    /** @var array{CarbonImmutable, CarbonImmutable} */
-    private array $previous;
+    private SalesWindow $previous;
 
     public function __construct(private readonly Merchant $shop, public readonly string $range)
     {
-        $this->zone = config('studyfuel.timezone');
-        $days = self::DAYS[$range];
-        $now = CarbonImmutable::now($this->zone)->startOfSecond();
-        $from = $now->startOfDay()->subDays($days - 1);
-        $this->current = [$from, $now];
-        $this->previous = [$from->subDays($days), $now->subDays($days)];
+        $this->current = new SalesWindow(self::DAYS[$range]);
+        $this->previous = $this->current->previous();
+        $this->zone = $this->current->zone;
     }
 
     /** @return array<string, mixed> */
     public function dashboard(): array
     {
-        [$from, $to] = $this->current;
+        [$from, $to] = [$this->current->from, $this->current->to];
         $unit = $this->range === 'today' ? 'hour' : 'day';
 
         return [
@@ -63,9 +55,7 @@ class PartnerSales
     /** Orders of the current window with lines and customer, in CSV order. @return Builder<Order> */
     public function exportOrders(): Builder
     {
-        return Order::query()->where('merchant_id', $this->shop->id)
-            ->whereNotNull('paid_at')->whereIn('status', OrderStatus::chain())
-            ->whereBetween('paid_at', $this->utc($this->current))
+        return $this->current->sales(Order::query()->where('orders.merchant_id', $this->shop->id))
             ->with('user:id,name', 'items')->orderBy('paid_at')->orderBy('id');
     }
 
@@ -100,8 +90,7 @@ class PartnerSales
         return $stats;
     }
 
-    /** @param array{CarbonImmutable, CarbonImmutable} $window */
-    private function totals(array $window): array
+    private function totals(SalesWindow $window): array
     {
         $row = $this->sales($window)->selectRaw('count(*) as orders, coalesce(sum(orders.total_sen), 0) as revenue')->first();
         $orders = (int) $row->orders;
@@ -118,10 +107,9 @@ class PartnerSales
     /** Every bucket of the window, zero-filled, oldest first. @return list<array<string, mixed>> */
     private function series(string $unit): array
     {
-        [$from] = $this->current;
-        $rows = $this->sales($this->current)
-            ->selectRaw('date_trunc(?, '.self::LOCAL.') as bucket, count(*) as orders, sum(orders.total_sen) as revenue', [$unit, $this->zone])
-            ->groupBy('bucket')->get()->keyBy('bucket');
+        $from = $this->current->from;
+        $rows = $this->current->bucketed($this->sales($this->current), $unit)
+            ->selectRaw('count(*) as orders, sum(orders.total_sen) as revenue')->get()->keyBy('bucket');
 
         $count = $unit === 'hour' ? 24 : self::DAYS[$this->range];
         $points = [];
@@ -138,7 +126,7 @@ class PartnerSales
     private function byHour(): array
     {
         $rows = $this->sales($this->current)
-            ->selectRaw('extract(hour from '.self::LOCAL.')::int as hour, count(*) as orders', [$this->zone])
+            ->selectRaw('extract(hour from '.SalesWindow::LOCAL.')::int as hour, count(*) as orders', [$this->zone])
             ->groupBy('hour')->pluck('orders', 'hour');
 
         return array_map(fn (int $h) => (int) ($rows[$h] ?? 0), range(0, 23));
@@ -161,14 +149,14 @@ class PartnerSales
     }
 
     /**
-     * @param  array{CarbonImmutable, CarbonImmutable}|null  $window  null = all time
+     * @param  SalesWindow|null  $window  null = all time
      * @return array{average: float|null, count: int}
      */
-    private function ratings(?array $window): array
+    private function ratings(?SalesWindow $window): array
     {
         $query = $this->ratingsOf();
         if ($window !== null) {
-            $query->whereBetween('created_at', $this->utc($window));
+            $query->whereBetween('created_at', $window->utc());
         }
         $row = $query->toBase()->selectRaw('count(*) as count, sum(stars) as total')->first();
         $count = (int) $row->count;
@@ -183,17 +171,8 @@ class PartnerSales
             ->whereIn('food_id', Food::withTrashed()->where('merchant_id', $this->shop->id)->select('id'));
     }
 
-    /** Sales of the window: paid at some point and still on the paid lifecycle. @param array{CarbonImmutable, CarbonImmutable} $window */
-    private function sales(array $window): QueryBuilder
+    private function sales(SalesWindow $window): QueryBuilder
     {
-        return DB::table('orders')->where('orders.merchant_id', $this->shop->id)
-            ->whereNotNull('orders.paid_at')->whereIn('orders.status', array_column(OrderStatus::chain(), 'value'))
-            ->whereBetween('orders.paid_at', $this->utc($window));
-    }
-
-    /** @param array{CarbonImmutable, CarbonImmutable} $window @return array{string, string} */
-    private function utc(array $window): array
-    {
-        return array_map(fn (CarbonImmutable $t) => $t->utc()->format('Y-m-d H:i:s'), $window);
+        return $window->sales(DB::table('orders')->where('orders.merchant_id', $this->shop->id));
     }
 }
