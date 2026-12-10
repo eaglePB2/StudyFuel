@@ -107,9 +107,12 @@ class OrderController extends Controller
                 return ($order->status === OrderStatus::Expired ? ApiError::OrderExpired : ApiError::OrderNotPayable)->response();
             }
 
-            // Lock the foods in id order (no deadlocks), then re-check stock before any money moves.
+            // Lock the foods in id order (no deadlocks), then re-check stock and visibility before any money moves.
             $foods = Food::withTrashed()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            if ($order->items->contains(fn ($item) => CheckoutQuoter::stockProblem($foods[$item->food_id], $item->quantity) !== null)) {
+            // Also re-check visibility: an admin hide or unlisted shop since creation must not be paid for.
+            $visible = Food::visibleToStudents()->whereIn('foods.id', $foods->keys())->pluck('foods.id');
+            if ($order->items->contains(fn ($item) => ! $visible->contains($item->food_id)
+                || CheckoutQuoter::stockProblem($foods[$item->food_id], $item->quantity) !== null)) {
                 $order->update(['status' => OrderStatus::Failed]);
 
                 return ApiError::OutOfStock->response();
