@@ -28,8 +28,8 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Payment gateway (docs/api/checkout-v1.md): `fake` (default, no network) or `paypal`.
-    'payment_driver' => env('PAYMENT_DRIVER', 'fake'),
+    // Payment gateway (docs/api/checkout-v1.md): `paypal`, or `fake` (no network; local/testing only). No default: unset refuses checkout.
+    'payment_driver' => env('PAYMENT_DRIVER'),
 
     'paypal' => [
         'mode' => env('PAYPAL_MODE', 'sandbox'), // sandbox | live

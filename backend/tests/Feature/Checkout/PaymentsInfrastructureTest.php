@@ -4,8 +4,10 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Payments\FakeGateway;
 use App\Payments\PaymentGateway;
+use App\Payments\PaymentGatewayException;
 use App\Payments\PayPalGateway;
 use App\Support\OrderCode;
+use Illuminate\Support\Facades\Log;
 
 it('serves plain return and cancel pages without a session', function (string $path) {
     $response = $this->get($path.'?order=1')->assertOk()->assertSee('close this page');
@@ -70,7 +72,38 @@ it('fails clearly for an unknown driver', function () {
     app()->forgetInstance(PaymentGateway::class);
 
     app(PaymentGateway::class);
-})->throws(InvalidArgumentException::class, 'Unknown PAYMENT_DRIVER [stripe]');
+})->throws(PaymentGatewayException::class, 'disallowed PAYMENT_DRIVER [stripe]');
+
+it('has no default driver in config', function () {
+    expect(file_get_contents(config_path('services.php')))->not->toContain("env('PAYMENT_DRIVER', ");
+});
+
+it('refuses the fake or a missing driver outside local and testing, and logs without secrets', function (?string $driver) {
+    app()->detectEnvironment(fn () => 'production');
+    config(['services.payment_driver' => $driver, 'services.paypal.client_secret' => 's3cret']);
+    app()->forgetInstance(PaymentGateway::class);
+    Log::spy();
+
+    try {
+        app(PaymentGateway::class);
+        $this->fail('Expected PaymentGatewayException');
+    } catch (PaymentGatewayException $e) {
+        expect($e->getMessage())->not->toContain('s3cret');
+    }
+    Log::shouldHaveReceived('error')->once()->withArgs(fn ($m) => str_contains($m, 'PAYMENT_DRIVER') && ! str_contains($m, 's3cret'));
+})->with(['fake', null, '']);
+
+it('allows paypal in production and fake in local', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config(['services.payment_driver' => 'paypal']);
+    app()->forgetInstance(PaymentGateway::class);
+    expect(app(PaymentGateway::class))->toBeInstanceOf(PayPalGateway::class);
+
+    app()->detectEnvironment(fn () => 'local');
+    config(['services.payment_driver' => 'fake']);
+    app()->forgetInstance(PaymentGateway::class);
+    expect(app(PaymentGateway::class))->toBeInstanceOf(FakeGateway::class);
+});
 
 it('generates codes of SF- plus 6 characters without 0, O, 1 or I', function () {
     foreach (range(1, 300) as $i) {

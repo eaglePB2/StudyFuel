@@ -139,3 +139,15 @@ it('commits the expired status even though the capture is refused', function () 
     $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable();
     $this->getJson("/api/v1/orders/{$id}", $headers)->assertOk()->assertJsonPath('data.status', 'expired');
 });
+
+it('answers 502 and releases no food when production has no real driver', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+    app()->detectEnvironment(fn () => 'production');
+    config(['services.payment_driver' => null]);
+    app()->forgetInstance(PaymentGateway::class);
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)
+        ->assertStatus(502)->assertJsonPath('code', 'payment_gateway_error');
+
+    expect($food->fresh()->stock)->toBe(5)->and(Order::find($id)->status)->toBe(OrderStatus::PendingPayment);
+});
