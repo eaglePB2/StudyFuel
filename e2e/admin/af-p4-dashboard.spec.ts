@@ -463,10 +463,8 @@ test('9. axe: no violations on any window, light and dark', async ({ browser }) 
   }
 });
 
-// Known bug (found live, not caught by Pest). It is test.fail(): it documents the broken behaviour and turns red
-// ("unexpected pass") once the app is fixed, at which point drop the test.fail() line.
-test('10. [known bug] headline card content stays inside its card at 1280px, 90 days', async ({ browser }) => {
-  test.fail(true, 'AF-P4 bug: six cards across at xl clip/overflow values ("RM 35,859.10", "48 (RM 1,052.00)") and the trend icon');
+// Regression for the 1280px card clipping (fixed in 661457f: max 3 cards per row at lg+).
+test('10. headline card content stays inside its card at 1280px, 90 days', async ({ browser }) => {
   const { context, page } = await asAdmin(browser);
   await openDashboard(page, '90d');
   const overflowing = await page.locator('.fi-wi-stats-overview-stat').evaluateAll((cards) =>
