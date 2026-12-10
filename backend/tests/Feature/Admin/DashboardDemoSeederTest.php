@@ -1,8 +1,10 @@
 <?php
 
 use App\Enums\OrderStatus;
+use App\Models\Food;
 use App\Models\Merchant;
 use App\Models\Order;
+use App\Models\User;
 use App\Services\PlatformSales;
 use Database\Seeders\DashboardDemoSeeder;
 
@@ -32,10 +34,10 @@ it('seeds five fictional shops with about 100 days of orders, a few refunded, an
 
 it('is idempotent: a second run leaves the same shops, foods and orders', function () {
     $this->seed(DashboardDemoSeeder::class);
-    $first = [demoShopFigures(), Merchant::count(), App\Models\Food::count(), App\Models\User::count()];
+    $first = [demoShopFigures(), Merchant::count(), Food::count(), User::count()];
     $this->seed(DashboardDemoSeeder::class);
 
-    expect([demoShopFigures(), Merchant::count(), App\Models\Food::count(), App\Models\User::count()])->toBe($first);
+    expect([demoShopFigures(), Merchant::count(), Food::count(), User::count()])->toBe($first);
 });
 
 it('refuses to run outside local and testing, and is not part of DatabaseSeeder', function () {
@@ -43,4 +45,14 @@ it('refuses to run outside local and testing, and is not part of DatabaseSeeder'
 
     expect(fn () => (new DashboardDemoSeeder)->run())->toThrow(RuntimeException::class, 'only runs when APP_ENV is local or testing')
         ->and(file_get_contents(database_path('seeders/DatabaseSeeder.php')))->not->toContain('DashboardDemoSeeder');
+});
+
+it('does not reseed the global random generator', function () {
+    mt_srand(42);
+    $expected = [mt_rand(), mt_rand()];
+
+    mt_srand(42);
+    $this->seed(DashboardDemoSeeder::class);
+
+    expect([mt_rand(), mt_rand()])->toBe($expected);
 });

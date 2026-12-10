@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use RuntimeException;
 
 /**
@@ -22,6 +24,8 @@ use RuntimeException;
  */
 class DashboardDemoSeeder extends Seeder
 {
+    private Randomizer $rng;
+
     private const DAYS = 100;
 
     private const STUDENTS = 14;
@@ -50,7 +54,7 @@ class DashboardDemoSeeder extends Seeder
         DB::transaction(function () use ($students, $shops) {
             Order::query()->whereIn('user_id', array_map(fn (User $u) => $u->id, $students))->delete(); // lines cascade
 
-            mt_srand(20261210);
+            $this->rng = new Randomizer(new Mt19937(20261210)); // local: the global mt_rand state stays untouched
             $now = CarbonImmutable::now(config('studyfuel.timezone'));
             foreach ($shops as [$shop, $spec]) {
                 $this->orders($shop, $spec, $students, $now);
@@ -104,12 +108,12 @@ class DashboardDemoSeeder extends Seeder
         }
         $foods = $shop->foods()->orderBy('id')->get();
         for ($d = $from; $d >= $until; $d--) {
-            for ($n = mt_rand($min, $max); $n > 0; $n--) {
-                $paidAt = $now->startOfDay()->subDays($d)->setTime(self::HOURS[mt_rand(0, count(self::HOURS) - 1)], mt_rand(0, 59), mt_rand(0, 59));
+            for ($n = $this->rng->getInt($min, $max); $n > 0; $n--) {
+                $paidAt = $now->startOfDay()->subDays($d)->setTime(self::HOURS[$this->rng->getInt(0, count(self::HOURS) - 1)], $this->rng->getInt(0, 59), $this->rng->getInt(0, 59));
                 if ($paidAt->greaterThan($now)) {
                     continue;
                 }
-                $this->order($shop, $foods, $students[mt_rand(0, count($students) - 1)], $paidAt->utc(), $now, mt_rand(1, 40) === 1);
+                $this->order($shop, $foods, $students[$this->rng->getInt(0, count($students) - 1)], $paidAt->utc(), $now, $this->rng->getInt(1, 40) === 1);
             }
         }
     }
@@ -118,17 +122,17 @@ class DashboardDemoSeeder extends Seeder
     private function order(Merchant $shop, $foods, User $student, CarbonImmutable $paidAt, CarbonImmutable $now, bool $refunded): void
     {
         $picks = [];
-        $want = mt_rand(1, min(3, $foods->count()));
+        $want = $this->rng->getInt(1, min(3, $foods->count()));
         while (count($picks) < $want) {
-            $picks[mt_rand(0, $foods->count() - 1)] = true; // distinct foods: one line per food; mt_rand only, shuffle() would reseed
+            $picks[$this->rng->getInt(0, $foods->count() - 1)] = true; // distinct foods: one line per food; one seeded Randomizer only
         }
         $lines = collect(array_keys($picks))->map(function (int $i) use ($foods) {
             $food = $foods[$i];
-            $quantity = mt_rand(1, 3);
+            $quantity = $this->rng->getInt(1, 3);
 
             return ['food_id' => $food->id, 'name' => $food->name, 'unit_price_sen' => $food->price_sen, 'quantity' => $quantity, 'line_total_sen' => $food->price_sen * $quantity];
         });
-        $refundedAt = $paidAt->addHours(mt_rand(1, 30));
+        $refundedAt = $paidAt->addHours($this->rng->getInt(1, 30));
         $refunded = $refunded && $refundedAt->lessThanOrEqualTo($now);
 
         $order = Order::query()->create([
