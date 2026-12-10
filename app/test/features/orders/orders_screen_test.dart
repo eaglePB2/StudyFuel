@@ -211,6 +211,23 @@ void main() {
       expect(find.byType(SfOrderCard), findsOneWidget, reason: 'silent');
     });
 
+    testWidgets('a failed poll shows the offline cue; a good poll clears it', (
+      t,
+    ) async {
+      await pumpTab(t);
+      expect(find.text('Offline, retrying'), findsNothing);
+      repo.onList = (s, p) async => throw const ApiNetworkException();
+      await t.pump(const Duration(seconds: 30));
+      await settle(t);
+      expect(find.text('Offline, retrying'), findsOneWidget);
+      expect(find.byType(SfOrderCard), findsOneWidget, reason: 'rows stay');
+
+      repo.onList = (s, p) async => orderPage([1]);
+      await t.pump(const Duration(seconds: 30));
+      await settle(t);
+      expect(find.text('Offline, retrying'), findsNothing);
+    });
+
     testWidgets('stops while the tab is hidden, resumes with a refresh', (
       t,
     ) async {

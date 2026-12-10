@@ -28,11 +28,11 @@ class DeviceAlertPlayer implements AlertPlayer {
   /// [sound] is a test seam: the audio plugin has no host in unit tests.
   DeviceAlertPlayer({
     this.gap = const Duration(milliseconds: 150),
-    Future<void> Function()? sound,
-  }) : _sound = sound;
+    this.sound,
+  });
 
   final Duration gap;
-  final Future<void> Function()? _sound;
+  final Future<void> Function()? sound;
   AudioPlayer? _audio;
 
   @override
@@ -51,8 +51,8 @@ class DeviceAlertPlayer implements AlertPlayer {
 
   Future<void> _chime() async {
     try {
-      final sound = _sound;
-      if (sound != null) return await sound();
+      final override = sound;
+      if (override != null) return await override();
       await (_audio ??= AudioPlayer()).play(AssetSource('sounds/new_order.wav'));
     } on Object catch (e) {
       _log('sound', e);

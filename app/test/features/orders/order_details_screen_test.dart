@@ -322,6 +322,12 @@ void main() {
       await settle(t);
       expect(find.text('#SF-7K3Q9P'), findsOneWidget);
       expect(find.byType(SfErrorState), findsNothing);
+      expect(find.text('Could not refresh, retrying'), findsOneWidget);
+
+      fail = false;
+      await t.pump(const Duration(seconds: 15));
+      await settle(t);
+      expect(find.text('Could not refresh, retrying'), findsNothing);
     });
 
     testWidgets('stops while the app is paused, ticks again on resume', (

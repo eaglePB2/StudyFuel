@@ -71,6 +71,13 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
         child: ListView(
           padding: const EdgeInsets.all(SfSpacing.lg),
           children: [
+            if (ref.watch(orderStaleProvider(order.id))) ...[
+              const SfInlineBanner(
+                message: 'Could not refresh, retrying',
+                variant: SfBannerVariant.info,
+              ),
+              const SizedBox(height: SfSpacing.md),
+            ],
             Text(order.merchantName, style: text.titleLarge),
             const SizedBox(height: SfSpacing.xs),
             Wrap(
