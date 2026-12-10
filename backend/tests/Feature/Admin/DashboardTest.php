@@ -281,3 +281,11 @@ it('never packs more than three headline cards in a row, so values are not clipp
 
     expect(max($columns))->toBeLessThanOrEqual(3);
 });
+
+it('puts every chart dataset on a declared axis and uses the default y, which Chart.js always draws', function () {
+    $chart = new SalesChart;
+    $ids = array_column((fn () => $this->getData())->call($chart)['datasets'], 'yAxisID');
+    $scales = array_keys((fn () => $this->getOptions())->call($chart)['scales']);
+
+    expect($scales)->toEqualCanonicalizing($ids)->and($ids)->toContain('y');
+});

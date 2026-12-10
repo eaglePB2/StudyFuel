@@ -59,7 +59,7 @@ class SalesChart extends ChartWidget
         return [
             'labels' => array_map(fn ($p) => $p['start']->format($format), $points),
             'datasets' => [
-                ['label' => 'Sales (RM)', 'data' => array_map(fn ($p) => round($p['sales_sen'] / 100, 2), $points), 'yAxisID' => 'sales'],
+                ['label' => 'Sales (RM)', 'data' => array_map(fn ($p) => round($p['sales_sen'] / 100, 2), $points), 'yAxisID' => 'y'],
                 ['label' => 'Orders', 'data' => array_column($points, 'orders'), 'yAxisID' => 'orders', 'borderDash' => [6, 4]],
             ],
         ];
@@ -69,7 +69,7 @@ class SalesChart extends ChartWidget
     {
         $axis = fn (string $position, bool $grid) => ['type' => 'linear', 'position' => $position, 'beginAtZero' => true, 'grid' => ['drawOnChartArea' => $grid]];
 
-        return ['scales' => ['sales' => $axis('left', true), 'orders' => $axis('right', false) + ['ticks' => ['precision' => 0]]]];
+        return ['scales' => ['y' => $axis('left', true), 'orders' => $axis('right', false) + ['ticks' => ['precision' => 0]]]];
     }
 
     /** The canvas has no structure for a screen reader: say the totals and the peak in words (the table below has the exact numbers). */
