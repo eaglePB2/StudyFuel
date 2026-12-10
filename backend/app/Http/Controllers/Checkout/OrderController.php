@@ -109,8 +109,9 @@ class OrderController extends Controller
 
             // Lock the foods in id order (no deadlocks), then re-check stock and visibility before any money moves.
             $foods = Food::withTrashed()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            // Also re-check visibility: an admin hide or unlisted shop since creation must not be paid for.
-            $visible = Food::visibleToStudents()->whereIn('foods.id', $foods->keys())->pluck('foods.id');
+            // Also re-check visibility: an admin hide or unlisted shop since creation must not be paid for. withTrashed: a food the
+            // partner deleted while the order waited for payment still captures (MenuSoftDeleteTest); the stock check covers it.
+            $visible = Food::withTrashed()->visibleToStudents()->whereIn('foods.id', $foods->keys())->pluck('foods.id');
             if ($order->items->contains(fn ($item) => ! $visible->contains($item->food_id)
                 || CheckoutQuoter::stockProblem($foods[$item->food_id], $item->quantity) !== null)) {
                 $order->update(['status' => OrderStatus::Failed]);
