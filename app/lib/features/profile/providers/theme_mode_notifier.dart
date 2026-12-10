@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 
 const themeModeKey = 'theme_mode';
 
@@ -14,7 +14,11 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 
   Future<void> set(ThemeMode mode) async {
     state = mode;
-    await ref.read(sharedPreferencesProvider).setString(themeModeKey, mode.name);
+    try {
+      await ref.read(sharedPreferencesProvider).setString(themeModeKey, mode.name);
+    } on Object {
+      // The choice still holds for this session; it just won't survive a restart.
+    }
   }
 }
 

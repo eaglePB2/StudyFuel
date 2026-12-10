@@ -3,14 +3,10 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/auth/session_notifier.dart';
 import 'package:studyfuel/features/cart/cart_line.dart';
 import 'package:studyfuel/features/cart/cart_state.dart';
-
-/// Overridden in `main` and in tests with a loaded instance.
-final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPreferencesProvider not overridden'),
-);
 
 /// Whose cart this is: the signed-in user's id, null when nobody is signed in.
 final cartOwnerProvider = Provider<int?>(

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
-import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/merchant_orders/data/partner_orders_repository.dart';
 import 'package:studyfuel/features/merchant_orders/new_order_alert.dart';
 import 'package:studyfuel/features/merchant_orders/providers/partner_orders_providers.dart';

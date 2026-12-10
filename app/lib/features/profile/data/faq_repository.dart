@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studyfuel/core/api/api_client.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
-import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/profile/data/faq.dart';
 
 final faqRepositoryProvider = Provider<FaqRepository>(

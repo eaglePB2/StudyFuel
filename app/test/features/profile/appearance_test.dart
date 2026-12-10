@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/profile/providers/theme_mode_notifier.dart';
 
 import '../../support/cart_support.dart';

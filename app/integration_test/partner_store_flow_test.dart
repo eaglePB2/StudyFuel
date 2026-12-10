@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studyfuel/app.dart';
 import 'package:studyfuel/core/api/token_store.dart';
-import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 import 'package:studyfuel/features/merchant_store/data/partner_store.dart';
 import 'package:studyfuel/features/merchant_store/data/partner_store_repository.dart';
