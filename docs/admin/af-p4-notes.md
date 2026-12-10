@@ -33,5 +33,8 @@ Idempotent: it deletes the demo students' orders and rebuilds them from a fixed 
 - **Refunds card value** is "count (RM x.xx)".
 - The widgets are not lazy: the page renders them in one request.
 
-## InviteTest flake (CSRF token)
-`InviteTest` "gives the same answer for a bad token and an unknown email" failed once in a full run (1372 passed, 1 failed) because the Livewire script's `data-csrf` value differed between two responses; it passed 3/3 alone. Root cause not found: the three requests carry no session cookie, so why the token is shared in a file run but not in the full run was not established. The test now normalises the CSRF token (`_token` input, csrf meta tag, `data-csrf`) before comparing.
+## InviteTest flake (Livewire asset injection)
+`InviteTest` "gives the same answer for a bad token and an unknown email" compared whole pages and failed in full runs while passing alone.
+- **First fix:** normalising the CSRF token. It was not enough; the merged-main full run still failed.
+- **Real cause:** Livewire auto-injects its `<style>` and `<script>` tags, and its "already injected" state leaks between tests. In a run of `tests/Feature/Admin` one response got the assets and another didn't, every time.
+- **Fix:** the test now compares only the page's `<main>`, which is the answer the user sees. Old version: fails in the Admin folder run. New version: 184/184.

@@ -19,14 +19,16 @@ function acceptInvite(string $token, string $email, string $password = 'newpass1
     return test()->post('/invite', ['token' => $token, 'email' => $email, 'password' => $password, 'password_confirmation' => $password]);
 }
 
-/** The page without the per-session CSRF token (hidden `_token` input, csrf meta tag, Livewire `data-csrf`), which is noise when comparing answers. */
-function withoutCsrf(TestResponse $response): string
+/**
+ * The answer the user sees: the page's <main> only. The rest of the page is noise when comparing answers:
+ * the CSRF token, and Livewire's auto-injected assets, whose "already injected" state can leak between
+ * tests in a full run and made this comparison flaky.
+ */
+function answerOf(TestResponse $response): string
 {
-    return preg_replace(
-        ['/(name="_token"[^>]*value=")[^"]*/', '/(name="csrf-token"[^>]*content=")[^"]*/', '/(data-csrf=")[^"]*/'],
-        '$1',
-        $response->getContent(),
-    );
+    expect(preg_match('#<main>.*</main>#s', $response->getContent(), $m))->toBe(1);
+
+    return $m[0];
 }
 
 beforeEach(function () {
@@ -134,7 +136,7 @@ it('gives the same answer for a bad token and an unknown email', function () {
     foreach ([$badToken, $unknown, $student] as $response) {
         $response->assertOk()->assertSee(EXPIRED_MESSAGE);
     }
-    expect(withoutCsrf($unknown))->toBe(withoutCsrf($badToken))->and(withoutCsrf($student))->toBe(withoutCsrf($badToken));
+    expect(answerOf($unknown))->toBe(answerOf($badToken))->and(answerOf($student))->toBe(answerOf($badToken));
 });
 
 it('does not accept a link for a deactivated account', function () {
