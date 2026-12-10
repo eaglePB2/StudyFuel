@@ -2,7 +2,7 @@
 issue_id: "SF-P6-PROF-103"
 name: iOS photo permission strings missing
 type: Wishlist
-status: Open
+status: Fixed
 severity: Medium
 module: "PROF"
 ---
@@ -15,3 +15,8 @@ module: "PROF"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add both keys with plain-English reasons, for example: to take your profile photo.
+
+> [!check] 2026-12-10 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** Commit f024327. app/ios/Runner/Info.plist:50-53 adds NSCameraUsageDescription and NSPhotoLibraryUsageDescription. Config only, no test.
+> - **Sign-off:** 

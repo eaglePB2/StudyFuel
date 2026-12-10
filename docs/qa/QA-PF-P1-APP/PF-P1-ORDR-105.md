@@ -2,7 +2,7 @@
 issue_id: "PF-P1-ORDR-105"
 name: Shortcut debt and unformatted line
 type: Wishlist
-status: Open
+status: Fixed
 severity: Low
 module: "ORDR"
 ---
@@ -15,3 +15,8 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add a debugPrint under kDebugMode and a trigger in the comment; run dart format on paged_list_view.dart.
+
+> [!check] 2026-12-10 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** Commit b9aa416. new_order_alert.dart:50-62,64-66 logs haptic and sound failures via debugPrint in debug; shortcut comment removed. Test device_alert_player_test.dart 'a failing haptic or sound is logged in debug and never thrown' checks both log lines and no throw (old code swallowed silently, so no logs).
+> - **Sign-off:** 

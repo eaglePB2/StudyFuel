@@ -2,7 +2,7 @@
 issue_id: "AF-P3-ORDR-001"
 name: Rate button not guarded on refunded
 type: Wishlist
-status: Open
+status: Fixed
 severity: Medium
 module: "ORDR"
 ---
@@ -15,3 +15,8 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add `status != OrderStatus.refunded` to the line 180 condition (or make Order.canRate false for refunded) and pass `'can_rate': true` in the refunded widget test.
+
+> [!check] 2026-12-10 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** Commit 818ccfa. order_details_body.dart:193-195 adds the refunded check; test 'per status refunded: notice with date and reason, no QR, no rating' now feeds hostile can_rate:true (order_details_screen_test.dart:110-112). Fails without the fix (reverted).
+> - **Sign-off:** 
