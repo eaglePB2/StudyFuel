@@ -32,3 +32,6 @@ Idempotent: it deletes the demo students' orders and rebuilds them from a fixed 
 - **Table is not paginated** (campus-sized); see the `shortcut:` comment in `StallsTable`.
 - **Refunds card value** is "count (RM x.xx)".
 - The widgets are not lazy: the page renders them in one request.
+
+## InviteTest flake (CSRF token)
+`InviteTest` "gives the same answer for a bad token and an unknown email" failed once in a full run (1372 passed, 1 failed) because the Livewire script's `data-csrf` value differed between two responses; it passed 3/3 alone. Root cause not found: the three requests carry no session cookie, so why the token is shared in a file run but not in the full run was not established. The test now normalises the CSRF token (`_token` input, csrf meta tag, `data-csrf`) before comparing.

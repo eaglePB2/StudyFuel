@@ -19,6 +19,16 @@ function acceptInvite(string $token, string $email, string $password = 'newpass1
     return test()->post('/invite', ['token' => $token, 'email' => $email, 'password' => $password, 'password_confirmation' => $password]);
 }
 
+/** The page without the per-session CSRF token (hidden `_token` input, csrf meta tag, Livewire `data-csrf`), which is noise when comparing answers. */
+function withoutCsrf(TestResponse $response): string
+{
+    return preg_replace(
+        ['/(name="_token"[^>]*value=")[^"]*/', '/(name="csrf-token"[^>]*content=")[^"]*/', '/(data-csrf=")[^"]*/'],
+        '$1',
+        $response->getContent(),
+    );
+}
+
 beforeEach(function () {
     Notification::fake();
     $this->actingAs(mkAdmin(true));
@@ -124,7 +134,7 @@ it('gives the same answer for a bad token and an unknown email', function () {
     foreach ([$badToken, $unknown, $student] as $response) {
         $response->assertOk()->assertSee(EXPIRED_MESSAGE);
     }
-    expect($unknown->getContent())->toBe($badToken->getContent())->and($student->getContent())->toBe($badToken->getContent());
+    expect(withoutCsrf($unknown))->toBe(withoutCsrf($badToken))->and(withoutCsrf($student))->toBe(withoutCsrf($badToken));
 });
 
 it('does not accept a link for a deactivated account', function () {
