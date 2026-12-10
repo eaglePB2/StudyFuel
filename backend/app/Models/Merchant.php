@@ -37,6 +37,13 @@ class Merchant extends Model
         $paused ? $query->where($isPaused) : $query->whereNot($isPaused);
     }
 
+    /** Adds `rating_average`: the shop's mean of its visible ratings (trashed foods included), rounded to 1 decimal, null when none. @param Builder<Merchant> $query */
+    public function scopeWithRatingAverage(Builder $query): void
+    {
+        $query->addSelect(['rating_average' => FoodRating::query()->selectRaw('round(avg(stars), 1)')->whereNull('hidden_at')
+            ->whereIn('food_id', Food::withTrashed()->select('id')->whereColumn('merchant_id', 'merchants.id'))]);
+    }
+
     /** ISO time a timed pause ends; null when not paused or paused until reopened. */
     public function pausedUntilIso(): ?string
     {
