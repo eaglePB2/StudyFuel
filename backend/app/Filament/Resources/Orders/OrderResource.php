@@ -154,6 +154,10 @@ class OrderResource extends Resource
                 TextEntry::make('payment.refund_id')->label('Refund id')->visible(fn (Order $r) => $r->status === OrderStatus::Refunded),
                 TextEntry::make('payment.refund_status')->label('Refund status')->visible(fn (Order $r) => $r->status === OrderStatus::Refunded),
                 TextEntry::make('payment.refunded_at')->label('Refunded at')->dateTime('j M Y H:i')->visible(fn (Order $r) => $r->status === OrderStatus::Refunded),
+                // Plain text under its own label (no colour-only meaning): why the Refund button is missing.
+                TextEntry::make('no_capture_notice')->label('Refund')->columnSpanFull()
+                    ->state("This order can't be refunded here: no PayPal capture was recorded. Refund it in the PayPal dashboard.")
+                    ->visible(fn (Order $r) => $r->status->isRefundable() && $r->payment?->capture_id === null),
                 TextEntry::make('refund_reason')->label('Refund reason')->visible(fn (Order $r) => $r->status === OrderStatus::Refunded)->columnSpanFull(),
             ]),
         ]);
