@@ -7,6 +7,7 @@ import 'package:studyfuel/core/tokens/order_status.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/checkout/data/order.dart';
+import 'package:studyfuel/features/orders/data/order_refund.dart';
 import 'package:studyfuel/features/orders/order_item_rating_line.dart';
 import 'package:studyfuel/features/orders/order_pickup_panel.dart';
 import 'package:studyfuel/features/orders/order_status_timeline.dart';
@@ -70,6 +71,13 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
         child: ListView(
           padding: const EdgeInsets.all(SfSpacing.lg),
           children: [
+            if (ref.watch(orderStaleProvider(order.id))) ...[
+              const SfInlineBanner(
+                message: 'Could not refresh, retrying',
+                variant: SfBannerVariant.info,
+              ),
+              const SizedBox(height: SfSpacing.md),
+            ],
             Text(order.merchantName, style: text.titleLarge),
             const SizedBox(height: SfSpacing.xs),
             Wrap(
@@ -98,12 +106,10 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
                 ),
               ],
             ),
-            if (status == OrderStatus.refunded && refund != null) ...[
+            if (status == OrderStatus.refunded) ...[
               const SizedBox(height: SfSpacing.lg),
               SfInlineBanner(
-                message:
-                    'Refunded on ${dateLabel(context, refund.at)}'
-                    '${refund.reason.isEmpty ? '' : ': ${refund.reason}'}',
+                message: _refundNotice(context, refund),
                 variant: SfBannerVariant.info,
               ),
             ],
@@ -152,6 +158,13 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
   }
 }
 
+String _refundNotice(BuildContext context, OrderRefund? refund) {
+  final at = refund?.at;
+  final head = at == null ? 'Refunded' : 'Refunded on ${dateLabel(context, at)}';
+  final reason = refund?.reason ?? '';
+  return reason.isEmpty ? head : '$head: $reason';
+}
+
 class _ItemRow extends ConsumerWidget {
   const _ItemRow({required this.order, required this.item});
 
@@ -177,7 +190,9 @@ class _ItemRow extends ConsumerWidget {
               SfPrice(sen: item.lineTotalSen),
             ],
           ),
-          if (order.canRate && id != null) ...[
+          if (order.canRate &&
+              order.orderStatus != OrderStatus.refunded &&
+              id != null) ...[
             const SizedBox(height: SfSpacing.xs),
             Text(
               'Rate this item',

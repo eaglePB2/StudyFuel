@@ -2,7 +2,7 @@
 issue_id: "AF-P2-FOOD-001"
 name: Row spoken label contradicts itself
 type: Wishlist
-status: Open
+status: Fixed
 severity: Medium
 module: "FOOD"
 ---
@@ -15,3 +15,8 @@ module: "FOOD"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Use food.countsAsOn in the on/off words (line 40) and add a semantics test for an admin-hidden active food.
+
+> [!check] 2026-12-10 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** Commit 2f06333. menu_food_row.dart:39-43 announces one status phrase; test app/test/features/merchant_menu/menu_food_row_test.dart 'an admin-hidden active food is announced once, as hidden'. Fails without the fix (reverted).
+> - **Sign-off:** 

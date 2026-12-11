@@ -2,7 +2,7 @@
 issue_id: "SF-P5-ORDR-103"
 name: Poll failures are silent
 type: Wishlist
-status: Open
+status: Fixed
 severity: Low
 module: "ORDR"
 ---
@@ -20,4 +20,9 @@ module: "ORDR"
 > [!check] 2026-12-01 Re-Audit (delta: impeccable P2 fixes + advanceOrder)
 > - **Status:** Still open
 > - **Resolution:** Still open. Not touched by the uncommitted delta (a11y wording, SfButton semantics, spokenCode, advance_order helper); behaviour unchanged.
+> - **Sign-off:** 
+
+> [!check] 2026-12-10 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** Commit fe76cc3. orders_providers.dart:50-61,79-93 orderStaleProvider set on poll failure and cleared on success, shown at order_details_body.dart:74-80; list cue at orders_screen.dart:97-109. Tests order_details_screen_test.dart 'a failed poll keeps the order on screen' (banner appears, clears) and orders_screen_test.dart 'a failed poll shows the offline cue; a good poll clears it'. Detail test fails without the banner (reverted).
 > - **Sign-off:** 

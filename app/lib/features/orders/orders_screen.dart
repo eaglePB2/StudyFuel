@@ -11,6 +11,7 @@ import 'package:studyfuel/features/orders/orders_format.dart';
 import 'package:studyfuel/features/orders/orders_polling.dart';
 import 'package:studyfuel/features/orders/paged_list_view.dart';
 import 'package:studyfuel/features/orders/providers/orders_providers.dart';
+import 'package:studyfuel/features/orders/providers/paged_notifier.dart';
 
 /// Student Orders tab: Active / History lists. The active list is polled
 /// while the tab is on screen and the app is resumed.
@@ -60,6 +61,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   Widget build(BuildContext context) {
     final provider = ordersListProvider(_scope);
     final notifier = ref.read(provider.notifier);
+    final state = ref.watch(provider);
     return Scaffold(
       appBar: AppBar(title: const Text('Orders')),
       body: Column(
@@ -92,9 +94,22 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               }),
             ),
           ),
+          if (state.error != null && state.status == PagedStatus.loaded)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(
+                SfSpacing.lg,
+                SfSpacing.sm,
+                SfSpacing.lg,
+                0,
+              ),
+              child: SfInlineBanner(
+                message: 'Offline, retrying',
+                variant: SfBannerVariant.info,
+              ),
+            ),
           Expanded(
             child: PagedListView<OrderSummary>(
-              state: ref.watch(provider),
+              state: state,
               loadingLabel: 'Loading orders',
               onRefresh: notifier.refresh,
               onLoadMore: notifier.loadMore,
@@ -130,7 +145,10 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   String _timeLabel(BuildContext context, OrderSummary o) {
     final refund = o.refund;
-    if (refund != null) return 'Refunded ${dateLabel(context, refund.at)}';
+    if (refund != null) {
+      final at = refund.at;
+      return at == null ? 'Refunded' : 'Refunded ${dateLabel(context, at)}';
+    }
     final collected = o.collectedAt;
     if (collected != null) {
       final date = dateLabel(context, collected);

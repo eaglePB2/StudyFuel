@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/cart/cart_state.dart';
 

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/core/tokens/order_status.dart';
-import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/merchant_orders/data/partner_order.dart';
 import 'package:studyfuel/features/merchant_orders/providers/partner_orders_providers.dart';
 import 'package:studyfuel/features/orders/data/orders_repository.dart';
@@ -21,22 +21,49 @@ abstract interface class AlertPlayer {
   Future<void> play();
 }
 
-/// A bundled two-note tone (tool/generate_alert_sound.dart) and a vibration.
-/// Either failing must never break the screen.
+/// A bundled two-note tone (tool/generate_alert_sound.dart) and a three-pulse
+/// vibration (a single `vibrate` is weak or silent on many Android phones).
+/// Either failing must never break the screen; it is logged in debug only.
 class DeviceAlertPlayer implements AlertPlayer {
-  final _audio = AudioPlayer();
+  /// [sound] is a test seam: the audio plugin has no host in unit tests.
+  DeviceAlertPlayer({
+    this.gap = const Duration(milliseconds: 150),
+    this.sound,
+  });
+
+  final Duration gap;
+  final Future<void> Function()? sound;
+  AudioPlayer? _audio;
 
   @override
-  Future<void> play() async {
+  Future<void> play() => Future.wait([_buzz(), _chime()]);
+
+  Future<void> _buzz() async {
     try {
-      await HapticFeedback.vibrate();
-      await _audio.play(AssetSource('sounds/new_order.wav'));
-    } on Object {
-      // shortcut: a missing audio device or a disabled haptic is silent.
+      for (var i = 0; i < 3; i++) {
+        if (i > 0) await Future<void>.delayed(gap);
+        await HapticFeedback.heavyImpact();
+      }
+    } on Object catch (e) {
+      _log('haptic', e);
     }
   }
 
-  Future<void> dispose() => _audio.dispose();
+  Future<void> _chime() async {
+    try {
+      final override = sound;
+      if (override != null) return await override();
+      await (_audio ??= AudioPlayer()).play(AssetSource('sounds/new_order.wav'));
+    } on Object catch (e) {
+      _log('sound', e);
+    }
+  }
+
+  void _log(String what, Object e) {
+    if (kDebugMode) debugPrint('new-order alert $what failed: $e');
+  }
+
+  Future<void> dispose() async => _audio?.dispose();
 }
 
 final alertPlayerProvider = Provider<AlertPlayer>((ref) {

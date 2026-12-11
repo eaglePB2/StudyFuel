@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studyfuel/app.dart';
 import 'package:studyfuel/core/api/token_store.dart';
 import 'package:studyfuel/core/components/components.dart';
-import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/merchant_orders/data/partner_orders_repository.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/handover_submit.dart';
 import 'package:studyfuel/features/merchant_orders/scanner/scanner_view.dart';

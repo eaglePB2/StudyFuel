@@ -47,6 +47,10 @@
 				</array>
 			</dict>
 		</dict>
+		<key>NSCameraUsageDescription</key>
+		<string>Studyfuel uses the camera to scan pickup codes and to take photos for your profile, menu and stall.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Studyfuel lets you choose a photo from your library for your profile, menu and stall.</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UILaunchStoryboardName</key>

@@ -2,7 +2,7 @@
 issue_id: "AF-P3-ORDR-002"
 name: Refunded without refund shows no notice
 type: Wishlist
-status: Open
+status: Fixed
 severity: Medium
 module: "ORDR"
 ---
@@ -15,3 +15,8 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: When status is refunded and refund is null show "Refunded" without a date; decide whether a bad `at` should drop the notice instead of throwing; add tests for both.
+
+> [!check] 2026-12-10 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** Commit 818ccfa. order_refund.dart:9-24 parses leniently, order_details_body.dart:109-114,161-166 builds the notice, orders_screen.dart:147-151; test app/test/features/orders/order_details_screen_test.dart 'refunded, <case>: lenient notice, never throws' (5 cases) plus 'valid at without reason: date only'. Fails without the fix (reverted, 8 failures).
+> - **Sign-off:** 

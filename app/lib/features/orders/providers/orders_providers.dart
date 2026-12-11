@@ -47,6 +47,19 @@ final orderDetailProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
+/// True while the last poll of an order failed, so the page can say its data
+/// may be stale. Cleared by the next successful load.
+final orderStaleProvider = NotifierProvider.autoDispose.family<_Flag, bool, int>(
+  (_) => _Flag(),
+);
+
+class _Flag extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set({required bool value}) => state = value;
+}
+
 class OrderDetailNotifier extends AsyncNotifier<Order> {
   OrderDetailNotifier(this.orderId);
 
@@ -64,14 +77,19 @@ class OrderDetailNotifier extends AsyncNotifier<Order> {
   }
 
   /// Re-fetches without a loading flash. A failure keeps the order on
-  /// screen (the next poll retries).
+  /// screen, flagged stale (the next poll retries).
   Future<void> refresh() async {
     final seq = ++_seq;
     try {
       final order = await _repo.getOrder(orderId);
-      if (ref.mounted && seq == _seq) state = AsyncData(order);
+      if (ref.mounted && seq == _seq) {
+        state = AsyncData(order);
+        ref.read(orderStaleProvider(orderId).notifier).set(value: false);
+      }
     } on Object {
-      // shortcut: poll failures are silent, add a stale banner if QA wants one.
+      if (ref.mounted) {
+        ref.read(orderStaleProvider(orderId).notifier).set(value: true);
+      }
     }
   }
 

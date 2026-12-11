@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/api/api_client.dart';
+import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/core/theme/sf_theme.dart';
 import 'package:studyfuel/features/browse/food_details_screen.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';

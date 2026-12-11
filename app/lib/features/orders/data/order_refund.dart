@@ -1,14 +1,15 @@
-import 'package:studyfuel/features/browse/data/json_read.dart';
-
 /// When and why an admin refunded an order (`refund` on a student order).
+/// Lenient on purpose: this is a notice, so bad data must never fail the page.
 class OrderRefund {
-  const OrderRefund({required this.at, required this.reason});
+  const OrderRefund({this.at, this.reason = ''});
 
   factory OrderRefund.fromJson(Object? json) {
-    final m = asMap(json, 'refund');
+    if (json is! Map) return const OrderRefund();
+    final at = json['at'];
+    final reason = json['reason'];
     return OrderRefund(
-      at: DateTime.parse(m.req<String>('at')),
-      reason: m.opt<String>('reason') ?? '',
+      at: at is String ? DateTime.tryParse(at) : null,
+      reason: reason is String ? reason : '',
     );
   }
 
@@ -16,6 +17,7 @@ class OrderRefund {
   static OrderRefund? maybe(Object? json) =>
       json == null ? null : OrderRefund.fromJson(json);
 
-  final DateTime at;
+  /// Null when the API sent a missing or unreadable time.
+  final DateTime? at;
   final String reason;
 }
