@@ -78,7 +78,7 @@ Rules, with errors keyed `hours.N.field`:
 The same rules and responses as the food image endpoints, with field `image`, throttled 20/min. The old file is deleted after the new one is saved. **200** `{ "data": Store }`.
 
 ### `POST /partner/store/pause`, throttled 30/min per user
-Body `{ "minutes": 15 | 30 | 60 | null }`, where `null` means until reopened. Sets `paused_at = now` and `paused_until = now + minutes`, or `null`. Pausing while already paused replaces the old pause. **200** `{ "data": Store }`. **422** for any other `minutes` value, or a missing key.
+Body `{ "minutes": 15 | 30 | 60 | null }`, where `null` means until reopened. Sets `paused_at = now` and `paused_until = now + minutes`, or `null`. Pausing while already paused replaces the old pause. **200** `{ "data": Store }`. **422** for any other `minutes` value (an empty string `""` included: it is not `null`), or a missing key.
 
 ### `DELETE /partner/store/pause`
 Resumes. Not paused: **200**, no-op. **200** `{ "data": Store }`.

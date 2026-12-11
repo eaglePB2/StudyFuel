@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // An empty `minutes` must stay "" so StorePauseRequest can refuse it (null means "pause until reopened").
+        $middleware->convertEmptyStringsToNull(except: [fn (Request $request) => $request->is('api/v1/partner/store/pause')]);
         $middleware->alias([
             'active' => EnsureAccountActive::class,
             'verified' => EnsureEmailIsVerified::class, // JSON 403 email_unverified, not the stock redirect

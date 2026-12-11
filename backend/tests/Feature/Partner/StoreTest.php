@@ -313,10 +313,10 @@ describe('pause', function () {
             ->assertJsonPath('data.is_open_now', true);
     });
 
-    it('rejects other minutes and a missing key', function (array $body) {
+    it('rejects other minutes, an empty string and a missing key', function (array $body) {
         $this->postJson(STORE.'/pause', $body, $this->headers)->assertUnprocessable()->assertJsonValidationErrors('minutes');
         expect($this->shop->fresh()->paused_at)->toBeNull();
-    })->with([[[]], [['minutes' => 0]], [['minutes' => 10]], [['minutes' => 120]], [['minutes' => '30']], [['minutes' => 'x']], [['minutes' => [15]]], [['minutes' => true]]]);
+    })->with([[[]], [['minutes' => 0]], [['minutes' => 10]], [['minutes' => 120]], [['minutes' => '30']], [['minutes' => 'x']], [['minutes' => '']], [['minutes' => [15]]], [['minutes' => true]]]);
 
     it('resumes, and resuming when not paused is a no-op 200', function () {
         $this->deleteJson(STORE.'/pause', [], $this->headers)->assertOk()->assertJsonPath('data.pause.paused', false);
