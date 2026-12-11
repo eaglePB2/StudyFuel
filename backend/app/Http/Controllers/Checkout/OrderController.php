@@ -94,17 +94,27 @@ class OrderController extends Controller
         return new OrderResource($this->find($request, $id)->expireIfDue());
     }
 
-    /** Collects the payment. Idempotent: a paid order answers 200 without calling the gateway again. */
+    /**
+     * Collects the payment. Idempotent: a paid order answers 200 without calling the gateway again. Three steps, so a
+     * charge is never lost: (1) checks, (2) the gateway call, whose success is saved on its own, (3) finishing paid.
+     * Once a capture id is stored, a retry skips the checks and the gateway and only runs step 3.
+     */
     public function capture(Request $request, int $id, PaymentGateway $gateway): JsonResponse|OrderResource
     {
-        return DB::transaction(function () use ($request, $id, $gateway) {
-            $order = $this->find($request, $id, lock: true)->expireIfDue();
+        $early = DB::transaction(function () use ($request, $id) {
+            $order = $this->find($request, $id, lock: true);
+            if ($order->payment?->capture_id === null) {
+                $order->expireIfDue(); // a charged order never expires: the money is already taken
+            }
 
             if ($order->status->isPaidOrLater()) {
                 return new OrderResource($order);
             }
             if ($order->status !== OrderStatus::PendingPayment) {
                 return ($order->status === OrderStatus::Expired ? ApiError::OrderExpired : ApiError::OrderNotPayable)->response();
+            }
+            if ($order->payment->capture_id !== null) {
+                return null; // charged already: no stock or visibility check may undo that
             }
 
             // Lock the foods in id order (no deadlocks), then re-check stock and visibility before any money moves.
@@ -119,8 +129,15 @@ class OrderController extends Controller
                 return ApiError::OutOfStock->response();
             }
 
-            $payment = $order->payment;
-            $result = $gateway->capture($payment); // PaymentGatewayException rolls back: nothing changes
+            return null;
+        });
+        if ($early) {
+            return $early;
+        }
+
+        $payment = Order::query()->where('user_id', $request->user()->id)->findOrFail($id)->payment;
+        if ($payment->capture_id === null) {
+            $result = $gateway->capture($payment); // PaymentGatewayException (502): nothing changed
             $payment->payload = $result->payload;
 
             if (! $result->captured) {
@@ -128,12 +145,22 @@ class OrderController extends Controller
 
                 return ApiError::PaymentDeclined->response();
             }
+            // Its own short commit: from here the order is charged whatever happens next.
+            $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now(), 'capture_id' => $result->captureId]);
+        }
 
+        return DB::transaction(function () use ($request, $id) {
+            $order = $this->find($request, $id, lock: true);
+            if ($order->status->isPaidOrLater()) {
+                return new OrderResource($order); // a concurrent retry finished it
+            }
+
+            // shortcut: stock may have gone since the charge; clamp at 0 (CHECK stock >= 0) and let the stall sort out an oversell.
+            $foods = Food::withTrashed()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             foreach ($order->items as $item) {
-                $foods[$item->food_id]->decrement('stock', $item->quantity);
+                $foods[$item->food_id]->update(['stock' => max(0, $foods[$item->food_id]->stock - $item->quantity)]);
             }
             $order->update(['status' => OrderStatus::Paid, 'paid_at' => now(), 'pickup_token' => Order::newPickupToken()]);
-            $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now(), 'capture_id' => $result->captureId]);
 
             return new OrderResource($order);
         });

@@ -94,7 +94,7 @@ Runs the same rules, creates the order (`pending_payment`) and the gateway order
 - **502** `{message, code: "payment_gateway_error"}` if the gateway can't create its order; nothing is saved.
 
 ### `POST /orders/{id}/capture`
-Collects the payment. In one DB transaction: lock the order and its foods (`FOR UPDATE`), re-check stock, call the gateway's capture, decrement stock, set `paid` / `paid_at`, mark the payment `captured`.
+Collects the payment in three steps. (1) One DB transaction: lock the order and its foods (`FOR UPDATE`), re-check stock and visibility. (2) The gateway's capture; on success the payment is saved as `captured` (with `capture_id`) in its own commit. (3) One DB transaction: decrement stock (never below 0), set `paid` / `paid_at`. Once a capture id is stored, a retry skips steps 1 and 2: no stock, visibility or expiry check, no second charge; it only finishes `paid` (so a charged order is never `failed`, whatever stock did meanwhile).
 - **200** `{ "data": Order }` when paid. **Idempotent**: an already-paid order returns 200 with no second capture.
 - **422** `order_expired` past `expires_at`; `order_not_payable` if `cancelled`/`failed`.
 - **422** `out_of_stock`: stock dropped below a quantity before capture. The gateway capture is **not** called, the order becomes `failed`, the student is not charged.
