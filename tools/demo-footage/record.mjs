@@ -25,18 +25,18 @@ let shots = args.filter((a) => !a.startsWith('--')).map((s) => s.toUpperCase());
 if (shots.length === 0 || shots.includes('ALL')) shots = [...PHONE, ...ADMIN];
 
 const adminPassword = `Fp${crypto.randomBytes(9).toString('hex')}9x`; // this run only, never printed
-const env = { ...process.env, ...PORTS };
+const env = { ...process.env, ...PORTS, ADMIN_DEMO_PASSWORD: adminPassword }; // docker -e NAME takes the value from here: it never appears in an argv
 
 function run(cmd, a, opts = {}) {
   const r = spawnSync(cmd, a, { cwd: ROOT, env, encoding: 'utf8', shell: cmd.endsWith('.bat'), ...opts });
-  if (r.status !== 0 && !opts.allowFail) throw new Error(`${cmd} ${a.join(' ')} failed:\n${r.stdout}\n${r.stderr}`);
+  if (r.status !== 0 && !opts.allowFail) throw new Error(`${cmd} ${a.slice(0, 4).join(' ')} ... failed:\n${r.stdout}\n${r.stderr}`);
   return r.stdout ?? '';
 }
 const adb = (...a) => run(ADB, a, { allowFail: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function artisan(...a) {
-  return run('docker', ['compose', '-p', PROJECT, 'exec', '-T', '-e', 'DEMO_FOOTAGE_ALLOW=1', '-e', `ADMIN_DEMO_PASSWORD=${adminPassword}`, '-e', 'PAYMENT_DRIVER=fake', 'app', 'php', 'artisan', ...a]);
+  return run('docker', ['compose', '-p', PROJECT, 'exec', '-T', '-e', 'DEMO_FOOTAGE_ALLOW=1', '-e', 'ADMIN_DEMO_PASSWORD', '-e', 'PAYMENT_DRIVER=fake', 'app', 'php', 'artisan', ...a]);
 }
 
 function stateJson(state) {
@@ -61,6 +61,7 @@ if (!flags.has('--no-up')) {
   run('docker', ['compose', '-p', PROJECT, 'up', '-d', 'app', 'queue', 'db', 'mailpit']);
 }
 fs.mkdirSync(OUT, { recursive: true });
+for (const id of shots) target(id); // refuse early: before anything is reset or recorded
 console.log('reset database: base');
 artisan('studyfuel:demo-footage', 'base');
 
@@ -99,6 +100,7 @@ async function recordPhone(id) {
   child.stdout.on('data', onData);
   child.stderr.on('data', onData);
   await new Promise((r) => child.on('close', r));
+  if (rec && !stopped) adb('shell', 'pkill', '-2', 'screenrecord'); // a failed take must not leave the recorder running
   if (!rec || !stopped) throw new Error(`${id}: test did not reach both markers\n${log.slice(-3000)}`);
   adb('shell', 'pkill', '-2', 'screenrecord');
   await sleep(1500);
