@@ -2,7 +2,7 @@
 issue_id: "PF-P1-ORDR-001"
 name: No test pins inactive-shop access
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "ORDR"
 ---
@@ -15,3 +15,7 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: Add one Pest test: mkShop(['is_active' => false]) with a paid order; assert list (active), show, advance and handover all return 200.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `backend/tests/Feature/Partner/AdvanceTest.php:65-73` deactivates the shop and asserts list, show, advance and handover all return 200.
+> - **Sign-off:** 

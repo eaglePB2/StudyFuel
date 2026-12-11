@@ -2,7 +2,7 @@
 issue_id: "AF-P3-ORDR-004"
 name: Refunded orders still show a ready estimate
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "ORDR"
 ---
@@ -15,3 +15,7 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: Return null from estimatedReadyAt when status is refunded, or document that the app ignores it.
 >   - [ ] `Frontend`: Check the app's refunded card does not show the estimate.
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by 1ee0c15 (documented, not nulled, per the action item's second option). `docs/api/orders-v1.md:67` and `docs/api/partner-orders-v1.md:27` now say `ready_at` is still sent for a refunded order and the app must not show it. Doc-only, so no test; the app side is AF-P3-ORDR-002 in the app session.
+> - **Sign-off:** 

@@ -139,3 +139,32 @@ it('commits the expired status even though the capture is refused', function () 
     $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable();
     $this->getJson("/api/v1/orders/{$id}", $headers)->assertOk()->assertJsonPath('data.status', 'expired');
 });
+
+it('answers 502 and releases no food when production has no real driver', function () {
+    [$id, $food, $headers] = pendingOrder($this);
+    app()->detectEnvironment(fn () => 'production');
+    config(['services.payment_driver' => null]);
+    app()->forgetInstance(PaymentGateway::class);
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)
+        ->assertStatus(502)->assertJsonPath('code', 'payment_gateway_error');
+
+    expect($food->fresh()->stock)->toBe(5)->and(Order::find($id)->status)->toBe(OrderStatus::PendingPayment);
+});
+
+it('refuses to capture a food hidden or a shop unlisted after the order was created', function (string $change) {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    match ($change) {
+        'food hidden' => $food->forceFill(['admin_hidden_at' => now()])->save(),
+        'food off menu' => $food->update(['is_active' => false]),
+        'shop unlisted' => $food->merchant->update(['is_active' => false]),
+    };
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'out_of_stock');
+
+    expect(app(PaymentGateway::class)->captureCalls)->toBe(0)
+        ->and(Order::find($id)->status)->toBe(OrderStatus::Failed)
+        ->and(Payment::where('order_id', $id)->first()->status)->toBe(PaymentStatus::Created)
+        ->and($food->fresh()->stock)->toBe(5);
+})->with(['food hidden', 'food off menu', 'shop unlisted']);

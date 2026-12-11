@@ -2,7 +2,6 @@
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
-use App\Enums\Role;
 use App\Filament\Resources\AuditLogs\Pages\ListAdminAuditLogs;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
@@ -145,6 +144,17 @@ it('hides Refund on orders that cannot be refunded', function (OrderStatus $stat
 
     Livewire::test(ViewOrder::class, ['record' => $order->id])->assertActionHidden('refund');
 })->with([OrderStatus::PendingPayment, OrderStatus::Failed, OrderStatus::Expired, OrderStatus::Cancelled, OrderStatus::Refunded]);
+
+it('explains why a paid order with no PayPal capture cannot be refunded', function () {
+    $message = "This order can't be refunded here: no PayPal capture was recorded. Refund it in the PayPal dashboard.";
+    $order = Order::factory()->status(OrderStatus::Paid)->create();
+    $payment = Payment::factory()->create(['order_id' => $order->id, 'status' => PaymentStatus::Captured, 'capture_id' => null]);
+
+    Livewire::test(ViewOrder::class, ['record' => $order->id])->assertActionHidden('refund')->assertSeeText($message);
+
+    $payment->update(['capture_id' => 'FAKE-CAP-1']);
+    Livewire::test(ViewOrder::class, ['record' => $order->id])->assertActionVisible('refund')->assertDontSeeText($message);
+});
 
 it('refunds from the view page, shows the refund block, audits and mails', function () {
     $order = mkRefundable(OrderStatus::Paid);

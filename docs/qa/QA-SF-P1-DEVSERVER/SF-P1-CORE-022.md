@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-022"
 name: opcache timestamps off hides edits
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -16,3 +16,7 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: Align backend/docker/php-dev.ini:3 with README (restart app and queue); extend README.md:147-149 with Blade views, composer and `.env`/config changes; optionally add an env-driven opt-out.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by 404384f. `backend/docker/php-dev.ini:6` sets `opcache.validate_timestamps=1` (dev ini only); `backend/README.md:160-162` says only the queue worker needs a restart and a php-dev.ini change needs a rebuild. Config-only: an ini value in the image, no behaviour to unit test.
+> - **Sign-off:** 

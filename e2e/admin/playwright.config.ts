@@ -6,8 +6,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 90_000,
-  expect: { timeout: 10_000 },
+  // Slow or shared stacks: E2E_EXPECT_TIMEOUT / E2E_TEST_TIMEOUT (ms) raise the limits; defaults unchanged.
+  timeout: Number(process.env.E2E_TEST_TIMEOUT ?? 90_000),
+  expect: { timeout: Number(process.env.E2E_EXPECT_TIMEOUT ?? 10_000) },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.ADMIN_BASE_URL ?? 'http://localhost:8101',

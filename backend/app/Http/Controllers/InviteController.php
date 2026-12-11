@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Email;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 /** The set-password page behind an invite or an admin password reset link (docs/admin/af-p1-accounts.md). */
 class InviteController extends Controller
 {
+    private const DUMMY_HASH = '$2y$12$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG'; // fixed bcrypt of nothing real
+
     private const EXPIRED = 'This link has expired. Ask an admin to send a new one.';
 
     /** Always renders the form: whether the token is good is only decided on submit, so this page reveals nothing. */
@@ -36,7 +39,8 @@ class InviteController extends Controller
             ->whereIn('role', [Role::Admin, Role::Merchant])->whereNull('deactivated_at')->first();
 
         // Unknown email, deactivated account, bad, expired or used token: all the same answer.
-        // shortcut: the unknown-email path skips the token hash check, so response time can tell; admin-only links, upgrade with a dummy hash.
+        // Unknown email: burn one hash check anyway, so response time doesn't tell which emails have invites.
+        $user ?: Hash::check($data['token'], self::DUMMY_HASH);
         $status = $user ? Password::broker('invites')->reset(
             ['email' => $user->email, 'token' => $data['token']] + ['password' => $data['password']],
             function (User $user, string $password): void {

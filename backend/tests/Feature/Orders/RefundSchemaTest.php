@@ -59,4 +59,8 @@ it('creates the demo refunded order idempotently, and a refundable or failing on
     $paid = Order::where('status', OrderStatus::Paid)->get();
     expect($paid)->toHaveCount(2)->and($paid->pluck('code')->filter(fn ($c) => str_starts_with($c, 'SF-FAIL')))->toHaveCount(1)
         ->and($paid->every(fn (Order $o) => $o->payment->capture_id !== null))->toBeTrue();
+
+    $this->artisan('studyfuel:demo-refunded-order --refundable --no-capture')->assertSuccessful();
+    $bare = Order::where('status', OrderStatus::Paid)->get()->filter(fn (Order $o) => $o->payment->capture_id === null);
+    expect($bare)->toHaveCount(1);
 });

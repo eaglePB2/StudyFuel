@@ -152,10 +152,10 @@ class Accounts
             if ($user->role === Role::Admin) {
                 $this->endPanelSessions($user);
             }
-            if ($user->role === Role::Merchant && $shop = $user->merchant) {
-                $old = $shop->unlisted_reason;
+            // A shop an admin already hid keeps its reason; the shop stays hidden after reactivation either way.
+            if ($user->role === Role::Merchant && ($shop = $user->merchant) && $shop->is_active) {
                 $shop->update(['is_active' => false, 'unlisted_reason' => self::DEACTIVATED_REASON]); // nobody can order from an unmanned stall
-                $this->audit->record('shop.unlisted', $shop, ['is_active' => [true, false], 'unlisted_reason' => [$old, self::DEACTIVATED_REASON]]);
+                $this->audit->record('shop.unlisted', $shop, ['is_active' => [true, false], 'unlisted_reason' => [null, self::DEACTIVATED_REASON]]);
             }
         });
     }

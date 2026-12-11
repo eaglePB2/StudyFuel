@@ -2,7 +2,7 @@
 issue_id: "SF-P5-ORDR-012"
 name: advanceTo lost its docblock
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "ORDR"
 ---
@@ -15,3 +15,7 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: Move the first docblock back above advanceTo().
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `backend/app/Models/Order.php:76-80`: the 'Moves forward along paid -> ...' docblock sits above `advanceTo()` again.
+> - **Sign-off:** 

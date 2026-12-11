@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
  * student at the demo shop Kopi Corner. Registered only in local/testing (AppServiceProvider). Writes no audit entry.
  *   no option      the same refunded order every time (SF-DEMRFD, fictional)
  *   --refundable   a fresh paid order the admin panel can refund; --fail makes its refund fail (code SF-FAILxx)
+ *                  --no-capture leaves capture_id empty (the panel shows the "refund it in PayPal" notice instead)
  */
 class DemoRefundedOrder extends Command
 {
@@ -24,7 +25,7 @@ class DemoRefundedOrder extends Command
 
     public const REASON = 'Demo: the stall ran out of rice';
 
-    protected $signature = 'studyfuel:demo-refunded-order {--refundable : Create a new paid order instead} {--fail : With --refundable: its refund fails in the fake gateway}';
+    protected $signature = 'studyfuel:demo-refunded-order {--refundable : Create a new paid order instead} {--fail : With --refundable: its refund fails in the fake gateway} {--no-capture : With --refundable: no PayPal capture id is recorded, so the panel cannot refund it}';
 
     protected $description = 'Dev only: a refunded demo order for the seeded student (or --refundable: a new paid one)';
 
@@ -56,7 +57,7 @@ class DemoRefundedOrder extends Command
             $order->items()->create(['food_id' => $food->id, 'name' => $food->name, 'unit_price_sen' => $food->price_sen, 'quantity' => 1, 'line_total_sen' => $food->price_sen]);
             $order->payment()->create([
                 'driver' => 'fake', 'provider_order_id' => 'FAKE-'.strtoupper(bin2hex(random_bytes(6))), 'status' => PaymentStatus::Captured,
-                'amount_sen' => $order->total_sen, 'captured_at' => $order->paid_at, 'capture_id' => 'FAKE-CAP-'.strtoupper(bin2hex(random_bytes(6))),
+                'amount_sen' => $order->total_sen, 'captured_at' => $order->paid_at, 'capture_id' => $this->option('no-capture') ? null : 'FAKE-CAP-'.strtoupper(bin2hex(random_bytes(6))),
             ]);
             if (! $refundable) {
                 $order->update(['status' => OrderStatus::Refunded, 'refunded_at' => now(), 'refund_reason' => self::REASON]);

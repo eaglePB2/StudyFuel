@@ -2,7 +2,7 @@
 issue_id: "AF-P4-CORE-001"
 name: No axe coverage for Dashboard
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -15,3 +15,7 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None.
 >   - [ ] `Frontend`: None. e2e-tester adds a strict axe step per af-p4-dashboard.md (all four windows, light and dark, chart text alternative, switcher names).
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `e2e/admin/af-p4-dashboard.spec.ts:448-460` (test 9) scans the dashboard for every window, light and dark. Not re-run in this audit.
+> - **Sign-off:** 

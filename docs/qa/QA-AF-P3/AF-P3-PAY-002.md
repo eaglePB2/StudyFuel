@@ -2,7 +2,7 @@
 issue_id: "AF-P3-PAY-002"
 name: Refund button hidden without explanation
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "PAY"
 ---
@@ -15,3 +15,7 @@ module: "PAY"
 > - **Action Items:**
 >   - [ ] `Backend`: Show the action disabled with a tooltip ('No PayPal capture id on record; refund in PayPal') when the order is paid-or-later and the capture id is null; show 'Missing' instead of 'Not captured' when payment.status is captured.
 >   - [ ] `Frontend`: None.
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by e018a76. `backend/app/Filament/Resources/Orders/OrderResource.php:157-160` shows 'This order can't be refunded here: no PayPal capture was recorded. Refund it in the PayPal dashboard.' for a refundable-status order with no capture_id; the service rule is unchanged. Proof: `Admin/OrdersScreenTest.php::explains why a paid order with no PayPal capture cannot be refunded` (hidden action + text; text and button swap once capture_id is set), plus e2e `e2e/admin/af-p3-orders.spec.ts` test 6 (with axe). Text is plain, no colour-only meaning.
+> - **Sign-off:** 

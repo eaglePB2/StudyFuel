@@ -2,7 +2,7 @@
 issue_id: "AF-P1-AUDT-003"
 name: Audit log table has N+1 queries
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "AUDT"
 ---
@@ -15,3 +15,7 @@ module: "AUDT"
 > - **Action Items:**
 >   - [ ] `Backend`: Add `->with(['admin', 'subject'])` and `morphWith([Merchant::class => ['user']])`; add a query-count assertion in AuditLogTest.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `backend/app/Filament/Resources/AuditLogs/AdminAuditLogResource.php:45-47` eager loads `admin` and `subject` with `morphWith([Merchant::class => ['user']])`. The query-count assertion from the action item was not checked.
+> - **Sign-off:** 

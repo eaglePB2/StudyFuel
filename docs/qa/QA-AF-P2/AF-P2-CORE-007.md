@@ -2,7 +2,7 @@
 issue_id: "AF-P2-CORE-007"
 name: No axe coverage for Catalogue screens
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -15,3 +15,7 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: e2e-tester: add axe scans for Shops, Foods, Tags, Reviews, FAQ, FAQ categories plus one open View modal each, light and dark, asserting serious and critical, and report any kit violation as a Wishlist naming the Filament file.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `e2e/admin/af-p2-catalogue.spec.ts:536-586` (test 6) scans every Catalogue screen plus the shop view, food view, food hide and tag merge modals, light and dark. Not re-run in this audit.
+> - **Sign-off:** 

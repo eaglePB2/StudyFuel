@@ -2,7 +2,7 @@
 issue_id: "AF-P4-DASH-003"
 name: Demo seeder reseeds global RNG
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "DASH"
 ---
@@ -15,3 +15,7 @@ module: "DASH"
 > - **Action Items:**
 >   - [ ] `Backend`: Use a local Random\Randomizer with a seeded engine (PHP 8.2+) or mt_srand(random_int(...)) after the run; low priority.
 >   - [ ] `Frontend`: None.
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by e5a4e08. `backend/database/seeders/DashboardDemoSeeder.php:57` uses a local `Random\Randomizer(new Mt19937(20261210))` instead of mt_srand. Proof: `Admin/DashboardDemoSeederTest.php::does not reseed the global random generator` (fails before: mt_srand moved the global stream). Note the same defect remains in the partner seeder, see PF-P4-DASH-003.
+> - **Sign-off:** 

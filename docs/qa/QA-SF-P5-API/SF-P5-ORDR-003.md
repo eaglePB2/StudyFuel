@@ -2,7 +2,7 @@
 issue_id: "SF-P5-ORDR-003"
 name: Dev command gating test checks only a predicate
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "ORDR"
 ---
@@ -15,3 +15,7 @@ module: "ORDR"
 > - **Action Items:**
 >   - [ ] `Backend`: Boot a fresh app with APP_ENV=production (e.g. subprocess `php artisan list`) and assert the command is absent.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed (evidence only). `backend/tests/Feature/Orders/DevAdvanceHttpTest.php:88-93` runs `artisan route:list` in a subprocess with APP_ENV production and local and asserts the dev route is absent or present.
+> - **Sign-off:** 

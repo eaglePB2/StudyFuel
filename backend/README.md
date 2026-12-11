@@ -156,9 +156,10 @@ docker compose exec db createdb -U studyfuel studyfuel_test
   copied from the official `composer` image. 8.5 is the newest PHP that Laravel 13 supports (`php ^8.3`). The app is
   served by `frankenphp php-server` (plain HTTP on :8000, opcache on, not Octane): fine for dev, **not** a
   production setup (no TLS, no worker tuning).
-- **Dev reload:** `./backend` is bind-mounted. Opcache does not re-check file timestamps (`docker/php-dev.ini`):
-  checking over a Windows bind mount cost 1-4 s on the first request after a pause. After editing PHP, Blade or
-  mail views, config, or composer dependencies, run `docker compose restart app queue`; until then both serve the old code.
+- **Dev reload:** `./backend` is bind-mounted. Opcache re-checks file timestamps (`docker/php-dev.ini`,
+  `validate_timestamps=1`), so edited PHP, Blade views and config are served without a restart. Only the `queue`
+  worker keeps old classes in memory: run `docker compose restart queue` after a code change it uses. After
+  `composer install/update` or a change to `php-dev.ini`, rebuild/restart (`docker compose up -d --build`).
 - **Queue:** the `queue` service runs `queue:work`; verification and reset-code mail is queued (`ShouldQueue`), so
   register returns in about 0.5 s instead of waiting on mail rendering (1-3 s). The worker restarts on crash
   (`restart: unless-stopped`). A mail that fails 3 times lands in `failed_jobs` (`php artisan queue:failed`); the student

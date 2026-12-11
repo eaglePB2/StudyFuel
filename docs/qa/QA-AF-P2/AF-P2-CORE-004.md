@@ -2,7 +2,7 @@
 issue_id: "AF-P2-CORE-004"
 name: Hidden food can still be paid
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -15,3 +15,7 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: At capture, load the foods with `Food::visibleToStudents()` semantics (withTrashed lock query plus the scope check) and fail the order with the existing out-of-stock/unavailable error; add a test.
 >   - [ ] `Frontend`: None
+> [!check] 2026-12-10 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by c9ad6eb, corrected by 4cac742 (the visibility check must use `withTrashed()` so a partner-deleted food still captures; found by the full suite). `backend/app/Http/Controllers/Checkout/OrderController.php:110-118` re-checks `Food::visibleToStudents()` under the order and food locks, before `$gateway->capture()`; on failure the order is set to failed, `out_of_stock` is returned, nothing is captured and nothing restocked. Proof: `Checkout/CaptureOrderTest.php::refuses to capture a food hidden or a shop unlisted after the order was created` (datasets food hidden, food off menu, shop unlisted; asserts captureCalls 0, order failed, payment still created, stock unchanged). Without the fix the capture returns 200, so the test fails. A soft-deleted food is also refused (default SoftDeletes scope in the visible query), untested. The error text says 'out of stock' for a hidden item (existing error code, as the spec allowed).
+> - **Sign-off:** 

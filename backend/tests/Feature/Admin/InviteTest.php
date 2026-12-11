@@ -139,6 +139,14 @@ it('gives the same answer for a bad token and an unknown email', function () {
     expect(answerOf($unknown))->toBe(answerOf($badToken))->and(answerOf($student))->toBe(answerOf($badToken));
 });
 
+it('does a dummy hash check for an unknown email so both paths do the same work', function () {
+    Hash::spy();
+
+    acceptInvite('anything', 'nobody@studyfuel.test')->assertOk();
+
+    Hash::shouldHaveReceived('check')->once();
+});
+
 it('does not accept a link for a deactivated account', function () {
     $user = mkInvited(Role::Admin);
     app(Accounts::class)->resendInvite($user);
