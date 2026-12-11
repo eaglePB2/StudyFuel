@@ -27,9 +27,11 @@ if (shots.length === 0 || shots.includes('ALL')) shots = [...PHONE, ...ADMIN];
 const adminPassword = `Fp${crypto.randomBytes(9).toString('hex')}9x`; // this run only, never printed
 const env = { ...process.env, ...PORTS, ADMIN_DEMO_PASSWORD: adminPassword }; // docker -e NAME takes the value from here: it never appears in an argv
 
+const redact = (t) => t.split(adminPassword).join('***'); // defence in depth: the value is never in an argv, but never echo it either
+
 function run(cmd, a, opts = {}) {
   const r = spawnSync(cmd, a, { cwd: ROOT, env, encoding: 'utf8', shell: cmd.endsWith('.bat'), ...opts });
-  if (r.status !== 0 && !opts.allowFail) throw new Error(`${cmd} ${a.slice(0, 4).join(' ')} ... failed:\n${r.stdout}\n${r.stderr}`);
+  if (r.status !== 0 && !opts.allowFail) throw new Error(redact(`${cmd} ${a.slice(0, 4).join(' ')} ... failed:\n${r.stdout}\n${r.stderr}`));
   return r.stdout ?? '';
 }
 const adb = (...a) => run(ADB, a, { allowFail: true });

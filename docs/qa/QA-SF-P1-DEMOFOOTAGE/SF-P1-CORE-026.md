@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-026"
 name: Runner leaks admin password in errors
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -16,3 +16,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Pass the secret by name only (`-e ADMIN_DEMO_PASSWORD` with the value in `env`, which `docker compose exec` forwards) and redact it in the `run()` error message.
+
+> [!check] 2026-12-11 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** `record.mjs:28` puts the password in the spawn env only; `record.mjs:39` passes `-e ADMIN_DEMO_PASSWORD` by name, so the value is in no argv. `run()` error text now prints only the first 4 args (`record.mjs:26`, `a.slice(0, 4)`), and the only other use of the password is the Playwright child env (`record.mjs:119`), never printed. Grep finds no other argv or message use.
+> - **Sign-off:** 

@@ -3,7 +3,7 @@ issue_id: "SF-P1-CORE-028"
 name: Failed take leaves screenrecord running
 type: Wishlist
 status: Open
-severity: Medium
+severity: Low
 module: "CORE"
 ---
 ### A take that misses a marker or crashes leaves adb screenrecord running, and a marker split across two output chunks is missed.
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Wrap in try/finally that always `pkill`s; keep a carry-over buffer for the partial last line; stop recording on the stop marker, not on process close.
+
+> [!check] 2026-12-11 Re-Audit
+> - **Status:** Still open (partly fixed)
+> - **Resolution:** Fixed: `record.mjs:103` now stops screenrecord when a take fails after the recorder started. Still open: no carry-over buffer for a marker split across chunks (`record.mjs:93-98`), and the video ends on process close, not on the stop marker (`record.mjs:102`). Severity lowered to Low.
+> - **Sign-off:** 

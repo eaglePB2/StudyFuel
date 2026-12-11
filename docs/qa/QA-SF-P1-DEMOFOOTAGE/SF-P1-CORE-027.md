@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-027"
 name: Output folder not gitignored
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CORE"
 ---
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add `footage-out/` to `.gitignore`; delete `admin-state.json` and `Sxx-raw` after each admin shot.
+
+> [!check] 2026-12-11 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** `.gitignore:27` adds `footage-out/`, covering the default OUT (`record.mjs:14`). `admin-state.json` and raw folders are not deleted after each shot, but they now sit in an ignored folder. A custom FOOTAGE_OUT outside it is not covered (acceptable).
+> - **Sign-off:** 
