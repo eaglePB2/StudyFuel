@@ -37,7 +37,7 @@ Route::prefix('v1/auth')->group(function () {
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
-        Route::post('/email/verify', [EmailVerificationController::class, 'verify']);
+        Route::post('/email/verify', [EmailVerificationController::class, 'verify'])->middleware('throttle:auth-verify');
         Route::post('/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:auth-resend');
     });
 });
