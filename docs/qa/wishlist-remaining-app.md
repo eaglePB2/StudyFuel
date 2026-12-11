@@ -26,7 +26,7 @@ Closed in the re-check (not by a fix): SF-P5-ORDR-117 (docs/api/orders-v1.md:103
 | 17 | SF-P5-FOOD-109 | Reviews sit at the very end of the food page; imports clockProvider from checkout | S | `lib/features/browse/food_details_body.dart:72-73` |
 | 18 | SF-P1-APP-10 | Order card code wraps mid-code at 2.0 text scale | S | `lib/core/components/sf_order_card.dart:57-73` |
 | 19 | AF-P2-FAQ-002 | A cache write failure turns a good FAQ response into an error | S | `lib/features/profile/data/faq_repository.dart:47-55` |
-| 20 | SF-P6-FAQ-108 | FAQ contact address is fictional but shown as real | S | `lib/features/profile/faq_data.dart:55-56` |
+| 20 | SF-P6-FAQ-108 | FAQ contact address is fictional but shown as real | S | seeded in `backend/database/migrations/2026_12_07_100100_create_faq_tables.php:14` (admin-editable since AF-P2; still plain text, not tappable) |
 
 ## Accessibility
 | # | ID | Issue | Effort | Where |
