@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CART-105"
 name: Cart does not cap lines at 20
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CART"
 ---
@@ -15,3 +15,9 @@ module: "CART"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Block or message the 21st distinct food in AddToCartBar / CartNotifier, and add a test.
+
+
+> [!check] 2026-12-11 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** cart_state.dart:25 maxLines = 20; cart_notifier.dart:48-67 add() refuses a new line past 20 and returns false; add_to_cart_bar.dart:70-90 shows a 'cart is full' snackbar; checkout_screen.dart:46-65 + checkout_messages.dart:48-51 show Back to cart (go to the cart tab) for a code-less 422. Tests: cart_notifier_test.dart, add_to_cart_bar_test.dart:203, checkout_screen_test.dart. Report: QA-SF-P4-SWEEP2.
+> - **Sign-off:** 

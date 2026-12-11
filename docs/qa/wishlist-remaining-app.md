@@ -2,14 +2,13 @@
 
 Open items whose code lives in `app/`, after the sweep fixes (commits 818ccfa to fe76cc3) and the re-check. Ranked by user impact. Effort: S under 1 h, M 1 to 3 h, L more. Same-ID duplicates in backend folders (AF-P2-SHOP-003, AF-P3-ORDR-004) are listed here only for the `QA-*-APP` copy.
 
+Closed by sweep 2 (2026-12-11, QA-SF-P4-SWEEP2): SF-P4-CART-105, PF-P3-STOR-101, SF-P4-CHKO-107. New Low item QA-SF-P4-SWEEP2-P05 (Closed label between pause expiry and refetch).
+
 Closed in the re-check (not by a fix): SF-P5-ORDR-117 (docs/api/orders-v1.md:103). Axe items AF-P1-CORE-008, AF-P2-CORE-007, AF-P3-CORE-001, AF-P4-CORE-001 are e2e-owned and were left to the backend session.
 
 ## Student-visible, can mislead or block
 | # | ID | Issue | Effort | Where |
 |---|---|---|---|---|
-| 1 | SF-P4-CART-105 | Cart has no 20-line cap; the server rejects at checkout and the screen offers only Try again, which cannot succeed | S | `lib/features/cart/cart_notifier.dart:48` (add), `checkout_screen.dart:41-47` |
-| 2 | PF-P3-STOR-101 | Student pause badge and disabled Add button never expire when `paused_until` passes | S | `lib/features/browse/merchant_status.dart:8`, `lib/features/cart/add_to_cart_bar.dart:42,105` |
-| 3 | SF-P4-CHKO-107 | `/checkout/pay` renders a blank Scaffold when idle (restored or deep link) and never leaves | S | `lib/features/checkout/payment_screen.dart:39` |
 | 4 | SF-P4-CHKO-106 | `setState` after dispose from a late web-view progress event (debug assertion) | S | `lib/features/checkout/payment_web_view.dart:43` |
 | 5 | SF-P5-ORDR-108 | Clearing a rating comment omits the field; works only if the server replaces fully | S | `lib/features/orders/data/orders_repository.dart:63` |
 | 6 | SF-P5-ORDR-115 | A poll while `loadingMore` or `loadMoreError` collapses the list to page 1 | S | `lib/features/orders/providers/paged_notifier.dart:84` |

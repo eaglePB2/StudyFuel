@@ -2,7 +2,7 @@
 issue_id: "PF-P3-STOR-101"
 name: Student pause badge never expires
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "STOR"
 ---
@@ -15,3 +15,9 @@ module: "STOR"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Treat isPaused as false when pausedUntil is in the past (one getter on MerchantSummary using a clock), or refetch once at pausedUntil. Add a test with a past paused_until.
+
+
+> [!check] 2026-12-11 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** merchant_status.dart:11-37 pauseEndedProvider (clockProvider + Timer) and isPausedNow; used by home_partners_section.dart:91, merchant_details_body.dart:28, add_to_cart_bar.dart:101, cart_stall_header.dart:51, food_merchant_row.dart:20; the stall is refetched at expiry. Test: merchant_paused_test.dart. Remaining Low note: QA-SF-P4-SWEEP2-P05.
+> - **Sign-off:** 
