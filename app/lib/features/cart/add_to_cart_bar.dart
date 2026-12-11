@@ -9,6 +9,7 @@ import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/browse/data/food.dart';
 import 'package:studyfuel/features/browse/merchant_status.dart';
+import 'package:studyfuel/features/browse/providers/browse_providers.dart';
 import 'package:studyfuel/features/cart/cart_line.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/cart/cart_state.dart';
@@ -37,10 +38,10 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
   Food get _food => widget.food;
 
   /// Why the food cannot be ordered right now, or null.
-  String? get _blockedReason {
+  String? _blockedReason({required bool paused}) {
     if (!_food.available || _food.stock <= 0) return 'Sold out';
     // is_open_now already folds the pause in, so test the pause first.
-    if (_food.merchant.isPaused) return 'Stall paused';
+    if (paused) return 'Stall paused';
     if (!_food.merchant.isOpenNow) return 'Stall closed';
     return null;
   }
@@ -97,7 +98,12 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
   Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
     final inCart = cart.lineFor(_food.id) != null;
-    final reason = _blockedReason;
+    final paused = isPausedNow(
+      ref,
+      _food.merchant,
+      onEnded: () => ref.invalidate(foodDetailProvider(_food.id)),
+    );
+    final reason = _blockedReason(paused: paused);
     final String label;
     if (reason != null) {
       label = reason;
@@ -106,12 +112,12 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
     } else {
       label = 'Add to cart · ${SfPrice.format(_food.priceSen * _qty)}';
     }
-    final backAt = pausedBackAt(context, _food.merchant);
+    final backAt = pausedBackAt(context, _food.merchant, paused: paused);
     return SfBottomActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_food.merchant.isPaused) ...[
+          if (paused) ...[
             Text(
               backAt == null ? 'Paused for now' : 'Paused, back at $backAt',
               key: const Key('paused-helper'),

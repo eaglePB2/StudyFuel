@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
@@ -7,19 +8,25 @@ import 'package:studyfuel/features/browse/data/merchant.dart';
 import 'package:studyfuel/features/browse/hours_rows.dart';
 import 'package:studyfuel/features/browse/merchant_foods_section.dart';
 import 'package:studyfuel/features/browse/merchant_status.dart';
+import 'package:studyfuel/features/browse/providers/browse_providers.dart';
 
 /// The loaded merchant page. Shows only what the server sent: open or
 /// closed comes from `is_open_now`, and the hours table is not marked for
 /// "today" (the app never works out the day or the open state).
-class MerchantDetailsBody extends StatelessWidget {
+class MerchantDetailsBody extends ConsumerWidget {
   const MerchantDetailsBody({required this.merchant, super.key});
 
   final Merchant merchant;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final m = merchant;
+    final paused = isPausedNow(
+      ref,
+      m.summary,
+      onEnded: () => ref.invalidate(merchantDetailProvider(m.id)),
+    );
     final rows = hoursRowsFor(m.hours);
     final hasContact = m.phone != null || m.email != null || m.address != null;
     return Align(
@@ -44,7 +51,7 @@ class MerchantDetailsBody extends StatelessWidget {
             const SizedBox(height: SfSpacing.md),
             Align(
               alignment: Alignment.centerLeft,
-              child: merchantStatusPill(context, m.summary),
+              child: merchantStatusPill(context, m.summary, paused: paused),
             ),
             if (m.description != null) ...[
               const SizedBox(height: SfSpacing.lg),

@@ -4,14 +4,21 @@ import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/features/browse/data/merchant_summary.dart';
 import 'package:studyfuel/features/browse/food_details_screen.dart';
 import 'package:studyfuel/features/browse/merchant_details_screen.dart';
+import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../support/auth_fixtures.dart';
 import '../../support/browse_fixtures.dart';
 import '../../support/browse_harness.dart';
+import '../../support/fakes.dart' show FakeAdapter;
 
 /// 14:15 local, sent with an offset like the server does.
-final _until = DateTime(2026, 12, 3, 14, 15).toUtc().toIso8601String();
+final _untilAt = DateTime(2026, 12, 3, 14, 15);
+final _until = _untilAt.toUtc().toIso8601String();
+
+/// The app clock, set by the test; before the pause ends unless a test moves it.
+var _now = DateTime(2026, 12, 3, 14);
+final _clock = clockProvider.overrideWithValue(() => _now);
 
 Future<void> _pumpFood(WidgetTester t, {String? until}) async {
   final adapter = browseAdapter({
@@ -19,7 +26,12 @@ Future<void> _pumpFood(WidgetTester t, {String? until}) async {
       'data': foodJson(merchantPaused: true, merchantPausedUntil: until),
     }),
   });
-  await pumpBrowseScreen(t, const FoodDetailsScreen(id: 41), adapter);
+  await pumpBrowseScreen(
+    t,
+    const FoodDetailsScreen(id: 41),
+    adapter,
+    overrides: [_clock],
+  );
   await settle(t);
 }
 
@@ -31,6 +43,8 @@ SfButton _addButton(WidgetTester t) => t.widget<SfButton>(
 );
 
 void main() {
+  setUp(() => _now = DateTime(2026, 12, 3, 14));
+
   group('MerchantSummary', () {
     test('parses is_paused and paused_until with an offset', () {
       final m = MerchantSummary.fromJson(
@@ -88,7 +102,12 @@ void main() {
           'data': merchantJson(paused: true, pausedUntil: _until),
         }),
       });
-      await pumpBrowseScreen(t, const MerchantDetailsScreen(id: 3), adapter);
+      await pumpBrowseScreen(
+        t,
+        const MerchantDetailsScreen(id: 3),
+        adapter,
+        overrides: [_clock],
+      );
       await settle(t);
       expect(find.text('Paused · back at 2:15 PM'), findsOneWidget);
       expect(find.text('Open'), findsNothing);
@@ -132,9 +151,86 @@ void main() {
         const FoodDetailsScreen(id: 41),
         adapter,
         textScale: 2,
+        overrides: [_clock],
       );
       await settle(t);
       expect(t.takeException(), isNull);
+    });
+  });
+
+  group('pause expiry', () {
+    /// The first answer is paused until 14:15; every later one is open.
+    FakeAdapter adapterFor(Map<String, int> calls, {required bool food}) {
+      final path = food ? 'GET /v1/foods/41' : 'GET /v1/merchants/3';
+      return browseAdapter({
+        path: (_) {
+          final n = calls[path] = (calls[path] ?? 0) + 1;
+          final paused = n == 1;
+          return jsonResponse(200, {
+            'data': food
+                ? foodJson(
+                    merchantPaused: paused,
+                    merchantPausedUntil: paused ? _until : null,
+                  )
+                : merchantJson(
+                    paused: paused,
+                    pausedUntil: paused ? _until : null,
+                  ),
+          });
+        },
+      });
+    }
+
+    Future<void> advanceTo(WidgetTester t, DateTime to) async {
+      final step = to.difference(_now);
+      _now = to;
+      await t.pump(step);
+      await settle(t);
+    }
+
+    testWidgets('food page: badge and Add flip back when the pause ends', (
+      t,
+    ) async {
+      final calls = <String, int>{};
+      await pumpBrowseScreen(
+        t,
+        const FoodDetailsScreen(id: 41),
+        adapterFor(calls, food: true),
+        overrides: [_clock],
+      );
+      await settle(t);
+      expect(_addButton(t).label, 'Stall paused');
+
+      // One second before: still paused, nothing refetched.
+      await advanceTo(t, _untilAt.subtract(const Duration(seconds: 1)));
+      expect(_addButton(t).label, 'Stall paused');
+      expect(find.text('Paused · back at 2:15 PM'), findsOneWidget);
+      expect(calls['GET /v1/foods/41'], 1);
+
+      // At the instant: the badge is gone and the stall is read again.
+      await advanceTo(t, _untilAt);
+      expect(find.textContaining('Paused'), findsNothing);
+      expect(find.text('Open'), findsOneWidget);
+      expect(_addButton(t).label, startsWith('Add to cart'));
+      expect(_addButton(t).onPressed, isNotNull);
+      expect(calls['GET /v1/foods/41'], 2);
+    });
+
+    testWidgets('merchant page: the badge flips back when the pause ends', (
+      t,
+    ) async {
+      final calls = <String, int>{};
+      await pumpBrowseScreen(
+        t,
+        const MerchantDetailsScreen(id: 3),
+        adapterFor(calls, food: false),
+        overrides: [_clock],
+      );
+      await settle(t);
+      expect(find.text('Paused · back at 2:15 PM'), findsOneWidget);
+      await advanceTo(t, _untilAt);
+      expect(find.textContaining('Paused'), findsNothing);
+      expect(find.text('Open'), findsOneWidget);
     });
   });
 }
