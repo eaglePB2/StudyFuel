@@ -47,7 +47,9 @@ class CartNotifier extends Notifier<CartState> {
 
   /// Adds [line], merging quantity into an existing line (cap 20). The caller
   /// asks the user first when [CartState.isOtherStall]; this then replaces.
-  void add({
+  /// Returns false, changing nothing, when [line] would be a new line past
+  /// [CartState.maxLines].
+  bool add({
     required int merchantId,
     required String merchantName,
     required CartLine line,
@@ -58,9 +60,12 @@ class CartNotifier extends Notifier<CartState> {
         merchantName: merchantName,
         line: line,
       );
-      return;
+      return true;
     }
     final existing = state.lineFor(line.foodId);
+    if (existing == null && state.lines.length >= CartState.maxLines) {
+      return false;
+    }
     final lines = existing == null
         ? [...state.lines, _capped(line)]
         : [
@@ -74,6 +79,7 @@ class CartNotifier extends Notifier<CartState> {
         lines: lines,
       ),
     );
+    return true;
   }
 
   /// Sets a line's quantity (cap 20); 0 or less removes it.

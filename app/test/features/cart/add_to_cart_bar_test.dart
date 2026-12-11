@@ -199,4 +199,33 @@ void main() {
     expect(find.byType(SfButton), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('a 21st distinct food is not added and says why', (t) async {
+    final h = await _pump(
+      t,
+      cart: cartOf(
+        lines: [
+          for (var i = 0; i < CartState.maxLines; i++)
+            CartLine(
+              foodId: 100 + i,
+              name: 'Food $i',
+              cachedPriceSen: 100,
+              qty: 1,
+            ),
+        ],
+      ),
+    );
+    await t.tap(_button);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(h.cart.lines, hasLength(20));
+    expect(h.cart.lineFor(41), isNull);
+    expect(find.text('Added to cart'), findsNothing);
+    expect(
+      find.text(
+        'Your cart is full (20 foods). Remove one in your cart to add this.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('View cart'), findsOneWidget);
+  });
 }

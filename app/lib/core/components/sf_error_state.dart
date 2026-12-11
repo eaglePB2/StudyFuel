@@ -10,6 +10,7 @@ class SfErrorState extends StatelessWidget {
     this.onRetry,
     this.title = 'Something went wrong',
     this.retryLabel = 'Try again',
+    this.retryIcon = Icons.refresh,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class SfErrorState extends StatelessWidget {
   final VoidCallback? onRetry;
   final String title;
   final String retryLabel;
+  final IconData retryIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -44,11 +46,7 @@ class SfErrorState extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: SfSpacing.xl),
-              SfButton(
-                label: retryLabel,
-                icon: Icons.refresh,
-                onPressed: onRetry,
-              ),
+              SfButton(label: retryLabel, icon: retryIcon, onPressed: onRetry),
             ],
           ],
         ),

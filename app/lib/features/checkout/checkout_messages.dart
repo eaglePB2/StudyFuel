@@ -45,6 +45,11 @@ abstract final class CheckoutMessages {
     };
   }
 
+  /// The server refused the cart itself (1-20 lines, quantities 1-20): asking
+  /// again can never work, the student has to change the cart.
+  static bool needsCartEdit(ApiException e) =>
+      e is ApiValidationException && e.code == null;
+
   /// Whether repeating the same capture call is safe and useful. Capture is
   /// idempotent, so a lost connection or a gateway outage just retries.
   static bool isTransient(ApiException e) =>

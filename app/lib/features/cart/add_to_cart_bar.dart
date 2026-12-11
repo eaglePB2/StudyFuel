@@ -11,6 +11,7 @@ import 'package:studyfuel/features/browse/data/food.dart';
 import 'package:studyfuel/features/browse/merchant_status.dart';
 import 'package:studyfuel/features/cart/cart_line.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/features/cart/cart_state.dart';
 import 'package:studyfuel/features/cart/new_cart_dialog.dart';
 
 /// Bottom bar of the food page: quantity stepper and "Add to cart" (or
@@ -64,18 +65,26 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
       notifier
         ..setQty(_food.id, _qty)
         ..updateCachedPrice(_food.id, _food.priceSen);
-    } else {
-      notifier.add(
-        merchantId: merchant.id,
-        merchantName: merchant.name,
-        line: line,
-      );
     }
+    final added =
+        inCart ||
+        notifier.add(
+          merchantId: merchant.id,
+          merchantName: merchant.name,
+          line: line,
+        );
     messenger
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(inCart ? 'Cart updated' : 'Added to cart'),
+          content: Text(
+            !added
+                ? 'Your cart is full (${CartState.maxLines} foods). '
+                      'Remove one in your cart to add this.'
+                : inCart
+                ? 'Cart updated'
+                : 'Added to cart',
+          ),
           action: SnackBarAction(
             label: 'View cart',
             onPressed: () => router.go(Routes.studentCart),

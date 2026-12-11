@@ -21,6 +21,9 @@ class CartState {
     }
   }
 
+  /// Server limit on lines per order (docs/api/checkout-v1.md: 1-20 lines).
+  static const maxLines = 20;
+
   final int? merchantId;
   final String? merchantName;
   final List<CartLine> lines;
