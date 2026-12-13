@@ -11,6 +11,7 @@ use App\Models\Order;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class ProfileController extends Controller
 {
@@ -26,7 +27,9 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $user->update(['password' => $request->validated('password')]);
-        $user->tokens()->whereKeyNot($user->currentAccessToken()->id)->delete();
+        // A cookie (session) login has a TransientToken with no row: nothing to keep, so every personal token goes.
+        $current = $user->currentAccessToken();
+        $user->tokens()->when($current instanceof PersonalAccessToken, fn ($q) => $q->whereKeyNot($current->id))->delete();
 
         return response()->noContent();
     }

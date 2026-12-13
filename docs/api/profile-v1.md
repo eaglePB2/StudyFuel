@@ -4,7 +4,7 @@ The contract between `backend/` and `app/` for phase SF-P6 Profile & Support. Bo
 
 ## Decisions (agreed 2026-12-02)
 - **Editable: name and phone.** Email is the login, stays on a university domain, and is read-only in P6.
-- **Change password needs the current password** and revokes every other token; the device that changed it stays signed in.
+- **Change password needs the current password** and revokes every other token; the device that changed it stays signed in. (A cookie/session login has no token of its own, so all personal tokens are revoked.)
 - **Profile photo**: uploaded by the student, center-cropped and re-encoded by the server.
 - **Order stats** on the profile: orders collected, member since.
 - **FAQ and the theme setting live in the app.** No API for either.
