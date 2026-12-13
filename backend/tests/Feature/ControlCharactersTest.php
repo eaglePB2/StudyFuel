@@ -67,7 +67,18 @@ it('rejects NUL in the profile name and keeps the old one', function () {
     expect($user->fresh()->name)->toBe('Aina');
 });
 
-it('rejects NUL in the browse search text', function () {
-    $this->getJson('/api/v1/foods?q='.urlencode("na\0si"), bearer(User::factory()->create()))
+it('rejects NUL and other control characters in the browse search text', function (string $q) {
+    $this->getJson('/api/v1/foods?q='.urlencode($q), bearer(User::factory()->create()))
         ->assertUnprocessable()->assertJsonValidationErrors('q');
-});
+})->with(['NUL' => ["na\0si"], 'bell' => ["na\x07si"], 'DEL' => ["na\x7Fsi"]]);
+
+// SF-P1-CORE-041: a pasted tab/CR/LF is whitespace in a search box, not an error.
+it('searches a tab, CR or LF in q like a space', function (string $q) {
+    $shop = mkShop();
+    mkFood($shop, ['name' => 'Nasi Lemak']);
+    mkFood($shop, ['name' => 'Roti Canai']);
+    $headers = bearer(User::factory()->create());
+    $ids = fn (string $term) => collect($this->getJson('/api/v1/foods?q='.urlencode($term), $headers)->assertOk()->json('data'))->pluck('id')->all();
+
+    expect($ids($q))->not->toBeEmpty()->toBe($ids('nasi lemak'));
+})->with(['tab' => ["nasi\tlemak"], 'CR' => ["nasi\rlemak"], 'LF' => ["nasi\nlemak"], 'edges' => ["\tnasi lemak\n"]]);

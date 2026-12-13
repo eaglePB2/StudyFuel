@@ -17,7 +17,7 @@ class FoodController extends Controller
 {
     public function index(FoodIndexRequest $request): AnonymousResourceCollection
     {
-        $q = trim((string) $request->validated('q'));
+        $q = trim(preg_replace('/[\t\r\n]/', ' ', (string) $request->validated('q')));
         $slugs = $request->validated('tags');
         $merchantId = $request->validated('merchant_id');
 

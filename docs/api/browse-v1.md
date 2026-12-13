@@ -54,7 +54,7 @@ Visible merchants, ordered by open now first, then name. Not paginated (one camp
 Query parameters, all optional and combinable:
 | Param | Meaning |
 |---|---|
-| `q` | Case-insensitive substring match on food name or merchant name (trimmed; max 100 chars; NUL and control characters are rejected with 422). |
+| `q` | Case-insensitive substring match on food name or merchant name (trimmed; max 100 chars; tab, CR and LF are accepted and treated as spaces; NUL and other control characters are rejected with 422). |
 | `tags[]` | Tag slugs. A food matches if it has **any** of them. Unknown slugs are ignored. |
 | `merchant_id` | Only this merchant's foods. |
 | `sort` | `popular` (default): `rating_average` desc, `rating_count` desc, name asc. `name`: name asc. `price`: `price_sen` asc. |
