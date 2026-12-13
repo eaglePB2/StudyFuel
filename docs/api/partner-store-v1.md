@@ -51,9 +51,9 @@ The contract between `backend/` and `app/` for phase PF-P3 Store: a stall edits 
 Any subset of the fields below:
 | Field | Rule |
 |---|---|
-| `name` | trimmed, 2–80, unique among merchants (case-insensitive, other shops) |
-| `description` | nullable, trimmed, max 500; empty becomes `null` |
-| `address` | nullable, trimmed, max 200 |
+| `name` | trimmed, 2–80, unique among merchants (case-insensitive, other shops); NUL and other control characters (including newlines) are rejected with 422 |
+| `description` | nullable, trimmed, max 500; empty becomes `null`; NUL and control characters other than tab / newline are rejected with 422 |
+| `address` | nullable, trimmed, max 200; NUL and other control characters (including newlines) are rejected with 422 |
 | `phone` | nullable. After trimming, only digits, spaces, `-` and a leading `+`, with 7–20 characters. Landlines are allowed, so this is not the student mobile rule. |
 | `email` | nullable, valid email, max 120 |
 

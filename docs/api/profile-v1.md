@@ -33,7 +33,7 @@ Every endpoint: `auth:sanctum` and an active account (403 `account_deactivated`)
 
 ### `PATCH /me`, throttled 10/min per user
 Body: any of `{ "name": "…", "phone": "…" }`.
-- `name`: trimmed, required when present, max 100 (same rule as `register`).
+- `name`: trimmed, required when present, max 100, no NUL or other control characters (422) (same rule as `register`).
 - `phone`: the same Malaysian-mobile rule as `register` (strip spaces and dashes, accept `01…`/`601…`/`+601…`, store `+601…`), or `null` to clear it.
 - Unknown fields, including `email` and `role`, are ignored.
 - **200** `{ "user": User }`. **422** field validation.

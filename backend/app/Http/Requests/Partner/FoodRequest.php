@@ -4,6 +4,7 @@ namespace App\Http\Requests\Partner;
 
 use App\Models\Tag;
 use Closure;
+use App\Rules\NoControlCharacters;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** Create (POST) and quick edit (PATCH: the same rules, each field optional). */
@@ -15,8 +16,8 @@ class FoodRequest extends FormRequest
         $when = $this->isMethod('PATCH') ? 'sometimes' : 'required';
 
         return [
-            'name' => [$when, 'bail', 'string', 'min:2', 'max:80', $this->uniqueInShop(...)],
-            'description' => ['sometimes', 'bail', 'nullable', 'string', 'max:500'],
+            'name' => [$when, 'bail', 'string', 'min:2', 'max:80', new NoControlCharacters, $this->uniqueInShop(...)],
+            'description' => ['sometimes', 'bail', 'nullable', 'string', 'max:500', new NoControlCharacters(allowNewlines: true)],
             'price_sen' => [$when, 'integer:strict', 'between:10,100000'],
             'stock' => [$when, 'integer:strict', 'between:0,9999'],
             'is_active' => ['sometimes', 'boolean:strict'],

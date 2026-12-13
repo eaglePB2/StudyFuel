@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Profile;
 
 use App\Support\MalaysianPhone;
+use App\Rules\NoControlCharacters;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProfileRequest extends FormRequest
@@ -18,7 +19,7 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:100'],
+            'name' => ['sometimes', 'required', 'string', 'max:100', new NoControlCharacters],
             'phone' => ['sometimes', 'nullable', 'string', 'regex:'.MalaysianPhone::PATTERN],
         ];
     }
