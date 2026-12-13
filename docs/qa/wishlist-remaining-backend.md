@@ -4,13 +4,14 @@ Reaudit of `docs/qa/wishlist-sweep-2026-12.md` (backend half), 2026-12-10. Scope
 
 | Result | Count |
 |---|---|
-| Fixed by a sweep commit (finding set to Closed, callout Status: Fixed) | 10 |
+| Fixed by a sweep commit (finding set to Closed, callout Status: Fixed) | 14 |
 | Closed by evidence (already fixed, file:line read) | 12 |
-| Still open in backend scope (listed below) | 46 |
+| Still open in backend scope (listed below; includes SF-P4-CHKO-001, deferred) | 42 |
 | Out of scope: app items, left to the app session | 57 |
 | Ambiguous, left open and counted as app: SF-P1-CORE-012 (`app/integration_test/support/helpers.dart`) | 1 |
 
 Fixed by commit: SF-P4-CHKO-006 (58a8ce0), AF-P2-CORE-004 (c9ad6eb), AF-P1-CORE-010 (4b36bee), AF-P3-PAY-002 (e018a76), AF-P2-SHOP-003 (8d4b777), AF-P4-DASH-003 (e5a4e08), SF-P6-PROF-009 (44cf385), AF-P3-ORDR-004 (1ee0c15, docs), AF-P4-DASH-004 (e65b150), SF-P1-CORE-022 (404384f, config).
+Sweep 2 (2026-12-13, audit in `QA-SF-P4-SWEEP2/`): SF-P4-CHKO-002 (d726e9d), QA-SF-P1-01 (12b2e44), SF-P2-AUTH-006 (81c20dc), PF-P3-STOR-001 (60c625c). SF-P4-CHKO-001 is partly fixed: the missing-captures half is fixed in 5b73aa8; the PENDING half is deferred, needs option (a), PaymentStatus::Pending + reconcile; blocked on a working PayPal sandbox. SF-P4-CHKO-003 (request-id check) also needs the sandbox. New from the sweep 2 audit: QA-SF-P4-01 (Bug, open), QA-SF-P4-02 to 05 (wishlist).
 Closed by evidence: SF-P4-CART-007, AF-P1-STUD-006, AF-P1-AUDT-003, AF-P1-CORE-008, AF-P2-CORE-007, AF-P3-CORE-001, AF-P4-CORE-001, SF-P5-ORDR-117, SF-P5-ORDR-003, SF-P5-ORDR-012, SF-P1-CORE-023, PF-P1-ORDR-001.
 
 Not closed although the sweep plan listed it as known fixed: **SF-P3-FOOD-002**. Backend still sends `rating.average` 3.0 as JSON `3` (checked: `json_encode((float) 3)` gives `3` here), and `docs/api/browse-v1.md` has no note. The app already tolerates it (`app/lib/features/browse/data/food_rating.dart:9` reads `num`), so impact is nil; only the doc line is missing.
@@ -21,15 +22,15 @@ Effort: S under 1 h, M 1 to 3 h, L more. Ranked by user impact (money and securi
 
 | # | ID | One line | Effort | Where |
 |---|---|---|---|---|
-| 1 | SF-P4-CHKO-002 | PayPal captures but the local commit fails: the retry re-checks stock first and can mark a paid order failed, telling the student they were not charged. | M | `backend/app/Http/Controllers/Checkout/OrderController.php:122-139` |
-| 2 | SF-P4-CHKO-001 | A capture response without `purchase_units.0.payments.captures.0` reads as declined though money moved; PENDING capture is also declined. Needs one real sandbox response. | M | `backend/app/Payments/PayPalGateway.php:108-114` |
-| 3 | SF-P2-AUTH-006 | Anyone can burn a victim's reset code (5 wrong guesses); throttles are per IP only and `/email/verify` has none. | M | `backend/app/Providers/AppServiceProvider.php:63-64`, `backend/routes/api.php:40` |
-| 4 | QA-SF-P1-01 | `php artisan db:seed` in production still creates the student and merchant test accounts with known passwords and the demo shops (the admin part is gated now). | S | `backend/database/seeders/DatabaseSeeder.php:15-35` |
-| 5 | PF-P3-STOR-001 | `minutes: ""` pauses the shop indefinitely instead of 422. | S | `backend/app/Http/Requests/Partner/StorePauseRequest.php:13` |
+| 1 | SF-P4-CHKO-002 | FIXED (d726e9d) | - | `backend/app/Http/Controllers/Checkout/OrderController.php:122-139` |
+| 2 | SF-P4-CHKO-001 | DEFERRED, PENDING half only (missing-captures half fixed in 5b73aa8): needs option (a), PaymentStatus::Pending + reconcile; blocked on a working PayPal sandbox. Today PENDING answers 422 payment_declined, the order is not failed and may expire while money settles. | M | `backend/app/Payments/PayPalGateway.php:119-122` |
+| 3 | SF-P2-AUTH-006 | FIXED (81c20dc) | - | `backend/app/Providers/AppServiceProvider.php:63-64`, `backend/routes/api.php:40` |
+| 4 | QA-SF-P1-01 | FIXED (12b2e44) | - | `backend/database/seeders/DatabaseSeeder.php:15-35` |
+| 5 | PF-P3-STOR-001 | FIXED (60c625c) | - | `backend/app/Http/Requests/Partner/StorePauseRequest.php:13` |
 | 6 | SF-P4-CHKO-004 | Return/cancel URLs are built from the Host header; no trusted hosts or proxies outside local. | M | `backend/app/Payments/PaymentUrls.php:15,20`, `backend/bootstrap/app.php` |
 | 7 | SF-P4-CHKO-005 | Order and food row locks are held while waiting on PayPal (up to about 30 s); no lock timeout. | M | `backend/app/Http/Controllers/Checkout/OrderController.php:107-122`, `backend/app/Payments/PayPalGateway.php:150` |
 | 8 | SF-P4-CHKO-009 | Two simultaneous POST /orders by one student can both stay pending. | S | `backend/app/Http/Controllers/Checkout/OrderController.php:39-42` |
-| 9 | SF-P4-CHKO-003 | Same `PayPal-Request-Id` for create, capture and lookup; confirm in sandbox, else suffix capture. | S | `backend/app/Payments/PayPalGateway.php:143` |
+| 9 | SF-P4-CHKO-003 | Same `PayPal-Request-Id` for create, capture and lookup; confirm in sandbox, else suffix capture. Needs a working PayPal sandbox. | S | `backend/app/Payments/PayPalGateway.php:143` |
 | 10 | SF-P6-PROF-003 | Password change uses `currentAccessToken()->id`: 500 for a cookie session after the password changed. | S | `backend/app/Http/Controllers/Profile/ProfileController.php:29` |
 | 11 | SF-P2-AUTH-007 | A concurrent duplicate register hits the unique index as a 500 (no 422 mapping). | S | `backend/app/Http/Controllers/Auth/AuthController.php:22-30` |
 | 12 | PF-P2-MENU-012 | NUL byte in food name/description is accepted and stored cut at the NUL. | S | `backend/app/Http/Requests/Partner/FoodRequest.php:18-19` |
@@ -69,7 +70,7 @@ Effort: S under 1 h, M 1 to 3 h, L more. Ranked by user impact (money and securi
 | 46 | AF-P1-ADMN-011 | Panel session sweep works only with the database session driver (declared). | S | `backend/app/Services/Admin/Accounts.php:231-233` |
 | 47 | PF-P2-MENU-004 | 16 MP image cap tied to the 128M memory limit (declared). | S | `backend/app/Services/ImageService.php:12` |
 
-(47 rows because SF-P4-CHKO-006's residual is listed once above although its finding is Closed; the 46 open findings are rows 1 to 25 and 27 to 47.)
+(Rows 1, 3, 4 and 5 are fixed by sweep 2 and kept for history. 47 rows because SF-P4-CHKO-006's residual is listed once above although its finding is Closed; the open findings are rows 2, 6 to 25 and 27 to 47 = 42.)
 
 ## Edge cases found while reviewing the sweep commits (none is a bug)
 - Refunds: `Refunds` takes the gateway in its constructor and `ViewOrder.php:32` resolves it inside the action. In production with no `PAYMENT_DRIVER`, an admin's Refund click now throws PaymentGatewayException, which `AccountActions::guard` does not catch (only AccountRuleException). The same already happened for a PayPal transport error. Fails closed, but the admin sees a generic error: wishlist, S.

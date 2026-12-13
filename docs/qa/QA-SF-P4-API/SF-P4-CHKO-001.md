@@ -15,3 +15,8 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: Send Prefer: return=representation on the capture call; treat top-level status COMPLETED as captured (capture status only as a secondary check; treat PENDING as retryable, not declined). Run the planned real sandbox capture and keep one recorded response as a test fixture.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-13 Re-Audit 
+> - **Status:** Partly fixed
+> - **Resolution:** Missing-captures half fixed in 5b73aa8: `PayPalGateway.php:60-62` sends Prefer: return=representation, `:108-117` looks the order up when COMPLETED has no capture block and throws (502) rather than declining. PENDING half left open and deferred by decision (PayPal sandbox is down): needs option (a), PaymentStatus::Pending plus reconcile; blocked on a working PayPal sandbox. Today a PENDING capture answers 422 payment_declined, never marks the order failed, stays pending_payment and can be retried, but the order may expire while the money settles. Finding stays Open.
+> - **Sign-off:** 
