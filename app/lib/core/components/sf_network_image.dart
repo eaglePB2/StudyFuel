@@ -59,11 +59,7 @@ class SfNetworkImage extends StatelessWidget {
           builder: (context, box) => ClipRRect(
             borderRadius: SfRadius.mdAll,
             child: Image(
-              image: ResizeImage.resizeIfNeeded(
-                _px(box.maxWidth, dpr),
-                _px(size, dpr),
-                source,
-              ),
+              image: _decodeAt(source, box.maxWidth, dpr),
               fit: BoxFit.cover,
               frameBuilder: (_, child, frame, _) =>
                   frame == null ? placeholder : child,
@@ -75,7 +71,16 @@ class SfNetworkImage extends StatelessWidget {
     );
   }
 
-  /// Decode size in pixels; null while the slot has no finite size.
-  static int? _px(double logical, double dpr) =>
-      logical.isFinite ? (logical * dpr).round() : null;
+  /// Decodes the source's larger side to at most the slot's larger side, at
+  /// the source's own aspect ratio (never stretched; BoxFit.cover crops).
+  ImageProvider _decodeAt(ImageProvider source, double slotWidth, double dpr) {
+    final longest = slotWidth.isFinite && slotWidth > size ? slotWidth : size;
+    final px = (longest * dpr).round();
+    return ResizeImage(
+      source,
+      width: px,
+      height: px,
+      policy: ResizeImagePolicy.fit,
+    );
+  }
 }

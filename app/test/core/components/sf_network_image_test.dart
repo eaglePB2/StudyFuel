@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
@@ -19,6 +23,18 @@ Widget _img({
   width: width,
   semanticLabel: label,
 );
+
+/// A real [n]x[n] PNG (needs the async zone).
+Future<Uint8List> _squarePng(int n) async {
+  final rec = ui.PictureRecorder();
+  Canvas(rec).drawRect(
+    Rect.fromLTWH(0, 0, n.toDouble(), n.toDouble()),
+    Paint()..color = const Color(0xFFFF0000),
+  );
+  final img = await rec.endRecording().toImage(n, n);
+  final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+  return bytes!.buffer.asUint8List();
+}
 
 void main() {
   testWidgets('null and empty url show the placeholder, no Image', (t) async {
@@ -68,7 +84,27 @@ void main() {
     expect(p.height, 168);
   });
 
-  testWidgets('infinite width decodes at the laid-out width', (t) async {
+  testWidgets('a square photo in a 2:1 slot decodes square', (t) async {
+    final square = await t.runAsync(() => _squarePng(40));
+    await pumpApp(
+      t,
+      _img(provider: MemoryImage(square!), size: 10, width: 20),
+      scrollable: false,
+    );
+    final p = t.widget<Image>(find.byType(Image)).image as ResizeImage;
+    expect(p.policy, ResizeImagePolicy.fit);
+    final info = await t.runAsync(() async {
+      final done = Completer<ImageInfo>();
+      p.resolve(ImageConfiguration.empty).addListener(
+        ImageStreamListener((i, _) => done.complete(i)),
+      );
+      return done.future;
+    });
+    expect(info!.image.width, info.image.height);
+    expect(info.image.width, 20); // larger slot side, not stretched to 20x10
+  });
+
+  testWidgets('infinite width falls back to the slot height', (t) async {
     await pumpApp(
       t,
       _img(provider: pngPhoto, size: 100, width: double.infinity),
@@ -77,8 +113,8 @@ void main() {
     t.view.devicePixelRatio = 2;
     await t.pump();
     final p = t.widget<Image>(find.byType(Image)).image as ResizeImage;
-    expect(p.width, 360); // 180 logical (360 physical / 2) x 2
-    expect(p.height, 200);
+    expect(p.width, p.height);
+    expect(p.policy, ResizeImagePolicy.fit);
   });
 
   group('semantics', () {

@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/tokens/sf_radius.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 
-/// Neutral image slot (icon on a tonal fill). No network images are used.
+/// Neutral image slot (icon on a tonal fill), shown for a null url, while
+/// loading and on error; photos come from SfNetworkImage.
 class SfImagePlaceholder extends StatelessWidget {
   const SfImagePlaceholder({
     required this.icon,
