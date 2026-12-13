@@ -60,7 +60,7 @@ Serves a stored avatar with `Content-Type: image/jpeg` and `Cache-Control: publi
 ```json
 { "data": { "orders_collected": 7, "member_since": "2026-11-28T10:00:00+08:00" } }
 ```
-`orders_collected` counts the student's orders with status `collected` (`orders-v1.md`). `member_since` = `users.created_at` in `config('studyfuel.timezone')`.
+`orders_collected` counts the student's picked-up orders: status `collected`, or `refunded` with `collected_at` set (a refund after pickup does not lower it; a refund before pickup is not counted) (`orders-v1.md`). `member_since` = `users.created_at` in `config('studyfuel.timezone')`.
 
 ## Error codes added
 None. All failures above use existing codes or field validation.

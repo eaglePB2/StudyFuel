@@ -34,7 +34,7 @@ Closed in the re-check (not by a fix): SF-P5-ORDR-117 (docs/api/orders-v1.md:103
 | 21 | SF-P5-ORDR-118 | Edit button loses focus semantics, so focus request is not announced | S | `lib/core/components/sf_button.dart:109-114`, `order_item_rating_line.dart:105-108` |
 | 22 | SF-P5-ORDR-107 | Timeline current step is not announced | S | `lib/features/orders/order_status_timeline.dart:52,72` |
 | 23 | SF-P5-ORDR-120 | Spoken order code hides text selection and copy | S | `lib/features/orders/order_pickup_panel.dart:32-34` |
-| 24 | AF-P3-ORDR-003 | Refunded status shares the Collected colour (accessible, text and icon differ; design only) | S | `lib/core/tokens/order_status.dart:33-35` |
+| 24 | AF-P3-ORDR-109 | Refunded status shares the Collected colour (accessible, text and icon differ; design only) | S | `lib/core/tokens/order_status.dart:33-35` |
 
 ## Partner (PartnerFuel) behaviour
 | # | ID | Issue | Effort | Where |

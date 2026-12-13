@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Profile;
 
-use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\ChangePasswordRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
@@ -39,7 +38,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         return response()->json(['data' => [
-            'orders_collected' => Order::where('user_id', $user->id)->where('status', OrderStatus::Collected)->count(),
+            'orders_collected' => Order::where('user_id', $user->id)->pickedUp()->count(),
             'member_since' => $user->created_at->setTimezone(config('studyfuel.timezone'))->toIso8601String(),
         ]]);
     }

@@ -28,7 +28,7 @@ php artisan studyfuel:demo-refunded-order --refundable --fail   # same, but its 
 - `orders_pickup_token_check` is unchanged: it only demands a token for paid to collected, so a refunded order may already keep its token.
 - History order for student and stall: `coalesce(refunded_at, collected_at)` descending.
 - Stall `GET /partner/orders/{id}` now also answers for a refunded order (needed to open it from History); advance and handover do not.
-- `ProfileController`'s `orders_collected` counts `collected` only, so a collected order that is later refunded leaves that count.
+- `orders_collected` (`ProfileController::stats`) and the admin "Orders collected" count (student table, page, CSV) both use `Order::pickedUp()` (`Order.php:123-128`): status `collected`, or `refunded` with `collected_at` set. A refund after pickup keeps the order counted; a refund before pickup does not (PO decision, 2026-12-13).
 - The migration's `down()` turns refunded orders back into `collected` and refunded payments into `captured` (not reversible in spirit).
 - Not done here (out of backend scope): Flutter app changes, Playwright and axe runs.
 - Orders search (e2e): a `users ->> text` SQL error seen in the browser could not be reproduced in code. The Livewire/Pest search test already passes on Postgres for code, student name, email and shop, so the dev server had stale code (opcache `validate_timestamps=0` in `zz-dev.ini`: restart the `app` container after editing PHP). After a restart, e2e search works.

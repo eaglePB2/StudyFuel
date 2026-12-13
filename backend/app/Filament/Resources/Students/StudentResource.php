@@ -36,7 +36,7 @@ class StudentResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->withCount(['orders as collected_orders_count' => fn ($q) => $q->where('status', 'collected')]);
+        return parent::getEloquentQuery()->withCount(['orders as collected_orders_count' => fn ($q) => $q->pickedUp()]);
     }
 
     public static function infolist(Schema $schema): Schema

@@ -66,6 +66,19 @@ it('lists only students with every column, search and filter', function () {
         ->filterTable('status', 'Deactivated')->assertCanSeeTableRecords([Student::find($off->id)])->assertCanNotSeeTableRecords([Student::find($verified->id)]);
 });
 
+it('counts a refunded order in the collected count only when it was picked up first', function () {
+    $student = User::factory()->create();
+    $food = mkFood(mkShop());
+    mkOrder($student, OrderStatus::Collected, [], $food);
+    mkOrder($student, OrderStatus::Refunded, ['collected_at' => now()], $food);
+    mkOrder($student, OrderStatus::Refunded, ['collected_at' => null], $food);
+    foreach ([OrderStatus::Paid, OrderStatus::Preparing, OrderStatus::Ready] as $s) {
+        mkOrder($student, $s, [], $food);
+    }
+
+    Livewire::test(ListStudents::class)->assertTableColumnStateSet('collected_orders_count', 2, Student::find($student->id));
+});
+
 it('shows the 10 most recent orders of a student, read-only', function () {
     $student = User::factory()->create();
     $orders = collect(range(1, 12))->map(fn () => mkOrder($student));

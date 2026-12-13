@@ -120,6 +120,13 @@ class Order extends Model
         $query->whereDoesntHave('payment', fn (Builder $p) => $p->whereNotNull('capture_id'));
     }
 
+    /** The one "picked up" rule: collected, or refunded after pickup (`collected_at` set). */
+    public function scopePickedUp(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->where('status', OrderStatus::Collected)
+            ->orWhere(fn (Builder $r) => $r->where('status', OrderStatus::Refunded)->whereNotNull('collected_at')));
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
