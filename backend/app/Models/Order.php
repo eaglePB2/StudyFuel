@@ -98,11 +98,26 @@ class Order extends Model
      */
     public function expireIfDue(): static
     {
-        if ($this->status === OrderStatus::PendingPayment && $this->expires_at->isPast()) {
+        if ($this->status === OrderStatus::PendingPayment && ! $this->isCaptured() && $this->expires_at->isPast()) {
             $this->update(['status' => OrderStatus::Expired]);
         }
 
         return $this;
+    }
+
+    /**
+     * The one rule for a charged order: once the gateway holds a capture id, nothing may expire or cancel it;
+     * the capture retry finishes it paid. Every expire/cancel path checks this (or the `uncaptured` scope).
+     */
+    public function isCaptured(): bool
+    {
+        return $this->payment?->capture_id !== null;
+    }
+
+    /** @param Builder<static> $query */
+    public function scopeUncaptured(Builder $query): void
+    {
+        $query->whereDoesntHave('payment', fn (Builder $p) => $p->whereNotNull('capture_id'));
     }
 
     /** @return BelongsTo<User, $this> */

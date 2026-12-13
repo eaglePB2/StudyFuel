@@ -21,7 +21,7 @@ Every endpoint needs `auth:sanctum`, an active account, a verified email, and ro
 `orders.status` in P4: `pending_payment`, `paid`, `failed`, `expired`, `cancelled`. P5 adds the kitchen and pickup states after `paid`.
 
 - Money is integer sen (MYR). `total_sen` = sum of `line_total_sen`; no fees, tax or service charge.
-- A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required.
+- A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required. **Exception: an order whose payment already has a `capture_id` (charged) never expires and is never cancelled** (not by reads, cancel or a new order); the capture retry finishes it `paid`.
 - Creating a new order sets the student's other `pending_payment` orders to `cancelled`.
 
 ## Order rules
@@ -102,7 +102,7 @@ Collects the payment in three steps. (1) One DB transaction: lock the order and 
 - **502** `payment_gateway_error`: gateway unreachable. Nothing changes; retry is safe (PayPal `PayPal-Request-Id` = order `code`).
 
 ### `POST /orders/{id}/cancel`
-Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "data": Order }`. Already cancelled: 200. Any other status: 422 `order_not_payable`.
+Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "data": Order }`. Already cancelled: 200. Any other status, or a charged order (capture id stored, not yet `paid`): 422 `order_not_payable`.
 
 ### `GET /orders/{id}`
 **200** `{ "data": Order }`. P5 adds the list endpoint.

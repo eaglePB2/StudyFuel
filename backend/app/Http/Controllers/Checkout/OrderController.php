@@ -39,7 +39,7 @@ class OrderController extends Controller
                 return ApiError::CartInvalid->response(['quote' => $quote]);
             }
 
-            $pending = Order::query()->where('user_id', $user->id)->where('status', OrderStatus::PendingPayment);
+            $pending = Order::query()->where('user_id', $user->id)->where('status', OrderStatus::PendingPayment)->uncaptured();
             (clone $pending)->where('expires_at', '<=', now())->update(['status' => OrderStatus::Expired]);
             $pending->update(['status' => OrderStatus::Cancelled]);
 
@@ -103,9 +103,7 @@ class OrderController extends Controller
     {
         $early = DB::transaction(function () use ($request, $id) {
             $order = $this->find($request, $id, lock: true);
-            if ($order->payment?->capture_id === null) {
-                $order->expireIfDue(); // a charged order never expires: the money is already taken
-            }
+            $order->expireIfDue();
 
             if ($order->status->isPaidOrLater()) {
                 return new OrderResource($order);
@@ -171,7 +169,7 @@ class OrderController extends Controller
         return DB::transaction(function () use ($request, $id) {
             $order = $this->find($request, $id, lock: true)->expireIfDue();
 
-            if ($order->status === OrderStatus::PendingPayment) {
+            if ($order->status === OrderStatus::PendingPayment && ! $order->isCaptured()) {
                 $order->update(['status' => OrderStatus::Cancelled]);
             } elseif ($order->status !== OrderStatus::Cancelled) {
                 return ApiError::OrderNotPayable->response();
