@@ -33,6 +33,7 @@ class PartnerOrder {
     required this.readyAt,
     required this.statusTimes,
     this.refundedAt,
+    this.pickupAt,
   });
 
   factory PartnerOrder.fromJson(Object? json) {
@@ -53,6 +54,7 @@ class PartnerOrder {
           ? const StatusTimes()
           : StatusTimes.fromJson(m['status_times']),
       refundedAt: m.optTime('refunded_at'),
+      pickupAt: m.optTime('pickup_at'),
     );
   }
 
@@ -73,6 +75,9 @@ class PartnerOrder {
 
   /// Set for a refunded order (history only).
   final DateTime? refundedAt;
+
+  /// The chosen pickup slot; null for an ASAP order.
+  final DateTime? pickupAt;
 
   /// "2 x Nasi Lemak Ayam, 1 x Teh Tarik".
   String get itemsSummary =>

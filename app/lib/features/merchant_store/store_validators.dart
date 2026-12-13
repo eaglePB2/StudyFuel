@@ -26,6 +26,12 @@ abstract final class StoreValidators {
         : 'Enter a phone number of 7 to 20 digits, like 03-1234 5678.';
   }
 
+  /// A whole number from 1 to 50.
+  static String? slotCapacity(String v) {
+    final n = int.tryParse(v.trim());
+    return n == null || n < 1 || n > 50 ? 'Enter a number from 1 to 50.' : null;
+  }
+
   static String? email(String v) {
     final t = v.trim();
     if (t.isEmpty) return null;

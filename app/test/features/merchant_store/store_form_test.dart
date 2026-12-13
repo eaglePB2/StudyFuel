@@ -56,6 +56,14 @@ void main() {
       expect(StoreValidators.phone('(03) 1234 5678'), isNotNull);
     });
 
+    test('slot capacity: whole number 1 to 50', () {
+      expect(StoreValidators.slotCapacity('1'), isNull);
+      expect(StoreValidators.slotCapacity('50'), isNull);
+      expect(StoreValidators.slotCapacity('0'), isNotNull);
+      expect(StoreValidators.slotCapacity('51'), isNotNull);
+      expect(StoreValidators.slotCapacity(''), isNotNull);
+    });
+
     test('email: empty ok, valid shape, at most 120', () {
       expect(StoreValidators.email(''), isNull);
       expect(StoreValidators.email('kopi@example.test'), isNull);
@@ -126,6 +134,7 @@ void main() {
           'address': null,
           'phone': '03-1234 5678',
           'email': 'kopi@example.test',
+          'slot_capacity': 10,
         },
       ]);
       expect(find.text('Store details saved'), findsOneWidget);
@@ -171,6 +180,51 @@ void main() {
       await typeKey(t, 'store-name', 'Teh Stall 2');
       await t.pump();
       expect(find.text('That name is already taken.'), findsNothing);
+    });
+
+    testWidgets('slot capacity: shows the stored value and its helper', (
+      t,
+    ) async {
+      await _pump(t, repo: FakePartnerStoreRepo(storeOf(slotCapacity: 12)));
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('Orders one pickup time can take'), findsOneWidget);
+    });
+
+    testWidgets('slot capacity: saves a new number as an int', (t) async {
+      final repo = await _pump(t);
+      await typeKey(t, 'store-slot-capacity', '25');
+      await _tapSave(t);
+      expect(repo.patches.single['slot_capacity'], 25);
+      expect(repo.current.slotCapacity, 25);
+    });
+
+    testWidgets('slot capacity: 0, 51 and empty are rejected before saving', (
+      t,
+    ) async {
+      final repo = await _pump(t);
+      for (final bad in ['0', '51', '']) {
+        await typeKey(t, 'store-slot-capacity', bad);
+        await _tapSave(t);
+        expect(find.text('Enter a number from 1 to 50.'), findsOneWidget);
+      }
+      expect(repo.patches, isEmpty);
+    });
+
+    testWidgets('slot capacity: a server 422 shows under the field', (t) async {
+      final repo = await _pump(t);
+      await typeKey(t, 'store-slot-capacity', '20');
+      repo.failWith = const ApiValidationException(
+        'Invalid',
+        fieldErrors: {
+          'slot_capacity': ['The slot capacity must be at most 50.'],
+        },
+      );
+      await _tapSave(t);
+      expect(
+        find.text('The slot capacity must be at most 50.'),
+        findsOneWidget,
+      );
+      expect(find.byType(SfInlineBanner), findsNothing);
     });
 
     testWidgets('a 422 about an unknown field becomes the banner', (t) async {

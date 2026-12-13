@@ -33,6 +33,7 @@ class PartnerStore {
     required this.isOpenNow,
     required this.pause,
     required this.hours,
+    this.slotCapacity = 10,
     this.adminHidden,
   });
 
@@ -50,6 +51,7 @@ class PartnerStore {
       isOpenNow: m.req<bool>('is_open_now'),
       pause: StorePause.fromJson(m['pause']),
       hours: m.list('hours', MerchantHours.fromJson),
+      slotCapacity: m.opt<int>('slot_capacity') ?? 10,
       adminHidden: AdminHidden.tryParse(m['admin_hidden']),
     );
   }
@@ -69,6 +71,9 @@ class PartnerStore {
 
   /// Open days only, ordered by weekday.
   final List<MerchantHours> hours;
+
+  /// Orders one pickup time can take (1-50).
+  final int slotCapacity;
 
   /// Set when an admin hid the stall; null = not hidden.
   final AdminHidden? adminHidden;
