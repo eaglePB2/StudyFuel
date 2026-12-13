@@ -70,7 +70,7 @@ describe('GET /partner/store', function () {
             'id' => $this->shop->id, 'name' => 'Kopi Corner (demo)', 'description' => $this->shop->description,
             'address' => $this->shop->address, 'phone' => $this->shop->phone, 'email' => $this->shop->email,
             'image_url' => null, 'is_active' => true, 'admin_hidden' => null, 'is_open_now' => true,
-            'pause' => ['paused' => false, 'paused_until' => null],
+            'pause' => ['paused' => false, 'paused_until' => null], 'slot_capacity' => 10,
             'hours' => [
                 ['weekday' => 1, 'opens_at' => '08:00', 'closes_at' => '17:00', 'break_starts_at' => null, 'break_ends_at' => null],
                 ['weekday' => 3, 'opens_at' => '08:00', 'closes_at' => '17:00', 'break_starts_at' => null, 'break_ends_at' => null],

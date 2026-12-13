@@ -25,6 +25,7 @@ it('prices a cart in request order', function () {
             'blocking' => null,
             'can_order' => true,
             'prep_minutes' => 30,
+            'slots' => collect(range(0, 46))->map(fn ($i) => ['pickup_at' => now()->setTimezone('Asia/Kuala_Lumpur')->setTime(10, 30)->addMinutes(15 * $i)->toIso8601String(), 'available' => true])->all(), // 10:30 to 22:00
         ]]);
 });
 

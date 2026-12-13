@@ -34,7 +34,7 @@ it('creates a pending order with its payment and three urls on the request host'
             'total_sen' => 1950,
             'created_at' => '2026-11-30T10:00:00+08:00',
             'expires_at' => '2026-11-30T10:15:00+08:00',
-            'paid_at' => null, 'ready_at' => null, 'pickup_token' => null,
+            'paid_at' => null, 'pickup_at' => null, 'ready_at' => null, 'pickup_token' => null,
             'status_times' => ['paid' => null, 'preparing' => null, 'ready' => null, 'collected' => null],
             'can_rate' => false, 'refund' => null,
         ],

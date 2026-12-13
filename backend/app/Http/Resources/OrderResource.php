@@ -36,6 +36,7 @@ class OrderResource extends JsonResource
             'created_at' => self::iso($this->created_at),
             'expires_at' => self::iso($this->expires_at),
             'paid_at' => self::iso($this->paid_at),
+            'pickup_at' => self::iso($this->pickup_at),
             'ready_at' => self::iso($this->estimatedReadyAt()),
             'pickup_token' => $this->status->isActive() ? $this->pickup_token : null,
             'status_times' => collect(OrderStatus::chain())

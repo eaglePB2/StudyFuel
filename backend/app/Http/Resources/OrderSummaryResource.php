@@ -30,6 +30,7 @@ class OrderSummaryResource extends JsonResource
             'item_count' => $this->items->sum('quantity'),
             'total_sen' => $this->total_sen,
             'paid_at' => OrderResource::iso($this->paid_at),
+            'pickup_at' => OrderResource::iso($this->pickup_at),
             'ready_at' => OrderResource::iso($this->estimatedReadyAt()),
             'collected_at' => OrderResource::iso($this->collected_at),
             'refund' => OrderResource::refund($this->resource),

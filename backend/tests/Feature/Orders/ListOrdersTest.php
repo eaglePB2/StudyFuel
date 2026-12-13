@@ -73,7 +73,7 @@ it('shapes a row per the contract', function () {
         'id' => $order->id, 'code' => $order->code, 'status' => 'ready',
         'merchant' => ['id' => $shop->id, 'name' => 'Kopi Corner (demo)'],
         'items_summary' => '2× Nasi Lemak Ayam, 1× Teh Tarik', 'item_count' => 3, 'total_sen' => 1950,
-        'paid_at' => '2026-11-30T09:50:00+08:00', 'ready_at' => '2026-11-30T10:20:00+08:00', 'collected_at' => null, 'refund' => null,
+        'paid_at' => '2026-11-30T09:50:00+08:00', 'pickup_at' => null, 'ready_at' => '2026-11-30T10:20:00+08:00', 'collected_at' => null, 'refund' => null,
     ]]);
 });
 
