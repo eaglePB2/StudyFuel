@@ -77,6 +77,21 @@ it('rejects a duplicate email', function () {
     $this->postJson(AUTH.'/register', registerBody())->assertUnprocessable()->assertJsonValidationErrors('email');
 });
 
+it('answers a duplicate email that slips past validation (a concurrent register) with the same 422', function () {
+    // The "other request" commits its row between our validation and our insert: the unique index is what catches it.
+    $raced = false;
+    User::creating(function () use (&$raced) {
+        if (! $raced) {
+            $raced = true;
+            User::factory()->create(['email' => 'aina@student.example.edu']);
+        }
+    });
+
+    $this->postJson(AUTH.'/register', registerBody())
+        ->assertUnprocessable()
+        ->assertExactJson(['message' => 'The email has already been taken.', 'errors' => ['email' => ['The email has already been taken.']]]);
+});
+
 it('normalises Malaysian mobile numbers to +601…', function (string $input, string $expected) {
     $this->postJson(AUTH.'/register', registerBody(['phone' => $input]))
         ->assertCreated()->assertJsonPath('user.phone', $expected);

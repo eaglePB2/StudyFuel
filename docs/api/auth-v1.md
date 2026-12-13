@@ -49,7 +49,8 @@ Verification and password reset use the same mechanism: a 6-digit code sent by e
 - `email`: valid, unique, and its domain (after `@`, case-insensitive) must exactly match one of `config('studyfuel.allowed_student_email_domains')`. Error key `email`, message names it as "a university email".
 - `phone`: Malaysian mobile. Strip spaces and dashes; accept `01XXXXXXXX(X)`, `601…`, `+601…`; store `+601…`.
 - `password`: min 8, at least one letter and one number, confirmed.
-- `name`: required, max 100.
+- `name`: required, max 100. `name` and `device_name` (here and on login) reject NUL and other control characters with 422.
+- A concurrent register that races past the unique check hits the unique index and gets the same 422 on `email` (never a 500).
 
 **201** `{ "token": "...", "user": User }` with `email_verified: false`. A verify code is emailed.
 
