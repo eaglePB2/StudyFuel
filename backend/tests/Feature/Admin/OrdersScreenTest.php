@@ -195,11 +195,45 @@ it('exports the filtered orders as CSV with the spec columns, escaped, and audit
     ], mkFood(mkShop(['name' => '=Evil Shop'])));
     mkRefundable(OrderStatus::Collected);
 
-    $expected = "\xEF\xBB\xBF".'Code,Created,"Paid at",Status,Shop,"Student name","Student email","Total (RM)","Refunded at","Refund reason"'."\n"
-        .$order->code.',"2026-12-03 09:00","2026-12-03 09:05",refunded,"\'=Evil Shop","Aina Rahman",aina@student.example.edu,12.50,"2026-12-03 11:00","\'=cmd, ""bad"""'."\n";
+    $expected = "\xEF\xBB\xBF".'Code,Created,"Paid at","Pickup at",Status,Shop,"Student name","Student email","Total (RM)","Refunded at","Refund reason"'."\n"
+        .$order->code.',"2026-12-03 09:00","2026-12-03 09:05",,refunded,"\'=Evil Shop","Aina Rahman",aina@student.example.edu,12.50,"2026-12-03 11:00","\'=cmd, ""bad"""'."\n";
 
     Livewire::test(ListOrders::class)->searchTable($order->code)
         ->callAction(TestAction::make('export')->table())->assertFileDownloaded('orders.csv', $expected);
 
     expect(AdminAuditLog::where('action', 'export.orders')->sole()->changes)->toBe(['rows' => [null, 1]]);
+});
+
+it('shows the pickup slot in the table and on the detail page, ASAP when none', function () {
+    $slotted = mkRefundable();
+    $slotted->forceFill(['pickup_at' => '2026-12-03 04:30:00'])->save(); // 12:30 campus time
+    $asap = mkRefundable();
+
+    Livewire::test(ListOrders::class)->assertSee('03 Dec 12:30')->assertSee('ASAP');
+    Livewire::test(ViewOrder::class, ['record' => $slotted->id])->assertSee('Pickup')->assertSee('03 Dec 12:30')->assertDontSee('ASAP');
+    Livewire::test(ViewOrder::class, ['record' => $asap->id])->assertSee('Pickup')->assertSee('ASAP');
+});
+
+it('sorts by pickup time, ASAP last when ascending', function () {
+    $late = mkRefundable();
+    $late->forceFill(['pickup_at' => '2026-12-03 06:00:00'])->save();
+    $early = mkRefundable();
+    $early->forceFill(['pickup_at' => '2026-12-03 04:00:00'])->save();
+    $asap = mkRefundable();
+
+    Livewire::test(ListOrders::class)->sortTable('pickup_at')->assertCanSeeTableRecords([$early, $late, $asap], inOrder: true);
+});
+
+it('exports Pickup at after Paid at: local time for a slot, empty for ASAP', function () {
+    $row = fn (array $attrs, string $pickup) => function () use ($attrs, $pickup) {
+        $order = mkOrder(User::factory()->create(['name' => 'Aina Rahman', 'email' => 'aina@student.example.edu']), OrderStatus::Paid, ['total_sen' => 1250, 'created_at' => '2026-12-03 01:00:00', 'paid_at' => '2026-12-03 01:05:00', ...$attrs], mkFood(mkShop(['name' => 'Kopi'])));
+
+        Livewire::test(ListOrders::class)->searchTable($order->code)->callAction(TestAction::make('export')->table())
+            ->assertFileDownloaded('orders.csv', "\xEF\xBB\xBF".'Code,Created,"Paid at","Pickup at",Status,Shop,"Student name","Student email","Total (RM)","Refunded at","Refund reason"'."\n"
+                .$order->code.',"2026-12-03 09:00","2026-12-03 09:05",'.$pickup.',paid,Kopi,"Aina Rahman",aina@student.example.edu,12.50,,'."\n");
+    };
+
+    $row(['pickup_at' => '2026-12-03 04:30:00'], '"2026-12-03 12:30"')();
+    User::where('email', 'aina@student.example.edu')->update(['email' => 'old@student.example.edu']);
+    $row([], '')();
 });
