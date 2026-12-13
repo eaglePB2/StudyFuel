@@ -19,10 +19,11 @@ flutter pub get
 flutter run
 ```
 
-The API base URL defaults to `http://10.0.2.2:8000/api` (10.0.2.2 is the host machine as seen from the Android emulator). Override it for a physical device using your PC's LAN IP:
+The API base URL defaults to `http://10.0.2.2:8000/api` (10.0.2.2 is the host machine as seen from the Android emulator). The compose ports are bound to loopback only, so a LAN IP does not work. For a physical device, forward the port over USB and point the app at `localhost`:
 
 ```
-flutter run --dart-define=API_BASE_URL=http://192.168.1.50:8000/api
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=API_BASE_URL=http://localhost:8000/api
 ```
 
 Defines are read in `lib/core/config/app_config.dart`:
