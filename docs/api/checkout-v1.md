@@ -22,7 +22,7 @@ Every endpoint needs `auth:sanctum`, an active account, a verified email, and ro
 
 - Money is integer sen (MYR). `total_sen` = sum of `line_total_sen`; no fees, tax or service charge.
 - A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required. **Exception: an order whose payment already has a `capture_id` (charged) never expires and is never cancelled** (not by reads, cancel or a new order); the capture retry finishes it `paid`.
-- Creating a new order sets the student's other `pending_payment` orders to `cancelled`.
+- Creating a new order sets the student's other `pending_payment` orders to `cancelled`. Order creation is serialised per student (the student row is locked inside the transaction).
 
 ## Order rules
 Checked by `quote`, again by `POST /orders`, and stock again at capture.

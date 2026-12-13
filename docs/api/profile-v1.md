@@ -4,7 +4,7 @@ The contract between `backend/` and `app/` for phase SF-P6 Profile & Support. Bo
 
 ## Decisions (agreed 2026-12-02)
 - **Editable: name and phone.** Email is the login, stays on a university domain, and is read-only in P6.
-- **Change password needs the current password** and revokes every other token; the device that changed it stays signed in.
+- **Change password needs the current password** and revokes every other token; the device that changed it stays signed in. (A cookie/session login has no token of its own, so all personal tokens are revoked.)
 - **Profile photo**: uploaded by the student, center-cropped and re-encoded by the server.
 - **Order stats** on the profile: orders collected, member since.
 - **FAQ and the theme setting live in the app.** No API for either.
@@ -33,7 +33,7 @@ Every endpoint: `auth:sanctum` and an active account (403 `account_deactivated`)
 
 ### `PATCH /me`, throttled 10/min per user
 Body: any of `{ "name": "…", "phone": "…" }`.
-- `name`: trimmed, required when present, max 100 (same rule as `register`).
+- `name`: trimmed, required when present, max 100, no NUL or other control characters (422) (same rule as `register`).
 - `phone`: the same Malaysian-mobile rule as `register` (strip spaces and dashes, accept `01…`/`601…`/`+601…`, store `+601…`), or `null` to clear it.
 - Unknown fields, including `email` and `role`, are ignored.
 - **200** `{ "user": User }`. **422** field validation.

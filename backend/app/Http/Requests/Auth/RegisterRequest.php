@@ -5,6 +5,7 @@ namespace App\Http\Requests\Auth;
 use App\Support\Email;
 use App\Support\MalaysianPhone;
 use Closure;
+use App\Rules\NoControlCharacters;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -22,11 +23,11 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:100', new NoControlCharacters],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', 'unique:users,email', $this->universityEmail(...)],
             'phone' => ['required', 'string', 'regex:'.MalaysianPhone::PATTERN],
             'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
-            'device_name' => ['required', 'string', 'max:100'],
+            'device_name' => ['required', 'string', 'max:100', new NoControlCharacters],
         ];
     }
 

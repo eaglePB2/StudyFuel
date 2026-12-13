@@ -2,7 +2,7 @@
 issue_id: "PF-P2-MENU-012"
 name: NUL byte in name silently truncated
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "MENU"
 ---
@@ -15,3 +15,8 @@ module: "MENU"
 > - **Action Items:**
 >   - [ ] `Backend`: Reuse the control-character check from FoodIndexRequest::qRules() on name and description (allow newline in description if wanted) and add a test.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-13 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** 081bfc6: FoodRequest.php:19-20 applies NoControlCharacters (name strict, description allows tab/newline); ControlCharactersTest.php:9-30; docs/api/partner-menu-v1.md:74-75. Related gap (invalid UTF-8, Unicode controls) logged as SF-P1-CORE-037 and SF-P1-CORE-038. QA report: QA-SF-P1-SWEEP3-P04.
+> - **Sign-off:** 

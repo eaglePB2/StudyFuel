@@ -1,11 +1,13 @@
 # Studyfuel backend, local development only. Values below are dev test values, not secrets.
+# Published ports are bound to 127.0.0.1 (dev only, nothing here may be reachable from the LAN). The Android emulator
+# still reaches the API at 10.0.2.2 (an alias of the host's loopback); a physical device needs `adb reverse tcp:8000 tcp:8000`.
 name: studyfuel
 
 services:
   app:
     build: ./backend
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
     volumes:
       - ./backend:/var/www/html
     depends_on:
@@ -32,7 +34,7 @@ services:
       POSTGRES_PASSWORD: studyfuel
       POSTGRES_DB: studyfuel
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
       - ./backend/docker/initdb:/docker-entrypoint-initdb.d:ro
@@ -45,13 +47,13 @@ services:
   mailpit:
     image: axllent/mailpit
     ports:
-      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
     # SMTP (1025) is reachable by `app` as mailpit:1025; not published to the host.
 
   adminer:
     image: adminer
     ports:
-      - "${ADMINER_PORT:-8080}:8080"
+      - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
     environment:
       ADMINER_DEFAULT_SERVER: db
     depends_on:

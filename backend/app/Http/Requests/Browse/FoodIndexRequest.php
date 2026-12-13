@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Browse;
 
+use App\Rules\NoControlCharacters;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class FoodIndexRequest extends FormRequest
         };
 
         return [
-            'q' => ['nullable', 'string', $utf8, 'max:100'],
+            'q' => ['nullable', 'string', $utf8, 'max:100', new NoControlCharacters(allowNewlines: true)], // tab/CR/LF are pasted whitespace, searched as spaces
             'tags' => ['nullable', 'array', 'max:20'],
             'tags.*' => ['string', $utf8, 'max:50'],
             'merchant_id' => ['nullable', 'integer', 'min:1', 'max:9223372036854775807'],

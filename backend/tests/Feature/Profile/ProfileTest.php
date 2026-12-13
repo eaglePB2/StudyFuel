@@ -97,6 +97,17 @@ it('changes the password, keeps this token, revokes the others', function () {
     $this->getJson(AUTH.'/me', $this->headers)->assertOk();
 });
 
+it('changes the password for a cookie (session) login and revokes every personal token', function () {
+    $this->user->createToken('other');
+
+    $this->actingAs($this->user, 'web')
+        ->putJson(ME.'/password', ['current_password' => 'password', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])
+        ->assertNoContent();
+
+    expect($this->user->tokens()->count())->toBe(0)
+        ->and(Hash::check('newpass123', $this->user->fresh()->password))->toBeTrue();
+});
+
 it('answers a wrong current password as a field error', function () {
     $this->putJson(ME.'/password', ['current_password' => 'nope', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'], $this->headers)
         ->assertUnprocessable()->assertJsonValidationErrors('current_password')

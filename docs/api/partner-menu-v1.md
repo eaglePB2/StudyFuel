@@ -71,8 +71,8 @@ The shop's non-deleted foods, ordered by name, not paginated (capped at 500). `f
 ```
 | Field | Rule |
 |---|---|
-| `name` | required, trimmed, 2–80, unique per shop (see Data model) |
-| `description` | nullable, trimmed, max 500; empty becomes `null` |
+| `name` | required, trimmed, 2–80, unique per shop (see Data model); NUL and other control characters (including newlines) are rejected with 422 |
+| `description` | nullable, trimmed, max 500; empty becomes `null`; NUL and control characters other than tab / newline are rejected with 422 |
 | `price_sen` | required integer, 10–100000 (RM 0.10–RM 1000.00) |
 | `stock` | required integer, 0–9999 |
 | `is_active` | boolean, defaults to `true` |
