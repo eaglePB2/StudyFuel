@@ -18,5 +18,5 @@ module: "MENU"
 
 > [!check] 2026-12-13 Re-Audit 
 > - **Status:** Fixed
-> - **Resolution:** 081bfc6: FoodRequest.php:19-20 applies NoControlCharacters (name strict, description allows tab/newline); ControlCharactersTest.php:9-30; docs/api/partner-menu-v1.md:74-75. Related gap (invalid UTF-8, Unicode controls) logged as QA-SF-P1-SWEEP3-P06 and P07. QA report: QA-SF-P1-SWEEP3-P04.
+> - **Resolution:** 081bfc6: FoodRequest.php:19-20 applies NoControlCharacters (name strict, description allows tab/newline); ControlCharactersTest.php:9-30; docs/api/partner-menu-v1.md:74-75. Related gap (invalid UTF-8, Unicode controls) logged as SF-P1-CORE-026 and SF-P1-CORE-027. QA report: QA-SF-P1-SWEEP3-P04.
 > - **Sign-off:** 

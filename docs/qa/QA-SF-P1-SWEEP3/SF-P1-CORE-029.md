@@ -1,10 +1,10 @@
 ---
-issue_id: "QA-SF-P1-SWEEP3-P09"
+issue_id: "SF-P1-CORE-029"
 name: Order lock held during PayPal call
 type: Wishlist
 status: Open
 severity: Low
-module: "CHKO"
+module: "CORE"
 ---
 ### The new student-row lock lives for the whole POST /orders transaction, including the PayPal createOrder call, and the test does not pin where the lock sits.
 > [!warning]  Detailed UX / Refactoring Anatomy

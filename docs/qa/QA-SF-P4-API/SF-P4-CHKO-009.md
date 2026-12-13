@@ -18,5 +18,5 @@ module: "CHKO"
 
 > [!check] 2026-12-13 Re-Audit 
 > - **Status:** Fixed
-> - **Resolution:** 25e633b: OrderController.php:44 locks the student row inside the transaction before the pending-orders update (line 45-47, still `uncaptured()`); CreateOrderTest.php:174-189; docs/api/checkout-v1.md:25. Follow-up (lock held during the PayPal call, test does not pin the lock position) logged as QA-SF-P1-SWEEP3-P09. QA report: QA-SF-P1-SWEEP3-P03.
+> - **Resolution:** 25e633b: OrderController.php:44 locks the student row inside the transaction before the pending-orders update (line 45-47, still `uncaptured()`); CreateOrderTest.php:174-189; docs/api/checkout-v1.md:25. Follow-up (lock held during the PayPal call, test does not pin the lock position) logged as SF-P1-CORE-029. QA report: QA-SF-P1-SWEEP3-P03.
 > - **Sign-off:** 

@@ -1,5 +1,5 @@
 ---
-issue_id: "QA-SF-P1-SWEEP3-P08"
+issue_id: "SF-P1-CORE-028"
 name: app README still advises LAN IP
 type: Wishlist
 status: Open

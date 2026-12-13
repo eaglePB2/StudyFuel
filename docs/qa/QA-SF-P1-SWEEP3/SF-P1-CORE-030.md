@@ -1,10 +1,10 @@
 ---
-issue_id: "QA-SF-P1-SWEEP3-P10"
+issue_id: "SF-P1-CORE-030"
 name: Tab or newline in search now 422
 type: Wishlist
 status: Open
 severity: Low
-module: "SRCH"
+module: "CORE"
 ---
 ### The app search box sends pasted tabs as they are, so browse q now answers 422 and the screen shows its error view instead of results.
 > [!warning]  Detailed UX / Refactoring Anatomy

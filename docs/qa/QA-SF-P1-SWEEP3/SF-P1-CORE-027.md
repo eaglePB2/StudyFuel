@@ -1,5 +1,5 @@
 ---
-issue_id: "QA-SF-P1-SWEEP3-P07"
+issue_id: "SF-P1-CORE-027"
 name: Control-char check split three ways
 type: Wishlist
 status: Open
@@ -13,5 +13,5 @@ module: "CORE"
 > - **Root Cause:** The rule was added beside the old checks instead of replacing them.
 > - **Impact:** Low: crafted or pasted text can reorder or hide characters in a shop or food name shown to students.
 > - **Action Items:**
->   - [ ] `Backend`: Make Partner qRules() use `new NoControlCharacters` (and fold the UTF-8 check in, see P06). Decide whether the rule should also refuse U+0080-009F, U+2028/2029 and bidi controls (U+202A-202E, U+2066-2069) for names.
+>   - [ ] `Backend`: Make Partner qRules() use `new NoControlCharacters` (and fold the UTF-8 check in, see SF-P1-CORE-026). Decide whether the rule should also refuse U+0080-009F, U+2028/2029 and bidi controls (U+202A-202E, U+2066-2069) for names.
 >   - [ ] `Frontend`: None
