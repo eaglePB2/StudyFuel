@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-002"
 name: Paid at PayPal but commit fails
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CHKO"
 ---
@@ -15,3 +15,8 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: Cheap mitigations: (a) before failing on out_of_stock, look the order up at the gateway (GET order) and if it is already COMPLETED finish it as paid; or (b) persist payment.status captured in its own short transaction right after gateway success, and treat an already captured payment as paid on retry before the stock check. Needs a one-line contract note either way.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-13 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by d726e9d. `backend/app/Http/Controllers/Checkout/OrderController.php:99-168`: the gateway call is outside the transaction, capture_id and Captured commit alone (:149), a retry skips expiry, stock and visibility checks (:105-119) and only finishes paid (:152-166), stock clamped at 0. Proof: `Checkout/CaptureOrderTest.php` retry cases (stock gone and hidden, after expiry, one capture call). Residual resolved: a charged unfinished order is no longer expired or cancelled by GET/cancel/new order (QA-SF-P4-01, fixed by 6ca056d, docs/qa/QA-SF-P4-SWEEP2/). Still open: a crash before capture_id (QA-SF-P4-03).
+> - **Sign-off:** 

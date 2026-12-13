@@ -10,10 +10,15 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * One verified user per role. Dev/test values only; passwords are listed in README.md.
-     * Idempotent: re-running updates the same rows.
+     * Idempotent: re-running updates the same rows. Local and testing only: in production it seeds nothing
+     * (known passwords, demo shops).
      */
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         foreach (Role::cases() as $i => $role) {
             if ($role === Role::Admin) {
                 continue; // no fixed password: seedDemoSuperAdmin() below
@@ -35,12 +40,9 @@ class DatabaseSeeder extends Seeder
         $this->call(BrowseDemoSeeder::class); // fictional shops; the merchant user above owns one of them
     }
 
-    /** Local and testing only, password from ADMIN_DEMO_PASSWORD; without it the account is skipped (never a default). */
+    /** Password from ADMIN_DEMO_PASSWORD; without it the account is skipped (never a default). */
     private function seedDemoSuperAdmin(): void
     {
-        if (! app()->environment(['local', 'testing'])) {
-            return;
-        }
         $password = config('studyfuel.admin_demo_password');
         if (! $password) {
             $this->command?->warn('ADMIN_DEMO_PASSWORD is not set: skipped admin@studyfuel.test.');

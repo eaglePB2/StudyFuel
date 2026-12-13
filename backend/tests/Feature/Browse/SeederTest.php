@@ -103,3 +103,12 @@ it('makes the seeded data visible through the browse API', function () {
     expect($foods)->toHaveCount(20 - 1 - 2); // minus the inactive food and the inactive shop's two
     expect($this->getJson('/api/v1/tags/popular', $headers)->json('data'))->toHaveCount(10);
 });
+
+it('seeds nothing in production: no test accounts with known passwords, no demo shops', function () {
+    config(['studyfuel.admin_demo_password' => 'demo-pass-1234']);
+    app()->detectEnvironment(fn () => 'production');
+
+    (new DatabaseSeeder)->run();
+
+    expect(User::count())->toBe(0)->and(Merchant::count())->toBe(0)->and(Food::count())->toBe(0);
+});

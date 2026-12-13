@@ -21,7 +21,7 @@ Every endpoint needs `auth:sanctum`, an active account, a verified email, and ro
 `orders.status` in P4: `pending_payment`, `paid`, `failed`, `expired`, `cancelled`. P5 adds the kitchen and pickup states after `paid`.
 
 - Money is integer sen (MYR). `total_sen` = sum of `line_total_sen`; no fees, tax or service charge.
-- A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required.
+- A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required. **Exception: an order whose payment already has a `capture_id` (charged) never expires and is never cancelled** (not by reads, cancel or a new order); the capture retry finishes it `paid`.
 - Creating a new order sets the student's other `pending_payment` orders to `cancelled`.
 
 ## Order rules
@@ -94,7 +94,7 @@ Runs the same rules, creates the order (`pending_payment`) and the gateway order
 - **502** `{message, code: "payment_gateway_error"}` if the gateway can't create its order; nothing is saved.
 
 ### `POST /orders/{id}/capture`
-Collects the payment. In one DB transaction: lock the order and its foods (`FOR UPDATE`), re-check stock, call the gateway's capture, decrement stock, set `paid` / `paid_at`, mark the payment `captured`.
+Collects the payment in three steps. (1) One DB transaction: lock the order and its foods (`FOR UPDATE`), re-check stock and visibility. (2) The gateway's capture; on success the payment is saved as `captured` (with `capture_id`) in its own commit. (3) One DB transaction: decrement stock (never below 0), set `paid` / `paid_at`. Once a capture id is stored, a retry skips steps 1 and 2: no stock, visibility or expiry check, no second charge; it only finishes `paid` (so a charged order is never `failed`, whatever stock did meanwhile).
 - **200** `{ "data": Order }` when paid. **Idempotent**: an already-paid order returns 200 with no second capture.
 - **422** `order_expired` past `expires_at`; `order_not_payable` if `cancelled`/`failed`.
 - **422** `out_of_stock`: stock dropped below a quantity before capture. The gateway capture is **not** called, the order becomes `failed`, the student is not charged.
@@ -102,7 +102,7 @@ Collects the payment. In one DB transaction: lock the order and its foods (`FOR 
 - **502** `payment_gateway_error`: gateway unreachable. Nothing changes; retry is safe (PayPal `PayPal-Request-Id` = order `code`).
 
 ### `POST /orders/{id}/cancel`
-Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "data": Order }`. Already cancelled: 200. Any other status: 422 `order_not_payable`.
+Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "data": Order }`. Already cancelled: 200. Any other status, or a charged order (capture id stored, not yet `paid`): 422 `order_not_payable`.
 
 ### `GET /orders/{id}`
 **200** `{ "data": Order }`. P5 adds the list endpoint.
@@ -112,6 +112,7 @@ Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "da
 - **`paypal`**: Orders v2 REST (`intent: CAPTURE`, currency `MYR`), OAuth client-credentials token cached until expiry, `Http` client with timeouts. Base URL from `PAYPAL_MODE` (`sandbox` → `api-m.sandbox.paypal.com`, `live` → `api-m.paypal.com`). Keys from `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` via `config/services.php`, **only** in `backend/.env` (gitignored); `.env.example` lists the names with empty values.
 - **`fake`**: no network. `approve_url` is a dev-only page `GET /dev/fake-paypal/{providerOrderId}` with "Approve" and "Cancel" links that redirect to the order's return/cancel URL. Capture succeeds after Approve, returns `declined` otherwise. The route exists only when the fake driver is active and `APP_ENV` is `local` or `testing`.
 - Driver from `PAYMENT_DRIVER`, **no default** (fail closed): `fake` is accepted only when `APP_ENV` is `local` or `testing`; any other environment needs `PAYMENT_DRIVER=paypal`, otherwise checkout and capture answer 502 `payment_gateway_error` and the server logs the config error (no secrets), never falling back to fake. Pest and the emulator integration tests use `fake`. The real sandbox check sets `PAYMENT_DRIVER=paypal` and restarts `app queue`.
+- **`paypal` capture answer**: sent with `Prefer: return=representation` (PayPal's default answer is minimal, without capture details). A `COMPLETED` order whose answer has no `purchase_units.0.payments.captures.0` is never read as declined: the gateway GETs the order and decides from that, and if the details are still missing it answers 502 (retry is safe: same `PayPal-Request-Id`, an already captured order is looked up). A capture that is not `COMPLETED` (e.g. `PENDING`) is still `payment_declined` (no status for "received, not settled" exists yet).
 - No webhooks in P4 (they need a public URL). Capture-on-return plus idempotent capture covers it.
 
 ## Error codes added

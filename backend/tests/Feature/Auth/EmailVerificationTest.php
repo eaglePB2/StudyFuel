@@ -28,12 +28,11 @@ it('verifies with the right code and deletes it', function () {
     expect(app(EmailCodes::class)->consume($this->user, EmailCodePurpose::Verify, $code))->toBe(ApiError::InvalidCode);
 });
 
-it('rejects a wrong code with invalid_code and counts the attempt', function () {
+it('rejects a wrong code with invalid_code', function () {
     $this->postJson(AUTH.'/email/verify', ['code' => '000000'], $this->headers)
         ->assertUnprocessable()->assertJsonPath('code', 'invalid_code')->assertJsonMissingPath('errors');
 
-    expect(DB::table('email_codes')->value('attempts'))->toBe(1)
-        ->and($this->user->fresh()->hasVerifiedEmail())->toBeFalse();
+    expect($this->user->fresh()->hasVerifiedEmail())->toBeFalse();
 });
 
 it('requires a code field', function () {
@@ -132,4 +131,23 @@ it('mails a 6-digit code, never a link', function () {
 
     expect(implode(' ', $mail->introLines))->toContain('048392')->not->toContain('http')
         ->and($mail->actionUrl ?? null)->toBeNull();
+});
+
+it('throttles verify to 10 per minute per user', function () {
+    foreach (range(1, 10) as $i) {
+        $this->postJson(AUTH.'/email/verify', ['code' => '000000'], $this->headers)->assertUnprocessable();
+    }
+
+    $this->postJson(AUTH.'/email/verify', ['code' => '000000'], $this->headers)
+        ->assertTooManyRequests()->assertJsonPath('code', 'throttled')->assertJsonStructure(['retry_after']);
+});
+
+it('wrong guesses from one IP cannot burn the verify code for the owner on another IP', function () {
+    $code = sentCode($this->user, EmailCodePurpose::Verify);
+
+    foreach (range(1, 5) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->postJson(AUTH.'/email/verify', ['code' => '000000'], $this->headers);
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])->postJson(AUTH.'/email/verify', ['code' => $code], $this->headers)->assertOk();
 });

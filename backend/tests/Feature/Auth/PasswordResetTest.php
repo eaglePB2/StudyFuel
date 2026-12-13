@@ -3,6 +3,7 @@
 use App\Enums\EmailCodePurpose;
 use App\Models\User;
 use App\Notifications\EmailCodeNotification;
+use App\Services\EmailCodes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -137,7 +138,6 @@ it('reset enforces the password rule and validates fields before touching the co
         ->assertJsonValidationErrors('password');
     $this->postJson(AUTH.'/password/reset', [])->assertJsonValidationErrors(['email', 'code', 'password']);
 
-    expect(DB::table('email_codes')->value('attempts'))->toBe(0);
     $this->postJson(AUTH.'/password/reset', resetBody($code))->assertNoContent();
 });
 
@@ -165,14 +165,6 @@ it('reset gives the same answer for a known and an unknown email through the who
     expect($sequence('aina@student.example.edu'))->toBe($sequence('ghost@student.example.edu'));
 });
 
-it('reset keeps counting a wrong attempt even though the whole reset runs in a transaction', function () {
-    requestResetCode($this->user);
-
-    $this->postJson(AUTH.'/password/reset', resetBody('000000'))->assertJsonPath('code', 'invalid_code');
-
-    expect(DB::table('email_codes')->where('purpose', 'reset')->value('attempts'))->toBe(1);
-});
-
 it('forgot does its work after the response, identically for every email', function () {
     $this->withoutDefer(false);
     $this->postJson(AUTH.'/password/forgot', ['email' => $this->user->email])->assertStatus(202);
@@ -190,10 +182,12 @@ it('reset runs exactly one hash check per failure kind: unknown, no row, burned,
     $burned = $mk('burned');
     $expired = $mk('expired');
     $wrong = $mk('wrong');
-    $row($burned, ['attempts' => 5]);
     $row($expired, ['expires_at' => now()->subMinute()]);
     $row($wrong);
 
+    foreach (range(1, 5) as $i) {
+        app(EmailCodes::class)->consume($burned, EmailCodePurpose::Reset, '000000'); // burns the code for this IP
+    }
     $checks = countHashChecks();
     foreach (['ghost', 'norow', 'burned', 'expired', 'wrong'] as $name) {
         $checks->n = 0;
@@ -201,4 +195,28 @@ it('reset runs exactly one hash check per failure kind: unknown, no row, burned,
             ->assertJsonPath('code', 'invalid_code');
         expect($checks->n)->toBe(1, "$name should cost exactly one hash check");
     }
+});
+
+it('wrong guesses from one IP cannot burn the code for the owner on another IP', function () {
+    $code = requestResetCode($this->user);
+    $attacker = ['REMOTE_ADDR' => '203.0.113.9'];
+
+    foreach (range(1, 5) as $i) {
+        $this->withServerVariables($attacker)->postJson(AUTH.'/password/reset', resetBody('000000'))->assertJsonPath('code', 'invalid_code');
+    }
+    $this->travel(61)->seconds(); // out of the 5/min throttle: only the per-IP attempt budget is left to stop the attacker
+    $this->withServerVariables($attacker)->postJson(AUTH.'/password/reset', resetBody($code))->assertJsonPath('code', 'invalid_code');
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])->postJson(AUTH.'/password/reset', resetBody($code))->assertNoContent();
+});
+
+it('a fresh code gives every IP a fresh budget', function () {
+    requestResetCode($this->user);
+    foreach (range(1, 5) as $i) {
+        $this->postJson(AUTH.'/password/reset', resetBody('000000'))->assertJsonPath('code', 'invalid_code');
+    }
+    $this->travel(61)->seconds();
+    $code = requestResetCode($this->user);
+
+    $this->postJson(AUTH.'/password/reset', resetBody($code))->assertNoContent();
 });

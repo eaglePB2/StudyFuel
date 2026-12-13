@@ -2,7 +2,7 @@
 issue_id: "PF-P3-STOR-001"
 name: Empty minutes pauses indefinitely
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "STOR"
 ---
@@ -15,3 +15,8 @@ module: "STOR"
 > - **Action Items:**
 >   - [ ] `Backend`: In StorePauseRequest::rules or prepareForValidation, reject a minutes key whose raw input ($this->getContent / json()) is an empty string, and add a case with [['minutes' => '']] to StoreTest.php:319.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-13 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by 60c625c. `backend/bootstrap/app.php:25` skips empty-string-to-null for api/v1/partner/store/pause only; `StorePauseRequest.php:20-23` refuses ""; null still valid. Proof: `Partner/StoreTest.php` pause cases.
+> - **Sign-off:** 

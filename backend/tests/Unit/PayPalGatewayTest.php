@@ -142,6 +142,38 @@ it('treats a capture that is not COMPLETED as declined', function () {
     expect($gateway->capture(ppPayment())->captured)->toBeFalse();
 });
 
+// PayPal Orders v2 spec: capture answers a minimal body (id, status, links) unless `Prefer: return=representation` is sent.
+it('asks for the full representation on capture', function () {
+    $gateway = ppGateway();
+    Http::fake(ppToken() + [PP_ORDERS.'/PP-1/capture' => Http::response(ppCompleted(), 201)]);
+
+    $gateway->capture(ppPayment());
+
+    Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/PP-1/capture') && $r->hasHeader('Prefer', 'return=representation'));
+});
+
+it('looks the order up when a COMPLETED capture answer has no capture details, instead of reading declined', function () {
+    $gateway = ppGateway();
+    Http::fake(ppToken() + [
+        PP_ORDERS.'/PP-1/capture' => Http::response(['id' => 'PP-1', 'status' => 'COMPLETED', 'links' => []], 201),
+        PP_ORDERS.'/PP-1' => Http::response(['id' => 'PP-1', 'status' => 'COMPLETED', 'purchase_units' => [['payments' => ['captures' => [['id' => 'CAP-1', 'status' => 'COMPLETED']]]]]], 200),
+    ]);
+
+    $result = $gateway->capture(ppPayment());
+
+    expect($result->captured)->toBeTrue()->and($result->captureId)->toBe('CAP-1');
+});
+
+it('throws, never declines, when the capture details are missing even from the order lookup', function () {
+    $gateway = ppGateway();
+    Http::fake(ppToken() + [
+        PP_ORDERS.'/PP-1/capture' => Http::response(['id' => 'PP-1', 'status' => 'COMPLETED'], 201),
+        PP_ORDERS.'/PP-1' => Http::response(['id' => 'PP-1', 'status' => 'COMPLETED'], 200),
+    ]);
+
+    expect(fn () => $gateway->capture(ppPayment()))->toThrow(PaymentGatewayException::class);
+});
+
 it('treats not-approved and declined instruments as declined', function (string $issue) {
     $gateway = ppGateway();
     Http::fake(ppToken() + [PP_ORDERS.'/PP-1/capture' => Http::response(['name' => 'UNPROCESSABLE_ENTITY', 'details' => [['issue' => $issue]]], 422)]);

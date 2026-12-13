@@ -36,7 +36,7 @@ The app shows its own copy per `code`; `message` is a fallback for unknown codes
 ## Email codes
 Verification and password reset use the same mechanism: a 6-digit code sent by email (Mailpit locally). No links, so the app needs no deep-link handling.
 - One table `email_codes`: `user_id`, `purpose` (`verify | reset`), `code_hash`, `attempts`, `expires_at`, `created_at`. A new code for the same user and purpose replaces the old one.
-- The code is stored hashed, expires after 15 minutes, and allows 5 wrong attempts before it is burned (`too_many_attempts`; request a new one).
+- The code is stored hashed, expires after 15 minutes, and allows 5 wrong attempts **per client IP** before it is burned for that IP (`too_many_attempts`; request a new one). Counting per IP means a stranger's wrong guesses cannot lock the real owner out from another IP. Trade-off: an attacker with N IPs gets 5N guesses per code out of 1,000,000 (and every `/password/forgot` issues a fresh code), so the real limits are the per-IP throttles below. The `email_codes.attempts` column is no longer used.
 - A used code is deleted.
 
 ## Endpoints
@@ -66,12 +66,12 @@ Revokes the current token only. **204**.
 ### `GET /me` (auth)
 **200** `{ "user": User }`. The app calls this on start-up to restore the session; **401** means drop the stored token.
 
-### `POST /email/verify` (auth)
+### `POST /email/verify` (auth), throttled 10/min per user
 ```json
 { "code": "483920" }
 ```
 **200** `{ "user": User }` with `email_verified: true`. Already verified: **200**, no-op.
-**422** `invalid_code` / `code_expired` / `too_many_attempts`.
+**422** `invalid_code` / `code_expired` / `too_many_attempts`. **429** `throttled` past 10 requests a minute.
 
 ### `POST /email/resend` (auth), throttled 1/min per user
 **202** `{ "message": "..." }`. Already verified: **202**, nothing sent.

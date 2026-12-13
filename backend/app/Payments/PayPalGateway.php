@@ -57,13 +57,14 @@ class PayPalGateway implements PaymentGateway
     public function capture(Payment $payment): CaptureResult
     {
         $id = $payment->provider_order_id;
+        // The default answer is minimal (id, status, links: no capture details), so ask for the full one.
         $response = $this->send(
-            fn (PendingRequest $http) => $http->withBody('{}', 'application/json')->post("/v2/checkout/orders/{$id}/capture"),
+            fn (PendingRequest $http) => $http->withHeaders(['Prefer' => 'return=representation'])->withBody('{}', 'application/json')->post("/v2/checkout/orders/{$id}/capture"),
             $payment->order->code,
         );
 
         if ($response->successful()) {
-            return self::result($response->json());
+            return $this->result($response->json(), $payment);
         }
 
         $issues = collect($response->json('details', []))->pluck('issue');
@@ -73,7 +74,7 @@ class PayPalGateway implements PaymentGateway
         if ($response->status() === 422 && $issues->contains('ORDER_ALREADY_CAPTURED')) {
             $existing = $this->send(fn (PendingRequest $http) => $http->get("/v2/checkout/orders/{$id}"), $payment->order->code);
             if ($existing->successful()) {
-                return self::result($existing->json());
+                return $this->result($existing->json(), $payment);
             }
         }
 
@@ -104,8 +105,17 @@ class PayPalGateway implements PaymentGateway
         return new RefundResult(false, error: "PayPal answered {$response->status()}.");
     }
 
-    private static function result(array $order): CaptureResult
+    /** A COMPLETED order without capture details is unknown, not declined (money may have moved): look it up, else throw. */
+    private function result(array $order, Payment $payment): CaptureResult
     {
+        if (($order['status'] ?? null) === 'COMPLETED' && data_get($order, 'purchase_units.0.payments.captures.0') === null) {
+            $lookup = $this->send(fn (PendingRequest $http) => $http->get("/v2/checkout/orders/{$payment->provider_order_id}"), $payment->order->code);
+            $order = $lookup->successful() ? $lookup->json() : [];
+            if (data_get($order, 'purchase_units.0.payments.captures.0') === null) {
+                throw new PaymentGatewayException('PayPal capture result is unclear.');
+            }
+        }
+
         $captured = ($order['status'] ?? null) === 'COMPLETED'
             && data_get($order, 'purchase_units.0.payments.captures.0.status') === 'COMPLETED';
 

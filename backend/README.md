@@ -37,7 +37,7 @@ If a host port is taken, override it: `APP_PORT`, `DB_PORT`, `MAILPIT_UI_PORT`, 
 
 ## Seeded test users (dev/test values only)
 
-`php artisan migrate --seed` creates one verified user per role. Re-running is safe.
+`php artisan migrate --seed` creates one verified user per role. Re-running is safe. Local and testing only: with `APP_ENV=production` the seeder creates nothing.
 
 | Role | Email | Password |
 |---|---|---|

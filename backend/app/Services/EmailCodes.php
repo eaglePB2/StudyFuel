@@ -9,10 +9,12 @@ use App\Notifications\EmailCodeNotification;
 use App\Support\DummyHash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * The one place that issues and checks 6-digit email codes (verify and reset share it).
- * Stored hashed; one row per user+purpose; 15 minutes; 5 wrong attempts burn it; deleted on use.
+ * Stored hashed; one row per user+purpose; 15 minutes; deleted on use. Wrong guesses are counted per code AND per client IP
+ * (5 each): an attacker's guesses burn the code only for the attacker's IP, never for the owner on another IP.
  */
 class EmailCodes
 {
@@ -29,7 +31,7 @@ class EmailCodes
             'user_id' => $user->id,
             'purpose' => $purpose->value,
             'code_hash' => Hash::make($code),
-            'attempts' => 0,
+            'attempts' => 0, // shortcut: unused since attempts are counted per IP in the cache; drop the column in a later migration
             'expires_at' => now()->addMinutes(self::MINUTES),
             'created_at' => now(),
         ]], ['user_id', 'purpose'], ['code_hash', 'attempts', 'expires_at', 'created_at']);
@@ -56,7 +58,8 @@ class EmailCodes
 
                 return ApiError::InvalidCode;
             }
-            if ($row->attempts >= self::MAX_ATTEMPTS) {
+            $key = 'email-code:'.sha1("{$user->id}|{$purpose->value}|{$row->code_hash}|".request()->ip()); // a new code has a new hash: fresh budget
+            if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
                 DummyHash::check($code);
 
                 return ApiError::TooManyAttempts;
@@ -67,11 +70,9 @@ class EmailCodes
                 return ApiError::CodeExpired;
             }
             if (! Hash::check($code, $row->code_hash)) {
-                $attempts = $row->attempts + 1;
-                DB::table('email_codes')->where('user_id', $user->id)->where('purpose', $purpose->value)
-                    ->update(['attempts' => $attempts]);
+                RateLimiter::hit($key, self::MINUTES * 60);
 
-                return $attempts >= self::MAX_ATTEMPTS ? ApiError::TooManyAttempts : ApiError::InvalidCode;
+                return RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS) ? ApiError::TooManyAttempts : ApiError::InvalidCode;
             }
 
             DB::table('email_codes')->where('user_id', $user->id)->where('purpose', $purpose->value)->delete();

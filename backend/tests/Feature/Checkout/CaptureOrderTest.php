@@ -168,3 +168,87 @@ it('refuses to capture a food hidden or a shop unlisted after the order was crea
         ->and(Payment::where('order_id', $id)->first()->status)->toBe(PaymentStatus::Created)
         ->and($food->fresh()->stock)->toBe(5);
 })->with(['food hidden', 'food off menu', 'shop unlisted']);
+
+/** Arms a one-shot failure of the local commit that marks an order paid (the gateway has already charged by then). */
+function failNextPaidCommit(): void
+{
+    $armed = true;
+    Order::updating(function (Order $order) use (&$armed) {
+        if ($armed && $order->status === OrderStatus::Paid) {
+            $armed = false;
+            throw new RuntimeException('simulated commit failure');
+        }
+    });
+}
+
+it('finishes paid on retry when the gateway captured but the local commit failed', function (bool $stockGone) {
+    [$id, $food, $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    failNextPaidCommit();
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertStatus(500);
+
+    $payment = Payment::where('order_id', $id)->first();
+    expect($payment->status)->toBe(PaymentStatus::Captured)->and($payment->capture_id)->not->toBeNull()
+        ->and(Order::find($id)->status)->toBe(OrderStatus::PendingPayment);
+
+    if ($stockGone) {
+        $food->update(['stock' => 0, 'admin_hidden_at' => now()]); // sold out and hidden before the retry
+    }
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk()->assertJsonPath('data.status', 'paid');
+
+    expect(app(PaymentGateway::class)->captureCalls)->toBe(1) // never charged again
+        ->and(Order::find($id)->status)->toBe(OrderStatus::Paid)
+        ->and($food->fresh()->stock)->toBe($stockGone ? 0 : 3);
+})->with([false, true]);
+
+it('finishes a captured payment even after the order passed its expiry', function () {
+    [$id, , $headers] = pendingOrder($this);
+    approveFakePayment($id);
+    failNextPaidCommit();
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertStatus(500);
+
+    freezeAt('10:30:00');
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk()->assertJsonPath('data.status', 'paid');
+});
+
+/** An order charged by the gateway whose "finish paid" commit failed once: [id, headers, student]. */
+function chargedUnfinishedOrder(object $test): array
+{
+    $student = User::factory()->create();
+    [$id, , $headers] = pendingOrder($test, $student);
+    approveFakePayment($id);
+    failNextPaidCommit();
+    $test->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertStatus(500);
+
+    return [$id, $headers];
+}
+
+it('never expires or cancels a charged order: the capture retry still finishes it paid', function (string $how) {
+    [$id, $headers] = chargedUnfinishedOrder($this);
+
+    match ($how) {
+        'poll after expiry' => freezeAt('10:30:00') && $this->getJson("/api/v1/orders/{$id}", $headers)->assertOk()->assertJsonPath('data.status', 'pending_payment'),
+        'cancel' => $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertStatus(422)->assertJsonPath('code', 'order_not_payable'),
+        'new order' => $this->postJson('/api/v1/orders', ($shop = mkOpenShop()) && ($food = mkFood($shop, ['stock' => 5])) ? cartBody($shop, [[$food, 1]]) : [], $headers)->assertCreated(),
+    };
+    expect(Order::find($id)->status)->toBe(OrderStatus::PendingPayment);
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk()->assertJsonPath('data.status', 'paid');
+    expect(Order::find($id)->status)->toBe(OrderStatus::Paid);
+})->with(['poll after expiry', 'cancel', 'new order']);
+
+it('still expires an uncaptured past-due order and cancels an uncaptured pending one', function () {
+    [$id, , $headers] = pendingOrder($this);
+    freezeAt('10:30:00');
+    $this->getJson("/api/v1/orders/{$id}", $headers)->assertJsonPath('data.status', 'expired');
+
+    [$id2, , $headers2] = pendingOrder($this);
+    $this->postJson("/api/v1/orders/{$id2}/cancel", [], $headers2)->assertOk()->assertJsonPath('data.status', 'cancelled');
+
+    $student = User::factory()->create();
+    [$old, , $h] = pendingOrder($this, $student);
+    $shop = mkOpenShop();
+    $this->postJson('/api/v1/orders', cartBody($shop, [[mkFood($shop, ['stock' => 5]), 1]]), $h)->assertCreated();
+    expect(Order::find($old)->status)->toBe(OrderStatus::Cancelled);
+});
