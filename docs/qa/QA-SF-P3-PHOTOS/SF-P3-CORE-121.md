@@ -15,3 +15,9 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Optional: export the demo helpers once (for example from `lib/` under a `testing` folder) and import them in both places.
+
+> [!check] 2026-12-13 Re-Audit
+> - **Status:** Still open
+> - **Resolution:** Intentionally left open by the builder (Low wishlist). `app/test/support/image_fakes.dart:17-27` and `app/widgetbook/lib/support/demo_photo.dart:18-28` still hold the duplicate `PendingImage`. Does not block PASS.
+> - **Sign-off:** 
+

@@ -2,6 +2,8 @@
 
 Open items whose code lives in `app/`, after the sweep fixes (commits 818ccfa to fe76cc3) and the re-check. Ranked by user impact. Effort: S under 1 h, M 1 to 3 h, L more. Same-ID duplicates in backend folders (AF-P2-SHOP-003, AF-P3-ORDR-004) are listed here only for the `QA-*-APP` copy.
 
+Closed by the photos sweep (2026-12-13, QA-SF-P3-PHOTOS): SF-P3-CORE-102 (was row 8; cards and hero show `image_url`), SF-P3-CORE-119, SF-P3-CORE-120. New Low item SF-P3-CORE-121 (row 49).
+
 Closed by sweep 2 (2026-12-11, QA-SF-P4-SWEEP2): SF-P4-CART-105, PF-P3-STOR-101, SF-P4-CHKO-107. New Low item QA-SF-P4-SWEEP2-P05 (Closed label between pause expiry and refetch).
 
 Closed in the re-check (not by a fix): SF-P5-ORDR-117 (docs/api/orders-v1.md:103). Axe items AF-P1-CORE-008, AF-P2-CORE-007, AF-P3-CORE-001, AF-P4-CORE-001 are e2e-owned and were left to the backend session.
@@ -13,7 +15,6 @@ Closed in the re-check (not by a fix): SF-P5-ORDR-117 (docs/api/orders-v1.md:103
 | 5 | SF-P5-ORDR-108 | Clearing a rating comment omits the field; works only if the server replaces fully | S | `lib/features/orders/data/orders_repository.dart:63` |
 | 6 | SF-P5-ORDR-115 | A poll while `loadingMore` or `loadMoreError` collapses the list to page 1 | S | `lib/features/orders/providers/paged_notifier.dart:84` |
 | 7 | SF-P5-ORDR-105 | Empty list in error state: every poll flips the error view to a skeleton (the page-reset half is fixed) | S | `paged_notifier.dart:57-64,84` |
-| 8 | SF-P3-CORE-102 | Food and merchant cards always show the placeholder, `image_url` unused | M | `lib/core/components/sf_food_card.dart:83`, `lib/features/browse/food_summary_card.dart:15`, `home_partners_section.dart` |
 | 9 | SF-P6-PROF-105 | Log out has no confirmation | S | `lib/features/profile/profile_screen.dart:62` |
 | 10 | SF-P6-PROF-107 | "Member since" uses the phone time zone, contract says +08:00 | S | `lib/features/profile/profile_header.dart:18` |
 | 11 | SF-P2-AUTH-104 | Resend locked 60 s on entry even when arriving from login | S | `lib/features/auth/verify_email_screen.dart:34-37` |
@@ -66,6 +67,7 @@ Closed in the re-check (not by a fix): SF-P5-ORDR-117 (docs/api/orders-v1.md:103
 | 46 | SF-P5-ORDR-119 | `advanceOrder` has no timeout | S | `integration_test/support/advance_order.dart:24-33` |
 | 47 | SF-P1-CORE-011 | Browse integration test needs a same-day seed (the seeder is backend, the test is app) | S | `integration_test/browse_flow_test.dart:67` |
 | 48 | AF-P2-FAQ-005, PF-P4-DASH-103 | Integration tests never run against a seeded backend | M | `integration_test/profile_flow_test.dart`, `partner_menu_flow_test.dart`, `partner_sales_flow_test.dart` |
+| 49 | SF-P3-CORE-121 | Duplicate `PendingImage` class and 1x1 PNG in test fakes and Widgetbook | S | `test/support/image_fakes.dart:17-27`, `widgetbook/lib/support/demo_photo.dart:18-28` |
 
 ## Caveat from this run
 `app/ios` has no `Podfile` in the repo, so the `PERMISSION_CAMERA` macro that `permission_handler` needs on iOS (named in PF-P1-ORDR-107) is not set. Add it when the Podfile is generated, or the iOS camera permission request will report denied even with the Info.plist key.
