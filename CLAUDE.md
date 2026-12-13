@@ -44,6 +44,7 @@ Backend work takes the code of the surface it serves (e.g. cart API = SF).
 | P4 | Cart & Checkout | cart, checkout, PayPal payment |
 | P5 | Orders | current/history orders, order details, QR pickup, rating |
 | P6 | Profile & Support | profile, edit profile, change password, FAQ |
+| P7 | Pickup slots | 15-minute pickup slots (today only), ASAP stays default, partner-set capacity per slot; agreed 2026-12-13 |
 
 PF and AF phases are derived from the legacy sources the same way: PF from `legacy/merchantfuel/` (Flutter merchant app), AF from `legacy/studyfuel-laravel/resources/views/admin` and its controllers. Same rule as above: read for feature parity, never copy.
 
@@ -62,6 +63,7 @@ PF and AF phases are derived from the legacy sources the same way: PF from `lega
 | ORDR | order_page, order_details_page, QR scan, rating |
 | PROF | profile_page, profile_details_page |
 | FAQ | q_n_a |
+| SLOT | none (new: pickup time slots; partner/admin parts of the same feature use PF-P5 / AF-P5 with module SLOT) |
 
 ### phase (PartnerFuel), agreed 2026-12-02
 | Phase | Name | Covers |
