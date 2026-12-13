@@ -18,5 +18,5 @@ module: "CHKO"
 
 > [!check] 2026-12-13 Re-Audit 
 > - **Status:** Fixed
-> - **Resolution:** Fixed by d726e9d. `backend/app/Http/Controllers/Checkout/OrderController.php:99-168`: the gateway call is outside the transaction, capture_id and Captured commit alone (:149), a retry skips expiry, stock and visibility checks (:105-119) and only finishes paid (:152-166), stock clamped at 0. Proof: `Checkout/CaptureOrderTest.php` retry cases (stock gone and hidden, after expiry, one capture call). Residual: a charged unfinished order can still be expired or cancelled by GET/cancel/new order (QA-SF-P4-01, Bug, docs/qa/QA-SF-P4-SWEEP2/) and a crash before capture_id (QA-SF-P4-03).
+> - **Resolution:** Fixed by d726e9d. `backend/app/Http/Controllers/Checkout/OrderController.php:99-168`: the gateway call is outside the transaction, capture_id and Captured commit alone (:149), a retry skips expiry, stock and visibility checks (:105-119) and only finishes paid (:152-166), stock clamped at 0. Proof: `Checkout/CaptureOrderTest.php` retry cases (stock gone and hidden, after expiry, one capture call). Residual resolved: a charged unfinished order is no longer expired or cancelled by GET/cancel/new order (QA-SF-P4-01, fixed by 6ca056d, docs/qa/QA-SF-P4-SWEEP2/). Still open: a crash before capture_id (QA-SF-P4-03).
 > - **Sign-off:** 

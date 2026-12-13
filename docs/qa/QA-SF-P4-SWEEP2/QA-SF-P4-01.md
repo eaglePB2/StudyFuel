@@ -2,7 +2,7 @@
 issue_id: "QA-SF-P4-01"
 name: Charged order can still be cancelled
 type: Bug
-status: Open
+status: Closed
 severity: Medium
 module: "CHKO"
 ---
@@ -16,3 +16,8 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: Make `expireIfDue()`, `cancel()` and the bulk updates in `store()` skip orders whose payment has a `capture_id`; let `capture()` finish an Expired/Cancelled order that has one. Add the GET/cancel-between test.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-13 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Fixed by 6ca056d. One rule, `Order::isCaptured()` / `scopeUncaptured()` (`backend/app/Models/Order.php:110-121`). `expireIfDue()` skips captured orders (`Order.php:101`; used by show, cancel, capture), `cancel()` answers 422 order_not_payable for a captured pending order (`OrderController.php:172`), the bulk expire/cancel in `store()` uses `->uncaptured()` (`:42`). The only other writers to Expired/Cancelled/Failed were read and are safe: Failed in `capture()` (`:125`) runs after the `capture_id` return (`:114`); no scheduler, job, console command, Filament action or webhook moves an order out of pending_payment (Refunds and demo/dev commands touch paid orders only). The capture retry reaches step 3 with no re-check (`:114-115`, `:134-162`). Uncaptured orders still expire and cancel. Proof: `CaptureOrderTest.php` dataset (poll after expiry, cancel, new order; asserts pending_payment, then capture 200 paid) and the uncaptured control test; file run 23 passed. `docs/api/checkout-v1.md` matches.
+> - **Sign-off:** 
