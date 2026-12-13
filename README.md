@@ -8,6 +8,11 @@ University food pre-order system: students order ahead and collect at campus sta
 
 See `PRODUCT.md` for what the product is and `CLAUDE.md` for the stack and conventions. Each folder's README has its run instructions.
 
+## Local ports
+`docker-compose.yml` publishes every port (API 8000, Postgres 5432, Mailpit UI 8025, Adminer 8080) on `127.0.0.1` only, so nothing is reachable from the LAN.
+- Android emulator: works as is. `10.0.2.2` is Android's alias for the host's loopback (the app's default `http://10.0.2.2:8000/api`).
+- Physical device: run `adb reverse tcp:8000 tcp:8000` and build the app with `API_BASE_URL=http://localhost:8000/api`. (Or temporarily change the `app` port binding in `docker-compose.yml` to `0.0.0.0`.)
+
 ## Original project history
 `main` is the rebuild. The original FYP history (all commits and authors) is part of `main`'s history through a history-only merge that changed no files; `git log --first-parent` shows just the rebuild. The final state of each original project is tagged:
 
