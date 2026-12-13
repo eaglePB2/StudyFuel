@@ -10,13 +10,17 @@ use App\Http\Requests\Checkout\CartRequest;
 use App\Http\Requests\Orders\OrderIndexRequest;
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\OrderSummaryResource;
+use App\Exceptions\ApiException;
 use App\Models\Food;
+use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
 use App\Payments\PaymentGateway;
 use App\Payments\PaymentUrls;
 use App\Services\CheckoutQuoter;
+use App\Services\PickupSlots;
 use App\Support\OrderCode;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -33,51 +37,72 @@ class OrderController extends Controller
         $user = $request->user();
 
         // One transaction: a gateway failure (PaymentGatewayException, 502) rolls back everything, including
-        // the cancelling of the student's other pending orders.
-        return DB::transaction(function () use ($request, $quoter, $gateway, $user) {
-            $quote = $quoter->quote($request->integer('merchant_id'), $request->cartItems());
-            if (! $quote['can_order']) {
-                return ApiError::CartInvalid->response(['quote' => $quote]);
+        // the cancelling of the student's other pending orders. So does a slot_unavailable thrown below, whose
+        // fresh quote is built after the rollback.
+        try {
+            return DB::transaction(fn () => $this->create($request, $quoter, $gateway, $user));
+        } catch (ApiException $e) {
+            if ($e->error !== ApiError::SlotUnavailable) {
+                throw $e;
             }
 
-            // Serialise this student's orders: two concurrent checkouts cannot both cancel and create.
-            User::query()->whereKey($user->id)->lockForUpdate()->first();
-            $pending = Order::query()->where('user_id', $user->id)->where('status', OrderStatus::PendingPayment)->uncaptured();
-            (clone $pending)->where('expires_at', '<=', now())->update(['status' => OrderStatus::Expired]);
-            $pending->update(['status' => OrderStatus::Cancelled]);
+            return $e->error->response(['quote' => $quoter->quote($request->integer('merchant_id'), $request->cartItems())]);
+        }
+    }
 
-            $order = Order::query()->create([
-                'code' => OrderCode::unique(),
-                'user_id' => $user->id,
-                'merchant_id' => $quote['merchant']['id'],
-                'status' => OrderStatus::PendingPayment,
-                'total_sen' => $quote['total_sen'],
-                'expires_at' => now()->addMinutes(config('studyfuel.order_ttl_minutes')),
-            ]);
-            // Name and price are copied: later menu edits never change an old order.
-            $order->items()->createMany(array_map(
-                fn (array $l) => array_intersect_key($l, array_flip(['food_id', 'name', 'unit_price_sen', 'quantity', 'line_total_sen'])),
-                $quote['lines'],
-            ));
+    private function create(CartRequest $request, CheckoutQuoter $quoter, PaymentGateway $gateway, User $user): JsonResponse
+    {
+        $quote = $quoter->quote($request->integer('merchant_id'), $request->cartItems());
+        if (! $quote['can_order']) {
+            return ApiError::CartInvalid->response(['quote' => $quote]);
+        }
 
-            $created = $gateway->createOrder($order);
-            $order->payment()->create([
-                'driver' => config('services.payment_driver'),
-                'provider_order_id' => $created->providerOrderId,
-                'status' => PaymentStatus::Created,
-                'amount_sen' => $order->total_sen,
-                'payload' => $created->payload,
-            ]);
+        // Serialise this student's orders: two concurrent checkouts cannot both cancel and create.
+        User::query()->whereKey($user->id)->lockForUpdate()->first();
+        $pending = Order::query()->where('user_id', $user->id)->where('status', OrderStatus::PendingPayment)->uncaptured();
+        (clone $pending)->where('expires_at', '<=', now())->update(['status' => OrderStatus::Expired]);
+        $pending->update(['status' => OrderStatus::Cancelled]);
 
-            return response()->json([
-                'data' => (new OrderResource($order->load('merchant:id,name', 'items.rating')))->resolve(),
-                'payment' => [
-                    'approve_url' => $created->approveUrl,
-                    'return_url' => PaymentUrls::return($order),
-                    'cancel_url' => PaymentUrls::cancel($order),
-                ],
-            ], 201);
-        });
+        $pickupAt = $request->validated('pickup_at') === null ? null : CarbonImmutable::parse($request->validated('pickup_at'));
+        if ($pickupAt !== null) { // merchant lock after the student lock; replaced orders above already freed their place
+            $shop = Merchant::query()->with('hours')->lockForUpdate()->findOrFail($quote['merchant']['id']);
+            if (! PickupSlots::onGrid($shop, $pickupAt, CarbonImmutable::now()) || PickupSlots::isFull($shop, $pickupAt)) {
+                throw new ApiException(ApiError::SlotUnavailable);
+            }
+        }
+
+        $order = Order::query()->create([
+            'code' => OrderCode::unique(),
+            'user_id' => $user->id,
+            'merchant_id' => $quote['merchant']['id'],
+            'status' => OrderStatus::PendingPayment,
+            'total_sen' => $quote['total_sen'],
+            'pickup_at' => $pickupAt?->utc(), // Eloquent stores the wall clock as given
+            'expires_at' => now()->addMinutes(config('studyfuel.order_ttl_minutes')),
+        ]);
+        // Name and price are copied: later menu edits never change an old order.
+        $order->items()->createMany(array_map(
+            fn (array $l) => array_intersect_key($l, array_flip(['food_id', 'name', 'unit_price_sen', 'quantity', 'line_total_sen'])),
+            $quote['lines'],
+        ));
+
+        $created = $gateway->createOrder($order);
+        $order->payment()->create([
+            'driver' => config('services.payment_driver'),
+            'provider_order_id' => $created->providerOrderId,
+            'status' => PaymentStatus::Created,
+            'amount_sen' => $order->total_sen,
+            'payload' => $created->payload,
+        ]);
+
+        return response()->json([
+            'data' => (new OrderResource($order->load('merchant:id,name', 'items.rating')))->resolve(),
+            'payment' => [
+                'approve_url' => $created->approveUrl,
+                'return_url' => PaymentUrls::return($order),
+                'cancel_url' => PaymentUrls::cancel($order),
+            ],
+        ], 201);
     }
 
     /** The student's paid orders: `active` (oldest first: what to collect next) or `history` (newest collected first). */
@@ -116,6 +141,13 @@ class OrderController extends Controller
             }
             if ($order->payment->capture_id !== null) {
                 return null; // charged already: no stock or visibility check may undo that
+            }
+
+            // Lock order user -> order -> merchant -> foods. A slot that filled up or passed fails the order before any money moves.
+            if ($order->pickup_at !== null && $this->slotGone($order)) {
+                $order->update(['status' => OrderStatus::Failed]);
+
+                return ApiError::SlotUnavailable->response();
             }
 
             // Lock the foods in id order (no deadlocks), then re-check stock and visibility before any money moves.
@@ -180,6 +212,13 @@ class OrderController extends Controller
 
             return new OrderResource($order);
         });
+    }
+
+    private function slotGone(Order $order): bool
+    {
+        $shop = Merchant::query()->lockForUpdate()->findOrFail($order->merchant_id);
+
+        return $order->pickup_at->lessThanOrEqualTo(now()) || PickupSlots::isFull($shop, $order->pickup_at->toImmutable(), $order->id);
     }
 
     /** The student's own order; anyone else's is 404 (ModelNotFoundException). */

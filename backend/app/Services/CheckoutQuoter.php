@@ -41,6 +41,7 @@ final class CheckoutQuoter
             'blocking' => $blocking,
             'can_order' => $blocking === null && collect($lines)->every(fn (array $l) => $l['problem'] === null),
             'prep_minutes' => config('studyfuel.prep_minutes'),
+            'slots' => PickupSlots::listing($merchant, CarbonImmutable::now()),
         ];
     }
 
@@ -68,7 +69,7 @@ final class CheckoutQuoter
     }
 
     /** First failing merchant rule, in contract order. `closing_soon`: fewer than the cutoff minutes left. */
-    private static function blocking(Merchant $merchant): ?string
+    public static function blocking(Merchant $merchant): ?string
     {
         if (! $merchant->is_active) {
             return 'merchant_unavailable';

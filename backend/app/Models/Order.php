@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
-#[Fillable(['code', 'user_id', 'merchant_id', 'status', 'total_sen', 'expires_at', 'paid_at', 'pickup_token', 'preparing_at', 'marked_ready_at', 'collected_at', 'refunded_at', 'refund_reason'])]
+#[Fillable(['code', 'user_id', 'merchant_id', 'status', 'total_sen', 'expires_at', 'paid_at', 'pickup_token', 'preparing_at', 'marked_ready_at', 'collected_at', 'refunded_at', 'refund_reason', 'pickup_at'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -34,6 +34,7 @@ class Order extends Model
             'marked_ready_at' => 'datetime',
             'collected_at' => 'datetime',
             'refunded_at' => 'datetime',
+            'pickup_at' => 'datetime',
         ];
     }
 
@@ -43,9 +44,13 @@ class Order extends Model
         return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     }
 
-    /** Estimate shown to the student (the stall's actual time is `marked_ready_at`). */
+    /** Estimate shown to the student (the stall's actual time is `marked_ready_at`): the slot, else payment + prep. */
     public function estimatedReadyAt(): ?CarbonImmutable
     {
+        if ($this->pickup_at !== null && $this->paid_at !== null) {
+            return $this->pickup_at->toImmutable();
+        }
+
         return $this->paid_at?->toImmutable()->addMinutes(config('studyfuel.prep_minutes'));
     }
 
