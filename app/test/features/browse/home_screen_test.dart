@@ -92,6 +92,27 @@ void main() {
     });
   });
 
+  testWidgets('stall and food cards get their image_url', (t) async {
+    const stall = 'http://img.test/stall.jpg';
+    const food = 'http://img.test/food.jpg';
+    await pumpBrowseScreen(
+      t,
+      const HomeScreen(),
+      _adapter({
+        _merchants: (_) => jsonResponse(200, {
+          'data': [merchantSummaryJson(imageUrl: stall)],
+        }),
+        _foods: (_) => jsonResponse(
+          200,
+          pageJson([foodSummaryJson(imageUrl: food)]),
+        ),
+      }),
+    );
+    await settle(t);
+    expect(t.widget<SfMerchantCard>(find.byType(SfMerchantCard)).imageUrl, stall);
+    expect(t.widget<SfFoodCard>(find.byType(SfFoodCard)).imageUrl, food);
+  });
+
   group('loading', () {
     testWidgets('both sections show labelled skeletons', (t) async {
       final handle = t.ensureSemantics();

@@ -20,6 +20,7 @@ import 'package:studyfuel_widgetbook/components/sf_info_row_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_inline_banner_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_list_row_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_merchant_card_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_network_image_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_order_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_partner_order_card_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_photo_sheet_component.dart';
@@ -127,6 +128,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfInlineBannerComponent(),
             sfListRowComponent(),
             sfMerchantCardComponent(),
+            sfNetworkImageComponent(),
             sfOrderCardComponent(),
             sfPartnerOrderCardComponent(),
             sfPhotoSheetComponent(),

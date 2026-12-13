@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
-import 'package:studyfuel/core/tokens/sf_radius.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/browse/data/food.dart';
@@ -83,27 +82,11 @@ class _Hero extends StatelessWidget {
 
   final String? imageUrl;
 
-  static const _placeholder = SfImagePlaceholder(
-    icon: Icons.restaurant_menu,
+  @override
+  Widget build(BuildContext context) => SfNetworkImage(
+    url: imageUrl,
+    fallbackIcon: Icons.restaurant_menu,
     size: FoodDetailsBody._imageHeight,
     width: double.infinity,
   );
-
-  @override
-  Widget build(BuildContext context) {
-    final url = imageUrl;
-    if (url == null) return _placeholder;
-    return ClipRRect(
-      borderRadius: SfRadius.mdAll,
-      child: ExcludeSemantics(
-        child: Image.network(
-          url,
-          height: FoodDetailsBody._imageHeight,
-          width: double.infinity,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stack) => _placeholder,
-        ),
-      ),
-    );
-  }
 }

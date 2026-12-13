@@ -95,6 +95,7 @@ class _PartnerCard extends ConsumerWidget {
       isPaused: paused,
       pausedBackAt: pausedBackAt(context, m, paused: paused),
       tags: m.tags,
+      imageUrl: m.imageUrl,
       onTap: () => context.push(Routes.merchantDetails(m.id)),
     );
   }

@@ -13,10 +13,11 @@ Map<String, dynamic> merchantSummaryJson({
   bool paused = false,
   String? pausedUntil,
   List<String> tags = const ['coffee', 'breakfast'],
+  String? imageUrl,
 }) => {
   'id': id,
   'name': name,
-  'image_url': null,
+  'image_url': imageUrl,
   'tags': tags,
   'is_open_now': open && !paused,
   'is_paused': paused,

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:studyfuel/core/components/sf_image_placeholder.dart';
+import 'package:studyfuel/core/components/sf_network_image.dart';
 import 'package:studyfuel/core/components/sf_status_pill.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
@@ -15,6 +15,8 @@ class SfMerchantCard extends StatelessWidget {
     this.isPaused = false,
     this.pausedBackAt,
     this.tags = const [],
+    this.imageUrl,
+    this.imageProvider,
     this.onTap,
     super.key,
   });
@@ -29,6 +31,12 @@ class SfMerchantCard extends StatelessWidget {
 
   /// Cuisine / tags, joined with a middle dot.
   final List<String> tags;
+
+  /// Photo; the placeholder shows when null, loading or broken.
+  final String? imageUrl;
+
+  /// Overrides [imageUrl] (Widgetbook, tests).
+  final ImageProvider? imageProvider;
   final VoidCallback? onTap;
 
   /// The merged screen-reader label.
@@ -65,7 +73,11 @@ class SfMerchantCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SfImagePlaceholder(icon: Icons.storefront),
+                  SfNetworkImage(
+                    url: imageUrl,
+                    provider: imageProvider,
+                    fallbackIcon: Icons.storefront,
+                  ),
                   const SizedBox(width: SfSpacing.md),
                   Expanded(
                     child: Column(

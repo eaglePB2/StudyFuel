@@ -5,6 +5,7 @@ import 'package:studyfuel/core/components/components.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/render_matrix.dart';
 import '../../support/demo_data.dart';
+import '../../support/image_fakes.dart';
 
 void main() {
   renderMatrix(
@@ -225,6 +226,35 @@ void main() {
       await tester.tap(find.byType(IconButton));
       expect(adds, 1);
       handle.dispose();
+    });
+  });
+
+  group('photo', () {
+    SfFoodCard card({ImageProvider? provider}) => SfFoodCard(
+      name: 'Nasi Lemak',
+      priceSen: 850,
+      merchantName: 'Kopi Corner',
+      imageProvider: provider,
+    );
+
+    testWidgets('shows the photo and keeps the label unchanged', (t) async {
+      final handle = t.ensureSemantics();
+      await pumpApp(t, card(provider: const PendingImage()));
+      expect(find.byType(SfImagePlaceholder), findsOneWidget);
+      await pumpApp(t, card(provider: pngPhoto));
+      await loadPhoto(t);
+      expect(find.byType(SfImagePlaceholder), findsNothing);
+      expect(find.byType(Image), findsOneWidget);
+      expect(
+        t.getSemantics(find.byType(SfFoodCard)),
+        matchesSemantics(label: 'Nasi Lemak, RM 8.50, Kopi Corner'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('no url keeps the placeholder', (t) async {
+      await pumpApp(t, card());
+      expect(find.byType(SfImagePlaceholder), findsOneWidget);
     });
   });
 }
