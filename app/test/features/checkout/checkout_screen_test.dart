@@ -296,4 +296,24 @@ void main() {
     expect(find.text('Sold out'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('an invalid cart says remove items and offers Back to cart, '
+      'not Try again', (t) async {
+    final repo = FakeCheckoutRepository(
+      onQuote: (_) async =>
+          throw const ApiValidationException('The given data was invalid.'),
+    );
+    final h = await _pump(t, repo);
+    expect(
+      find.text(
+        "Your cart isn't valid. Remove items you don't need and try again.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsNothing);
+    await t.tap(find.text('Back to cart'));
+    await settle(t);
+    expect(topPath(h.router), '/student/cart');
+    expect(repo.count('quote'), 1);
+  });
 }

@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-107"
 name: Payment route blank when Idle
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CHKO"
 ---
@@ -15,3 +15,9 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: On build with Idle, go back to checkout (or show a message with a button).
+
+
+> [!check] 2026-12-11 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** payment_screen.dart:20-33 initState goes to Routes.checkout after the first frame when the payment state is Idle; the pay bar only pushes the route when AwaitingApproval (checkout_pay_bar.dart:26-28). Test: payment_idle_test.dart. Report: QA-SF-P4-SWEEP2.
+> - **Sign-off:** 

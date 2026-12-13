@@ -5,6 +5,7 @@ import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/cart/cart_count_provider.dart';
 import 'package:studyfuel/features/cart/cart_line.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/features/cart/cart_state.dart';
 
 import '../../support/cart_support.dart';
 import '../../support/checkout_fixtures.dart';
@@ -293,6 +294,72 @@ void main() {
         c.read(sharedPreferencesProvider).getString(CartNotifier.keyFor(1)),
         isNotNull,
       );
+    });
+  });
+
+  group('line cap', () {
+    CartLine food(int id) =>
+        CartLine(foodId: id, name: 'Food $id', cachedPriceSen: 100, qty: 1);
+
+    Future<ProviderContainer> full() async {
+      final (c, _) = await _make();
+      for (var i = 0; i < CartState.maxLines; i++) {
+        _add(c, food(100 + i));
+      }
+      return c;
+    }
+
+    test('the limit is the server\'s 20 lines', () {
+      expect(CartState.maxLines, 20);
+    });
+
+    test('a 21st distinct food is refused and the cart is unchanged', () async {
+      final c = await full();
+      final ok = c
+          .read(cartProvider.notifier)
+          .add(
+            merchantId: 3,
+            merchantName: 'Kopi Corner (demo)',
+            line: food(999),
+          );
+      expect(ok, isFalse);
+      expect(c.read(cartProvider).lines, hasLength(20));
+      expect(c.read(cartProvider).lineFor(999), isNull);
+    });
+
+    test('more of a food already in a full cart still merges', () async {
+      final c = await full();
+      final ok = c
+          .read(cartProvider.notifier)
+          .add(
+            merchantId: 3,
+            merchantName: 'Kopi Corner (demo)',
+            line: food(100),
+          );
+      expect(ok, isTrue);
+      expect(c.read(cartProvider).lineFor(100)!.qty, 2);
+    });
+
+    test('switching stall starts a new cart even from a full one', () async {
+      final c = await full();
+      final ok = c
+          .read(cartProvider.notifier)
+          .add(merchantId: 4, merchantName: 'Mamak Express', line: food(999));
+      expect(ok, isTrue);
+      expect(c.read(cartProvider).lines.map((l) => l.foodId), [999]);
+    });
+
+    test('room again after removing a line', () async {
+      final c = await full();
+      c.read(cartProvider.notifier).remove(100);
+      final ok = c
+          .read(cartProvider.notifier)
+          .add(
+            merchantId: 3,
+            merchantName: 'Kopi Corner (demo)',
+            line: food(999),
+          );
+      expect(ok, isTrue);
     });
   });
 }

@@ -42,7 +42,17 @@ class CartStallHeader extends ConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(name, style: Theme.of(context).textTheme.titleLarge),
-                if (merchant != null) merchantStatusPill(context, merchant),
+                if (merchant != null)
+                  merchantStatusPill(
+                    context,
+                    merchant,
+                    paused: isPausedNow(
+                      ref,
+                      merchant,
+                      onEnded: () =>
+                          ref.invalidate(merchantDetailProvider(merchantId)),
+                    ),
+                  ),
               ],
             ),
           ),

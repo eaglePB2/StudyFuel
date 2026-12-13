@@ -9,8 +9,10 @@ import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/browse/data/food.dart';
 import 'package:studyfuel/features/browse/merchant_status.dart';
+import 'package:studyfuel/features/browse/providers/browse_providers.dart';
 import 'package:studyfuel/features/cart/cart_line.dart';
 import 'package:studyfuel/features/cart/cart_notifier.dart';
+import 'package:studyfuel/features/cart/cart_state.dart';
 import 'package:studyfuel/features/cart/new_cart_dialog.dart';
 
 /// Bottom bar of the food page: quantity stepper and "Add to cart" (or
@@ -36,10 +38,10 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
   Food get _food => widget.food;
 
   /// Why the food cannot be ordered right now, or null.
-  String? get _blockedReason {
+  String? _blockedReason({required bool paused}) {
     if (!_food.available || _food.stock <= 0) return 'Sold out';
     // is_open_now already folds the pause in, so test the pause first.
-    if (_food.merchant.isPaused) return 'Stall paused';
+    if (paused) return 'Stall paused';
     if (!_food.merchant.isOpenNow) return 'Stall closed';
     return null;
   }
@@ -64,18 +66,26 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
       notifier
         ..setQty(_food.id, _qty)
         ..updateCachedPrice(_food.id, _food.priceSen);
-    } else {
-      notifier.add(
-        merchantId: merchant.id,
-        merchantName: merchant.name,
-        line: line,
-      );
     }
+    final added =
+        inCart ||
+        notifier.add(
+          merchantId: merchant.id,
+          merchantName: merchant.name,
+          line: line,
+        );
     messenger
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(inCart ? 'Cart updated' : 'Added to cart'),
+          content: Text(
+            !added
+                ? 'Your cart is full (${CartState.maxLines} foods). '
+                      'Remove one in your cart to add this.'
+                : inCart
+                ? 'Cart updated'
+                : 'Added to cart',
+          ),
           action: SnackBarAction(
             label: 'View cart',
             onPressed: () => router.go(Routes.studentCart),
@@ -88,7 +98,12 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
   Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
     final inCart = cart.lineFor(_food.id) != null;
-    final reason = _blockedReason;
+    final paused = isPausedNow(
+      ref,
+      _food.merchant,
+      onEnded: () => ref.invalidate(foodDetailProvider(_food.id)),
+    );
+    final reason = _blockedReason(paused: paused);
     final String label;
     if (reason != null) {
       label = reason;
@@ -97,12 +112,12 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
     } else {
       label = 'Add to cart · ${SfPrice.format(_food.priceSen * _qty)}';
     }
-    final backAt = pausedBackAt(context, _food.merchant);
+    final backAt = pausedBackAt(context, _food.merchant, paused: paused);
     return SfBottomActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_food.merchant.isPaused) ...[
+          if (paused) ...[
             Text(
               backAt == null ? 'Paused for now' : 'Paused, back at $backAt',
               key: const Key('paused-helper'),

@@ -58,14 +58,7 @@ class HomePartnersSection extends ConsumerWidget {
                     padding: const EdgeInsets.only(right: SfSpacing.sm),
                     child: SizedBox(
                       width: width,
-                      child: SfMerchantCard(
-                        name: m.name,
-                        isOpen: m.isOpenNow,
-                        isPaused: m.isPaused,
-                        pausedBackAt: pausedBackAt(context, m),
-                        tags: m.tags,
-                        onTap: () => context.push(Routes.merchantDetails(m.id)),
-                      ),
+                      child: _PartnerCard(merchant: m),
                     ),
                   ),
               ],
@@ -80,6 +73,30 @@ class HomePartnersSection extends ConsumerWidget {
     final scaled = MediaQuery.textScalerOf(context).scale(_baseCardWidth);
     final screen = MediaQuery.sizeOf(context).width - 2 * SfSpacing.lg;
     return scaled < screen ? scaled : screen;
+  }
+}
+
+class _PartnerCard extends ConsumerWidget {
+  const _PartnerCard({required this.merchant});
+
+  final MerchantSummary merchant;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = merchant;
+    final paused = isPausedNow(
+      ref,
+      m,
+      onEnded: () => ref.invalidate(merchantsProvider),
+    );
+    return SfMerchantCard(
+      name: m.name,
+      isOpen: m.isOpenNow,
+      isPaused: paused,
+      pausedBackAt: pausedBackAt(context, m, paused: paused),
+      tags: m.tags,
+      onTap: () => context.push(Routes.merchantDetails(m.id)),
+    );
   }
 }
 

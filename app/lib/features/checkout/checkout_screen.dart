@@ -43,15 +43,26 @@ class CheckoutScreen extends ConsumerWidget {
                   label: 'Loading checkout',
                   child: _CheckoutSkeleton(),
                 ),
-                error: (e) => Semantics(
-                  liveRegion: true,
-                  container: true,
-                  child: SfErrorState(
-                    message: CheckoutMessages.messageFor(ApiException.of(e)),
-                    onRetry: () =>
-                        ref.read(checkoutQuoteProvider.notifier).refresh(),
-                  ),
-                ),
+                error: (e) {
+                  final error = ApiException.of(e);
+                  final editCart = CheckoutMessages.needsCartEdit(error);
+                  return Semantics(
+                    liveRegion: true,
+                    container: true,
+                    child: SfErrorState(
+                      message: CheckoutMessages.messageFor(error),
+                      retryLabel: editCart ? 'Back to cart' : 'Try again',
+                      retryIcon: editCart
+                          ? Icons.shopping_cart_outlined
+                          : Icons.refresh,
+                      onRetry: editCart
+                          ? () => context.go(Routes.studentCart)
+                          : () => ref
+                                .read(checkoutQuoteProvider.notifier)
+                                .refresh(),
+                    ),
+                  );
+                },
                 data: (view) => Column(
                   children: [
                     Expanded(child: CheckoutBody(view: view)),
