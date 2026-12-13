@@ -1,8 +1,8 @@
 ---
-issue_id: "SF-P1-CORE-030"
+issue_id: "SF-P1-CORE-041"
 name: Tab or newline in search now 422
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CORE"
 ---
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None (the 422 is the documented behaviour, browse-v1.md:57).
 >   - [ ] `Frontend`: Strip control characters (or collapse tabs to a space) before sending q, in browse_repository.dart:41.
+
+> [!check] 2026-12-13 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** cd5e9c4: FoodIndexRequest.php:22 uses `NoControlCharacters(allowNewlines: true)`; Browse/FoodController.php:20 turns each tab, CR and LF into a space before `trim`, then the existing ilike search runs (same path as typed spaces; inner whitespace is not collapsed, as before). NUL, bell and DEL still give 422 (ControlCharactersTest.php, 3-row dataset). Tab, CR, LF and leading/trailing whitespace return the same ids as 'nasi lemak' (4-row dataset). A whitespace-only q still lists everything (FoodsTest.php:89, now also true for a tab-only q by the same trim). docs/api/browse-v1.md:57 matches. Other stored fields keep the strict rule (FoodRequest.php:19, StoreRequest.php:17,19, RegisterRequest.php:26, UpdateProfileRequest.php:22). Tests: ControlCharactersTest 21 passed (90 assertions); tests/Feature/Browse 97 passed (318 assertions). Note: the merchant app's own search box (Partner/FoodIndexRequest.php:14) still rejects a pasted tab; that duplicate is already tracked in SF-P1-CORE-038.
+> - **Sign-off:** 

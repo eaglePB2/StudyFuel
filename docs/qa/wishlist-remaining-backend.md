@@ -4,14 +4,14 @@ Reaudit of `docs/qa/wishlist-sweep-2026-12.md` (backend half), 2026-12-10. Scope
 
 | Result | Count |
 |---|---|
-| Fixed by a sweep commit (finding set to Closed, callout Status: Fixed) | 20 |
+| Fixed by a sweep commit (finding set to Closed, callout Status: Fixed) | 22 |
 | Closed by evidence (already fixed, file:line read) | 12 |
 | Still open in backend scope (listed below; includes SF-P4-CHKO-001, deferred) | 41 |
-| Out of scope: app items, left to the app session | 59 |
+| Out of scope: app items, left to the app session | 57 |
 | Ambiguous, left open and counted as app: SF-P1-CORE-012 (`app/integration_test/support/helpers.dart`) | 1 |
 
 Fixed by commit: SF-P4-CHKO-006 (58a8ce0), AF-P2-CORE-004 (c9ad6eb), AF-P1-CORE-010 (4b36bee), AF-P3-PAY-002 (e018a76), AF-P2-SHOP-003 (8d4b777), AF-P4-DASH-003 (e5a4e08), SF-P6-PROF-009 (44cf385), AF-P3-ORDR-004 (1ee0c15, docs), AF-P4-DASH-004 (e65b150), SF-P1-CORE-022 (404384f, config).
-Sweep 3 (2026-12-13, audit in `QA-SF-P1-SWEEP3/`): SF-P6-PROF-003 (c868187), SF-P2-AUTH-007 (704340f, all three points now done), SF-P4-CHKO-009 (25e633b), PF-P2-MENU-012 and PF-P3-STOR-003 (081bfc6), QA-SF-P1-02 (fa3886f). New from the sweep 3 audit: backend SF-P1-CORE-026, SF-P1-CORE-027, SF-P1-CORE-029 and the test findings PF-P2-MENU-121 and PF-P3-STOR-114; app scope (counted above): SF-P1-CORE-028 (`app/README.md:22-25`) and SF-P1-CORE-030 (`app/lib/features/browse/browse_repository.dart:41`).
+Sweep 3 (2026-12-13, audit in `QA-SF-P1-SWEEP3/`): SF-P6-PROF-003 (c868187), SF-P2-AUTH-007 (704340f, all three points now done), SF-P4-CHKO-009 (25e633b), PF-P2-MENU-012 and PF-P3-STOR-003 (081bfc6), QA-SF-P1-02 (fa3886f). New from the sweep 3 audit: backend SF-P1-CORE-037, SF-P1-CORE-038, SF-P1-CORE-040 and the test findings PF-P2-MENU-121 and PF-P3-STOR-114; app scope (counted above): SF-P1-CORE-039 (`app/README.md:22-25`) and SF-P1-CORE-041 (`app/lib/features/browse/browse_repository.dart:41`). Both are now FIXED and re-audited (2026-12-13): SF-P1-CORE-041 by cd5e9c4 (server accepts tab/CR/LF in browse q as spaces, `FoodIndexRequest.php:22`, `Browse/FoodController.php:20`) and SF-P1-CORE-039 by 005c9a1 (`app/README.md:22-25`); they moved from the out-of-scope app count (59 to 57) to the fixed count (20 to 22).
 Sweep 2 (2026-12-13, audit in `QA-SF-P4-SWEEP2/`): SF-P4-CHKO-002 (d726e9d), QA-SF-P1-01 (12b2e44), SF-P2-AUTH-006 (81c20dc), PF-P3-STOR-001 (60c625c). SF-P4-CHKO-001 is partly fixed: the missing-captures half is fixed in 5b73aa8; the PENDING half is deferred, needs option (a), PaymentStatus::Pending + reconcile; blocked on a working PayPal sandbox. SF-P4-CHKO-003 (request-id check) also needs the sandbox. New from the sweep 2 audit: QA-SF-P4-01 (Bug, fixed by 6ca056d), QA-SF-P4-02 to 05 (wishlist).
 Closed by evidence: SF-P4-CART-007, AF-P1-STUD-006, AF-P1-AUDT-003, AF-P1-CORE-008, AF-P2-CORE-007, AF-P3-CORE-001, AF-P4-CORE-001, SF-P5-ORDR-117, SF-P5-ORDR-003, SF-P5-ORDR-012, SF-P1-CORE-023, PF-P1-ORDR-001.
 
@@ -36,11 +36,11 @@ Effort: S under 1 h, M 1 to 3 h, L more. Ranked by user impact (money and securi
 | 11 | SF-P4-CHKO-001 | DEFERRED, PENDING half only (missing-captures half fixed in 5b73aa8): needs option (a), PaymentStatus::Pending + reconcile; blocked on a working PayPal sandbox. Today PENDING answers 422 payment_declined, the order is not failed and may expire while money settles. | M | `backend/app/Payments/PayPalGateway.php:119-122` |
 | 12 | SF-P4-CHKO-004 | Return/cancel URLs are built from the Host header; no trusted hosts or proxies outside local. | M | `backend/app/Payments/PaymentUrls.php:15,20`, `backend/bootstrap/app.php` |
 | 13 | SF-P4-CHKO-005 | Order and food row locks are held while waiting on PayPal (up to about 30 s); no lock timeout. | M | `backend/app/Http/Controllers/Checkout/OrderController.php:107-122`, `backend/app/Payments/PayPalGateway.php:150` |
-| 14 | SF-P1-CORE-029 | Student-row lock (CHKO-009 fix) is held during the PayPal call; test does not pin the lock before the cancel/insert. | S | `backend/app/Http/Controllers/Checkout/OrderController.php:44,63`, `backend/tests/Feature/Checkout/CreateOrderTest.php:174-189` |
+| 14 | SF-P1-CORE-040 | Student-row lock (CHKO-009 fix) is held during the PayPal call; test does not pin the lock before the cancel/insert. | S | `backend/app/Http/Controllers/Checkout/OrderController.php:44,63`, `backend/tests/Feature/Checkout/CreateOrderTest.php:174-189` |
 | 15 | SF-P4-CHKO-003 | Same `PayPal-Request-Id` for create, capture and lookup; confirm in sandbox, else suffix capture. Needs a working PayPal sandbox. | S | `backend/app/Payments/PayPalGateway.php:143` |
-| 16 | SF-P1-CORE-026 | Invalid UTF-8 (form-encoded) and a NUL login password still give 500 on register, login, profile and shop name (Medium). | S | `backend/app/Rules/NoControlCharacters.php:16-22`, `backend/app/Http/Requests/Auth/LoginRequest.php:15-17` |
+| 16 | SF-P1-CORE-037 | Invalid UTF-8 (form-encoded) and a NUL login password still give 500 on register, login, profile and shop name (Medium). | S | `backend/app/Rules/NoControlCharacters.php:16-22`, `backend/app/Http/Requests/Auth/LoginRequest.php:15-17` |
 | 17 | PF-P3-STOR-002 | Shop name is unique only in the request; two concurrent renames can both pass (no unique index). | M | `backend/app/Http/Requests/Partner/StoreRequest.php:31-39` |
-| 18 | SF-P1-CORE-027 | Control-character check exists three times (NoControlCharacters, partner qRules, rating comment); C1, U+2028 and bidi marks pass. | S | `backend/app/Http/Requests/Partner/FoodIndexRequest.php:14`, `backend/app/Http/Controllers/Orders/RatingController.php:31` |
+| 18 | SF-P1-CORE-038 | Control-character check exists three times (NoControlCharacters, partner qRules, rating comment); C1, U+2028 and bidi marks pass. | S | `backend/app/Http/Requests/Partner/FoodIndexRequest.php:14`, `backend/app/Http/Controllers/Orders/RatingController.php:31` |
 | 19 | AF-P2-SHOP-005 | Shops 'Paused' cell shows 'Until 14:30' with no date for a pause ending tomorrow. | S | `backend/app/Filament/Resources/Shops/ShopResource.php:150` |
 | 20 | AF-P2-FAQ-006 | Concurrent FAQ create/delete gives duplicate positions or a raw FK error. | S | `backend/app/Services/Admin/Faq.php:23-24,37` |
 | 21 | AF-P1-ADMN-012 | Two super admins deactivating each other at once surfaces a Postgres deadlock as a generic error. | S | `backend/app/Filament/Support/AccountActions.php:27-35`, `backend/app/Services/Admin/Accounts.php:204,218` |
@@ -76,7 +76,7 @@ Effort: S under 1 h, M 1 to 3 h, L more. Ranked by user impact (money and securi
 | 51 | AF-P1-ADMN-011 | Panel session sweep works only with the database session driver (declared). | S | `backend/app/Services/Admin/Accounts.php:231-233` |
 | 52 | PF-P2-MENU-004 | 16 MP image cap tied to the 128M memory limit (declared). | S | `backend/app/Services/ImageService.php:12` |
 
-(Fixed rows come first and are kept for history: 10 rows, the sweep 1 and 2 ones and the six from sweep 3. The remaining 42 rows are open, except SF-P4-CHKO-006's residual, whose finding is Closed: 41 open findings. Ranking within the open rows is unchanged except the five new rows, placed by impact: SF-P1-CORE-026 with the money/security group, SF-P1-CORE-029 beside SF-P4-CHKO-005, SF-P1-CORE-027 beside PF-P3-STOR-002, the two test findings beside the test-debt rows.)
+(Fixed rows come first and are kept for history: 10 rows, the sweep 1 and 2 ones and the six from sweep 3. The remaining 42 rows are open, except SF-P4-CHKO-006's residual, whose finding is Closed: 41 open findings. Ranking within the open rows is unchanged except the five new rows, placed by impact: SF-P1-CORE-037 with the money/security group, SF-P1-CORE-040 beside SF-P4-CHKO-005, SF-P1-CORE-038 beside PF-P3-STOR-002, the two test findings beside the test-debt rows.)
 
 ## Edge cases found while reviewing the sweep commits (none is a bug)
 - Refunds: `Refunds` takes the gateway in its constructor and `ViewOrder.php:32` resolves it inside the action. In production with no `PAYMENT_DRIVER`, an admin's Refund click now throws PaymentGatewayException, which `AccountActions::guard` does not catch (only AccountRuleException). The same already happened for a PayPal transport error. Fails closed, but the admin sees a generic error: wishlist, S.

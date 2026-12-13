@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-026"
+issue_id: "SF-P1-CORE-037"
 name: Invalid UTF-8 and NUL still 500
 type: Wishlist
 status: Open

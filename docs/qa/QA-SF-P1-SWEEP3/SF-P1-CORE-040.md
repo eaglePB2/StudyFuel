@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-029"
+issue_id: "SF-P1-CORE-040"
 name: Order lock held during PayPal call
 type: Wishlist
 status: Open

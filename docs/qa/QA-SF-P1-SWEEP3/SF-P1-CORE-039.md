@@ -1,8 +1,8 @@
 ---
-issue_id: "SF-P1-CORE-028"
+issue_id: "SF-P1-CORE-039"
 name: app README still advises LAN IP
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CORE"
 ---
@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Replace the LAN-IP example in app/README.md:22-25 with the `adb reverse` steps (or link to README.md 'Local ports').
+
+> [!check] 2026-12-13 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** 005c9a1: app/README.md:22-25 now says the compose ports are loopback only, then gives `adb reverse tcp:8000 tcp:8000` and `flutter run --dart-define=API_BASE_URL=http://localhost:8000/api`, matching README.md:13-14; the emulator default 10.0.2.2 line is kept. Docs only; no code run.
+> - **Sign-off:** 
