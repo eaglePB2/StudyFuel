@@ -12,6 +12,7 @@ use App\Http\Resources\OrderResource;
 use App\Http\Resources\OrderSummaryResource;
 use App\Models\Food;
 use App\Models\Order;
+use App\Models\User;
 use App\Payments\PaymentGateway;
 use App\Payments\PaymentUrls;
 use App\Services\CheckoutQuoter;
@@ -39,6 +40,8 @@ class OrderController extends Controller
                 return ApiError::CartInvalid->response(['quote' => $quote]);
             }
 
+            // Serialise this student's orders: two concurrent checkouts cannot both cancel and create.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
             $pending = Order::query()->where('user_id', $user->id)->where('status', OrderStatus::PendingPayment)->uncaptured();
             (clone $pending)->where('expires_at', '<=', now())->update(['status' => OrderStatus::Expired]);
             $pending->update(['status' => OrderStatus::Cancelled]);

@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 const ORDERS = '/api/v1/orders';
 
@@ -168,4 +169,21 @@ it('throttles to 10 creates a minute per student', function () {
     $this->postJson(ORDERS, $body, $headers)->assertStatus(429)->assertJsonPath('code', 'throttled');
 
     $this->postJson(ORDERS, $body, browseHeaders())->assertUnprocessable(); // another student has their own budget
+});
+
+it('locks the student row inside the transaction, so one student creates orders one at a time', function () {
+    $shop = mkOpenShop();
+    $food = mkFood($shop, ['stock' => 5]);
+    $student = User::factory()->create();
+    $headers = bearer($student);
+    $locked = [];
+    $base = DB::transactionLevel(); // the test itself may already sit in a transaction
+    DB::listen(function ($q) use (&$locked, $student) {
+        $isUserLock = preg_match('/from "users" .*for update/i', $q->sql) && in_array($student->id, $q->bindings, true);
+        $isUserLock && $locked[] = DB::transactionLevel();
+    });
+
+    $this->postJson(ORDERS, cartBody($shop, [[$food, 1]]), $headers)->assertCreated();
+
+    expect($locked)->not->toBeEmpty()->each->toBeGreaterThan($base);
 });
