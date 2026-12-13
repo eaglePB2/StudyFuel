@@ -16,6 +16,7 @@ class FoodSummaryCard extends StatelessWidget {
     name: food.name,
     priceSen: food.priceSen,
     merchantName: food.merchant.name,
+    imageUrl: food.imageUrl,
     available: food.available,
     ratingAverage: food.rating?.average,
     ratingCount: food.rating?.count,

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/sf_chip.dart';
-import 'package:studyfuel/core/components/sf_image_placeholder.dart';
+import 'package:studyfuel/core/components/sf_network_image.dart';
 import 'package:studyfuel/core/components/sf_price.dart';
 import 'package:studyfuel/core/components/sf_rating_badge.dart';
 import 'package:studyfuel/core/components/sf_status_pill.dart';
@@ -22,6 +22,8 @@ class SfFoodCard extends StatelessWidget {
     required this.merchantName,
     this.originalPriceSen,
     this.tag,
+    this.imageUrl,
+    this.imageProvider,
     this.available = true,
     this.ratingAverage,
     this.ratingCount,
@@ -38,6 +40,12 @@ class SfFoodCard extends StatelessWidget {
   final int? originalPriceSen;
   final String merchantName;
   final String? tag;
+
+  /// Photo; the placeholder shows when null, loading or broken.
+  final String? imageUrl;
+
+  /// Overrides [imageUrl] (Widgetbook, tests).
+  final ImageProvider? imageProvider;
 
   /// False shows a "Sold out" label and a muted price.
   final bool available;
@@ -72,7 +80,11 @@ class SfFoodCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SfImagePlaceholder(icon: Icons.restaurant_menu),
+              SfNetworkImage(
+                url: imageUrl,
+                provider: imageProvider,
+                fallbackIcon: Icons.restaurant_menu,
+              ),
               const SizedBox(width: SfSpacing.md),
               Expanded(
                 child: Column(

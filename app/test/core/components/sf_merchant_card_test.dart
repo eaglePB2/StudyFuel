@@ -5,6 +5,7 @@ import 'package:studyfuel/core/components/components.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/render_matrix.dart';
 import '../../support/demo_data.dart';
+import '../../support/image_fakes.dart';
 
 void main() {
   renderMatrix(
@@ -126,5 +127,37 @@ void main() {
       textScale: 2.0,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  group('photo', () {
+    testWidgets('shows the photo and keeps the label unchanged', (t) async {
+      final handle = t.ensureSemantics();
+      await pumpApp(
+        t,
+        const SfMerchantCard(
+          name: 'Kopi Corner',
+          isOpen: true,
+          imageProvider: PendingImage(),
+        ),
+      );
+      expect(find.byType(SfImagePlaceholder), findsOneWidget);
+      await pumpApp(
+        t,
+        SfMerchantCard(name: 'Kopi Corner', isOpen: true, imageProvider: pngPhoto),
+      );
+      await loadPhoto(t);
+      expect(find.byType(SfImagePlaceholder), findsNothing);
+      expect(find.byType(Image), findsOneWidget);
+      expect(
+        t.getSemantics(find.byType(SfMerchantCard)),
+        matchesSemantics(label: 'Kopi Corner, open'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('no url keeps the placeholder', (t) async {
+      await pumpApp(t, const SfMerchantCard(name: 'Kopi Corner', isOpen: true));
+      expect(find.byType(SfImagePlaceholder), findsOneWidget);
+    });
   });
 }

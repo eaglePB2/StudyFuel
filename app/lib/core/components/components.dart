@@ -23,6 +23,7 @@ export 'sf_inline_banner.dart';
 export 'sf_label_position.dart';
 export 'sf_list_row.dart';
 export 'sf_merchant_card.dart';
+export 'sf_network_image.dart';
 export 'sf_order_card.dart';
 export 'sf_partner_order_card.dart';
 export 'sf_photo_sheet.dart';

@@ -1,5 +1,6 @@
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel_widgetbook/support/demo_data.dart';
+import 'package:studyfuel_widgetbook/support/demo_photo.dart';
 import 'package:studyfuel_widgetbook/support/stage.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -16,6 +17,18 @@ WidgetbookComponent sfMerchantCardComponent() {
             name: open.name,
             isOpen: open.isOpen,
             tags: open.tags,
+            onTap: () {},
+          ),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'With Photo',
+        builder: (context) => Stage(
+          child: SfMerchantCard(
+            name: open.name,
+            isOpen: open.isOpen,
+            tags: open.tags,
+            imageProvider: demoPhoto,
             onTap: () {},
           ),
         ),

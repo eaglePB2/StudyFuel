@@ -1,5 +1,6 @@
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel_widgetbook/support/demo_data.dart';
+import 'package:studyfuel_widgetbook/support/demo_photo.dart';
 import 'package:studyfuel_widgetbook/support/stage.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -33,6 +34,18 @@ WidgetbookComponent sfFoodCardComponent() {
       WidgetbookUseCase(
         name: 'Default',
         builder: (context) => Stage(child: _card(plain)),
+      ),
+      WidgetbookUseCase(
+        name: 'With Photo',
+        builder: (context) => Stage(
+          child: SfFoodCard(
+            name: plain.name,
+            priceSen: plain.priceSen,
+            merchantName: plain.merchantName,
+            imageProvider: demoPhoto,
+            onTap: () {},
+          ),
+        ),
       ),
       WidgetbookUseCase(
         name: 'With Add Button',
