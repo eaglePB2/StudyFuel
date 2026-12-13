@@ -289,4 +289,52 @@ void main() {
       expect(e.code, 'not_found');
     });
   });
+  group('pickup slots', () {
+    test('quote parses slots, ascending, with availability', () async {
+      final adapter = FakeAdapter.json(200, {
+        'data': quoteJson(
+          slots: [slotJson(12, 30), slotJson(12, 45, available: false)],
+        ),
+      });
+      final q = await _repo(adapter).quote(cart);
+      expect(q.slots.map((s) => s.available), [true, false]);
+      expect(q.slots.first.pickupAt, DateTime(2026, 12, 13, 12, 30));
+    });
+
+    test('a quote without slots has none', () async {
+      final json = quoteJson()..remove('slots');
+      final q = Quote.fromJson(json);
+      expect(q.slots, isEmpty);
+    });
+
+    test('createOrder sends pickup_at as UTC, and omits it for ASAP', () async {
+      final adapter = FakeAdapter.json(201, createdOrderJson());
+      final slot = DateTime(2026, 12, 13, 12, 30);
+      await _repo(adapter).createOrder(cart, pickupAt: slot);
+      expect(
+        (adapter.requests.single.data as Map)['pickup_at'],
+        slot.toUtc().toIso8601String(),
+      );
+      final asap = FakeAdapter.json(201, createdOrderJson());
+      await _repo(asap).createOrder(cart);
+      expect((asap.requests.single.data as Map).containsKey('pickup_at'), false);
+    });
+
+    test('422 slot_unavailable at create carries the fresh quote', () async {
+      final adapter = _error(422, 'slot_unavailable', {
+        'quote': quoteJson(slots: [slotJson(13, 0)]),
+      });
+      final e = await _fails(() => _repo(adapter).createOrder(cart));
+      expect(e, isA<SlotUnavailableException>());
+      expect((e as SlotUnavailableException).quote!.slots, hasLength(1));
+    });
+
+    test('422 slot_unavailable at capture has no quote', () async {
+      final e = await _fails(
+        () => _repo(_error(422, 'slot_unavailable')).capture(501),
+      );
+      expect(e, isA<SlotUnavailableException>());
+      expect((e as SlotUnavailableException).quote, isNull);
+    });
+  });
 }

@@ -17,6 +17,7 @@ class OrderSummary {
     required this.paidAt,
     required this.readyAt,
     required this.collectedAt,
+    this.pickupAt,
     this.refund,
   });
 
@@ -37,6 +38,7 @@ class OrderSummary {
       paidAt: m.optTime('paid_at'),
       readyAt: m.optTime('ready_at'),
       collectedAt: m.optTime('collected_at'),
+      pickupAt: m.optTime('pickup_at'),
       refund: OrderRefund.maybe(m['refund']),
     );
   }
@@ -54,5 +56,8 @@ class OrderSummary {
   /// The estimate (`paid_at + prep_minutes`).
   final DateTime? readyAt;
   final DateTime? collectedAt;
+
+  /// The chosen pickup slot; null for an ASAP order.
+  final DateTime? pickupAt;
   final OrderRefund? refund;
 }

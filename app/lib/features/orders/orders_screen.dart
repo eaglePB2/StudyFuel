@@ -154,6 +154,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       final date = dateLabel(context, collected);
       return 'Collected $date, ${clockLabel(context, collected)}';
     }
+    final pickup = o.pickupAt;
+    if (pickup != null) return 'Pickup at ${slotTime(pickup)}';
     final ready = o.readyAt;
     return ready == null ? '' : 'Ready around ${clockLabel(context, ready)}';
   }

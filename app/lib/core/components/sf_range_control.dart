@@ -9,6 +9,7 @@ class SfRangeControl extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.semanticLabel = 'Range',
+    this.disabled = const {},
     super.key,
   });
 
@@ -16,6 +17,9 @@ class SfRangeControl extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onChanged;
   final String semanticLabel;
+
+  /// Indexes of [labels] that cannot be chosen.
+  final Set<int> disabled;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,11 @@ class SfRangeControl extends StatelessWidget {
         showSelectedIcon: false,
         segments: [
           for (var i = 0; i < labels.length; i++)
-            ButtonSegment(value: i, label: Text(labels[i])),
+            ButtonSegment(
+              value: i,
+              label: Text(labels[i]),
+              enabled: !disabled.contains(i),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (s) => onChanged(s.first),

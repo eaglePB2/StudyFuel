@@ -3,10 +3,13 @@ import 'package:studyfuel/features/checkout/data/order.dart';
 
 /// A message the checkout screen shows after a payment attempt ended.
 class PaymentNotice {
-  const PaymentNotice(this.message, this.variant);
+  const PaymentNotice(this.message, this.variant, {this.inPickup = false});
 
   final String message;
   final SfBannerVariant variant;
+
+  /// Shown in the Pickup section instead of at the top of the page.
+  final bool inPickup;
 }
 
 /// What the student can do after a failure.

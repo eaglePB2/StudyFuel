@@ -11,6 +11,12 @@ abstract final class CheckoutMessages {
   static const outOfStock =
       'Something in your order just sold out. Check the details below.';
   static const paymentCancelled = 'Payment cancelled. Your cart is still here.';
+  static const slotTaken = 'That time was just taken. Pick another time.';
+  static const slotTakenNotCharged =
+      'That time was just taken. You were not charged. Pick another time.';
+  static const noSlots =
+      'No pickup times left today. Order ASAP or come back tomorrow.';
+  static const chooseTime = 'Choose a time';
   static const notPayable =
       "This order can't be paid any more. Go back and check out again.";
 

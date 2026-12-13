@@ -18,11 +18,19 @@ class CartInvalidException implements Exception {
   final Quote quote;
 }
 
+/// 422 `slot_unavailable`: the chosen time is gone or full. [quote] is the
+/// fresh quote when the server sent one (create does, capture does not).
+class SlotUnavailableException implements Exception {
+  const SlotUnavailableException([this.quote]);
+
+  final Quote? quote;
+}
+
 /// The endpoints of docs/api/checkout-v1.md. Failures are thrown as an
 /// [ApiException], or a [CartInvalidException] for `cart_invalid`.
 abstract interface class CheckoutRepository {
   Future<Quote> quote(CartState cart);
-  Future<CreatedOrder> createOrder(CartState cart);
+  Future<CreatedOrder> createOrder(CartState cart, {DateTime? pickupAt});
   Future<Order> capture(int orderId);
   Future<Order> cancel(int orderId);
 }
@@ -41,10 +49,18 @@ class DioCheckoutRepository implements CheckoutRepository {
   );
 
   @override
-  Future<CreatedOrder> createOrder(CartState cart) => _send(
-    () => _dio.post<dynamic>('$_base/orders', data: _body(cart)),
-    CreatedOrder.fromJson,
-  );
+  Future<CreatedOrder> createOrder(CartState cart, {DateTime? pickupAt}) =>
+      _send(
+        () => _dio.post<dynamic>(
+          '$_base/orders',
+          data: {
+            ..._body(cart),
+            if (pickupAt != null)
+              'pickup_at': pickupAt.toUtc().toIso8601String(),
+          },
+        ),
+        CreatedOrder.fromJson,
+      );
 
   @override
   Future<Order> capture(int orderId) => _send(
@@ -95,6 +111,16 @@ class DioCheckoutRepository implements CheckoutRepository {
         return CartInvalidException(Quote.fromJson(body!['quote']));
       } on FormatException {
         return const ApiUnknownException();
+      }
+    }
+    if (api.code == 'slot_unavailable') {
+      try {
+        final quote = body?['quote'];
+        return SlotUnavailableException(
+          quote == null ? null : Quote.fromJson(quote),
+        );
+      } on FormatException {
+        return const SlotUnavailableException();
       }
     }
     if (api is ApiServerException && body?['code'] == 'payment_gateway_error') {

@@ -7,9 +7,11 @@ import 'package:studyfuel/features/cart/cart_notifier.dart';
 import 'package:studyfuel/features/checkout/checkout_messages.dart';
 import 'package:studyfuel/features/checkout/data/checkout_repository.dart';
 import 'package:studyfuel/features/checkout/data/order.dart';
+import 'package:studyfuel/features/checkout/data/quote.dart';
 import 'package:studyfuel/features/checkout/providers/checkout_quote_notifier.dart';
 import 'package:studyfuel/features/checkout/providers/payment_state.dart';
 import 'package:studyfuel/features/checkout/providers/payment_url.dart';
+import 'package:studyfuel/features/checkout/providers/pickup_choice_notifier.dart';
 
 /// "Now", replaceable in tests (an order expires 15 minutes after creation).
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -101,8 +103,13 @@ class PaymentNotifier extends Notifier<PaymentState> {
     state = PaymentCreating(message: message);
     try {
       state = PaymentAwaitingApproval(
-        await _repo.createOrder(ref.read(cartProvider)),
+        await _repo.createOrder(
+          ref.read(cartProvider),
+          pickupAt: ref.read(pickupChoiceProvider).pickupAt,
+        ),
       );
+    } on SlotUnavailableException catch (e) {
+      _slotTaken(CheckoutMessages.slotTaken, e.quote);
     } on CartInvalidException catch (e) {
       ref.read(checkoutQuoteProvider.notifier).replace(e.quote);
       state = const PaymentIdle(
@@ -117,6 +124,19 @@ class PaymentNotifier extends Notifier<PaymentState> {
         retry: PaymentRetry.newOrder,
       );
     }
+  }
+
+  /// Back to checkout with a banner in Pickup and a fresh grid.
+  void _slotTaken(String message, Quote? quote) {
+    final quoteNotifier = ref.read(checkoutQuoteProvider.notifier);
+    if (quote == null) {
+      unawaited(quoteNotifier.refresh());
+    } else {
+      quoteNotifier.replace(quote);
+    }
+    state = PaymentIdle(
+      notice: PaymentNotice(message, SfBannerVariant.error, inPickup: true),
+    );
   }
 
   /// A failure that is not an [ApiException] (a bug, a parse error) shows the
@@ -139,6 +159,9 @@ class PaymentNotifier extends Notifier<PaymentState> {
       final order = await _repo.capture(created.order.id);
       ref.read(cartProvider.notifier).clear();
       state = PaymentSucceeded(order);
+    } on SlotUnavailableException {
+      // The server failed the order without charging; its cart is still here.
+      _slotTaken(CheckoutMessages.slotTakenNotCharged, null);
     } on Object catch (e) {
       await _captureFailed(_asApi(e), created);
     }

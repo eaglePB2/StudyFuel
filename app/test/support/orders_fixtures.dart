@@ -9,6 +9,7 @@ Map<String, dynamic> orderSummaryJson({
   int id = 501,
   String status = 'ready',
   String? collectedAt,
+  String? pickupAt,
 }) => {
   'id': id,
   'code': 'SF-7K3Q9P',
@@ -20,6 +21,7 @@ Map<String, dynamic> orderSummaryJson({
   'paid_at': '2026-12-01T09:01:10+08:00',
   'ready_at': '2026-12-01T09:31:10+08:00',
   'collected_at': collectedAt,
+  'pickup_at': pickupAt,
 };
 
 Map<String, dynamic> pageJson(
@@ -46,8 +48,13 @@ Map<String, dynamic> orderDetailJson({
   String status = 'ready',
   String? pickupToken = 'tok43',
   Map<String, dynamic>? rating,
+  String? pickupAt,
 }) => {
-  ...orderJson(status: status, paidAt: '2026-12-01T09:01:10+08:00'),
+  ...orderJson(
+    status: status,
+    paidAt: '2026-12-01T09:01:10+08:00',
+    pickupAt: pickupAt,
+  ),
   'pickup_token': pickupToken,
   'status_times': {
     'paid': '2026-12-01T09:01:10+08:00',

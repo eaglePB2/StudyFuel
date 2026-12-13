@@ -68,6 +68,22 @@ class QuoteLine {
   final LineProblem? problem;
 }
 
+/// One 15-minute pickup time of today; `available: false` means full.
+class PickupSlot {
+  const PickupSlot({required this.pickupAt, required this.available});
+
+  factory PickupSlot.fromJson(Object? json) {
+    final m = asMap(json, 'pickup slot');
+    return PickupSlot(
+      pickupAt: DateTime.parse(m.req<String>('pickup_at')),
+      available: m.req<bool>('available'),
+    );
+  }
+
+  final DateTime pickupAt;
+  final bool available;
+}
+
 class Quote {
   const Quote({
     required this.merchant,
@@ -76,6 +92,7 @@ class Quote {
     required this.blocking,
     required this.canOrder,
     required this.prepMinutes,
+    this.slots = const [],
   });
 
   factory Quote.fromJson(Object? json) {
@@ -87,6 +104,9 @@ class Quote {
       blocking: QuoteBlocking.parse(m.opt<String>('blocking')),
       canOrder: m.req<bool>('can_order'),
       prepMinutes: m.req<int>('prep_minutes'),
+      slots: m['slots'] == null
+          ? const []
+          : m.list('slots', PickupSlot.fromJson),
     );
   }
 
@@ -96,4 +116,7 @@ class Quote {
   final QuoteBlocking? blocking;
   final bool canOrder;
   final int prepMinutes;
+
+  /// Today's pickup times, ascending; empty when the stall has none.
+  final List<PickupSlot> slots;
 }

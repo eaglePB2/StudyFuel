@@ -57,6 +57,7 @@ Map<String, dynamic> quoteJson({
   String? blocking,
   bool? canOrder,
   bool open = true,
+  List<Map<String, dynamic>> slots = const [],
 }) {
   final ls = lines ?? [quoteLineJson()];
   return {
@@ -67,6 +68,7 @@ Map<String, dynamic> quoteJson({
     'can_order':
         canOrder ?? (blocking == null && ls.every((l) => l['problem'] == null)),
     'prep_minutes': 30,
+    'slots': slots,
   };
 }
 
@@ -75,14 +77,29 @@ Quote quoteOf({
   int total = 1700,
   String? blocking,
   bool? canOrder,
+  List<Map<String, dynamic>> slots = const [],
 }) => Quote.fromJson(
-  quoteJson(lines: lines, total: total, blocking: blocking, canOrder: canOrder),
+  quoteJson(
+    lines: lines,
+    total: total,
+    blocking: blocking,
+    canOrder: canOrder,
+    slots: slots,
+  ),
 );
+
+/// A slot of today as the quote lists it; [hour]:[minute] local time.
+Map<String, dynamic> slotJson(int hour, int minute, {bool available = true}) =>
+    {
+      'pickup_at': DateTime(2026, 12, 13, hour, minute).toIso8601String(),
+      'available': available,
+    };
 
 Map<String, dynamic> orderJson({
   String status = 'pending_payment',
   String? paidAt,
   String? readyAt,
+  String? pickupAt,
   String expiresAt = '2099-01-01T09:15:00+08:00',
 }) => {
   'id': 501,
@@ -103,6 +120,7 @@ Map<String, dynamic> orderJson({
   'expires_at': expiresAt,
   'paid_at': paidAt,
   'ready_at': readyAt,
+  'pickup_at': pickupAt,
 };
 
 Map<String, dynamic> paidOrderJson({String? readyAt}) => orderJson(
@@ -148,6 +166,9 @@ class FakeCheckoutRepository implements CheckoutRepository {
   Future<Order> Function(int id) onCancel;
   final List<String> calls = [];
 
+  /// The `pickupAt` of each create call (null = ASAP).
+  final List<DateTime?> pickups = [];
+
   int count(String call) => calls.where((c) => c == call).length;
 
   @override
@@ -157,8 +178,9 @@ class FakeCheckoutRepository implements CheckoutRepository {
   }
 
   @override
-  Future<CreatedOrder> createOrder(CartState cart) {
+  Future<CreatedOrder> createOrder(CartState cart, {DateTime? pickupAt}) {
     calls.add('create');
+    pickups.add(pickupAt);
     return onCreate(cart);
   }
 
