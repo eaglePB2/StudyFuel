@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-007"
 name: Non-atomic register and reset
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "AUTH"
 ---
@@ -19,4 +19,9 @@ module: "AUTH"
 > [!check] 2026-11-28 Re-Audit 
 > - **Status:** Still open
 > - **Resolution:** Register and reset now run in DB transactions (AuthController.php:22-30, PasswordResetController.php:36-52), fixing two of three points. Still open: a concurrent duplicate register hits the unique index as a 500 (no UniqueConstraintViolationException mapping), and mail is not queued. Low severity, wishlist only.
+> - **Sign-off:** 
+
+> [!check] 2026-12-13 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** 704340f: AuthController.php:28-41 maps a users_email_unique violation to the same 422 as the unique rule (other unique violations still rethrow); RegisterTest.php:80-93 covers it; docs/api/auth-v1.md:52-53. The two other points were fixed earlier: transactions (re-audit 2026-11-28) and queued mail (EmailCodeNotification.php:12,21 ShouldQueue + afterCommit). No leftover. QA report: QA-SF-P1-SWEEP3-P02.
 > - **Sign-off:** 

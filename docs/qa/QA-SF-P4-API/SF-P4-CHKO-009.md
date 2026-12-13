@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-009"
 name: Concurrent creates can leave two pending
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CHKO"
 ---
@@ -15,3 +15,8 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: Optionally lock the user row at the start of store.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-13 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** 25e633b: OrderController.php:44 locks the student row inside the transaction before the pending-orders update (line 45-47, still `uncaptured()`); CreateOrderTest.php:174-189; docs/api/checkout-v1.md:25. Follow-up (lock held during the PayPal call, test does not pin the lock position) logged as QA-SF-P1-SWEEP3-P09. QA report: QA-SF-P1-SWEEP3-P03.
+> - **Sign-off:** 
