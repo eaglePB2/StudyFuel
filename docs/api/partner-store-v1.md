@@ -33,6 +33,7 @@ The contract between `backend/` and `app/` for phase PF-P3 Store: a stall edits 
   "id": 3, "name": "Kopi Corner (demo)", "description": "Coffee and kaya toast",
   "address": "Block B, ground floor", "phone": "03-1234 5678", "email": "kopi@example.test",
   "image_url": "http://10.0.2.2:8000/media/merchants/4b2e…91.jpg",
+  "slot_capacity": 10,
   "is_active": true, "admin_hidden": null, "is_open_now": false,
   "pause": { "paused": true, "paused_until": "2026-12-03T14:30:00+08:00" },
   "hours": [ { "weekday": 1, "opens_at": "08:00", "closes_at": "17:00", "break_starts_at": "13:00", "break_ends_at": "14:00" } ]
@@ -56,6 +57,7 @@ Any subset of the fields below:
 | `address` | nullable, trimmed, max 200; NUL and other control characters (including newlines) are rejected with 422 |
 | `phone` | nullable. After trimming, only digits, spaces, `-` and a leading `+`, with 7–20 characters. Landlines are allowed, so this is not the student mobile rule. |
 | `email` | nullable, valid email, max 120 |
+| `slot_capacity` | (PF-P5) integer 1–50, how many orders one pickup slot takes (default 10); see `pickup-slots-v1.md` |
 
 Unknown fields, including `is_active`, `paused_*` and `user_id`, are ignored. **200** `{ "data": Store }`. **422** field validation, with every field checked as a string first (`bail`), as in the PF-P2 fixes.
 

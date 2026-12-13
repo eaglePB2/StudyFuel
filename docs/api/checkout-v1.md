@@ -5,7 +5,7 @@ The contract between `backend/` and `app/` for phase SF-P4 Cart & Checkout. Both
 ## Decisions (agreed 2026-11-30)
 - **One stall per cart, one stall per order.** One order = one pickup = one QR code (P5).
 - **The cart lives on the phone.** There is no cart table. The app sends `food_id` + `quantity`; the server prices everything and computes the total. A price the app shows is only a hint until `quote` returns.
-- **Pickup is ASAP.** The order is ready from `paid_at + prep_minutes`. Time slots are a later feature, not P4.
+- **Pickup is ASAP by default.** The order is ready from `paid_at + prep_minutes`. Optional 15-minute pickup slots (SF-P7) are in `pickup-slots-v1.md`: the quote gains `slots`, `POST /orders` gains `pickup_at`, capture gains `422 slot_unavailable`.
 - **Payment is server-side only**, behind a `PaymentGateway` interface. No payment secret ever reaches the app.
 
 ## Access
@@ -119,11 +119,11 @@ Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "da
 | Status | `code` |
 |---|---|
 | 403 | `forbidden` (non-student) |
-| 422 | `cart_invalid` (with `quote`), `order_expired`, `order_not_payable`, `out_of_stock`, `payment_declined` |
+| 422 | `cart_invalid` (with `quote`), `order_expired`, `order_not_payable`, `out_of_stock`, `payment_declined`, `slot_unavailable` (SF-P7, `pickup-slots-v1.md`) |
 | 502 | `payment_gateway_error` |
 
 ## Seed data
 `BrowseDemoSeeder` already gives four demo stalls with stock. Add nothing real; any demo order data must be clearly fictional.
 
 ## Out of scope for P4
-Order list, kitchen and pickup states, QR pickup, rating (P5). Time-slot pickup (future). Refunds, webhooks, live PayPal. Merchant views (PF).
+Order list, kitchen and pickup states, QR pickup, rating (P5). Refunds, webhooks, live PayPal. Merchant views (PF).
