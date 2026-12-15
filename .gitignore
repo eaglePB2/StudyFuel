@@ -19,3 +19,10 @@ e2e/admin/a11y-violations.json
 .playwright-mcp/
 e2e/admin/a11y-violations-p2.json
 e2e/admin/a11y-violations-p3.json
+
+# Demo footage
+e2e/demo/node_modules
+e2e/demo/out
+e2e/demo/test-results
+footage-out/
+footage-out2/
