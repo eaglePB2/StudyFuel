@@ -30,7 +30,7 @@ const orderToken = String.fromEnvironment('ORDER_TOKEN');
 const orderId = String.fromEnvironment('ORDER_ID');
 
 /// Still frames before and after the actions, on top of the shot's length.
-const headSeconds = 1.6;
+const headSeconds = 2.6; // screenrecord starts ~1 s after the marker; at least 1 s of still head must survive
 const tailSeconds = 1.6;
 
 /// Real-time wait that keeps frames flowing (animations, polls).
