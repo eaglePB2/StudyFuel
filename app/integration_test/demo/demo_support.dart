@@ -7,6 +7,7 @@
 // Never `print` anything else starting with `@@REC`.
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/widgets.dart' show WidgetsApp;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +86,7 @@ Future<SharedPreferences> bootApp(
 }) async {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  WidgetsApp.debugAllowBannerOverride = false; // no red DEBUG ribbon in the footage
   await const SecureTokenStore().clear();
   final prefs = await SharedPreferences.getInstance();
   await prefs.clear();

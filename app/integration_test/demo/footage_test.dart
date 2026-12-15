@@ -74,6 +74,16 @@ Future<void> _studentHome(WidgetTester tester) async {
 Future<void> _openStall(WidgetTester tester) async {
   await tapOn(tester, _merchantCard(stall));
   await waitFor(tester, find.text('Opening hours'));
+  // The food list loads after the page and sits below the hours table: scroll until it shows.
+  final page = find
+      .ancestor(of: find.text('Opening hours'), matching: find.byType(Scrollable))
+      .first;
+  final end = DateTime.now().add(const Duration(seconds: 40));
+  while (find.byType(SfFoodCard).evaluate().isEmpty) {
+    if (DateTime.now().isAfter(end)) throw StateError('no food cards on the stall page');
+    await tester.drag(page, const Offset(0, -300));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
   await waitFor(tester, find.byType(SfFoodCard));
 }
 
@@ -85,18 +95,19 @@ Future<void> _addFood(WidgetTester tester, int index) async {
   await waitFor(tester, find.text('Added to cart'));
 }
 
-/// Cart tab with [count] different foods in it, student tab bar visible.
+/// Cart tab with [count] different foods in it, student tab bar visible. One visit to the stall:
+/// add a food, go back to the stall page, add the next.
 Future<void> _cartWith(WidgetTester tester, int count) async {
+  await _openStall(tester);
   for (var i = 0; i < count; i++) {
-    if (i > 0) {
-      await tapOn(tester, _tab('Menu'));
-      await waitFor(tester, _merchantCard(stall));
-    }
-    await _openStall(tester);
     await _addFood(tester, i);
-    await tapOn(tester, find.text('View cart'));
-    await waitFor(tester, find.text('Subtotal'));
+    if (i < count - 1) {
+      await tapOn(tester, find.byType(BackButton));
+      await waitFor(tester, find.byType(SfFoodCard));
+    }
   }
+  await tapOn(tester, find.text('View cart'));
+  await waitFor(tester, find.text('Subtotal'));
 }
 
 Future<void> _openOrder(WidgetTester tester, {bool history = false}) async {
@@ -205,8 +216,7 @@ void main() {
       await hold(tester, 0.4);
       await tapOn(tester, _merchantCard(stall));
       await waitFor(tester, find.text('Opening hours'));
-      await waitFor(tester, find.byType(SfFoodCard));
-      await hold(tester, 1.2);
+      await hold(tester, 1.6);
     });
   });
 
