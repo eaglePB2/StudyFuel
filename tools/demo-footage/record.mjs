@@ -61,6 +61,13 @@ if (!flags.has('--no-up')) {
     await sleep(5000);
   }
   run('docker', ['compose', '-p', PROJECT, 'up', '-d', 'app', 'queue', 'db', 'mailpit']);
+  // Speed: the bind-mounted source is slow to stat on Docker Desktop (API calls took 0.4-6 s); see zz-rec.ini.
+  run('docker', ['cp', path.join(ROOT, 'tools', 'demo-footage', 'zz-rec.ini'), `${PROJECT}-app-1:/usr/local/etc/php/conf.d/zz-rec.ini`]);
+  run('docker', ['compose', '-p', PROJECT, 'restart', 'app', 'queue']);
+  for (let i = 0; i < 60; i++) {
+    if (run('docker', ['inspect', '-f', '{{.State.Health.Status}}', `${PROJECT}-app-1`], { allowFail: true }).trim() === 'healthy') break;
+    await sleep(3000);
+  }
 }
 fs.mkdirSync(OUT, { recursive: true });
 for (const id of shots) target(id); // refuse early: before anything is reset or recorded
