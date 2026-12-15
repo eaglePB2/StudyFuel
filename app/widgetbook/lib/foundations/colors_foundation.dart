@@ -48,7 +48,7 @@ class _ColorsPage extends StatelessWidget {
       Swatch(name: 'textSecondary', bg: s.surface, fg: sf.textSecondary),
     ];
     final brand = <Swatch>[
-      Swatch(name: 'brandBlue', bg: sf.brandBlue, fg: s.onPrimary),
+      Swatch(name: 'accent', bg: sf.accent, fg: s.onPrimary),
       Swatch(name: 'brandGreen', bg: sf.brandGreen, fg: s.onTertiary),
       Swatch(name: 'brandGrey', bg: sf.brandGrey, fg: sf.collected.fg),
     ];

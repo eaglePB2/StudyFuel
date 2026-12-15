@@ -90,7 +90,7 @@ class SfFormScaffold extends StatelessWidget {
                           child: Text(
                             'Studyfuel',
                             style: text.titleLarge?.copyWith(
-                              color: context.sf.brandBlue,
+                              color: context.sf.accent,
                               fontWeight: FontWeight.w800,
                             ),
                           ),

@@ -368,5 +368,5 @@ if __name__ == "__main__":
     names = sys.argv[1:] or [f"{b}-{k}" for b in PALETTE for k in ("mark", "wordmark")]
     for nm in names:
         convert(nm)
-        if nm.endswith("-mark") and not nm.startswith("studyfuel"):  # SF keeps brand/studyfuel-mark-icon.svg
+        if nm != "studyfuel-mark":  # SF keeps the hand-drawn brand/studyfuel-mark-icon.svg
             convert(nm, icon=True)

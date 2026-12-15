@@ -89,6 +89,12 @@ class StudyfuelWidgetbook extends StatelessWidget {
           themes: [
             WidgetbookTheme(name: 'Light', data: SfTheme.light()),
             WidgetbookTheme(name: 'Dark', data: SfTheme.dark()),
+            // PartnerFuel (merchant role): every component renders under both brands.
+            WidgetbookTheme(
+              name: 'Partner Light',
+              data: SfTheme.partnerLight(),
+            ),
+            WidgetbookTheme(name: 'Partner Dark', data: SfTheme.partnerDark()),
           ],
           themeBuilder: (context, theme, child) => Theme(
             data: theme,
