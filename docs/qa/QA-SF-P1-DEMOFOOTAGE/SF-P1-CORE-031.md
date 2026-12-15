@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: Test that `base` refuses without the flag (it exits before any wipe); register the command only in local/testing like DemoRefundedOrder.
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-15 Re-Audit
+> - **Status:** Still open
+> - **Resolution:** Unchanged: the `shortcut:` comment is still at `DemoFootage.php:101` (no new `shortcut:` in the delta), `base` is still untested, and the command is still registered in every environment.
+> - **Sign-off:** 

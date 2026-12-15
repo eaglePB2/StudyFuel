@@ -15,3 +15,8 @@ module: "CORE"
 > - **Action Items:**
 >   - [ ] `Backend`: Before `migrate:fresh`, refuse unless the DB is empty or already holds only `@footage.example` users (or DB_DATABASE matches a footage name).
 >   - [ ] `Frontend`: None
+
+> [!check] 2026-12-15 Re-Audit
+> - **Status:** Still open
+> - **Resolution:** Unchanged: the guard is still `APP_ENV=local` plus `DEMO_FOOTAGE_ALLOW=1` only (`DemoFootage.php:37`), with no database check before `migrate:fresh`. The new commits do not touch it.
+> - **Sign-off:** 

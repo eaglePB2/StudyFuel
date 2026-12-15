@@ -20,3 +20,8 @@ module: "CORE"
 > - **Status:** Still open (partly fixed)
 > - **Resolution:** Fixed: `record.mjs:103` now stops screenrecord when a take fails after the recorder started. Still open: no carry-over buffer for a marker split across chunks (`record.mjs:93-98`), and the video ends on process close, not on the stop marker (`record.mjs:102`). Severity lowered to Low.
 > - **Sign-off:** 
+
+> [!check] 2026-12-15 Re-Audit
+> - **Status:** Still open
+> - **Resolution:** Unchanged since the last re-audit: `record.mjs` is identical to a3071d3. The failed-take stop is in place (`record.mjs:105`); no carry-over buffer for a marker split across chunks (`record.mjs:95-100`) and the video still ends on process close, not on the stop marker (`record.mjs:104-107`). Low.
+> - **Sign-off:** 
