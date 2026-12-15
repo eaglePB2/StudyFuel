@@ -55,7 +55,7 @@ Future<void> recorded(
   await hold(tester, tailSeconds);
   // ignore: avoid_print
   print('@@REC stop');
-  await tester.pump(const Duration(milliseconds: 300));
+  await hold(tester, 2.5); // the runner ends the recorder meanwhile; teardown must not reach the video
 }
 
 /// A finger drag of [total] over [seconds], in small steps, so the recording

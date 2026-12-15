@@ -103,16 +103,19 @@ async function recordPhone(id) {
     for (const line of chunk.toString().split(/\r?\n/)) {
       log += line + '\n';
       if (line.includes('@@REC start') && !rec) rec = spawn(ADB, ['shell', 'screenrecord', '--size', '1080x2400', '--bit-rate', '16000000', remote]);
-      if (line.includes('@@REC stop')) stopped = true;
+      if (line.includes('@@REC stop') && !stopped) {
+        stopped = true;
+        spawn(ADB, ['shell', 'pkill', '-2', 'screenrecord']); // end the take now: the app's teardown screen must not be in it
+      }
     }
   };
   child.stdout.on('data', onData);
   child.stderr.on('data', onData);
   await new Promise((r) => child.on('close', r));
   if (rec && !stopped) adb('shell', 'pkill', '-2', 'screenrecord'); // a failed take must not leave the recorder running
+  if (rec) await new Promise((r) => (rec.exitCode !== null ? r() : rec.on('close', r)));
   if (!rec || !stopped) throw new Error(`${id}: test did not reach both markers\n${log.slice(-3000)}`);
-  adb('shell', 'pkill', '-2', 'screenrecord');
-  await sleep(1500);
+  await sleep(500);
   adb('pull', remote, dest);
   if (!fs.existsSync(dest)) throw new Error(`${id}: pull failed`);
   console.log(`${id} -> ${dest}`);
