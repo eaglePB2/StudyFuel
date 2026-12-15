@@ -178,8 +178,8 @@ class _FakeCameraFeedState extends State<_FakeCameraFeed> {
   }
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -188,7 +188,7 @@ class _FakeCameraFeedState extends State<_FakeCameraFeed> {
     ),
     child: Center(
       child: Padding(
-        padding: const EdgeInsets.all(48),
+        padding: EdgeInsets.all(48),
         child: SfQrPanel(data: 'studyfuel:pickup:$orderToken', maxSize: 240),
       ),
     ),
