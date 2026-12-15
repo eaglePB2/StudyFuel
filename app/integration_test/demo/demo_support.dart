@@ -100,8 +100,18 @@ Future<SharedPreferences> bootApp(
   return prefs;
 }
 
-Future<void> waitFor(WidgetTester tester, Finder finder, {int seconds = 40}) =>
-    pumpUntilFound(tester, finder, timeout: Duration(seconds: seconds));
+/// Waits for [finder]. The dev API can be slow; a section that gave up shows "Try again", which is tapped like a person would.
+Future<void> waitFor(WidgetTester tester, Finder finder, {int seconds = 40}) async {
+  final end = DateTime.now().add(Duration(seconds: seconds));
+  final retry = find.text('Try again');
+  while (finder.evaluate().isEmpty) {
+    if (DateTime.now().isAfter(end)) {
+      return pumpUntilFound(tester, finder, timeout: const Duration(milliseconds: 100)); // throws with the screen text
+    }
+    if (retry.hitTestable().evaluate().isNotEmpty) await tester.tap(retry.hitTestable().first);
+    await tester.pump(const Duration(milliseconds: 150));
+  }
+}
 
 Future<void> logIn(WidgetTester tester, String email) async {
   await typeInto(tester, sfField('Email'), email);

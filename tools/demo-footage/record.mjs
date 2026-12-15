@@ -134,13 +134,32 @@ if (phoneShots.length) {
   adb('shell', 'wm', 'size', '1080x2400');
   demoMode(true);
 }
+const failed = [];
 try {
-  for (const id of phoneShots) await recordPhone(id);
+  for (const id of phoneShots) {
+    try {
+      await recordPhone(id);
+    } catch (e) {
+      failed.push(id);
+      console.error(redact(String(e.message)).slice(0, 1500)); // a failed shot does not stop the others
+    }
+  }
 } finally {
   if (phoneShots.length) {
     demoMode(false);
     adb('shell', 'wm', 'size', 'reset');
   }
 }
-for (const id of shots.filter((s) => ADMIN.includes(s))) recordAdmin(id);
+for (const id of shots.filter((s) => ADMIN.includes(s))) {
+  try {
+    recordAdmin(id);
+  } catch (e) {
+    failed.push(id);
+    console.error(redact(String(e.message)).slice(0, 1500));
+  }
+}
+if (failed.length) {
+  console.error(`FAILED: ${failed.join(' ')}`);
+  process.exitCode = 1;
+}
 if (!flags.has('--keep-stack')) console.log(`done. Stack left running; stop with: docker compose -p ${PROJECT} down -v`);

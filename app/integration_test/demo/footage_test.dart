@@ -81,6 +81,8 @@ Future<void> _openStall(WidgetTester tester) async {
   final end = DateTime.now().add(const Duration(seconds: 40));
   while (find.byType(SfFoodCard).evaluate().isEmpty) {
     if (DateTime.now().isAfter(end)) throw StateError('no food cards on the stall page');
+    final retry = find.text('Try again');
+    if (retry.hitTestable().evaluate().isNotEmpty) await tester.tap(retry.hitTestable().first);
     await tester.drag(page, const Offset(0, -300));
     await tester.pump(const Duration(milliseconds: 400));
   }
