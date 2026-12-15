@@ -42,6 +42,7 @@ async function record(startPath: string, actions: (page: Page) => Promise<void>)
     await lp.getByRole('textbox', { name: 'Email address' }).fill(process.env.ADMIN_EMAIL!);
     await lp.getByRole('textbox', { name: 'Password' }).fill(process.env.ADMIN_PASSWORD!);
     await lp.getByRole('button', { name: 'Sign in' }).click();
+    await lp.waitForURL((u) => !u.pathname.includes('/login')); // the login page has an h1 too
     await expect(lp.getByRole('heading', { level: 1 })).toBeVisible();
     await login.storageState({ path: STATE });
     await login.close();
@@ -103,7 +104,7 @@ test('S16 admin refunds an order', async () => {
     if (await reason.isVisible()) await typeSlowly(page, reason, 'Stall closed early');
     await page.waitForTimeout(1400); // the confirm dialog stays on screen
     await modal.getByRole('button', { name: /^Refund RM/ }).click();
-    await expect(page.getByText('Refunded', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Refunded', { exact: true }).first()).toBeVisible({ timeout: 45_000 }); // the refund call is slow in the dev container
     await page.waitForTimeout(1200);
   });
 });
