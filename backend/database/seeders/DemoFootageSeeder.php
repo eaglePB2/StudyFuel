@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Support\OrderCode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -21,7 +22,7 @@ use RuntimeException;
 
 /**
  * The base world of the demo-video footage (php artisan studyfuel:demo-footage). Fictional only: invented stalls, people
- * on @footage.example, no images. Meant for an empty database (the command runs migrate:fresh first). One seeded
+ * on @footage.example, generated pictures (abstract plates drawn with GD, no photos of anything real). Meant for an empty database (the command runs migrate:fresh first). One seeded
  * Randomizer, so the shape is the same on every run (codes and pickup tokens stay random). Never touches the real demo data.
  */
 class DemoFootageSeeder extends Seeder
@@ -151,6 +152,50 @@ class DemoFootageSeeder extends Seeder
         return $user;
     }
 
+    /**
+     * A fictional 800x800 picture (a plate of coloured blobs on a tinted ground) for a food or a stall, drawn with GD from the
+     * name, so it is the same on every run. Stored like a partner upload (local disk, served by /media).
+     */
+    private static function picture(string $dir, string $name): string
+    {
+        $rng = new Randomizer(new Mt19937(crc32($name)));
+        $im = imagecreatetruecolor(800, 800);
+        $hue = $rng->getInt(0, 359);
+        for ($y = 0; $y < 800; $y += 4) { // vertical gradient, light to a little darker
+            $c = self::hsl($hue, 45, 88 - intdiv($y, 40));
+            imagefilledrectangle($im, 0, $y, 800, $y + 3, imagecolorallocate($im, ...$c));
+        }
+        imagefilledellipse($im, 400, 430, 620, 620, imagecolorallocate($im, 255, 255, 255)); // plate
+        imagefilledellipse($im, 400, 430, 520, 520, imagecolorallocate($im, ...self::hsl($hue, 30, 94)));
+        for ($i = 0; $i < 9; $i++) { // the food
+            $c = self::hsl(($hue + $rng->getInt(20, 160)) % 360, $rng->getInt(55, 80), $rng->getInt(42, 62));
+            $r = $rng->getInt(70, 150);
+            imagefilledellipse($im, $rng->getInt(250, 550), $rng->getInt(280, 580), $r, intdiv($r * 3, 4), imagecolorallocate($im, ...$c));
+        }
+        ob_start();
+        imagejpeg($im, null, 85);
+        $h = md5($name); // the media route only serves UUID-shaped names
+        $path = "$dir/".substr($h, 0, 8).'-'.substr($h, 8, 4).'-'.substr($h, 12, 4).'-'.substr($h, 16, 4).'-'.substr($h, 20, 12).'.jpg';
+        Storage::disk('local')->put($path, ob_get_clean());
+
+        return $path;
+    }
+
+    /** @return array{0: int, 1: int, 2: int} RGB of an HSL colour (h 0-359, s and l in percent) */
+    private static function hsl(int $h, int $s, int $l): array
+    {
+        $s /= 100;
+        $l /= 100;
+        $a = $s * min($l, 1 - $l);
+        $f = function (int $n) use ($h, $l, $a): int {
+            $k = fmod($n + $h / 30, 12);
+
+            return (int) round(255 * ($l - $a * max(-1, min($k - 3, 9 - $k, 1))));
+        };
+
+        return [$f(0), $f(8), $f(4)];
+    }
+
     /** @param array<string, Tag> $tags */
     private function shop(string $name, string $owner, string $description, string $address, string $phone, array $menu, array $tags): Merchant
     {
@@ -158,11 +203,12 @@ class DemoFootageSeeder extends Seeder
         $shop = Merchant::query()->create([
             'user_id' => $ownerUser->id, 'name' => $name, 'description' => $description, 'address' => $address, 'phone' => $phone,
             'email' => Str::slug($name).'@'.self::DOMAIN, 'is_active' => true,
+            'image_path' => self::picture('merchants', $name),
         ]);
         // Open at every moment of every day, so a recording never meets a closed stall.
         $shop->hours()->createMany(array_map(fn (int $weekday) => ['weekday' => $weekday, 'opens_at' => '00:00', 'closes_at' => '23:59:59'], range(1, 7)));
         foreach ($menu as [$food, $price, $foodTags]) {
-            Food::query()->create(['merchant_id' => $shop->id, 'name' => $food, 'description' => $food.'.', 'price_sen' => $price, 'stock' => 200, 'is_active' => true])
+            Food::query()->create(['merchant_id' => $shop->id, 'name' => $food, 'description' => $food.'.', 'price_sen' => $price, 'stock' => 200, 'is_active' => true, 'image_path' => self::picture('foods', $shop->name.$food)])
                 ->tags()->sync(array_map(fn (string $t) => $tags[$t]->id, $foodTags));
         }
 

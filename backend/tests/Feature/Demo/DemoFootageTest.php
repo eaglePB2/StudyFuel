@@ -168,3 +168,14 @@ it('refuses without the allow flag, outside local, for an unknown state, and wit
     User::query()->update(['email' => DB::raw("'x' || id || '@footage.example'")]);
     expect(footageRun('s05')[0])->toBe(1);
 });
+
+it('gives every stall and every food a generated picture that the media route can serve', function () {
+    footageSeed();
+
+    $paths = Merchant::pluck('image_path')->merge(\App\Models\Food::pluck('image_path'));
+    expect($paths->count())->toBeGreaterThan(30)->and($paths->filter()->count())->toBe($paths->count());
+    foreach ($paths as $path) {
+        expect($path)->toMatch('#^(foods|merchants)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$#');
+        expect(\Illuminate\Support\Facades\Storage::disk('local')->exists($path))->toBeTrue();
+    }
+});

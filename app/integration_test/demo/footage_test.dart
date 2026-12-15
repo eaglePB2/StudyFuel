@@ -43,6 +43,14 @@ Finder _orderCard(String code) => find.byWidgetPredicate(
   (w) => w is SfOrderCard && w.orderCode.endsWith(code),
 );
 
+/// A time chip of the pickup slot grid (a label like 12:30, not "Full").
+Finder _timeChip() => find.descendant(
+  of: find.byType(SfSlotGrid),
+  matching: find.byWidgetPredicate(
+    (w) => w is Text && RegExp(r'^\d{2}:\d{2}$').hasMatch(w.data ?? ''),
+  ),
+);
+
 Finder _foodRow() => find.byWidgetPredicate(
   (w) => w is MenuFoodRow,
 );
@@ -216,13 +224,20 @@ void main() {
     });
   });
 
-  testWidgets('S03 student reviews the cart', (tester) async {
+  testWidgets('S03 student picks a pickup time', (tester) async {
     await _studentHome(tester);
     await _cartWith(tester, 3);
     await recorded(tester, () async {
-      await hold(tester, 1.2);
-      await slowDrag(tester, find.byType(Scrollable).last, const Offset(0, -260));
-      await hold(tester, 1.8);
+      await hold(tester, 1.0);
+      await tapOn(tester, find.text('Checkout'));
+      await waitFor(tester, find.text('Invoice summary'));
+      await hold(tester, 0.6);
+      await tapOn(tester, find.text('Pick a time'));
+      await waitFor(tester, find.text('Choose a time'));
+      await hold(tester, 0.9);
+      await tapOn(tester, _timeChip().at(1));
+      await waitFor(tester, find.textContaining('Pickup at '));
+      await hold(tester, 0.8);
     });
   });
 
@@ -231,6 +246,10 @@ void main() {
     await _cartWith(tester, 1);
     await tapOn(tester, find.text('Checkout'));
     await waitFor(tester, find.text('Invoice summary'));
+    await tapOn(tester, find.text('Pick a time'));
+    await waitFor(tester, find.text('Choose a time'));
+    await tapOn(tester, _timeChip().at(1));
+    await waitFor(tester, find.textContaining('Pickup at '));
     await recorded(tester, () async {
       await hold(tester, 1.5);
       await tapOn(tester, find.textContaining('Pay with PayPal'));
