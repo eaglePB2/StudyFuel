@@ -8,7 +8,7 @@ views:
       and:
         - file.folder == "docs/qa/QA-SF-P1-DEMOFOOTAGE"
         - type != null
-        - file.name.contains("SF-P1-CORE-")
+        - file.name.contains("SF-P")
     order:
       - file.name
       - status
