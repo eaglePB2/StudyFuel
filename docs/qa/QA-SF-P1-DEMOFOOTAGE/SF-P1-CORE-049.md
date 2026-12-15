@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-041"
+issue_id: "SF-P1-CORE-049"
 name: S03 and S04 drivers match the slot picker
 type: Verification
 status: Closed

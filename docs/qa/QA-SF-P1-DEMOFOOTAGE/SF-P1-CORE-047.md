@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-039"
+issue_id: "SF-P1-CORE-047"
 name: footage.md has small drifts from the runner
 type: Wishlist
 status: Open

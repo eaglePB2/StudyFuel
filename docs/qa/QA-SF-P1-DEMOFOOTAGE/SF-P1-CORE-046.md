@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-038"
+issue_id: "SF-P1-CORE-046"
 name: Generated pictures written to shared storage
 type: Wishlist
 status: Open

@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-037"
+issue_id: "SF-P1-CORE-045"
 name: Playwright failure output not redacted
 type: Wishlist
 status: Open
