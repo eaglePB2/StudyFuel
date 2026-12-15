@@ -113,10 +113,14 @@ class _OrderDetailsBodyState extends ConsumerState<OrderDetailsBody> {
                 variant: SfBannerVariant.info,
               ),
             ],
-            if (ready != null && order.isActive && status != OrderStatus.ready) ...[
+            if (ready != null &&
+                order.isActive &&
+                status != OrderStatus.ready) ...[
               const SizedBox(height: SfSpacing.sm),
               Text(
-                'Ready around ${clockLabel(context, ready)}',
+                order.pickupAt == null
+                    ? 'Ready around ${clockLabel(context, ready)}'
+                    : 'Pickup at ${slotTime(order.pickupAt!)}',
                 style: SfText.tabular(text.titleMedium),
               ),
             ],

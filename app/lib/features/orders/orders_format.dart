@@ -7,6 +7,13 @@ String clockLabel(BuildContext context, DateTime time) =>
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
 
+/// A pickup slot as the stall owners read it: 24h, no AM/PM, e.g. `12:30`.
+String slotTime(DateTime time) {
+  final t = time.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(t.hour)}:${two(t.minute)}';
+}
+
 /// Medium date in the device's zone, e.g. `Dec 9, 2026`.
 String dateLabel(BuildContext context, DateTime time) =>
     MaterialLocalizations.of(context).formatMediumDate(time.toLocal());

@@ -20,6 +20,7 @@ class StoreRequest extends FormRequest
             // Landlines too, so not the student mobile rule: digits, spaces, '-', optional leading '+'.
             'phone' => ['sometimes', 'bail', 'nullable', 'string', 'regex:/^\+?[0-9 -]+$/', 'min:7', 'max:20'],
             'email' => ['sometimes', 'bail', 'nullable', 'string', 'email', 'max:120'],
+            'slot_capacity' => ['sometimes', 'bail', 'required', 'integer', 'between:1,50'],
         ];
     }
 

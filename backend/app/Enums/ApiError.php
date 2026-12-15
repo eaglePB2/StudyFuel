@@ -23,6 +23,7 @@ enum ApiError: string
     case OrderExpired = 'order_expired';
     case OrderNotPayable = 'order_not_payable';
     case OutOfStock = 'out_of_stock';
+    case SlotUnavailable = 'slot_unavailable';
     case PaymentDeclined = 'payment_declined';
     case PaymentGatewayError = 'payment_gateway_error';
     case OrderNotCollected = 'order_not_collected';
@@ -58,6 +59,7 @@ enum ApiError: string
             self::OrderExpired => 'This order has expired. Place a new order.',
             self::OrderNotPayable => 'This order can no longer be paid.',
             self::OutOfStock => 'An item in your order is out of stock. You were not charged.',
+            self::SlotUnavailable => 'That pickup time is no longer available. Pick another.',
             self::PaymentDeclined => 'The payment was not approved or was declined. Try again.',
             self::PaymentGatewayError => 'The payment service is unavailable. Try again.',
             self::OrderNotCollected => 'You can rate an item once the order is collected.',

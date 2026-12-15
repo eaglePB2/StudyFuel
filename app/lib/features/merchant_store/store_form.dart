@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -36,11 +37,19 @@ class _StoreFormState extends ConsumerState<StoreForm> {
   late final AuthField _address;
   late final AuthField _phone;
   late final AuthField _email;
+  late final AuthField _capacity;
   late String _baseline;
   String? _banner;
   bool _saving = false;
 
-  List<AuthField> get _fields => [_name, _desc, _address, _phone, _email];
+  List<AuthField> get _fields => [
+    _name,
+    _desc,
+    _address,
+    _phone,
+    _email,
+    _capacity,
+  ];
 
   String get _sig => _fields.map((f) => f.text).join('|');
 
@@ -61,6 +70,7 @@ class _StoreFormState extends ConsumerState<StoreForm> {
     _address = field(StoreValidators.address, s.address);
     _phone = field(StoreValidators.phone, s.phone);
     _email = field(StoreValidators.email, s.email);
+    _capacity = field(StoreValidators.slotCapacity, s.slotCapacity.toString());
     _baseline = _sig;
   }
 
@@ -99,6 +109,7 @@ class _StoreFormState extends ConsumerState<StoreForm> {
         'address': _opt(_address),
         'phone': _opt(_phone),
         'email': _opt(_email),
+        'slot_capacity': int.parse(_capacity.text.trim()),
       });
       messenger.showSnackBar(
         const SnackBar(content: Text('Store details saved')),
@@ -127,6 +138,7 @@ class _StoreFormState extends ConsumerState<StoreForm> {
               'address': _address,
               'phone': _phone,
               'email': _email,
+              'slot_capacity': _capacity,
             },
             order: _fields,
           )
@@ -271,6 +283,18 @@ class _StoreFormState extends ConsumerState<StoreForm> {
                     errorText: _email.error,
                     keyboardType: TextInputType.emailAddress,
                     onChanged: _edited(_email),
+                  ),
+                  const SizedBox(height: SfSpacing.lg),
+                  SfTextField(
+                    key: const Key('store-slot-capacity'),
+                    label: 'Orders per pickup time',
+                    controller: _capacity.controller,
+                    focusNode: _capacity.focusNode,
+                    errorText: _capacity.error,
+                    helperText: 'Orders one pickup time can take',
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: _edited(_capacity),
                   ),
                   const SizedBox(height: SfSpacing.lg),
                   SfListRow(

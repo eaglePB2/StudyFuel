@@ -12,6 +12,7 @@ class CartRequest extends FormRequest
     {
         return [
             'merchant_id' => ['required', 'integer', 'min:1', 'max:9223372036854775807'],
+            'pickup_at' => ['nullable', 'date'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.food_id' => ['required', 'integer', 'min:1', 'max:9223372036854775807', 'distinct'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:20'],

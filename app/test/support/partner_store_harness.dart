@@ -64,6 +64,7 @@ Map<String, dynamic> storeJson({
   String? pausedUntil,
   List<Map<String, dynamic>>? hours,
   String? hiddenReason,
+  int slotCapacity = 10,
 }) => {
   'id': 3,
   'name': name,
@@ -77,6 +78,7 @@ Map<String, dynamic> storeJson({
   'pause': {'paused': paused, 'paused_until': pausedUntil},
   'hours': hours ?? [for (var d = 1; d <= 5; d++) hoursJson(d)],
   'admin_hidden': hiddenReason == null ? null : {'reason': hiddenReason},
+  'slot_capacity': slotCapacity,
 };
 
 PartnerStore storeOf({
@@ -88,6 +90,7 @@ PartnerStore storeOf({
   String? pausedUntil,
   List<Map<String, dynamic>>? hours,
   String? hiddenReason,
+  int slotCapacity = 10,
 }) => PartnerStore.fromJson(
   storeJson(
     name: name,
@@ -98,6 +101,7 @@ PartnerStore storeOf({
     pausedUntil: pausedUntil,
     hours: hours,
     hiddenReason: hiddenReason,
+    slotCapacity: slotCapacity,
   ),
 );
 
@@ -141,6 +145,7 @@ class FakePartnerStoreRepo extends PartnerStoreRepository {
     email: current.email,
     imageUrl: current.imageUrl,
     isActive: current.isActive,
+    slotCapacity: current.slotCapacity,
     paused: current.pause.paused,
     pausedUntil: current.pause.pausedUntil?.toIso8601String(),
     hours: [

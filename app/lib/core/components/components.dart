@@ -40,6 +40,8 @@ export 'sf_review_tile.dart';
 export 'sf_search_bar.dart';
 export 'sf_section_header.dart';
 export 'sf_skeleton.dart';
+export 'sf_slot_grid.dart';
+export 'sf_slot_option.dart';
 export 'sf_stat_tile.dart';
 export 'sf_status_badge.dart';
 export 'sf_status_pill.dart';

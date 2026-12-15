@@ -13,6 +13,7 @@ SfPartnerOrderCard _card({
   String? action,
   bool loading = false,
   bool highlight = false,
+  String? pickup = 'ASAP',
   List<({int quantity, String name})> items = _items,
 }) => SfPartnerOrderCard(
   orderCode: 'DEMO-1042',
@@ -25,6 +26,7 @@ SfPartnerOrderCard _card({
   onAction: () {},
   isActionLoading: loading,
   highlight: highlight,
+  pickupLabel: pickup,
 );
 
 WidgetbookComponent sfPartnerOrderCardComponent() {
@@ -35,6 +37,16 @@ WidgetbookComponent sfPartnerOrderCardComponent() {
         name: 'Paid',
         builder: (context) => Stage(
           child: _card(status: OrderStatus.paid, action: 'Start preparing'),
+        ),
+      ),
+      WidgetbookUseCase(
+        name: 'Slotted Pickup',
+        builder: (context) => Stage(
+          child: _card(
+            status: OrderStatus.paid,
+            action: 'Start preparing',
+            pickup: 'Pickup 12:30',
+          ),
         ),
       ),
       WidgetbookUseCase(

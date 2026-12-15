@@ -254,11 +254,14 @@ class _ActiveCard extends ConsumerWidget {
     final lines = [
       for (final i in order.items) (quantity: i.quantity, name: i.name),
     ];
+    final pickup = order.pickupAt;
+    final pickupLabel = pickup == null ? 'ASAP' : 'Pickup ${slotTime(pickup)}';
     final spoken = [
       'Order ${spokenCode(order.code)}',
       order.status.label.toLowerCase(),
       order.customer,
       for (final i in order.items) '${i.quantity} ${i.name}',
+      pickupLabel,
       if (age.isNotEmpty) age,
     ].join(', ');
     return SfPartnerOrderCard(
@@ -267,6 +270,7 @@ class _ActiveCard extends ConsumerWidget {
       items: lines,
       status: order.status,
       ageLabel: age,
+      pickupLabel: pickupLabel,
       semanticLabel: spoken,
       highlight: isNew,
       actionLabel: _actionLabel(order.status),

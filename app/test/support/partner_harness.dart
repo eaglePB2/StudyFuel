@@ -28,6 +28,7 @@ Map<String, dynamic> partnerOrderJson({
   String status = 'paid',
   String? collectedAt,
   String? refundedAt,
+  String? pickupAt,
 }) => {
   'id': id,
   'code': code,
@@ -48,6 +49,7 @@ Map<String, dynamic> partnerOrderJson({
     'collected': collectedAt,
   },
   'refunded_at': refundedAt,
+  'pickup_at': pickupAt,
 };
 
 PartnerOrder partnerOrder({
@@ -55,6 +57,7 @@ PartnerOrder partnerOrder({
   String status = 'paid',
   String? collectedAt,
   String? refundedAt,
+  String? pickupAt,
 }) => PartnerOrder.fromJson(
   partnerOrderJson(
     id: id,
@@ -62,6 +65,7 @@ PartnerOrder partnerOrder({
     status: status,
     collectedAt: collectedAt,
     refundedAt: refundedAt,
+    pickupAt: pickupAt,
   ),
 );
 

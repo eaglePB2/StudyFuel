@@ -30,6 +30,7 @@ class StoreResource extends JsonResource
             'admin_hidden' => ! $this->is_active && $this->unlisted_reason !== null ? ['reason' => $this->unlisted_reason] : null,
             'is_open_now' => $this->getAttribute('is_open_now'),
             'pause' => ['paused' => $this->isPaused(), 'paused_until' => $this->pausedUntilIso()],
+            'slot_capacity' => $this->slot_capacity,
             'hours' => MerchantResource::hoursOf($this->resource),
         ];
     }

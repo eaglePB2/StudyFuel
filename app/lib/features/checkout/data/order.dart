@@ -74,6 +74,7 @@ class Order {
     required this.expiresAt,
     required this.paidAt,
     required this.readyAt,
+    this.pickupAt,
   });
 
   factory Order.fromJson(Object? json) {
@@ -94,6 +95,7 @@ class Order {
       expiresAt: DateTime.parse(m.req<String>('expires_at')),
       paidAt: _time(m.opt<String>('paid_at')),
       readyAt: _time(m.opt<String>('ready_at')),
+      pickupAt: _time(m.opt<String>('pickup_at')),
     );
   }
 
@@ -123,6 +125,9 @@ class Order {
 
   /// `paid_at + prep_minutes`; null until paid.
   final DateTime? readyAt;
+
+  /// The chosen pickup slot; null for an ASAP order.
+  final DateTime? pickupAt;
 
   /// Null for unpaid statuses, which are never displayed.
   OrderStatus? get orderStatus => OrderStatus.tryParseFulfilment(status);

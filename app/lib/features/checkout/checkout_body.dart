@@ -11,6 +11,8 @@ import 'package:studyfuel/features/checkout/data/quote.dart';
 import 'package:studyfuel/features/checkout/providers/checkout_quote_notifier.dart';
 import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
 import 'package:studyfuel/features/checkout/providers/payment_state.dart';
+import 'package:studyfuel/features/checkout/providers/pickup_choice_notifier.dart';
+import 'package:studyfuel/features/orders/orders_format.dart';
 
 /// The scrolling part of checkout: notices, pickup and invoice summary.
 class CheckoutBody extends ConsumerWidget {
@@ -30,7 +32,9 @@ class CheckoutBody extends ConsumerWidget {
     final cartNotifier = ref.read(cartProvider.notifier);
     final text = Theme.of(context).textTheme;
     final payment = ref.watch(paymentProvider);
-    final notice = payment is PaymentIdle ? payment.notice : null;
+    final idleNotice = payment is PaymentIdle ? payment.notice : null;
+    final notice = idleNotice?.inPickup == true ? null : idleNotice;
+    final pickupNotice = idleNotice?.inPickup == true ? idleNotice : null;
     final blocking = quote.blocking;
     return RefreshIndicator(
       onRefresh: () => ref.read(checkoutQuoteProvider.notifier).refresh(),
@@ -54,7 +58,7 @@ class CheckoutBody extends ConsumerWidget {
                 const SizedBox(height: SfSpacing.lg),
               ],
               const SfSectionHeader(title: 'Self-pickup'),
-              _Pickup(quote: quote),
+              _Pickup(quote: quote, notice: pickupNotice),
               const SizedBox(height: SfSpacing.xl),
               const SfSectionHeader(title: 'Invoice summary'),
               for (final line in quote.lines) ...[
@@ -96,37 +100,79 @@ class CheckoutBody extends ConsumerWidget {
   }
 }
 
-class _Pickup extends StatelessWidget {
-  const _Pickup({required this.quote});
+class _Pickup extends ConsumerWidget {
+  const _Pickup({required this.quote, this.notice});
 
   final Quote quote;
+  final PaymentNotice? notice;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    return Row(
+    final choice = ref.watch(pickupChoiceProvider);
+    final choiceNotifier = ref.read(pickupChoiceProvider.notifier);
+    final noSlots = quote.slots.isEmpty;
+    final selected = quote.slots.indexWhere((s) => s.pickupAt == choice.slot);
+    final secondary = text.bodyMedium?.copyWith(
+      color: context.sf.textSecondary,
+    );
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.storefront,
-          size: SfSizes.iconMd,
-          color: context.sf.textSecondary,
-        ),
-        const SizedBox(width: SfSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(quote.merchant.name, style: text.titleMedium),
-              Text(
-                'Ready about ${quote.prepMinutes} min after payment',
-                style: text.bodyMedium?.copyWith(
-                  color: context.sf.textSecondary,
-                ),
+        if (notice != null) ...[
+          SfInlineBanner(message: notice!.message, variant: notice!.variant),
+          const SizedBox(height: SfSpacing.md),
+        ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.storefront,
+              size: SfSizes.iconMd,
+              color: context.sf.textSecondary,
+            ),
+            const SizedBox(width: SfSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(quote.merchant.name, style: text.titleMedium),
+                  if (!choice.pickTime)
+                    Text(
+                      'Ready about ${quote.prepMinutes} min after payment',
+                      style: secondary,
+                    ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+        const SizedBox(height: SfSpacing.md),
+        SfRangeControl(
+          labels: const ['ASAP', 'Pick a time'],
+          semanticLabel: 'Pickup time',
+          selected: choice.pickTime ? 1 : 0,
+          disabled: noSlots ? const {1} : const {},
+          onChanged: (i) => choiceNotifier.pickTime(i == 1),
+        ),
+        if (noSlots && quote.blocking == null) ...[
+          const SizedBox(height: SfSpacing.sm),
+          Text(CheckoutMessages.noSlots, style: secondary),
+        ],
+        if (choice.pickTime) ...[
+          const SizedBox(height: SfSpacing.md),
+          SfSlotGrid(
+            options: [
+              for (final s in quote.slots)
+                SfSlotOption(
+                  label: slotTime(s.pickupAt),
+                  available: s.available,
+                ),
+            ],
+            selected: selected < 0 ? null : selected,
+            onSelected: (i) => choiceNotifier.select(quote.slots[i].pickupAt),
+          ),
+        ],
       ],
     );
   }

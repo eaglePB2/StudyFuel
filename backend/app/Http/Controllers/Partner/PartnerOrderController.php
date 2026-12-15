@@ -25,7 +25,7 @@ class PartnerOrderController extends Controller
         $orders = $this->orders($request, refunded: true)->with('user:id,name', 'items');
 
         $orders = $request->validated('scope') === 'active'
-            ? $orders->whereIn('status', OrderStatus::active())->orderBy('paid_at')->orderBy('id')
+            ? $orders->whereIn('status', OrderStatus::active())->orderByRaw("coalesce(pickup_at, paid_at + (? * interval '1 minute'))", [config('studyfuel.prep_minutes')])->orderBy('id')
             : $orders->whereIn('status', [OrderStatus::Collected, OrderStatus::Refunded])->orderByRaw('coalesce(refunded_at, collected_at) desc')->orderByDesc('id');
 
         return PartnerOrderResource::collection($orders->paginate(20)->withQueryString());

@@ -27,6 +27,7 @@ class PartnerOrderResource extends JsonResource
             'item_count' => $this->items->sum('quantity'),
             'total_sen' => $this->total_sen,
             'paid_at' => OrderResource::iso($this->paid_at),
+            'pickup_at' => OrderResource::iso($this->pickup_at),
             'refunded_at' => OrderResource::iso($this->refunded_at),
             'ready_at' => OrderResource::iso($this->estimatedReadyAt()),
             'status_times' => collect(OrderStatus::chain())

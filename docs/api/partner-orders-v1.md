@@ -24,6 +24,7 @@ The contract between `backend/` and `app/` for phase PF-P1 Orders, the stall sid
 ```
 - `customer` uses the same rule as `reviewer` in `orders-v1.md`: the first word of the name, plus the first letter of the last word, plus `.`. Never the email or phone.
 - `items` are the order lines' copied names and quantities, in line order.
+- SF-P7: the order has `pickup_at` (ISO time or `null` = ASAP) and, for a slotted order, `ready_at` is the slot time. `active` is sorted by `coalesce(pickup_at, paid_at + prep_minutes)` ascending, then `id` (see `pickup-slots-v1.md`).
 - `ready_at` is the estimate (`paid_at + prep_minutes`). It is still sent for a refunded order; the app must not show it there (AF-P3-ORDR-004). `status_times` holds the actual times.
 - The pickup token is **never** returned to the stall.
 
@@ -31,7 +32,7 @@ The contract between `backend/` and `app/` for phase PF-P1 Orders, the stall sid
 
 ### `GET /partner/orders?scope=active|history&page=N`
 `scope` is required (422 otherwise). 20 per page, Laravel paginator `{data: PartnerOrder[], meta, links}`.
-- `active`: `paid`, `preparing`, `ready`, ordered by `paid_at` ascending (oldest first: what to cook next).
+- `active`: `paid`, `preparing`, `ready`, ordered by effective ready time ascending (slot time, or `paid_at + prep_minutes` for ASAP), then `id`: what to cook next. (Before SF-P7: `paid_at`.)
 - `history`: `collected` and `refunded` (AF-P3), newest first by `refunded_at` (else `collected_at`). A refunded order has `status: "refunded"` and `refunded_at` (ISO; `null` on every other order). The active queue never shows one.
 - Never-paid orders (`pending_payment`, `expired`, `cancelled`, `failed`) never appear.
 

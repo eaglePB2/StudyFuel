@@ -81,6 +81,8 @@ class OrderResource extends Resource
                         default => 'gray',
                     }),
                 TextColumn::make('paid_at')->label('Paid at')->dateTime('j M Y H:i')->placeholder('Not paid')->sortable(),
+                // Ascending puts ASAP (null) last: Postgres default.
+                TextColumn::make('pickup_at')->label('Pickup')->dateTime('d M H:i')->placeholder('ASAP')->sortable(),
                 TextColumn::make('created_at')->label('Created')->dateTime('j M Y H:i')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
@@ -102,6 +104,7 @@ class OrderResource extends Resource
                 'Code' => fn (Order $r) => $r->code,
                 'Created' => fn (Order $r) => self::stamp($r->created_at),
                 'Paid at' => fn (Order $r) => self::stamp($r->paid_at),
+                'Pickup at' => fn (Order $r) => self::stamp($r->pickup_at),
                 'Status' => fn (Order $r) => $r->status->value,
                 'Shop' => fn (Order $r) => $r->merchant->name,
                 'Student name' => fn (Order $r) => $r->user->name,
@@ -124,6 +127,7 @@ class OrderResource extends Resource
                 TextEntry::make('code')->fontFamily('mono'),
                 TextEntry::make('status')->badge()->formatStateUsing(fn (OrderStatus $state) => self::statusLabel($state)),
                 TextEntry::make('total_sen')->label('Total')->formatStateUsing(fn (int $state) => 'RM '.self::rm($state)),
+                TextEntry::make('pickup_at')->label('Pickup')->dateTime('d M H:i')->placeholder('ASAP'),
                 TextEntry::make('student')->state(fn (Order $r) => $r->user->name.' ('.$r->user->email.')')
                     ->url(fn (Order $r) => StudentResource::getUrl('view', ['record' => $r->user_id])),
                 TextEntry::make('shop')->state(fn (Order $r) => $r->merchant->name)

@@ -11,6 +11,7 @@ SfPartnerOrderCard _card({
   VoidCallback? onAction,
   bool loading = false,
   bool highlight = false,
+  String? pickup,
 }) => SfPartnerOrderCard(
   orderCode: 'SF-7K3Q9P',
   customer: 'Aina R.',
@@ -25,6 +26,7 @@ SfPartnerOrderCard _card({
   onAction: onAction ?? () {},
   isActionLoading: loading,
   highlight: highlight,
+  pickupLabel: pickup,
 );
 
 void main() {
@@ -52,6 +54,15 @@ void main() {
     final size = t.getSize(find.byType(FilledButton));
     expect(size.height, greaterThanOrEqualTo(56));
     expect(size.width, lessThanOrEqualTo(360));
+  });
+
+  testWidgets('shows the pickup label next to the status, none when null', (
+    t,
+  ) async {
+    await pumpApp(t, _card(pickup: 'Pickup 12:30'));
+    expect(find.text('Pickup 12:30'), findsOneWidget);
+    await pumpApp(t, _card());
+    expect(find.textContaining('Pickup'), findsNothing);
   });
 
   testWidgets('quantity is bold, name regular', (t) async {

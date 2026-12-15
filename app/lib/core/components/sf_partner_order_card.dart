@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/sf_button.dart';
 import 'package:studyfuel/core/components/sf_status_badge.dart';
+import 'package:studyfuel/core/components/sf_status_pill.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/theme/sf_text.dart';
 import 'package:studyfuel/core/tokens/order_status.dart';
@@ -23,6 +24,7 @@ class SfPartnerOrderCard extends StatelessWidget {
     required this.status,
     required this.ageLabel,
     required this.semanticLabel,
+    this.pickupLabel,
     this.actionLabel,
     this.onAction,
     this.isActionLoading = false,
@@ -42,6 +44,9 @@ class SfPartnerOrderCard extends StatelessWidget {
 
   /// Spoken summary of the info part, e.g. "Order S F, 7, K ..., preparing".
   final String semanticLabel;
+
+  /// When the student collects: `Pickup 12:30` or `ASAP`; null hides it.
+  final String? pickupLabel;
 
   /// Text of the action button; null hides it.
   final String? actionLabel;
@@ -90,6 +95,8 @@ class SfPartnerOrderCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       SfStatusBadge(status: status),
+                      if (pickupLabel != null)
+                        SfStatusPill(label: pickupLabel!, icon: Icons.schedule),
                       Text(
                         ageLabel,
                         style: text.bodyMedium?.copyWith(

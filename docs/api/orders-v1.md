@@ -64,6 +64,7 @@ pending_payment ──capture──▶ paid ──stall──▶ preparing ─�
 - `items[].id` is the order item id (new; needed to rate). `items[].rating` is `null` until rated.
 - `pickup_token` is present only while the order is **active**; `null` otherwise (so never on a refunded order).
 - `refund` (AF-P3): `null`, or `{ "at": ISO, "reason": "…" }` when an admin refunded the order (`status: "refunded"`). `OrderSummary` has the same field.
+- SF-P7: every order resource also has `pickup_at` (ISO time or `null` = ASAP). For a paid-or-later slotted order `ready_at` is `pickup_at`; the app shows "Pickup at 12:30" (`pickup-slots-v1.md`).
 - `ready_at` (P4, the estimate `paid_at + prep_minutes`) stays as is, **including on a refunded order** (kept so existing app builds still parse it): the app must not show it for `status: "refunded"`; show the `refund` notice instead (AF-P3-ORDR-004). `status_times` gives the actual times; `null` for steps not reached.
 - `can_rate` = status `collected`; `false` when refunded (an existing rating stays on the order).
 

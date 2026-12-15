@@ -29,6 +29,7 @@ class MerchantFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'image_path' => null,
             'is_active' => true,
+            'slot_capacity' => 10,
         ];
     }
 

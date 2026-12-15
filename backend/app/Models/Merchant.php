@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'name', 'description', 'address', 'phone', 'email', 'image_path', 'is_active', 'unlisted_reason'])]
+#[Fillable(['user_id', 'name', 'description', 'address', 'phone', 'email', 'image_path', 'is_active', 'unlisted_reason', 'slot_capacity'])]
 class Merchant extends Model
 {
     /** @use HasFactory<MerchantFactory> */
@@ -19,7 +19,7 @@ class Merchant extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'paused_at' => 'datetime', 'paused_until' => 'datetime'];
+        return ['is_active' => 'boolean', 'paused_at' => 'datetime', 'paused_until' => 'datetime', 'slot_capacity' => 'integer'];
     }
 
     /** Paused = paused_at set and not run out yet (docs/api/partner-store-v1.md); a timed pause just stops counting. */

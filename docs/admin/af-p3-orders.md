@@ -144,3 +144,8 @@ Both sides build against this section. The backend session also updates the exis
 - Refunds started by the stall or the student.
 - Cancelling an unpaid order from the panel.
 - Dashboard figures (P4).
+
+## AF-P5 note: pickup slots
+- Orders table: `Pickup` column (campus time `d M H:i`, `ASAP` when `pickup_at` is null), sortable. Ascending puts ASAP last (Postgres default), descending puts it first.
+- Order detail, Order section: `Pickup` entry, same text.
+- CSV: `Pickup at` right after `Paid at` (`Y-m-d H:i` campus time, empty for ASAP).
