@@ -35,6 +35,16 @@ abstract final class SfPalette {
   static const Color textSecondaryLight = Color(0xFF595959);
   static const Color textSecondaryDark = Color(0xFFC4C6D0);
 
+  // PartnerFuel sub-brand. The logo violet is #8C52FF (white text on it: 4.41:1, fails AA). The UI accent is darkened
+  // until white text passes AA on the light surface too; coral (#FF5757) is a logo colour only, never a UI colour.
+  static const Color partnerAccent = Color(0xFF8242FF);
+  static const Color partnerLightPrimaryContainer = Color(0xFFEDE4FF);
+  static const Color partnerLightOnPrimaryContainer = Color(0xFF1E0052);
+  static const Color partnerDarkPrimary = Color(0xFFB592FF);
+  static const Color partnerDarkOnPrimary = Color(0xFF2A0A66);
+  static const Color partnerDarkPrimaryContainer = Color(0xFF4A25A8);
+  static const Color partnerDarkOnPrimaryContainer = Color(0xFFEDE4FF);
+
   // Light scheme.
   static const Color lightPrimaryContainer = Color(0xFFD9E2FF);
   static const Color lightOnPrimaryContainer = Color(0xFF001945);

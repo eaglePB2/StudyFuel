@@ -66,6 +66,35 @@ abstract final class SfTheme {
     SfColors.dark,
   );
 
+  /// PartnerFuel (merchant role): the student theme with the violet accent. Only the primary family and
+  /// [SfColors.accent] change; order-status colours, error and everything else are shared.
+  static ThemeData partnerLight() => _partnerLight;
+  static ThemeData partnerDark() => _partnerDark;
+
+  static final ThemeData _partnerLight = _build(
+    light().colorScheme.copyWith(
+      primary: SfPalette.partnerAccent,
+      onPrimary: SfPalette.white,
+      primaryContainer: SfPalette.partnerLightPrimaryContainer,
+      onPrimaryContainer: SfPalette.partnerLightOnPrimaryContainer,
+      surfaceTint: SfPalette.partnerAccent,
+      inversePrimary: SfPalette.partnerDarkPrimary,
+    ),
+    SfColors.partnerLight,
+  );
+
+  static final ThemeData _partnerDark = _build(
+    dark().colorScheme.copyWith(
+      primary: SfPalette.partnerDarkPrimary,
+      onPrimary: SfPalette.partnerDarkOnPrimary,
+      primaryContainer: SfPalette.partnerDarkPrimaryContainer,
+      onPrimaryContainer: SfPalette.partnerDarkOnPrimaryContainer,
+      surfaceTint: SfPalette.partnerDarkPrimary,
+      inversePrimary: SfPalette.partnerAccent,
+    ),
+    SfColors.partnerDark,
+  );
+
   static ThemeData _build(ColorScheme scheme, SfColors sf) {
     const buttonMin = Size(SfSizes.minTouchTarget, SfSizes.minTouchTarget);
     const buttonShape = RoundedRectangleBorder(borderRadius: SfRadius.mdAll);

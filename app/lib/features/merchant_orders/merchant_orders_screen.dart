@@ -85,7 +85,13 @@ class _MerchantOrdersScreenState extends ConsumerState<MerchantOrdersScreen> {
     final advancing = ref.watch(advancingProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Orders'),
+        // The partner header: the PartnerFuel wordmark. Screen readers still hear which screen this is.
+        title: Semantics(
+          header: true,
+          label: 'PartnerFuel orders',
+          excludeSemantics: true,
+          child: const SfBrandLogo(brand: SfBrand.partnerfuel),
+        ),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(SfSizes.minTouchTarget),
           child: Align(

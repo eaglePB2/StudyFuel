@@ -21,7 +21,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-/** AdminFuel at /admin (docs/admin/af-p1-accounts.md): Filament defaults, brand tokens only. */
+/** AdminFuel at /admin (docs/admin/af-p1-accounts.md): Filament defaults, AdminFuel logo and teal primary (brand/README.md). */
 class AdminPanelProvider extends PanelProvider
 {
     public function boot(): void
@@ -46,17 +46,19 @@ class AdminPanelProvider extends PanelProvider
             ->authGuard('web')
             ->login(Login::class) // Filament's limiter, 5 attempts a minute (off only locally, see Login). No self-service reset: admins get an invite link.
             ->brandName('AdminFuel')
-            ->brandLogo('/brand/studyfuel-mark.svg')
-            ->darkModeBrandLogo('/brand/studyfuel-mark-dark.svg')
+            // AdminFuel's own logo (brand/svg/adminfuel-*). Cyan and red stay in the logo; the UI colours are below.
+            ->brandLogo('/brand/adminfuel-wordmark.svg')
             ->brandLogoHeight('2rem')
-            ->favicon('/brand/studyfuel-mark.svg')
+            ->favicon('/brand/adminfuel-mark.svg')
             ->darkMode()
             ->defaultAvatarProvider(InitialsAvatarProvider::class) // the stock one fetches from ui-avatars.com
             ->colors([
-                // #004AAD at 600 (white text on it passes AA); the shades around it are tints and shades of the same blue.
+                // The logo cyan #5CE1E6 is 1.57:1 with white text, so the UI primary is a teal of the same hue, darkened:
+                // 500 #148185 is 4.66:1 with white (dark-mode buttons), 600 #126F73 is 5.92:1 (light-mode buttons and links).
+                // 400 #38DAE0 carries links on dark surfaces. Danger stays Filament's red: the logo red is not a UI colour.
                 'primary' => [
-                    50 => '#eef4ff', 100 => '#dbe7ff', 200 => '#bcd1ff', 300 => '#8fb2fb', 400 => '#5e8ef0', 500 => '#2f69d1',
-                    600 => '#004AAD', 700 => '#003f94', 800 => '#00347a', 900 => '#002a63', 950 => '#001a40',
+                    50 => '#EDFCFC', 100 => '#D7F8F9', 200 => '#AFF0F3', 300 => '#7AE7EB', 400 => '#38DAE0', 500 => '#148185',
+                    600 => '#126F73', 700 => '#0F5E61', 800 => '#0C4D50', 900 => '#0A4042', 950 => '#062728',
                 ],
                 // #7ED957 at 400, for success states only; 600 and up are dark enough to carry text on the light tints.
                 'success' => [

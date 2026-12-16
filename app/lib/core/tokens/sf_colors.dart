@@ -24,12 +24,12 @@ class SfStatusColor {
 }
 
 /// Brand and order-status colours. Statuses are identical for student and
-/// merchant roles. Always use [SfStatusColor.bg] as a fill with
-/// [SfStatusColor.fg] on top.
+/// merchant roles: [partnerLight] / [partnerDark] swap only [accent].
+/// Always use [SfStatusColor.bg] as a fill with [SfStatusColor.fg] on top.
 @immutable
 class SfColors extends ThemeExtension<SfColors> {
   const SfColors({
-    required this.brandBlue,
+    required this.accent,
     required this.brandGreen,
     required this.brandGrey,
     required this.textSecondary,
@@ -40,8 +40,8 @@ class SfColors extends ThemeExtension<SfColors> {
     required this.cancelled,
   });
 
-  /// Structure: selected nav, links, headers.
-  final Color brandBlue;
+  /// Structure: selected nav, links, headers. Brand blue for students, violet for partners.
+  final Color accent;
 
   /// Fill only (with dark text). Never text or icons on light surfaces.
   final Color brandGreen;
@@ -59,7 +59,7 @@ class SfColors extends ThemeExtension<SfColors> {
   final SfStatusColor cancelled;
 
   static const SfColors light = SfColors(
-    brandBlue: SfPalette.brandBlue,
+    accent: SfPalette.brandBlue,
     brandGreen: SfPalette.brandGreen,
     brandGrey: SfPalette.brandGrey,
     textSecondary: SfPalette.textSecondaryLight,
@@ -71,7 +71,7 @@ class SfColors extends ThemeExtension<SfColors> {
   );
 
   static const SfColors dark = SfColors(
-    brandBlue: SfPalette.darkPrimary,
+    accent: SfPalette.darkPrimary,
     brandGreen: SfPalette.brandGreen,
     brandGrey: SfPalette.brandGrey,
     textSecondary: SfPalette.textSecondaryDark,
@@ -88,9 +88,17 @@ class SfColors extends ThemeExtension<SfColors> {
     ),
   );
 
+  /// Partner shell: the same tokens with the violet accent. Statuses are not touched.
+  static final SfColors partnerLight = light.copyWith(
+    accent: SfPalette.partnerAccent,
+  );
+  static final SfColors partnerDark = dark.copyWith(
+    accent: SfPalette.partnerDarkPrimary,
+  );
+
   @override
   SfColors copyWith({
-    Color? brandBlue,
+    Color? accent,
     Color? brandGreen,
     Color? brandGrey,
     Color? textSecondary,
@@ -100,7 +108,7 @@ class SfColors extends ThemeExtension<SfColors> {
     SfStatusColor? collected,
     SfStatusColor? cancelled,
   }) => SfColors(
-    brandBlue: brandBlue ?? this.brandBlue,
+    accent: accent ?? this.accent,
     brandGreen: brandGreen ?? this.brandGreen,
     brandGrey: brandGrey ?? this.brandGrey,
     textSecondary: textSecondary ?? this.textSecondary,
@@ -115,7 +123,7 @@ class SfColors extends ThemeExtension<SfColors> {
   SfColors lerp(ThemeExtension<SfColors>? other, double t) {
     if (other is! SfColors) return this;
     return SfColors(
-      brandBlue: Color.lerp(brandBlue, other.brandBlue, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
       brandGreen: Color.lerp(brandGreen, other.brandGreen, t)!,
       brandGrey: Color.lerp(brandGrey, other.brandGrey, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,

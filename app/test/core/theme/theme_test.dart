@@ -76,6 +76,6 @@ void main() {
       ),
     );
     expect(sf, SfColors.light);
-    expect(SfTheme.light().colorScheme.primary, SfColors.light.brandBlue);
+    expect(SfTheme.light().colorScheme.primary, SfColors.light.accent);
   });
 }

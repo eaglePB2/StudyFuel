@@ -22,7 +22,12 @@ double contrast(Color a, Color b) {
 
 void main() {
   const min = 4.5;
-  final themes = {'light': SfTheme.light(), 'dark': SfTheme.dark()};
+  final themes = {
+    'light': SfTheme.light(),
+    'dark': SfTheme.dark(),
+    'partner light': SfTheme.partnerLight(),
+    'partner dark': SfTheme.partnerDark(),
+  };
 
   for (final entry in themes.entries) {
     final name = entry.key;
@@ -49,6 +54,7 @@ void main() {
         s.tertiaryContainer,
       ),
       'onErrorContainer/errorContainer': (s.onErrorContainer, s.errorContainer),
+      'accent/surface': (sf.accent, s.surface),
       'textSecondary/surface': (sf.textSecondary, s.surface),
       'textSecondary/surfaceContainerLowest': (
         sf.textSecondary,

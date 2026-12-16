@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/theme/sf_theme.dart';
 import 'package:studyfuel_widgetbook/components/sf_app_shell_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_avatar_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_bar_chart_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_bottom_action_bar_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_brand_logo_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_button_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_cart_line_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_chip_component.dart';
@@ -48,6 +50,7 @@ import 'package:studyfuel_widgetbook/orders/order_item_rating_line_component.dar
 import 'package:studyfuel_widgetbook/orders/order_pickup_panel_component.dart';
 import 'package:studyfuel_widgetbook/orders/order_status_timeline_component.dart';
 import 'package:studyfuel_widgetbook/orders/review_tile_component.dart';
+import 'package:studyfuel_widgetbook/support/package_asset_bundle.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// Phone and tablet viewports. Phone first so the default matches the app.
@@ -82,13 +85,21 @@ class StudyfuelWidgetbook extends StatelessWidget {
       // distinct types from the Flutter-SDK ones that the stock
       // Widgetbook.material and MaterialThemeAddon expect. So the app shell
       // and theme addon are wired by hand with the material_ui types.
-      appBuilder: (context, child) =>
-          MaterialApp(debugShowCheckedModeBanner: false, home: child),
+      appBuilder: (context, child) => DefaultAssetBundle(
+        bundle: PackageAssetBundle(rootBundle),
+        child: MaterialApp(debugShowCheckedModeBanner: false, home: child),
+      ),
       addons: [
         ThemeAddon<ThemeData>(
           themes: [
             WidgetbookTheme(name: 'Light', data: SfTheme.light()),
             WidgetbookTheme(name: 'Dark', data: SfTheme.dark()),
+            // PartnerFuel (merchant role): every component renders under both brands.
+            WidgetbookTheme(
+              name: 'Partner Light',
+              data: SfTheme.partnerLight(),
+            ),
+            WidgetbookTheme(name: 'Partner Dark', data: SfTheme.partnerDark()),
           ],
           themeBuilder: (context, theme, child) => Theme(
             data: theme,
@@ -113,6 +124,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfAvatarComponent(),
             sfBarChartComponent(),
             sfBottomActionBarComponent(),
+            sfBrandLogoComponent(),
             sfButtonComponent(),
             sfCartLineComponent(),
             sfChipComponent(),

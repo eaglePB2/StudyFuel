@@ -6,6 +6,7 @@ import 'package:studyfuel/features/browse/home_screen.dart';
 
 import '../../support/auth_fixtures.dart';
 import '../../support/auth_harness.dart' show GatedAdapter;
+import '../../support/brand_finders.dart';
 import '../../support/browse_fixtures.dart';
 import '../../support/browse_harness.dart';
 import '../../support/fakes.dart';
@@ -26,6 +27,8 @@ void main() {
     testWidgets('shows search bar, partners and popular foods', (t) async {
       await pumpBrowseScreen(t, const HomeScreen(), _adapter());
       await settle(t);
+      expect(brandLogo(SfBrand.studyfuel), findsOneWidget);
+      expect(brandLogo(SfBrand.partnerfuel), findsNothing);
       expect(find.byType(SfSearchBar), findsOneWidget);
       expect(find.text('Our partners'), findsOneWidget);
       expect(find.text('Popular foods'), findsOneWidget);

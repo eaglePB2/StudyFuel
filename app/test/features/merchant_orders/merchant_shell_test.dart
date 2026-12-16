@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/app.dart';
@@ -26,6 +27,7 @@ import 'package:studyfuel/features/merchant_store/merchant_store_screen.dart';
 import 'package:studyfuel/features/merchant_store/pause_card.dart';
 import 'package:studyfuel/features/merchant_store/pause_chip.dart';
 
+import '../../support/brand_finders.dart';
 import '../../support/browse_fixtures.dart';
 import '../../support/browse_harness.dart';
 import '../../support/cart_support.dart';
@@ -83,6 +85,18 @@ String _location(ProviderContainer c) => c
     .matchedLocation;
 
 void main() {
+  testWidgets('the partner header shows the PartnerFuel wordmark, not StudyFuel', (
+    t,
+  ) async {
+    await _pump(t);
+    expect(brandLogo(SfBrand.partnerfuel), findsOneWidget);
+    expect(brandLogo(SfBrand.studyfuel), findsNothing);
+    expect(
+      (svgOf(t, SfBrand.partnerfuel).bytesLoader as SvgAssetLoader).assetName,
+      'assets/brand/partnerfuel-wordmark-line.svg',
+    );
+  });
+
   testWidgets('five tabs in order: Orders, Menu, Sales, Store, Profile', (
     t,
   ) async {
