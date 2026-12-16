@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Full refund of a paid order (docs/admin/af-p3-orders.md). The gateway is called while the order row is locked, so a
- * stall cannot advance or hand over the order mid-refund; PayPal's request id (refund-{code}) makes a retry safe.
+ * stall cannot advance or hand over the order mid-refund; the provider's idempotency key (refund-{code}) makes a retry safe.
  * Refusals and a failed refund throw AccountRuleException with a message safe to show the admin.
  */
 class Refunds
@@ -46,7 +46,7 @@ class Refunds
             $payment = $locked->payment;
             $result = $this->gateway->refund($payment, $reason);
             if (! $result->ok) {
-                throw new AccountRuleException('PayPal could not refund this order. Nothing was changed. Try again later.');
+                throw new AccountRuleException('The payment provider could not refund this order. Nothing was changed. Try again later.');
             }
 
             $previous = $locked->status;

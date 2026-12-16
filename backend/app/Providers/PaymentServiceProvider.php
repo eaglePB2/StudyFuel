@@ -6,6 +6,7 @@ use App\Payments\FakeGateway;
 use App\Payments\PaymentGateway;
 use App\Payments\PaymentGatewayException;
 use App\Payments\PayPalGateway;
+use App\Payments\StripeGateway;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,6 +15,9 @@ class PaymentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Also bound by itself: the Stripe webhook must verify a Stripe session whatever PAYMENT_DRIVER says now.
+        $this->app->singleton(StripeGateway::class, fn () => new StripeGateway((string) config('services.stripe.secret')));
+
         $this->app->singleton(PaymentGateway::class, function () {
             $driver = config('services.payment_driver');
 
@@ -24,6 +28,7 @@ class PaymentServiceProvider extends ServiceProvider
                     (string) config('services.paypal.client_id'),
                     (string) config('services.paypal.client_secret'),
                 ),
+                $driver === 'stripe' => $this->app->make(StripeGateway::class),
                 $driver === 'fake' && $this->app->environment(['local', 'testing']) => new FakeGateway,
                 default => $this->refuse((string) $driver),
             };
@@ -32,7 +37,7 @@ class PaymentServiceProvider extends ServiceProvider
 
     private function refuse(string $driver): never
     {
-        $message = "Unknown or disallowed PAYMENT_DRIVER [{$driver}] in {$this->app->environment()}; use paypal (fake only in local/testing).";
+        $message = "Unknown or disallowed PAYMENT_DRIVER [{$driver}] in {$this->app->environment()}; use stripe or paypal (fake only in local/testing).";
         Log::error($message);
 
         throw new PaymentGatewayException($message);

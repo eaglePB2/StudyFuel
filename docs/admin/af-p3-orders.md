@@ -46,7 +46,7 @@ The legacy admin orders area was view-only: a list sorted and filtered in the br
 3. Call `gateway->refund()` while holding the lock.
    - Admin refunds are rare, and holding the lock stops a stall from advancing or handing over the order mid-refund.
    - The idempotency key makes retries safe.
-4. **On failure:** change nothing, write no audit entry and send no mail. The admin sees "PayPal could not refund this order. Nothing was changed. Try again later."
+4. **On failure:** change nothing, write no audit entry and send no mail. The admin sees "The payment provider could not refund this order. Nothing was changed. Try again later."
 5. **On success**, in the same transaction:
    - set the order to `refunded`, with `refunded_at` and `refund_reason`;
    - set the payment's refund fields;
@@ -84,7 +84,7 @@ Navigation group **Sales**, screen **Orders**. All admins can use it.
 - A queued notification, `OrderRefunded`, mailed to the student with:
   - subject "Your StudyFuel order {code} was refunded";
   - shop name, amount, reason;
-  - "Refunds usually reach your PayPal account within a few days";
+  - "Refunds usually reach your original payment method within a few days";
   - "Contact the StudyFuel team if you have questions".
 - It never includes the admin's name or email. It is sent whatever the student's account state is, because the money is theirs either way.
 

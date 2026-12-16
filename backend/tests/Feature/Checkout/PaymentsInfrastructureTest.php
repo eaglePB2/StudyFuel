@@ -68,11 +68,11 @@ it('binds the gateway from PAYMENT_DRIVER', function () {
 });
 
 it('fails clearly for an unknown driver', function () {
-    config(['services.payment_driver' => 'stripe']);
+    config(['services.payment_driver' => 'braintree']);
     app()->forgetInstance(PaymentGateway::class);
 
     app(PaymentGateway::class);
-})->throws(PaymentGatewayException::class, 'disallowed PAYMENT_DRIVER [stripe]');
+})->throws(PaymentGatewayException::class, 'disallowed PAYMENT_DRIVER [braintree]');
 
 it('has no default driver in config', function () {
     expect(file_get_contents(config_path('services.php')))->not->toContain("env('PAYMENT_DRIVER', ");

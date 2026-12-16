@@ -28,13 +28,18 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Payment gateway (docs/api/checkout-v1.md): `paypal`, or `fake` (no network; local/testing only). No default: unset refuses checkout.
+    // Payment gateway (docs/api/checkout-v1.md): `stripe`, `paypal`, or `fake` (no network; local/testing only). No default: unset refuses checkout.
     'payment_driver' => env('PAYMENT_DRIVER'),
 
     'paypal' => [
         'mode' => env('PAYPAL_MODE', 'sandbox'), // sandbox | live
         'client_id' => env('PAYPAL_CLIENT_ID'),
         'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+    ],
+
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'), // sk_test_... (test mode) or sk_live_...
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'), // whsec_...; empty = the webhook endpoint refuses everything
     ],
 
     'slack' => [

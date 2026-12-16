@@ -11,13 +11,13 @@ use App\Http\Requests\Orders\OrderIndexRequest;
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\OrderSummaryResource;
 use App\Exceptions\ApiException;
-use App\Models\Food;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
 use App\Payments\PaymentGateway;
 use App\Payments\PaymentUrls;
 use App\Services\CheckoutQuoter;
+use App\Services\OrderCapture;
 use App\Services\PickupSlots;
 use App\Support\OrderCode;
 use Carbon\CarbonImmutable;
@@ -122,81 +122,12 @@ class OrderController extends Controller
         return new OrderResource($this->find($request, $id)->expireIfDue());
     }
 
-    /**
-     * Collects the payment. Idempotent: a paid order answers 200 without calling the gateway again. Three steps, so a
-     * charge is never lost: (1) checks, (2) the gateway call, whose success is saved on its own, (3) finishing paid.
-     * Once a capture id is stored, a retry skips the checks and the gateway and only runs step 3.
-     */
-    public function capture(Request $request, int $id, PaymentGateway $gateway): JsonResponse|OrderResource
+    /** Collects the payment (the three steps live in OrderCapture). Idempotent: a paid order answers 200 without calling the gateway again. */
+    public function capture(Request $request, int $id, PaymentGateway $gateway, OrderCapture $capture): JsonResponse|OrderResource
     {
-        $early = DB::transaction(function () use ($request, $id) {
-            $order = $this->find($request, $id, lock: true);
-            $order->expireIfDue();
+        $result = $capture->capture($id, $request->user()->id, $gateway);
 
-            if ($order->status->isPaidOrLater()) {
-                return new OrderResource($order);
-            }
-            if ($order->status !== OrderStatus::PendingPayment) {
-                return ($order->status === OrderStatus::Expired ? ApiError::OrderExpired : ApiError::OrderNotPayable)->response();
-            }
-            if ($order->payment->capture_id !== null) {
-                return null; // charged already: no stock or visibility check may undo that
-            }
-
-            // Lock order user -> order -> merchant -> foods. A slot that filled up or passed fails the order before any money moves.
-            if ($order->pickup_at !== null && $this->slotGone($order)) {
-                $order->update(['status' => OrderStatus::Failed]);
-
-                return ApiError::SlotUnavailable->response();
-            }
-
-            // Lock the foods in id order (no deadlocks), then re-check stock and visibility before any money moves.
-            $foods = Food::withTrashed()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            // Also re-check visibility: an admin hide or unlisted shop since creation must not be paid for. withTrashed: a food the
-            // partner deleted while the order waited for payment still captures (MenuSoftDeleteTest); the stock check covers it.
-            $visible = Food::withTrashed()->visibleToStudents()->whereIn('foods.id', $foods->keys())->pluck('foods.id');
-            if ($order->items->contains(fn ($item) => ! $visible->contains($item->food_id)
-                || CheckoutQuoter::stockProblem($foods[$item->food_id], $item->quantity) !== null)) {
-                $order->update(['status' => OrderStatus::Failed]);
-
-                return ApiError::OutOfStock->response();
-            }
-
-            return null;
-        });
-        if ($early) {
-            return $early;
-        }
-
-        $payment = Order::query()->where('user_id', $request->user()->id)->findOrFail($id)->payment;
-        if ($payment->capture_id === null) {
-            $result = $gateway->capture($payment); // PaymentGatewayException (502): nothing changed
-            $payment->payload = $result->payload;
-
-            if (! $result->captured) {
-                $payment->save(); // order stays pending_payment: the student can retry before it expires
-
-                return ApiError::PaymentDeclined->response();
-            }
-            // Its own short commit: from here the order is charged whatever happens next.
-            $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now(), 'capture_id' => $result->captureId]);
-        }
-
-        return DB::transaction(function () use ($request, $id) {
-            $order = $this->find($request, $id, lock: true);
-            if ($order->status->isPaidOrLater()) {
-                return new OrderResource($order); // a concurrent retry finished it
-            }
-
-            // shortcut: stock may have gone since the charge; clamp at 0 (CHECK stock >= 0) and let the stall sort out an oversell.
-            $foods = Food::withTrashed()->whereIn('id', $order->items->pluck('food_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            foreach ($order->items as $item) {
-                $foods[$item->food_id]->update(['stock' => max(0, $foods[$item->food_id]->stock - $item->quantity)]);
-            }
-            $order->update(['status' => OrderStatus::Paid, 'paid_at' => now(), 'pickup_token' => Order::newPickupToken()]);
-
-            return new OrderResource($order);
-        });
+        return $result instanceof Order ? new OrderResource($result) : $result;
     }
 
     public function cancel(Request $request, int $id): JsonResponse|OrderResource
@@ -212,13 +143,6 @@ class OrderController extends Controller
 
             return new OrderResource($order);
         });
-    }
-
-    private function slotGone(Order $order): bool
-    {
-        $shop = Merchant::query()->lockForUpdate()->findOrFail($order->merchant_id);
-
-        return $order->pickup_at->lessThanOrEqualTo(now()) || PickupSlots::isFull($shop, $order->pickup_at->toImmutable(), $order->id);
     }
 
     /** The student's own order; anyone else's is 404 (ModelNotFoundException). */

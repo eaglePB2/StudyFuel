@@ -111,7 +111,7 @@ it('changes nothing when the gateway fails: no status, no stock, no audit entry,
     FakeGateway::$failRefunds = true;
 
     expect(fn () => $this->refunds->refund($order, 'Food was cold'))
-        ->toThrow(AccountRuleException::class, 'PayPal could not refund this order. Nothing was changed. Try again later.');
+        ->toThrow(AccountRuleException::class, 'The payment provider could not refund this order. Nothing was changed. Try again later.');
 
     $order->refresh();
     expect($order->status)->toBe(OrderStatus::Paid)->and($order->refunded_at)->toBeNull()->and($order->refund_reason)->toBeNull()
@@ -124,7 +124,7 @@ it('fails by order code in local/testing only', function () {
     $order = mkRefundable();
     $order->update(['code' => 'SF-FAIL42']);
 
-    expect(fn () => $this->refunds->refund($order, 'Food was cold'))->toThrow(AccountRuleException::class, 'PayPal could not');
+    expect(fn () => $this->refunds->refund($order, 'Food was cold'))->toThrow(AccountRuleException::class, 'The payment provider could not');
 
     $this->app['env'] = 'production';
     $this->refunds->refund($order, 'Food was cold');
@@ -155,7 +155,7 @@ it('mails the student, whatever state the account is in, with no admin identity'
 
         expect($mail->subject)->toBe("Your StudyFuel order {$order->code} was refunded")
             ->and($text)->toContain('Kopi Corner')->toContain('RM 10.00')->toContain('Food was cold')
-            ->toContain('Refunds usually reach your PayPal account within a few days')->toContain('Contact the StudyFuel team if you have questions')
+            ->toContain('Refunds usually reach your original payment method within a few days')->toContain('Contact the StudyFuel team if you have questions')
             ->not->toContain($this->admin->name)->not->toContain($this->admin->email);
 
         return true;
