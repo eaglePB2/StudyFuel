@@ -269,7 +269,7 @@ test('3. a failed refund shows the error and changes nothing', async ({ browser 
 
   await test.step('The PayPal error is shown', async () => {
     await expect(
-      page.getByText('PayPal could not refund this order. Nothing was changed. Try again later.').first(),
+      page.getByText('The payment provider could not refund this order. Nothing was changed. Try again later.').first(),
     ).toBeVisible();
   });
 
@@ -370,7 +370,7 @@ test('6. a paid order without a PayPal capture shows the notice instead of Refun
       await openOrderView(page, bareCode);
       await expect(page.getByText('Paid', { exact: true }).first()).toBeVisible();
       await expect(notice(page)).toBeVisible();
-      await expect(page.getByText('Refund it in the PayPal dashboard.')).toBeVisible();
+      await expect(page.getByText("Refund it in the payment provider's dashboard.")).toBeVisible();
       await expect(page.getByRole('button', { name: 'Refund…' })).toBeHidden();
       if (dark) await expect(page.locator('html')).toHaveClass(/dark/);
       await axeScan(page, `order-view-no-capture-${theme}`);

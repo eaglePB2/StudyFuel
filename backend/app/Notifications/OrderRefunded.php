@@ -34,7 +34,7 @@ class OrderRefunded extends Notification implements ShouldQueue
             ->greeting("Hi {$notifiable->name},")
             ->line("Your order {$this->code} at {$this->shop} was refunded: RM ".number_format($this->amountSen / 100, 2).'.')
             ->line("Reason: {$this->reason}")
-            ->line('Refunds usually reach your PayPal account within a few days.')
+            ->line('Refunds usually reach your original payment method within a few days.')
             ->line('Contact the StudyFuel team if you have questions.');
     }
 }

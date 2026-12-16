@@ -145,8 +145,8 @@ it('hides Refund on orders that cannot be refunded', function (OrderStatus $stat
     Livewire::test(ViewOrder::class, ['record' => $order->id])->assertActionHidden('refund');
 })->with([OrderStatus::PendingPayment, OrderStatus::Failed, OrderStatus::Expired, OrderStatus::Cancelled, OrderStatus::Refunded]);
 
-it('explains why a paid order with no PayPal capture cannot be refunded', function () {
-    $message = "This order can't be refunded here: no PayPal capture was recorded. Refund it in the PayPal dashboard.";
+it('explains why a paid order with no payment capture cannot be refunded', function () {
+    $message = "This order can't be refunded here: no payment capture was recorded. Refund it in the payment provider's dashboard.";
     $order = Order::factory()->status(OrderStatus::Paid)->create();
     $payment = Payment::factory()->create(['order_id' => $order->id, 'status' => PaymentStatus::Captured, 'capture_id' => null]);
 
@@ -183,7 +183,7 @@ it('shows a red notification and changes nothing when PayPal fails', function ()
     FakeGateway::$failRefunds = true;
 
     Livewire::test(ViewOrder::class, ['record' => $order->id])->callAction('refund', ['reason' => 'Food was cold'])
-        ->assertNotified('PayPal could not refund this order. Nothing was changed. Try again later.');
+        ->assertNotified('The payment provider could not refund this order. Nothing was changed. Try again later.');
 
     expect($order->fresh()->status)->toBe(OrderStatus::Paid)->and(AdminAuditLog::count())->toBe(0);
     Notification::assertNothingSent();

@@ -29,7 +29,7 @@ it('rejects an unknown payment status or driver', function (string $column, stri
     $payment = Payment::factory()->create();
 
     DB::table('payments')->where('id', $payment->id)->update([$column => $value]);
-})->throws(QueryException::class)->with([['status', 'bogus'], ['driver', 'stripe']]);
+})->throws(QueryException::class)->with([['status', 'bogus'], ['driver', 'braintree']]);
 
 it('rejects negative totals and a zero quantity', function (Closure $insert) {
     $insert();
