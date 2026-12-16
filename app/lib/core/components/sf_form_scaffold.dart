@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/components/sf_brand.dart';
+import 'package:studyfuel/core/components/sf_brand_logo.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
@@ -34,7 +36,7 @@ class SfFormScaffold extends StatelessWidget {
   /// Message above [actions], e.g. an `SfInlineBanner`.
   final Widget? banner;
 
-  /// Text wordmark "Studyfuel" above the heading.
+  /// StudyFuel wordmark logo above the heading.
   final bool showWordmark;
 
   /// Shows a back arrow in the app bar.
@@ -86,13 +88,11 @@ class SfFormScaffold extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (showWordmark) ...[
-                        ExcludeSemantics(
-                          child: Text(
-                            'Studyfuel',
-                            style: text.titleLarge?.copyWith(
-                              color: context.sf.accent,
-                              fontWeight: FontWeight.w800,
-                            ),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: SfBrandLogo(
+                            brand: SfBrand.studyfuel,
+                            height: 32,
                           ),
                         ),
                         const SizedBox(height: SfSpacing.xl),

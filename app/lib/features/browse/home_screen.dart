@@ -29,7 +29,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Studyfuel')),
+      appBar: AppBar(title: const SfBrandLogo(brand: SfBrand.studyfuel)),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),
         child: ListView(

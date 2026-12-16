@@ -47,7 +47,7 @@ UI colours derived from them (ratios are WCAG 2.x contrast):
 | PartnerFuel app | primary container (light / dark) | `#EDE4FF` on `#1E0052`; `#4A25A8` under `#EDE4FF` | 14.56 / 8.08 |
 | AdminFuel panel | primary 600 (light buttons, links) | `#126F73` | 5.92 with white |
 | AdminFuel panel | primary 500 (dark-mode buttons) | `#148185` | 4.66 with white |
-| AdminFuel panel | primary 400 (links on dark) | `#38DAE0` | 8+ on Filament's dark surfaces |
+| AdminFuel panel | primary 400 (links on dark) | `#38DAE0` | 7.94 on Filament's gray-800 `#2e2e2e` |
 
 The PartnerFuel violet is darkened from `#8C52FF` (4.41:1, just under AA). The AdminFuel teal keeps the cyan's hue (182°) and
 saturation and lowers the lightness until white text passes.

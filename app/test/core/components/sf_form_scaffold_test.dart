@@ -4,6 +4,7 @@ import 'package:studyfuel/core/components/components.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/render_matrix.dart';
+import '../../support/brand_finders.dart';
 
 Widget _form({
   int fields = 2,
@@ -58,7 +59,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, _form(), scrollable: false);
-    expect(find.text('Studyfuel'), findsOneWidget);
+    expect(brandLogo(SfBrand.studyfuel), findsOneWidget);
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Sign in to order ahead.'), findsOneWidget);
     expect(find.text('Field 0'), findsOneWidget);
@@ -68,7 +69,7 @@ void main() {
 
   testWidgets('wordmark and back button are optional', (tester) async {
     await pumpApp(tester, _form(wordmark: false), scrollable: false);
-    expect(find.text('Studyfuel'), findsNothing);
+    expect(brandLogo(SfBrand.studyfuel), findsNothing);
     expect(find.byType(BackButton), findsNothing);
     await pumpApp(tester, _form(back: true), scrollable: false);
     expect(find.byType(BackButton), findsOneWidget);

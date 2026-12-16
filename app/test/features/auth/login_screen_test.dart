@@ -13,6 +13,7 @@ import 'package:studyfuel/features/auth/session_state.dart';
 
 import '../../support/auth_fixtures.dart';
 import '../../support/auth_harness.dart';
+import '../../support/brand_finders.dart';
 
 Future<void> _fill(WidgetTester tester) async {
   await typeInto(tester, 'Email', 'aina@student.example.edu');
@@ -22,7 +23,7 @@ Future<void> _fill(WidgetTester tester) async {
 void main() {
   testWidgets('renders the form', (tester) async {
     await pumpAuthApp(tester, gatedRoutes({}));
-    expect(find.text('Studyfuel'), findsOneWidget);
+    expect(brandLogo(SfBrand.studyfuel), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Log in'), findsOneWidget);
