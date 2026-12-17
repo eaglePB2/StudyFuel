@@ -202,4 +202,14 @@ void main() {
     );
     await t.pump();
   });
+
+  testWidgets('the Subtotal amount is right-aligned with the Checkout button', (
+    t,
+  ) async {
+    await _pump(t, cart: cartOf(lines: [nasiLemak()]));
+    expect(
+      t.getTopRight(find.byType(SfPrice).last).dx,
+      t.getTopRight(find.byType(SfButton)).dx,
+    );
+  });
 }

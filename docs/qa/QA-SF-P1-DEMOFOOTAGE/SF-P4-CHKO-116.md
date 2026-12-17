@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-116"
 name: Checkout Total not right-aligned
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CHKO"
 ---
@@ -15,3 +15,9 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Right-align like the item rows: replace the `Flexible` at `checkout_body.dart:90` with a plain `SfPrice` child (the `Expanded` on `Total` already pushes it right). Check `order_details_body.dart:154` for the same pattern.
+
+
+> [!check] 2026-12-17 Re-Audit 
+> - **Status:** Fixed
+> - **Resolution:** Checkout: `checkout_body.dart:87-93` now uses `Row(spaceBetween)` with `Flexible(Text('Total'))` and a plain `SfPrice`, so the Total sits on the right edge like the line prices. Cart Subtotal (same pattern, `cart_screen.dart:122-135`) also fixed: `Flexible` label and `Flexible(FittedBox(scaleDown, SfPrice))` in a `spaceBetween` row, so it lines up with the Checkout button and still shrinks at large text. Pinned by new tests: `checkout_screen_test.dart` "the Total amount is right-aligned like the line prices" and `cart_screen_test.dart` "the Subtotal amount is right-aligned with the Checkout button" (both pass). `order_details_body.dart:154` already uses `Expanded` plus a plain `SfPrice`, so it needs no change.
+> - **Sign-off:** 

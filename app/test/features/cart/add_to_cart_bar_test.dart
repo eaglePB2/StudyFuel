@@ -194,6 +194,31 @@ void main() {
     expect(snack.bottom, lessThanOrEqualTo(bar.top));
   });
 
+  testWidgets('the snackbar expires, is not persistent, has a close icon', (
+    t,
+  ) async {
+    await _pump(t);
+    await t.tap(_button);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    final snack = t.widget<SnackBar>(find.byType(SnackBar));
+    expect(snack.persist, isFalse);
+    expect(snack.showCloseIcon, isTrue);
+    await t.pump(const Duration(seconds: 4));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Added to cart'), findsNothing);
+  });
+
+  testWidgets('the close icon dismisses it', (t) async {
+    await _pump(t);
+    await t.tap(_button);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 750));
+    await t.tap(find.byIcon(Icons.close));
+    await t.pumpAndSettle();
+    expect(find.text('Added to cart'), findsNothing);
+  });
+
   testWidgets('works at 2.0x text without overflow', (t) async {
     await _pump(t, textScale: 2.0);
     expect(find.byType(SfButton), findsOneWidget);

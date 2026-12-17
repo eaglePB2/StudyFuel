@@ -78,6 +78,10 @@ class _AddToCartBarState extends ConsumerState<AddToCartBar> {
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
+          // An action makes a snackbar persistent by default; it must expire.
+          persist: false,
+          duration: const Duration(seconds: 4),
+          showCloseIcon: true,
           content: Text(
             !added
                 ? 'Your cart is full (${CartState.maxLines} foods). '

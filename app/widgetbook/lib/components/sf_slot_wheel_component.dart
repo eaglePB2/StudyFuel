@@ -25,47 +25,40 @@ class _DemoState extends State<_Demo> {
   late int? _selected = widget.initial;
 
   @override
-  Widget build(BuildContext context) => SfSlotGrid(
+  Widget build(BuildContext context) => SfSlotWheel(
     options: widget.options,
     selected: _selected,
     onSelected: (i) => setState(() => _selected = i),
   );
 }
 
-WidgetbookComponent sfSlotGridComponent() {
+WidgetbookComponent sfSlotWheelComponent() {
   return WidgetbookComponent(
-    name: 'Sf Slot Grid',
+    name: 'Sf Slot Wheel',
     useCases: [
       WidgetbookUseCase(
-        name: 'None Selected',
-        builder: (context) => Stage(child: _Demo(options: _times(6))),
-      ),
-      WidgetbookUseCase(
-        name: 'One Selected',
-        builder: (context) =>
-            Stage(child: _Demo(options: _times(6), initial: 1)),
+        name: 'Normal',
+        builder: (context) => Stage(child: _Demo(options: _times(12))),
       ),
       WidgetbookUseCase(
         name: 'Some Full',
         builder: (context) => Stage(
-          child: _Demo(options: _times(6, full: {1, 4}), initial: 2),
+          child: _Demo(options: _times(12, full: {1, 2, 5}), initial: 3),
         ),
       ),
       WidgetbookUseCase(
         name: 'All Full',
         builder: (context) => Stage(
-          child: _Demo(options: _times(6, full: {0, 1, 2, 3, 4, 5})),
+          child: _Demo(options: _times(5, full: {0, 1, 2, 3, 4})),
         ),
       ),
       WidgetbookUseCase(
-        name: '12 Chips',
-        builder: (context) =>
-            Stage(scroll: true, child: _Demo(options: _times(12), initial: 5)),
+        name: 'One Slot',
+        builder: (context) => Stage(child: _Demo(options: _times(1))),
       ),
       WidgetbookUseCase(
         name: 'Large Text Scale',
         builder: (context) => Stage(
-          scroll: true,
           child: MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),

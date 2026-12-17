@@ -23,8 +23,11 @@ class StudentShell extends ConsumerWidget {
       },
       child: SfAppShell(
         selectedIndex: index,
-        onSelect: (i) =>
-            navigationShell.goBranch(i, initialLocation: i == index),
+        onSelect: (i) {
+          // A leftover snackbar (e.g. Added to cart) must not cover the new tab.
+          if (i != index) ScaffoldMessenger.of(context).clearSnackBars();
+          navigationShell.goBranch(i, initialLocation: i == index);
+        },
         destinations: [
           const SfNavDestination(
             icon: Icons.restaurant_menu_outlined,

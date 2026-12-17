@@ -1,4 +1,4 @@
-/// One pickup time in an `SfSlotGrid`; [available] false means full.
+/// One pickup time on an `SfSlotWheel`; [available] false means full.
 class SfSlotOption {
   const SfSlotOption({required this.label, this.available = true});
 
