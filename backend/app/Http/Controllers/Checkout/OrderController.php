@@ -56,6 +56,10 @@ class OrderController extends Controller
         if (! $quote['can_order']) {
             return ApiError::CartInvalid->response(['quote' => $quote]);
         }
+        // Before anything is cancelled or created: the provider's smallest charge (Stripe MYR 2.00) would otherwise surface as a generic 502.
+        if ($quote['total_sen'] < $gateway->minimumAmountSen()) {
+            return ApiError::AmountTooSmall->response(['minimum_sen' => $gateway->minimumAmountSen(), 'quote' => $quote]);
+        }
 
         // Serialise this student's orders: two concurrent checkouts cannot both cancel and create.
         User::query()->whereKey($user->id)->lockForUpdate()->first();

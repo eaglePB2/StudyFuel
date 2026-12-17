@@ -2,7 +2,7 @@
 
 This is the spec for phase AF-P3 Orders. It adds three things to the `/admin` panel:
 - order search and detail;
-- full refunds through the PayPal gateway;
+- full refunds through the payment gateway (PayPal or Stripe, whichever `PAYMENT_DRIVER` selects);
 - an orders CSV.
 
 It also adds a new order status, `refunded`, which the student and partner app tabs show.

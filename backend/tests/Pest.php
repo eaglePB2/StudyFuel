@@ -178,6 +178,30 @@ function gatewayDown(): FakeGateway
     return $gateway;
 }
 
+/**
+ * Whether routes/web.php registers a URI containing `$needle` when the app runs in `$env`. The file is loaded into a throwaway
+ * router, in this process. (These tests used to boot `php artisan route:list` as a subprocess per environment: a full app boot
+ * that timed out at the 60 s Process default whenever the machine was busy.)
+ */
+function webRoutedIn(string $env, string $needle): bool
+{
+    $app = app();
+    $realRouter = \Illuminate\Support\Facades\Route::getFacadeRoot();
+    $realEnv = $app['env'];
+    $router = new \Illuminate\Routing\Router($app['events'], $app);
+
+    $app['env'] = $env;
+    \Illuminate\Support\Facades\Route::swap($router);
+    try {
+        require base_path('routes/web.php');
+    } finally {
+        \Illuminate\Support\Facades\Route::swap($realRouter);
+        $app['env'] = $realEnv;
+    }
+
+    return collect($router->getRoutes()->getRoutes())->contains(fn ($route) => str_contains($route->uri(), $needle));
+}
+
 /** Freeze the clock at a campus wall-clock time (2026-11-30 is a Monday). */
 function freezeAt(string $time): CarbonImmutable
 {

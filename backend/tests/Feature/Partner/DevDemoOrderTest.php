@@ -5,7 +5,6 @@ use App\Models\Food;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
-use Symfony\Component\Process\Process;
 
 // Plain post(): no Accept header, no auth, no CSRF token.
 function demoOrder(mixed $email)
@@ -64,8 +63,5 @@ it('422s a shop without visible food, and a missing email', function () {
 });
 
 it('is routed only in local and testing', function (string $env, bool $present) {
-    $process = new Process([PHP_BINARY, 'artisan', 'route:list', '--path=dev/partner', '--json'], base_path(), ['APP_ENV' => $env]);
-    $process->mustRun();
-
-    expect(str_contains($process->getOutput(), 'demo-order'))->toBe($present);
+    expect(webRoutedIn($env, 'dev/partner'))->toBe($present);
 })->with([['production', false], ['local', true], ['testing', true]]);

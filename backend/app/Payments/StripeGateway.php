@@ -74,6 +74,17 @@ class StripeGateway implements PaymentGateway
         return new CaptureResult(true, $summary, $intent);
     }
 
+    public function paysBeforeCapture(): bool
+    {
+        return true;
+    }
+
+    /** Stripe's minimum charge for MYR is 2.00 (https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts); config so a settlement-currency change needs no code. */
+    public function minimumAmountSen(): int
+    {
+        return (int) config('services.stripe.min_amount_sen');
+    }
+
     public function refund(Payment $payment, string $reason): RefundResult
     {
         $code = $payment->order->code;

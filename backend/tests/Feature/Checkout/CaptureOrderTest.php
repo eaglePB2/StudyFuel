@@ -252,3 +252,17 @@ it('still expires an uncaptured past-due order and cancels an uncaptured pending
     $this->postJson('/api/v1/orders', cartBody($shop, [[mkFood($shop, ['stock' => 5]), 1]]), $h)->assertCreated();
     expect(Order::find($old)->status)->toBe(OrderStatus::Cancelled);
 });
+
+it('never looks for money to refund on a dead order when the provider captures server-side (PayPal, fake; SF-P4-CHKO-117)', function (string $how) {
+    $gateway = app(PaymentGateway::class);
+    [$id, , $headers] = pendingOrder($this);
+    approveFakePayment($id); // even an approved page: PayPal takes nothing until capture
+    $how === 'cancelled' ? $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertOk() : $this->travel(16)->minutes();
+
+    $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()
+        ->assertJsonPath('code', $how === 'cancelled' ? 'order_not_payable' : 'order_expired');
+
+    $payment = Payment::where('order_id', $id)->firstOrFail();
+    expect($gateway->paysBeforeCapture())->toBeFalse()->and($gateway->captureCalls)->toBe(0)->and($gateway->refundCalls)->toBe(0)
+        ->and($payment->status)->toBe(PaymentStatus::Created)->and($payment->capture_id)->toBeNull();
+})->with(['cancelled', 'expired']);

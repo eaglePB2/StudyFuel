@@ -3,7 +3,6 @@
 use App\Enums\OrderStatus;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
-use Symfony\Component\Process\Process;
 
 beforeEach(function () {
     freezeAt('10:00:00');
@@ -85,9 +84,6 @@ it('is guarded by the same predicate as the dev command', function () {
         ->and(AppServiceProvider::devCommandsEnabled('production'))->toBeFalse();
 });
 
-it('is absent from a production boot', function (string $env, bool $present) {
-    $process = new Process([PHP_BINARY, 'artisan', 'route:list', '--path=dev/orders', '--json'], base_path(), ['APP_ENV' => $env]);
-    $process->mustRun();
-
-    expect(str_contains($process->getOutput(), 'advance'))->toBe($present);
-})->with([['production', false], ['local', true]]);
+it('is routed only in local and testing', function (string $env, bool $present) {
+    expect(webRoutedIn($env, 'dev/orders'))->toBe($present);
+})->with([['production', false], ['local', true], ['testing', true]]);
