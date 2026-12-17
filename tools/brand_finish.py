@@ -17,6 +17,9 @@ SVG = "brand/svg"
 BRANDS = ["studyfuel", "partnerfuel", "adminfuel"]
 APP = ["studyfuel", "partnerfuel"]  # the app shows these two (SfBrand)
 ONE_SHAPE = "studyfuel"  # whose ribbons everyone draws
+# PartnerFuel's P leaves a wide hole under its bowl, so P-A reads looser than the other letter pairs. Slide the first
+# letter and the left ribbons right by this many source pixels (the viewBox loses the same on the left).
+TIGHTEN_FIRST_LETTER = {"partnerfuel": 6}
 
 VIEWBOX = re.compile(r'viewBox="([-\d. ]+)"')
 PATH = re.compile(r'<path fill-rule="evenodd" fill="url\(#(\w+)\)" d="([^"]+)"/>')
@@ -104,15 +107,27 @@ def one_chevron_shape():
             s = role[0]
             cx, cy = (side[s][0] + side[s][2]) / 2, (side[s][1] + side[s][3]) / 2
             rcx, rcy = (ref_side[s][0] + ref_side[s][2]) / 2, (ref_side[s][1] + ref_side[s][3]) / 2
-            t = f"translate({cx - rcx * scale:.2f} {cy - rcy * scale:.2f}) scale({scale:.4f})"
+            shift = TIGHTEN_FIRST_LETTER.get(b, 0) if s == "left" else 0  # the left ribbons travel with the first letter
+            t = f"translate({cx - rcx * scale + shift:.2f} {cy - rcy * scale:.2f}) scale({scale:.4f})"
             paths.append(f'<path transform="{t}" fill-rule="evenodd" fill="url(#{gid})" d="{rd}"/>')
         old = {gid for gid, _ in mine.values()}
         svg = GRAD.sub(lambda m: "" if m.group(1) in old else m.group(0), svg)
         svg = PATH.sub(lambda m: "" if m.group(1) in old else m.group(0), svg)
         svg = svg.replace("<defs>\n", "<defs>\n" + "\n".join(defs) + "\n", 1)
         svg = svg.replace("</defs>\n", "</defs>\n" + "\n".join(paths) + "\n", 1)
-        write(p, re.sub(r"\n\n+", "\n", svg))
+        svg = re.sub(r"\n\n+", "\n", svg)
+        if b in TIGHTEN_FIRST_LETTER:
+            svg = tighten_first_letter(svg, TIGHTEN_FIRST_LETTER[b])
+        write(p, svg)
         print(f"{b}-wordmark-line: {ONE_SHAPE}'s ribbons, scale {scale:.3f}")
+
+
+def tighten_first_letter(svg, dx):
+    flat = [(m, bbox(m.group(2))) for m in re.finditer(r'<path (fill-rule="evenodd" fill="#[0-9A-Fa-f]{6}") d="([^"]+)"/>', svg)]
+    first = min(flat, key=lambda f: f[1][0])[0]
+    svg = svg.replace(first.group(0), f'<path transform="translate({dx} 0)" {first.group(1)} d="{first.group(2)}"/>', 1)
+    x, y, w, h = map(float, VIEWBOX.search(svg).group(1).split())
+    return VIEWBOX.sub(f'viewBox="{x + dx:g} {y:g} {w - dx:g} {h:g}"', svg, 1)
 
 
 def copies():

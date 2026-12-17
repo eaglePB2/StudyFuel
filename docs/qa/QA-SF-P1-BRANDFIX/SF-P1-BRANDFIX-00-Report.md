@@ -4,7 +4,7 @@ module: "CORE"
 date: "2026-12-17"
 auditor: Ian
 bugs: 0
-wishlists: 5
+wishlists: 6
 passes: 5
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
@@ -37,6 +37,7 @@ sign-off: false
 ![[SF-P1-CORE-059]]
 ![[SF-P1-CORE-060]]
 ![[AF-P1-CORE-118]]
+![[SF-P1-CORE-064]]
 
 <div style="page-break-before: always;"></div>
 
