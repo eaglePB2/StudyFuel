@@ -85,11 +85,10 @@ class CheckoutBody extends ConsumerWidget {
               ],
               const SizedBox(height: SfSpacing.md),
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(child: Text('Total', style: text.titleLarge)),
-                  Flexible(
-                    child: SfPrice(sen: quote.totalSen, style: text.titleLarge),
-                  ),
+                  Flexible(child: Text('Total', style: text.titleLarge)),
+                  SfPrice(sen: quote.totalSen, style: text.titleLarge),
                 ],
               ),
             ],
@@ -161,7 +160,7 @@ class _Pickup extends ConsumerWidget {
         ],
         if (choice.pickTime) ...[
           const SizedBox(height: SfSpacing.md),
-          SfSlotGrid(
+          SfSlotWheel(
             options: [
               for (final s in quote.slots)
                 SfSlotOption(

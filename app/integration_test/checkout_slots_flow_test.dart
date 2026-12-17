@@ -22,9 +22,9 @@ Finder _merchantCard(String name) =>
 Future<void> _waitFor(WidgetTester tester, Finder finder) =>
     pumpUntilFound(tester, finder, timeout: const Duration(seconds: 30));
 
-/// A time chip of the slot grid (a label like 12:30, not "Full").
+/// A time label of the slot wheel (a label like 12:30, not "Full").
 Finder _timeChip() => find.descendant(
-  of: find.byType(SfSlotGrid),
+  of: find.byType(SfSlotWheel),
   matching: find.byWidgetPredicate(
     (w) => w is Text && RegExp(r'^\d{2}:\d{2}$').hasMatch(w.data ?? ''),
   ),

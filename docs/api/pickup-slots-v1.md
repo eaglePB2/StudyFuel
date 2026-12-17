@@ -9,7 +9,7 @@ The contract between `backend/`, `app/` (student and partner roles) and the admi
 - **Capacity per stall**: `merchants.slot_capacity`, default 10, range 1–50, edited by the partner in Store settings.
 - **The server decides everything**: the slot list, availability and the capacity check. The app only displays.
 
-## Slot grid
+## Slot list
 For a stall, `now` (server time) and today's `merchant_hours` row (weekday in the app time zone):
 1. No slots when the stall is not orderable: inactive, closed now, paused, no hours today, or `closing_soon` (the quote's `blocking` is not `null`).
 2. The **first slot** is the first 15-minute boundary (`:00 :15 :30 :45`, seconds zero) at or after `now + prep_minutes`.

@@ -38,7 +38,7 @@ import 'package:studyfuel_widgetbook/components/sf_review_tile_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_search_bar_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_section_header_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_skeleton_component.dart';
-import 'package:studyfuel_widgetbook/components/sf_slot_grid_component.dart';
+import 'package:studyfuel_widgetbook/components/sf_slot_wheel_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_stat_tile_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_status_badge_component.dart';
 import 'package:studyfuel_widgetbook/components/sf_status_pill_component.dart';
@@ -157,7 +157,7 @@ class StudyfuelWidgetbook extends StatelessWidget {
             sfSearchBarComponent(),
             sfSectionHeaderComponent(),
             sfSkeletonComponent(),
-            sfSlotGridComponent(),
+            sfSlotWheelComponent(),
             sfStatTileComponent(),
             sfStatusBadgeComponent(),
             sfStatusPillComponent(),

@@ -120,10 +120,17 @@ class _CheckoutBar extends StatelessWidget {
         children: [
           if (!compact) ...[
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: Text('Subtotal', style: text.titleMedium)),
+                Flexible(child: Text('Subtotal', style: text.titleMedium)),
                 Flexible(
-                  child: SfPrice(sen: cart.subtotalSen, style: text.titleLarge),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SfPrice(
+                      sen: cart.subtotalSen,
+                      style: text.titleLarge,
+                    ),
+                  ),
                 ),
               ],
             ),

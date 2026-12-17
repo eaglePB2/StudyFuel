@@ -39,24 +39,24 @@ void main() {
     final repo = _repo();
     await pumpCheckoutApp(t, repo);
     expect(find.text('Ready about 30 min after payment'), findsOneWidget);
-    expect(find.byType(SfSlotGrid), findsNothing);
+    expect(find.byType(SfSlotWheel), findsNothing);
     expect(find.text('Choose a time'), findsNothing);
     expect(_payButton(t).onPressed, isNotNull);
     await _tap(t, _pay);
     expect(repo.pickups, [null]);
   });
 
-  testWidgets('Pick a time shows the grid; nothing preselected; pay waits', (
+  testWidgets('Pick a time shows the wheel; nothing preselected; pay waits', (
     t,
   ) async {
     await pumpCheckoutApp(t, _repo());
     await _tap(t, 'Pick a time');
-    expect(find.byType(SfSlotGrid), findsOneWidget);
+    expect(find.byType(SfSlotWheel), findsOneWidget);
     expect(find.text('12:30'), findsOneWidget);
     expect(find.text('Ready about 30 min after payment'), findsNothing);
     expect(find.text('Choose a time'), findsOneWidget);
     expect(_payButton(t).onPressed, isNull);
-    expect(t.widget<SfSlotGrid>(find.byType(SfSlotGrid)).selected, isNull);
+    expect(t.widget<SfSlotWheel>(find.byType(SfSlotWheel)).selected, isNull);
   });
 
   testWidgets('choosing a time enables pay, shows it and sends it', (t) async {
@@ -93,7 +93,7 @@ void main() {
     expect(repo.pickups, [_slot1300]);
   });
 
-  testWidgets('every slot full: grid still shown, all disabled', (t) async {
+  testWidgets('every slot full: wheel still shown, all disabled', (t) async {
     await pumpCheckoutApp(
       t,
       _repo(
@@ -120,7 +120,7 @@ void main() {
     expect(control.disabled, {1});
     await t.tap(find.text('Pick a time'), warnIfMissed: false);
     await settle(t);
-    expect(find.byType(SfSlotGrid), findsNothing);
+    expect(find.byType(SfSlotWheel), findsNothing);
     expect(_payButton(t).onPressed, isNotNull);
   });
 

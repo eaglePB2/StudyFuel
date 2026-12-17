@@ -317,4 +317,12 @@ void main() {
     expect(topPath(h.router), '/student/cart');
     expect(repo.count('quote'), 1);
   });
+
+  testWidgets('the Total amount is right-aligned like the line prices', (
+    t,
+  ) async {
+    await _pump(t, FakeCheckoutRepository());
+    final prices = find.byType(SfPrice);
+    expect(t.getTopRight(prices.last).dx, t.getTopRight(prices.first).dx);
+  });
 }

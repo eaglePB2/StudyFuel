@@ -43,9 +43,9 @@ Finder _orderCard(String code) => find.byWidgetPredicate(
   (w) => w is SfOrderCard && w.orderCode.endsWith(code),
 );
 
-/// A time chip of the pickup slot grid (a label like 12:30, not "Full").
+/// A time label of the pickup slot wheel (a label like 12:30, not "Full").
 Finder _timeChip() => find.descendant(
-  of: find.byType(SfSlotGrid),
+  of: find.byType(SfSlotWheel),
   matching: find.byWidgetPredicate(
     (w) => w is Text && RegExp(r'^\d{2}:\d{2}$').hasMatch(w.data ?? ''),
   ),
