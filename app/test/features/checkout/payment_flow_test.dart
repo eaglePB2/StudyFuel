@@ -36,7 +36,7 @@ Future<void> _tap(WidgetTester t, String text) async {
 
 /// Checkout -> Pay -> the (fake) PayPal page.
 Future<void> _toPayPal(WidgetTester t) async {
-  await _tap(t, 'Pay with PayPal · RM 17.00');
+  await _tap(t, 'Pay · RM 17.00');
   expect(find.textContaining('Fake PayPal'), findsOneWidget);
 }
 
@@ -47,10 +47,10 @@ void main() {
     testWidgets('pay -> PayPal -> approve -> capture -> success', (t) async {
       final repo = FakeCheckoutRepository();
       final h = await _pump(t, repo);
-      await _tap(t, 'Pay with PayPal · RM 17.00');
+      await _tap(t, 'Pay · RM 17.00');
 
       expect(topPath(h.router), '/checkout/pay');
-      expect(find.text('PayPal'), findsOneWidget);
+      expect(find.text('Payment'), findsOneWidget);
       expect(find.text('Fake PayPal $approveUrl'), findsOneWidget);
       expect(repo.count('create'), 1);
       expect(h.cart.isEmpty, isFalse);
@@ -298,7 +298,7 @@ void main() {
         find.text('Payment cancelled. Your cart is still here.'),
         findsOneWidget,
       );
-      expect(find.text('Pay with PayPal · RM 17.00'), findsOneWidget);
+      expect(find.text('Pay · RM 17.00'), findsOneWidget);
     });
 
     testWidgets('the close button asks, then cancels (tooltip)', (t) async {
@@ -503,7 +503,7 @@ void main() {
       final h = await _pump(t, repo);
       await _toPayPal(t);
       await _tap(t, 'Approve at PayPal');
-      expect(find.text("PayPal isn't responding. Try again."), findsOneWidget);
+      expect(find.text("Payment isn't responding. Try again."), findsOneWidget);
       expect(h.cart.isEmpty, isFalse);
       await _tap(t, 'Try again');
       expect(repo.count('capture:501'), 2);
@@ -549,7 +549,7 @@ void main() {
       expect(find.text('Try again'), findsNothing);
       await _tap(t, 'Back to checkout');
       expect(topPath(h.router), '/checkout');
-      expect(find.text('Pay with PayPal · RM 17.00'), findsOneWidget);
+      expect(find.text('Pay · RM 17.00'), findsOneWidget);
     });
 
     testWidgets('forbidden: copy, no retry', (t) async {
@@ -609,14 +609,14 @@ void main() {
         ),
       );
       final h = await _pump(t, repo);
-      await _tap(t, 'Pay with PayPal · RM 17.00');
+      await _tap(t, 'Pay · RM 17.00');
       expect(topPath(h.router), '/checkout');
       expect(
         find.text('Something in your cart changed. Check the details below.'),
         findsOneWidget,
       );
       expect(find.text('Sold out'), findsOneWidget);
-      expect(find.text('Pay with PayPal · RM 0.00'), findsOneWidget);
+      expect(find.text('Pay · RM 0.00'), findsOneWidget);
       expect(repo.count('quote'), 1);
     });
 
@@ -625,9 +625,9 @@ void main() {
         t,
         FakeCheckoutRepository(onCreate: (_) async => throw _gateway),
       );
-      await _tap(t, 'Pay with PayPal · RM 17.00');
+      await _tap(t, 'Pay · RM 17.00');
       expect(topPath(h.router), '/checkout');
-      expect(find.text("PayPal isn't responding. Try again."), findsOneWidget);
+      expect(find.text("Payment isn't responding. Try again."), findsOneWidget);
       expect(_state(h), isA<PaymentIdle>());
     });
 
@@ -638,7 +638,7 @@ void main() {
             fail ? throw const ApiNetworkException() : createdOrderOf(),
       );
       await _pump(t, repo);
-      await _tap(t, 'Pay with PayPal · RM 17.00');
+      await _tap(t, 'Pay · RM 17.00');
       expect(
         find.text(
           'Could not reach the server. Check your connection and try again.',
@@ -655,10 +655,10 @@ void main() {
       final gate = Completer<CreatedOrder>();
       final repo = FakeCheckoutRepository(onCreate: (_) => gate.future);
       await _pump(t, repo);
-      await t.tap(find.text('Pay with PayPal · RM 17.00'));
+      await t.tap(find.text('Pay · RM 17.00'));
       await t.pump();
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      await t.tap(find.text('Pay with PayPal · RM 17.00'), warnIfMissed: false);
+      await t.tap(find.text('Pay · RM 17.00'), warnIfMissed: false);
       await t.pump();
       expect(repo.count('create'), 1);
       gate.complete(createdOrderOf());
@@ -674,7 +674,7 @@ void main() {
       final h = await _pump(t, repo, start: '/student/cart');
       unawaited(h.router.push('/checkout'));
       await settle(t);
-      await t.tap(find.text('Pay with PayPal · RM 17.00'));
+      await t.tap(find.text('Pay · RM 17.00'));
       await t.pump();
       expect(_state(h), isA<PaymentCreating>());
 
@@ -722,7 +722,7 @@ void main() {
         onCreate: (_) async => throw StateError('boom'),
       );
       final h = await _pump(t, repo);
-      await _tap(t, 'Pay with PayPal · RM 17.00');
+      await _tap(t, 'Pay · RM 17.00');
       expect(_state(h), isA<PaymentIdle>());
       expect(find.textContaining('Something went wrong'), findsOneWidget);
     });

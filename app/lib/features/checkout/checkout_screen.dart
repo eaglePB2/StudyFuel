@@ -15,7 +15,7 @@ import 'package:studyfuel/features/checkout/checkout_messages.dart';
 import 'package:studyfuel/features/checkout/checkout_pay_bar.dart';
 import 'package:studyfuel/features/checkout/providers/checkout_quote_notifier.dart';
 
-/// Checkout: pickup details, invoice summary and the PayPal button. Quotes
+/// Checkout: pickup details, invoice summary and the Pay button. Quotes
 /// the cart on open; pulling down quotes again.
 class CheckoutScreen extends ConsumerWidget {
   const CheckoutScreen({super.key});

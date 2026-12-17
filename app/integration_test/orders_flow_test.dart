@@ -61,7 +61,7 @@ void main() {
     await _waitFor(tester, find.text('Subtotal'));
     await tapOn(tester, find.text('Checkout'));
     await _waitFor(tester, find.text('Invoice summary'));
-    await tapOn(tester, find.text('Pay with PayPal · RM 6.00'));
+    await tapOn(tester, find.text('Pay · RM 6.00'));
     await _waitFor(tester, find.text('Approve on fake PayPal'));
     await tapOn(tester, find.text('Approve on fake PayPal'));
     await _waitFor(tester, find.text('Payment successful'));

@@ -28,7 +28,7 @@ Future<CheckoutHarness> _pump(
 );
 
 Future<void> _pay(WidgetTester t) async {
-  await t.tap(find.textContaining('Pay with PayPal'));
+  await t.tap(find.textContaining('Pay ·'));
   await settle(t);
   await t.pump(const Duration(milliseconds: 400));
 }
@@ -62,7 +62,7 @@ void main() {
       ) async {
         await _pump(t, FakeCheckoutRepository(), scale);
         expect(t.takeException(), isNull);
-        _expectVisible(t, find.textContaining('Pay with PayPal'));
+        _expectVisible(t, find.textContaining('Pay ·'));
         await scrollTo(t, find.text('Total'));
         expect(find.text('Total'), findsOneWidget);
         expect(t.takeException(), isNull);
@@ -80,7 +80,7 @@ void main() {
         await _pay(t);
         await t.tap(find.text('Fail to load'));
         await settle(t);
-        expect(find.text("Couldn't load PayPal"), findsOneWidget);
+        expect(find.text("Couldn't load the payment page"), findsOneWidget);
         _expectVisible(t, find.text('Cancel'));
         await scrollTo(t, find.text('Retry'));
         expect(t.takeException(), isNull);

@@ -19,7 +19,7 @@ Future<CheckoutHarness> _onPayPal(
     repo,
     webView: fakePayPal(history: history),
   );
-  await t.tap(find.text('Pay with PayPal · RM 17.00'));
+  await t.tap(find.text('Pay · RM 17.00'));
   await settle(t);
   await t.pump(const Duration(milliseconds: 400));
   expect(find.textContaining('Fake PayPal'), findsOneWidget);
@@ -90,7 +90,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       expect(repo.count('cancel:501'), 1);
       expect(topPath(h.router), '/checkout');
-      expect(find.text('Pay with PayPal · RM 17.00'), findsOneWidget);
+      expect(find.text('Pay · RM 17.00'), findsOneWidget);
     });
 
     testWidgets('the close button shows the dialog even with history', (
@@ -181,9 +181,9 @@ void main() {
       return h;
     }
 
-    testWidgets("shows Couldn't load PayPal with Retry and Cancel", (t) async {
+    testWidgets("shows Couldn't load the payment page with Retry and Cancel", (t) async {
       await failed(t, FakeCheckoutRepository());
-      expect(find.text("Couldn't load PayPal"), findsOneWidget);
+      expect(find.text("Couldn't load the payment page"), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
       expect(find.textContaining('Fake PayPal'), findsNothing);
@@ -197,7 +197,7 @@ void main() {
       await t.tap(find.text('Retry'));
       await settle(t);
       expect(find.text('Fake PayPal $approveUrl'), findsOneWidget);
-      expect(find.text("Couldn't load PayPal"), findsNothing);
+      expect(find.text("Couldn't load the payment page"), findsNothing);
       expect(_state(h), isA<PaymentAwaitingApproval>());
       expect(repo.count('create'), 1);
     });

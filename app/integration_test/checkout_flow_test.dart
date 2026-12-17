@@ -68,7 +68,7 @@ void main() {
     expect(find.text('Ready about 30 min after payment'), findsOneWidget);
 
     // 3. Pay with PayPal (fake driver), approve on its page.
-    await tapOn(tester, find.text('Pay with PayPal · RM 6.00'));
+    await tapOn(tester, find.text('Pay · RM 6.00'));
     await _waitFor(tester, find.text('Approve on fake PayPal'));
     await tapOn(tester, find.text('Approve on fake PayPal'));
 

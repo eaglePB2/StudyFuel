@@ -74,7 +74,7 @@ void main() {
     await tapOn(tester, _timeChip().first);
     await _waitFor(tester, find.textContaining('Pickup at '));
 
-    await tapOn(tester, find.text('Pay with PayPal · RM 6.00'));
+    await tapOn(tester, find.text('Pay · RM 6.00'));
     await _waitFor(tester, find.text('Approve on fake PayPal'));
     await tapOn(tester, find.text('Approve on fake PayPal'));
     await _waitFor(tester, find.text('Payment successful'));

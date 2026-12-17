@@ -264,7 +264,7 @@ void main() {
     await waitFor(tester, find.textContaining('Pickup at '));
     await recorded(tester, () async {
       await hold(tester, 1.5);
-      await tapOn(tester, find.textContaining('Pay with PayPal'));
+      await tapOn(tester, find.textContaining('Pay ·'));
       await waitFor(tester, find.text('Approve on fake PayPal'));
       await hold(tester, 2.2);
       await tapOn(tester, find.text('Approve on fake PayPal'));

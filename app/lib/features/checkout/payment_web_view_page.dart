@@ -8,7 +8,7 @@ import 'package:studyfuel/features/checkout/payment_web_view_factory.dart';
 import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
 import 'package:studyfuel/features/checkout/providers/payment_state.dart';
 
-/// The PayPal page with its app bar. System Back steps back inside PayPal
+/// The payment page with its app bar. System Back steps back inside it
 /// first; on the first page, and on the close button, it asks before
 /// cancelling the payment. A page that fails to load shows a retry.
 class PaymentWebViewPage extends ConsumerStatefulWidget {
@@ -86,7 +86,7 @@ class _PaymentWebViewPageState extends ConsumerState<PaymentWebViewPage> {
             icon: const Icon(Icons.close),
             onPressed: _confirmCancel,
           ),
-          title: const Text('PayPal'),
+          title: const Text('Payment'),
         ),
         body: SafeArea(
           top: false,
@@ -109,8 +109,8 @@ class _PaymentWebViewPageState extends ConsumerState<PaymentWebViewPage> {
   }
 }
 
-/// Shown instead of the web view when PayPal's page did not load. Cancel goes
-/// straight to cancelling (no dialog): nothing was entered on PayPal yet.
+/// Shown instead of the web view when the payment page did not load. Cancel goes
+/// straight to cancelling (no dialog): nothing was entered there yet.
 class _LoadFailed extends StatelessWidget {
   const _LoadFailed({required this.onRetry, required this.onCancel});
 
@@ -126,7 +126,7 @@ class _LoadFailed extends StatelessWidget {
             liveRegion: true,
             container: true,
             child: SfErrorState(
-              title: "Couldn't load PayPal",
+              title: "Couldn't load the payment page",
               message: 'Check your connection and try again.',
               retryLabel: 'Retry',
               onRetry: onRetry,

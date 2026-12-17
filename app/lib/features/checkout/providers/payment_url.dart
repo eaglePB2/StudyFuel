@@ -1,6 +1,6 @@
 /// True when the web-view navigation [url] is the server-given [target]: same
 /// scheme, host, port and path, and every query parameter of [target] present
-/// with the same value. Extra parameters (PayPal's `token`, `PayerID`) are
+/// with the same value. The provider's extra parameters (PayPal's `token`, `PayerID`) are
 /// fine. An empty or unparseable [target] or [url] never matches.
 bool urlMatches(String url, String target) {
   final t = Uri.tryParse(target);

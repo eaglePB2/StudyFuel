@@ -23,7 +23,7 @@ FakeCheckoutRepository _quoting(Map<String, dynamic> json) =>
 
 SfButton _pay(WidgetTester t) => t.widget<SfButton>(
   find.byWidgetPredicate(
-    (w) => w is SfButton && w.label.startsWith('Pay with PayPal'),
+    (w) => w is SfButton && w.label.startsWith('Pay ·'),
   ),
 );
 
@@ -56,7 +56,8 @@ void main() {
     expect(find.text('Nasi Lemak Ayam'), findsOneWidget);
     expect(find.text('2 × RM 8.50'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
-    expect(find.text('Pay with PayPal · RM 17.00'), findsOneWidget);
+    expect(find.text('Pay · RM 17.00'), findsOneWidget);
+    expect(find.textContaining('PayPal'), findsNothing);
     expect(_pay(t).onPressed, isNotNull);
     expect(find.byType(SfInlineBanner), findsNothing);
   });
@@ -69,7 +70,7 @@ void main() {
     expect(find.textContaining('Pay with'), findsNothing);
     gate.complete(quoteOf());
     await settle(t);
-    expect(find.text('Pay with PayPal · RM 17.00'), findsOneWidget);
+    expect(find.text('Pay · RM 17.00'), findsOneWidget);
   });
 
   testWidgets('a network error shows copy and Try again that recovers', (
@@ -91,7 +92,7 @@ void main() {
     fail = false;
     await t.tap(find.text('Try again'));
     await settle(t);
-    expect(find.text('Pay with PayPal · RM 17.00'), findsOneWidget);
+    expect(find.text('Pay · RM 17.00'), findsOneWidget);
     expect(repo.count('quote'), 2);
   });
 
@@ -185,7 +186,7 @@ void main() {
       await settle(t);
       expect(h.cart.lines.single.qty, 1);
       expect(find.text('Only 1 left'), findsNothing);
-      expect(find.text('Pay with PayPal · RM 8.50'), findsOneWidget);
+      expect(find.text('Pay · RM 8.50'), findsOneWidget);
       expect(_pay(t).onPressed, isNotNull);
     });
 

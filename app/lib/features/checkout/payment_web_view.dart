@@ -29,7 +29,7 @@ class PaymentWebViewSpec {
   final VoidCallback onLoadError;
 }
 
-/// The real PayPal page: a platform web view with a progress bar. Every
+/// The real payment page: a platform web view with a progress bar. Every
 /// navigation is checked with [PaymentWebViewSpec.allowNavigation] first.
 class PaymentWebView extends StatefulWidget {
   const PaymentWebView({required this.spec, super.key});
@@ -90,7 +90,7 @@ class _PaymentWebViewState extends State<PaymentWebView> {
           child: _progress < 100
               ? LinearProgressIndicator(
                   value: _progress == 0 ? null : _progress / 100,
-                  semanticsLabel: 'Loading PayPal',
+                  semanticsLabel: 'Loading payment page',
                 )
               : null,
         ),

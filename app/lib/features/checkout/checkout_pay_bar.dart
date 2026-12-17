@@ -12,7 +12,7 @@ import 'package:studyfuel/features/checkout/providers/payment_state.dart';
 import 'package:studyfuel/features/checkout/providers/pickup_choice_notifier.dart';
 import 'package:studyfuel/features/orders/orders_format.dart';
 
-/// "Pay with PayPal" under the checkout. Enabled only when the quote says the
+/// "Pay" button under the checkout. Enabled only when the quote says the
 /// order can go ahead; opens the payment page once the server made the order.
 class CheckoutPayBar extends ConsumerWidget {
   const CheckoutPayBar({required this.quote, super.key});
@@ -24,7 +24,7 @@ class CheckoutPayBar extends ConsumerWidget {
     await payment.start();
     if (!context.mounted) {
       // Backed out while the order was being made: nothing will open the
-      // PayPal page, so release the order and the Pay button.
+      // payment page, so release the order and the Pay button.
       await payment.cancel();
       return;
     }
@@ -54,7 +54,7 @@ class CheckoutPayBar extends ConsumerWidget {
           ),
           const SizedBox(height: SfSpacing.sm),
           SfButton(
-            label: 'Pay with PayPal · ${SfPrice.format(quote.totalSen)}',
+            label: 'Pay · ${SfPrice.format(quote.totalSen)}',
             fullWidth: true,
             isLoading: payment is PaymentCreating,
             onPressed:

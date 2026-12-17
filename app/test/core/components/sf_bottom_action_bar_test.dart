@@ -40,7 +40,7 @@ void main() {
           const Expanded(child: Text('content')),
           SfBottomActionBar(
             child: SfButton(
-              label: 'Pay with PayPal · RM 17.00',
+              label: 'Pay · RM 17.00',
               fullWidth: true,
               onPressed: () {},
             ),

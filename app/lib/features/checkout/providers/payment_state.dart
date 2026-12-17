@@ -17,7 +17,7 @@ enum PaymentRetry {
   /// Ask the server to collect again (capture is idempotent).
   capture,
 
-  /// Open the same PayPal page again, or a new order if it expired.
+  /// Open the same payment page again, or a new order if it expired.
   approve,
 
   /// Create a new order.
@@ -46,7 +46,7 @@ final class PaymentCreating extends PaymentState {
   final String? message;
 }
 
-/// The PayPal page is open.
+/// The payment page is open.
 final class PaymentAwaitingApproval extends PaymentState {
   const PaymentAwaitingApproval(this.created);
 

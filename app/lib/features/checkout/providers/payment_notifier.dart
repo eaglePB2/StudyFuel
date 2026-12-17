@@ -65,7 +65,7 @@ class PaymentNotifier extends Notifier<PaymentState> {
     return true;
   }
 
-  /// The student closed the PayPal page or tapped Cancel there.
+  /// The student closed the payment page or tapped Cancel there.
   Future<void> cancel() async {
     final s = state;
     if (s is! PaymentAwaitingApproval) return;

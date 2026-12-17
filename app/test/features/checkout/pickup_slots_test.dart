@@ -8,7 +8,7 @@ import '../../support/browse_harness.dart';
 import '../../support/checkout_fixtures.dart';
 import '../../support/checkout_harness.dart';
 
-const _pay = 'Pay with PayPal · RM 17.00';
+const _pay = 'Pay · RM 17.00';
 
 final _slot1230 = DateTime(2026, 12, 13, 12, 30);
 final _slot1300 = DateTime(2026, 12, 13, 13);
@@ -30,7 +30,7 @@ Future<void> _tap(WidgetTester t, String text) async {
 
 SfButton _payButton(WidgetTester t) => t.widget<SfButton>(
   find.byWidgetPredicate(
-    (w) => w is SfButton && w.label.startsWith('Pay with PayPal'),
+    (w) => w is SfButton && w.label.startsWith('Pay ·'),
   ),
 );
 

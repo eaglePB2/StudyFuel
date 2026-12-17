@@ -4,7 +4,7 @@ import 'package:studyfuel/features/checkout/data/quote.dart';
 /// Copy for checkout and payment failures. Mirrors BrowseMessages.
 abstract final class CheckoutMessages {
   static const paymentDeclined = "Payment didn't go through. Try again.";
-  static const gatewayError = "PayPal isn't responding. Try again.";
+  static const gatewayError = "Payment isn't responding. Try again.";
   static const orderTimedOut = 'That order timed out. Starting a new one.';
   static const cartChanged =
       'Something in your cart changed. Check the details below.';

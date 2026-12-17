@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-118"
 name: App still says PayPal with Stripe
 type: Wishlist
-status: Open
+status: Closed
 severity: Medium
 module: "CHKO"
 ---
@@ -15,3 +15,8 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: Optionally return a payment.provider / label in POST /orders
 >   - [ ] `Frontend`: Use a neutral label (Pay now, Payment) or the server-given provider name in the five strings above.
+
+> [!check] 2026-12-17 Re-Audit
+> - **Status:** Fixed
+> - **Resolution:** Strings are provider-neutral: checkout_pay_bar.dart label 'Pay · <total>', payment_web_view_page.dart title 'Payment' and "Couldn't load the payment page", payment_web_view.dart semantics 'Loading payment page', checkout_messages.dart "Payment isn't responding. Try again."; doc comments reworded. app/lib has no user-visible 'PayPal' (only the intentional comment at providers/payment_url.dart:3). checkout_screen_test.dart:60 asserts no text contains 'PayPal'; widget tests and integration_test files (checkout_flow, checkout_slots_flow, orders_flow) use the new label. Re-run: 146 checkout and bottom-bar tests pass, flutter analyze clean.
+> - **Sign-off:** 
