@@ -121,7 +121,11 @@ class _MerchantOrdersScreenState extends ConsumerState<MerchantOrdersScreen> {
           ),
         ],
       ),
+      // Stretch: every child gets the full width in every state. Without it
+      // the column shrinks to its widest child, and the skeleton (no width of
+      // its own) collapsed it to the pill's width: pill jumped left, body blank.
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (fresh.isNotEmpty)
             Padding(
@@ -156,30 +160,32 @@ class _MerchantOrdersScreenState extends ConsumerState<MerchantOrdersScreen> {
               SfSpacing.lg,
               0,
             ),
-            child: SegmentedButton<OrdersScope>(
-              style: const ButtonStyle(
-                minimumSize: WidgetStatePropertyAll(
-                  Size(0, SfSizes.minTouchTarget),
-                ),
-              ),
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: OrdersScope.active,
-                  label: Badge(
-                    isLabelVisible: active.items.isNotEmpty,
-                    label: Text('${active.items.length}'),
-                    offset: const Offset(SfSpacing.lg, -SfSpacing.sm),
-                    child: const Text('Active'),
+            child: Center(
+              child: SegmentedButton<OrdersScope>(
+                style: const ButtonStyle(
+                  minimumSize: WidgetStatePropertyAll(
+                    Size(0, SfSizes.minTouchTarget),
                   ),
                 ),
-                const ButtonSegment(
-                  value: OrdersScope.history,
-                  label: Text('History'),
-                ),
-              ],
-              selected: {_scope},
-              onSelectionChanged: (s) => setState(() => _scope = s.first),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: OrdersScope.active,
+                    label: Badge(
+                      isLabelVisible: active.items.isNotEmpty,
+                      label: Text('${active.items.length}'),
+                      offset: const Offset(SfSpacing.lg, -SfSpacing.sm),
+                      child: const Text('Active'),
+                    ),
+                  ),
+                  const ButtonSegment(
+                    value: OrdersScope.history,
+                    label: Text('History'),
+                  ),
+                ],
+                selected: {_scope},
+                onSelectionChanged: (s) => setState(() => _scope = s.first),
+              ),
             ),
           ),
           Expanded(

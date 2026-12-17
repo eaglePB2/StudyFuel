@@ -158,6 +158,25 @@ void main() {
     expect(repo.gets, 1);
   });
 
+  testWidgets('pill stays centred and the skeleton is visible while loading', (
+    t,
+  ) async {
+    final gate = Completer<void>();
+    final repo = FakeOrdersRepo()
+      ..onList = (s, p) async {
+        await gate.future;
+        return orderPage(const []);
+      };
+    await pumpOrders(t, const OrdersScreen(), repo);
+    final pill = find.byType(SegmentedButton<OrdersScope>);
+    final screen = t.getCenter(find.byType(OrdersScreen)).dx;
+    expect(t.getCenter(pill).dx, closeTo(screen, 1));
+    expect(t.getSize(find.byType(SfSkeleton).first).width, greaterThan(100));
+    gate.complete();
+    await settle(t);
+    expect(t.getCenter(pill).dx, closeTo(screen, 1));
+  });
+
   group('segmented button', () {
     testWidgets('is at least 48dp tall and switches the list', (t) async {
       await pumpOrders(t, const OrdersScreen(), FakeOrdersRepo());

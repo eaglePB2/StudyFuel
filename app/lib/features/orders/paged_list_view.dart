@@ -136,7 +136,10 @@ class _Skeleton extends StatelessWidget {
   Widget build(BuildContext context) => const SingleChildScrollView(
     physics: NeverScrollableScrollPhysics(),
     padding: EdgeInsets.all(SfSpacing.lg),
+    // Stretch: SfSkeleton.box has no width of its own, so a centred column
+    // gave it zero width (invisible) and shrank the parent column with it.
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SfSkeleton.box(height: 120),
         SizedBox(height: SfSpacing.md),

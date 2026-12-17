@@ -32,7 +32,57 @@ FakePartnerRepo _repoWith(List<(int, String)> active) =>
 ProviderContainer _container(WidgetTester t) =>
     ProviderScope.containerOf(t.element(find.byType(MerchantOrdersScreen)));
 
+double _pillCentre(WidgetTester t) =>
+    t.getCenter(find.byType(SegmentedButton<OrdersScope>)).dx;
+
+double _screenCentre(WidgetTester t) =>
+    t.getCenter(find.byType(MerchantOrdersScreen)).dx;
+
 void main() {
+  group('scope pill and loading', () {
+    testWidgets('pill stays centred while History loads, then empty', (
+      t,
+    ) async {
+      final gate = Completer<void>();
+      final repo = FakePartnerRepo()
+        ..onList = (scope, page) async {
+          if (scope == OrdersScope.active) return partnerPage(const []);
+          await gate.future;
+          return partnerPage(const []);
+        };
+      await pumpPartner(t, repo: repo);
+      expect(find.text('No orders waiting'), findsOneWidget);
+      expect(_pillCentre(t), closeTo(_screenCentre(t), 1));
+
+      // History pending: pill still centred, skeleton really on screen.
+      await t.tap(find.text('History'));
+      await t.pump();
+      expect(find.bySemanticsLabel('Loading orders'), findsOneWidget);
+      expect(_pillCentre(t), closeTo(_screenCentre(t), 1));
+      expect(t.getSize(find.byType(SfSkeleton).first).width, greaterThan(100));
+
+      // History loaded empty: empty state, pill unmoved.
+      gate.complete();
+      await settle(t);
+      expect(find.text('No handed-over orders yet'), findsOneWidget);
+      expect(_pillCentre(t), closeTo(_screenCentre(t), 1));
+    });
+
+    testWidgets('pill stays centred when the list errors', (t) async {
+      final repo = FakePartnerRepo()
+        ..onList = (s, p) async => throw const ApiNetworkException();
+      await pumpPartner(t, repo: repo);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(_pillCentre(t), closeTo(_screenCentre(t), 1));
+    });
+
+    testWidgets('pill stays centred with data', (t) async {
+      await pumpPartner(t, repo: _repoWith([(501, 'paid')]));
+      expect(find.byType(SfPartnerOrderCard), findsOneWidget);
+      expect(_pillCentre(t), closeTo(_screenCentre(t), 1));
+    });
+  });
+
   group('states', () {
     testWidgets('loading shows a labelled skeleton, then the cards', (t) async {
       final gate = Completer<void>();
