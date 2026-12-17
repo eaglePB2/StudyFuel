@@ -245,7 +245,7 @@ void main() {
       await waitFor(tester, find.text('Invoice summary'));
       await hold(tester, 0.6);
       await tapOn(tester, find.text('Pick a time'));
-      await waitFor(tester, find.text('Choose a time'));
+      await waitFor(tester, find.textContaining('Pickup at '));
       await hold(tester, 0.9);
       await tapOn(tester, _timeChip().at(1));
       await waitFor(tester, find.textContaining('Pickup at '));
@@ -259,7 +259,7 @@ void main() {
     await tapOn(tester, find.text('Checkout'));
     await waitFor(tester, find.text('Invoice summary'));
     await tapOn(tester, find.text('Pick a time'));
-    await waitFor(tester, find.text('Choose a time'));
+    await waitFor(tester, find.textContaining('Pickup at '));
     await tapOn(tester, _timeChip().at(1));
     await waitFor(tester, find.textContaining('Pickup at '));
     await recorded(tester, () async {

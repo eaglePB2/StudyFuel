@@ -46,17 +46,53 @@ void main() {
     expect(repo.pickups, [null]);
   });
 
-  testWidgets('Pick a time shows the wheel; nothing preselected; pay waits', (
+  testWidgets('Pick a time selects the first free slot; pay is enabled', (
     t,
   ) async {
-    await pumpCheckoutApp(t, _repo());
+    final repo = _repo();
+    await pumpCheckoutApp(t, repo);
     await _tap(t, 'Pick a time');
     expect(find.byType(SfSlotWheel), findsOneWidget);
-    expect(find.text('12:30'), findsOneWidget);
     expect(find.text('Ready about 30 min after payment'), findsNothing);
-    expect(find.text('Choose a time'), findsOneWidget);
+    expect(find.text('Choose a time'), findsNothing);
+    expect(find.text('Pickup at 12:30'), findsOneWidget);
+    expect(_payButton(t).onPressed, isNotNull);
+    expect(t.widget<SfSlotWheel>(find.byType(SfSlotWheel)).selected, 0);
+    await _tap(t, _pay);
+    expect(repo.pickups, [_slot1230]);
+  });
+
+  testWidgets('first slot full: the first free one is selected', (t) async {
+    await pumpCheckoutApp(
+      t,
+      _repo(
+        slots: [
+          slotJson(12, 30, available: false),
+          slotJson(12, 45),
+          slotJson(13, 0),
+        ],
+      ),
+    );
+    await _tap(t, 'Pick a time');
+    expect(find.text('Pickup at 12:45'), findsOneWidget);
+    expect(t.widget<SfSlotWheel>(find.byType(SfSlotWheel)).selected, 1);
+  });
+
+  testWidgets('a re-quote with no choice yet picks the first free slot', (
+    t,
+  ) async {
+    var slots = [slotJson(12, 30, available: false)];
+    final repo = FakeCheckoutRepository(
+      onQuote: (_) async => quoteOf(slots: slots),
+    );
+    final h = await pumpCheckoutApp(t, repo);
+    await _tap(t, 'Pick a time');
     expect(_payButton(t).onPressed, isNull);
-    expect(t.widget<SfSlotWheel>(find.byType(SfSlotWheel)).selected, isNull);
+    slots = [slotJson(12, 30, available: false), slotJson(12, 45)];
+    await h.container.read(checkoutQuoteProvider.notifier).refresh();
+    await settle(t);
+    expect(find.text('Pickup at 12:45'), findsOneWidget);
+    expect(_payButton(t).onPressed, isNotNull);
   });
 
   testWidgets('choosing a time enables pay, shows it and sends it', (t) async {
@@ -75,8 +111,8 @@ void main() {
     await _tap(t, 'Pick a time');
     expect(find.text('Full'), findsOneWidget);
     await _tap(t, '12:45');
-    expect(find.text('Choose a time'), findsOneWidget);
-    expect(_payButton(t).onPressed, isNull);
+    expect(find.text('Pickup at 12:30'), findsOneWidget);
+    expect(_payButton(t).onPressed, isNotNull);
   });
 
   testWidgets('the choice survives a trip back to ASAP', (t) async {
@@ -84,6 +120,7 @@ void main() {
     await pumpCheckoutApp(t, repo);
     await _tap(t, 'Pick a time');
     await _tap(t, '13:00');
+    expect(find.text('Pickup at 13:00'), findsOneWidget);
     await _tap(t, 'ASAP');
     expect(find.text('Ready about 30 min after payment'), findsOneWidget);
     expect(find.text('Pickup at 13:00'), findsNothing);
@@ -105,7 +142,9 @@ void main() {
     );
     await _tap(t, 'Pick a time');
     expect(find.text('Full'), findsNWidgets(2));
+    expect(find.text('Choose a time'), findsOneWidget);
     expect(_payButton(t).onPressed, isNull);
+    expect(t.widget<SfSlotWheel>(find.byType(SfSlotWheel)).selected, isNull);
   });
 
   testWidgets('no slots: Pick a time is disabled and says why', (t) async {
@@ -124,7 +163,9 @@ void main() {
     expect(_payButton(t).onPressed, isNotNull);
   });
 
-  testWidgets('a re-quote that drops the chosen slot clears it', (t) async {
+  testWidgets('a re-quote that drops the chosen slot moves to the first', (
+    t,
+  ) async {
     var slots = [slotJson(12, 30), slotJson(13, 0)];
     final repo = FakeCheckoutRepository(
       onQuote: (_) async => quoteOf(slots: slots),
@@ -136,8 +177,8 @@ void main() {
     await h.container.read(checkoutQuoteProvider.notifier).refresh();
     await settle(t);
     expect(find.text('12:30'), findsNothing);
-    expect(find.text('Choose a time'), findsOneWidget);
-    expect(_payButton(t).onPressed, isNull);
+    expect(find.text('Pickup at 13:00'), findsOneWidget);
+    expect(_payButton(t).onPressed, isNotNull);
   });
 
   group('slot_unavailable', () {
@@ -165,11 +206,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('12:30'), findsNothing);
-      expect(find.text('13:00'), findsOneWidget);
-      expect(find.text('Choose a time'), findsOneWidget);
+      expect(find.text('Pickup at 13:00'), findsOneWidget);
       expect(h.cart.isEmpty, isFalse);
 
-      await _tap(t, '13:00');
       await _tap(t, _pay);
       expect(repo.pickups, [_slot1230, _slot1300]);
       expect(topPath(h.router), '/checkout/pay');
@@ -201,7 +240,7 @@ void main() {
       );
       expect(repo.count('quote'), 2);
       expect(find.text('12:30'), findsNothing);
-      expect(find.text('Choose a time'), findsOneWidget);
+      expect(find.text('Pickup at 13:00'), findsOneWidget);
       expect(h.cart.isEmpty, isFalse);
       expect(find.byType(SfInlineBanner), findsOneWidget);
     });

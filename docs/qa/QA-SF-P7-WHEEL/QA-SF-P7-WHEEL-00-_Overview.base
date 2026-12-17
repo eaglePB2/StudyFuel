@@ -8,7 +8,7 @@ views:
       and:
         - file.folder != "_old"
         - type != null
-        - file.name.contains("QA-SF-P7-WHEEL-")
+        - file.name.contains("QA-SF-P7-WHEEL-") || file.name == "SF-P4-CART-117"
     order:
       - file.name
       - status

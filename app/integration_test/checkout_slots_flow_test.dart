@@ -68,9 +68,9 @@ void main() {
     await tapOn(tester, find.text('Checkout'));
     await _waitFor(tester, find.text('Invoice summary'));
 
-    // ASAP first; Pick a time asks for a choice before Pay works.
+    // ASAP first; Pick a time preselects the first free time, a tap changes it.
     await tapOn(tester, find.text('Pick a time'));
-    await _waitFor(tester, find.text('Choose a time'));
+    await _waitFor(tester, find.textContaining('Pickup at '));
     await tapOn(tester, _timeChip().first);
     await _waitFor(tester, find.textContaining('Pickup at '));
 
