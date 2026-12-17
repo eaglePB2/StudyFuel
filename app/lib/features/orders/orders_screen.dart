@@ -64,7 +64,10 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final state = ref.watch(provider);
     return Scaffold(
       appBar: AppBar(title: const Text('Orders')),
+      // Stretch: same fix as the partner screen; the skeleton has no width of
+      // its own and used to shrink the column to the pill's width.
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -73,25 +76,30 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               SfSpacing.lg,
               0,
             ),
-            child: SegmentedButton<OrdersScope>(
-              style: const ButtonStyle(
-                minimumSize: WidgetStatePropertyAll(
-                  Size(0, SfSizes.minTouchTarget),
+            child: Center(
+              child: SegmentedButton<OrdersScope>(
+                style: const ButtonStyle(
+                  minimumSize: WidgetStatePropertyAll(
+                    Size(0, SfSizes.minTouchTarget),
+                  ),
                 ),
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: OrdersScope.active,
+                    label: Text('Active'),
+                  ),
+                  ButtonSegment(
+                    value: OrdersScope.history,
+                    label: Text('History'),
+                  ),
+                ],
+                selected: {_scope},
+                onSelectionChanged: (s) => setState(() {
+                  _scope = s.first;
+                  _syncPoll();
+                }),
               ),
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: OrdersScope.active, label: Text('Active')),
-                ButtonSegment(
-                  value: OrdersScope.history,
-                  label: Text('History'),
-                ),
-              ],
-              selected: {_scope},
-              onSelectionChanged: (s) => setState(() {
-                _scope = s.first;
-                _syncPoll();
-              }),
             ),
           ),
           if (state.error != null && state.status == PagedStatus.loaded)
