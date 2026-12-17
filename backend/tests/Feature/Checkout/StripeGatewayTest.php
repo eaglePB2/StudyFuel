@@ -117,13 +117,14 @@ describe('capture', function () {
         $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk()->assertJsonPath('data.status', 'paid');
     });
 
-    it('leaves a cancelled order cancelled and never asks Stripe about it', function () {
+    it('leaves a cancelled order cancelled; Stripe says unpaid, so there is nothing to refund', function () {
         [$id, , $headers] = stripePending($this);
 
         $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertOk()->assertJsonPath('data.status', 'cancelled');
         $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'order_not_payable');
 
-        expect($this->stripe->count('get', '/v1/checkout/sessions'))->toBe(0)->and(Payment::where('order_id', $id)->first()->capture_id)->toBeNull();
+        expect($this->stripe->count('get', '/v1/checkout/sessions'))->toBe(1)->and($this->stripe->count('post', '/v1/refunds'))->toBe(0)
+            ->and(Payment::where('order_id', $id)->first()->capture_id)->toBeNull();
     });
 
     it('is idempotent: a second capture answers 200 and does not ask Stripe again', function () {
@@ -146,7 +147,7 @@ describe('capture', function () {
         expect(Order::find($id)->status)->toBe(OrderStatus::PendingPayment)->and(Payment::where('order_id', $id)->first()->capture_id)->toBeNull();
     });
 
-    it('fails the order and never calls Stripe when the pickup slot filled up meanwhile', function () {
+    it('fails the order when the pickup slot filled up meanwhile, never captures, and refunds nothing for an unpaid session', function () {
         [$id, , $headers] = stripePending($this, ['pickup_at' => '2026-11-30T10:30:00+08:00']);
         $order = Order::findOrFail($id);
         mkOrder(User::factory()->create(), OrderStatus::Paid, ['pickup_at' => $order->pickup_at], mkFood(Merchant::findOrFail($order->merchant_id))); // the only place is gone
@@ -154,7 +155,161 @@ describe('capture', function () {
 
         $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'slot_unavailable');
 
-        expect(Order::find($id)->status)->toBe(OrderStatus::Failed)->and($this->stripe->count('get', '/v1/checkout/sessions'))->toBe($before);
+        expect(Order::find($id)->status)->toBe(OrderStatus::Failed)->and($this->stripe->count('get', '/v1/checkout/sessions'))->toBe($before + 1)
+            ->and($this->stripe->count('post', '/v1/refunds'))->toBe(0)->and(Payment::where('order_id', $id)->first()->status)->toBe(PaymentStatus::Created);
+    });
+});
+
+describe('paid but no longer payable (SF-P4-CHKO-117)', function () {
+    /** The student paid on Stripe's page; the refund must come back with the order in its terminal state. */
+    function expectRefunded(object $test, int $id, OrderStatus $status): void
+    {
+        $order = Order::findOrFail($id);
+        $payment = $order->payment;
+        $refunds = array_values(array_filter($test->stripe->calls, fn ($c) => $c['path'] === '/v1/refunds'));
+
+        expect($order->status)->toBe($status)->and($order->paid_at)->toBeNull()->and($order->pickup_token)->toBeNull()
+            ->and($payment->status)->toBe(PaymentStatus::Refunded)->and($payment->capture_id)->toBe('pi_late')
+            ->and($payment->refund_id)->toBe('re_test_1')->and($payment->refunded_at)->not->toBeNull()
+            ->and($refunds)->toHaveCount(1)->and($refunds[0]['params']['payment_intent'])->toBe('pi_late')
+            ->and($refunds[0]['headers'])->toContain("Idempotency-Key: refund-{$order->code}");
+    }
+
+    it('refunds a paid session of a cancelled order and tells the student', function () {
+        [$id, $food, $headers, $session] = stripePending($this);
+        $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertOk();
+        $this->stripe->pay($session, 'pi_late');
+
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'payment_refunded');
+
+        expectRefunded($this, $id, OrderStatus::Cancelled);
+        expect($food->fresh()->stock)->toBe(5);
+    });
+
+    it('refunds a paid session of an order that expired while the student was on the Stripe page', function () {
+        [$id, , $headers, $session] = stripePending($this);
+        $this->travel(16)->minutes();
+        $this->stripe->pay($session, 'pi_late'); // the Stripe session lives 31 minutes, the order 15
+
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'payment_refunded');
+
+        expectRefunded($this, $id, OrderStatus::Expired);
+    });
+
+    it('refunds when a newer order replaced the pending one (the old one is cancelled)', function () {
+        [$id, $food, $headers, $session] = stripePending($this);
+        $this->postJson('/api/v1/orders', cartBody(Merchant::findOrFail(Order::findOrFail($id)->merchant_id), [[$food, 1]]), $headers)->assertCreated();
+        $this->stripe->pay($session, 'pi_late');
+
+        stripeWebhook($this, $session)->assertOk();
+
+        expectRefunded($this, $id, OrderStatus::Cancelled);
+    });
+
+    it('fails the order and refunds when the slot filled up', function () {
+        [$id, , $headers, $session] = stripePending($this, ['pickup_at' => '2026-11-30T10:30:00+08:00']);
+        $order = Order::findOrFail($id);
+        mkOrder(User::factory()->create(), OrderStatus::Paid, ['pickup_at' => $order->pickup_at], mkFood(Merchant::findOrFail($order->merchant_id)));
+        $this->stripe->pay($session, 'pi_late');
+
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'payment_refunded');
+
+        expectRefunded($this, $id, OrderStatus::Failed);
+    });
+
+    it('fails the order and refunds when the stock ran out or the food was hidden', function (string $how) {
+        [$id, $food, $headers, $session] = stripePending($this);
+        $how === 'stock' ? $food->update(['stock' => 1]) : $food->forceFill(['admin_hidden_at' => now()])->save();
+        $this->stripe->pay($session, 'pi_late');
+
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'payment_refunded');
+
+        expectRefunded($this, $id, OrderStatus::Failed);
+    })->with(['stock', 'hidden']);
+
+    it('refunds once however webhook and capture race, and answers the same each time', function (bool $webhookFirst) {
+        [$id, , $headers, $session] = stripePending($this);
+        $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertOk();
+        $this->stripe->pay($session, 'pi_late');
+        $capture = fn () => $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'payment_refunded');
+        $hook = fn () => stripeWebhook($this, $session)->assertOk();
+
+        $webhookFirst ? [$hook(), $capture(), $hook(), $capture()] : [$capture(), $hook(), $capture(), $hook()];
+
+        expectRefunded($this, $id, OrderStatus::Cancelled); // exactly one POST /v1/refunds
+    })->with([[true], [false]]);
+
+    it('keeps the money visible and retries when the automatic refund fails', function () {
+        Log::spy();
+        [$id, , $headers, $session] = stripePending($this);
+        $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertOk();
+        $this->stripe->pay($session, 'pi_late');
+        $this->stripe->refundStatus = 'fail';
+
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'order_not_payable');
+
+        $payment = Payment::where('order_id', $id)->firstOrFail();
+        expect($payment->status)->toBe(PaymentStatus::Captured)->and($payment->capture_id)->toBe('pi_late')->and(Order::find($id)->status)->toBe(OrderStatus::Cancelled);
+        Log::shouldHaveReceived('error')->withArgs(fn ($m) => str_contains($m, 'automatic refund failed') && ! str_contains($m, 'sk_test'))->once();
+
+        stripeWebhook($this, $session)->assertStatus(503); // charged, not refunded: Stripe must retry
+        Log::shouldHaveReceived('warning')->withArgs(fn ($m) => str_contains($m, 'NOT refunded'))->once();
+
+        $this->stripe->refundStatus = 'succeeded';
+        stripeWebhook($this, $session)->assertOk(); // Stripe's retry: no new session lookup needed, the intent is known
+
+        expect($payment->fresh()->status)->toBe(PaymentStatus::Refunded);
+    });
+
+    it('answers 503 so Stripe retries when it cannot look at the session of a dead order', function () {
+        [$id, , $headers, $session] = stripePending($this);
+        $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertOk();
+        $this->stripe->pay($session);
+        $this->stripe->sessions[$session]['amount_total'] = 1;
+
+        stripeWebhook($this, $session)->assertStatus(503);
+
+        expect($this->stripe->count('post', '/v1/refunds'))->toBe(0)->and(Payment::where('order_id', $id)->first()->capture_id)->toBeNull();
+    });
+
+    it('never refunds a paid order, nor one an admin already refunded', function () {
+        [$id, , $headers, $session] = stripePending($this);
+        $this->stripe->pay($session, 'pi_ok');
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk();
+
+        stripeWebhook($this, $session)->assertOk();
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertOk();
+        Order::findOrFail($id)->update(['status' => OrderStatus::Refunded]); // what an admin refund leaves (Refunds is covered below)
+        Payment::where('order_id', $id)->update(['status' => PaymentStatus::Refunded]);
+        $this->postJson("/api/v1/orders/{$id}/capture", [], $headers)->assertUnprocessable()->assertJsonPath('code', 'order_not_payable');
+
+        expect($this->stripe->count('post', '/v1/refunds'))->toBe(0)->and(Order::find($id)->status)->toBe(OrderStatus::Refunded);
+    });
+});
+
+describe('minimum charge (SF-P4-CHKO-119)', function () {
+    it('refuses an order below Stripe\'s MYR 2.00 minimum before anything is created or cancelled', function () {
+        $shop = mkOpenShop();
+        $cheap = mkFood($shop, ['price_sen' => 150]);
+        $headers = bearer($student = User::factory()->create());
+        $pending = mkOrder($student, OrderStatus::PendingPayment, ['merchant_id' => $shop->id], $cheap);
+        Payment::factory()->create(['order_id' => $pending->id, 'status' => PaymentStatus::Created]);
+
+        $this->postJson('/api/v1/orders', cartBody($shop, [[$cheap, 1]]), $headers)
+            ->assertUnprocessable()->assertJsonPath('code', 'amount_too_small')->assertJsonPath('minimum_sen', 200)->assertJsonPath('quote.total_sen', 150);
+
+        expect($this->stripe->creates())->toBeEmpty()->and(Order::count())->toBe(1)->and($pending->fresh()->status)->toBe(OrderStatus::PendingPayment);
+    });
+
+    it('takes exactly the minimum, and the figure comes from config', function () {
+        $shop = mkOpenShop();
+        $food = mkFood($shop, ['price_sen' => 200]);
+        $headers = bearer(User::factory()->create());
+
+        $this->postJson('/api/v1/orders', cartBody($shop, [[$food, 1]]), $headers)->assertCreated();
+
+        config(['services.stripe.min_amount_sen' => 500]);
+        $this->postJson('/api/v1/orders', cartBody($shop, [[$food, 2]]), $headers)->assertUnprocessable()->assertJsonPath('code', 'amount_too_small')->assertJsonPath('minimum_sen', 500);
     });
 });
 
@@ -209,15 +364,29 @@ describe('webhook', function () {
         expect(Order::find($id)->status)->toBe(OrderStatus::PendingPayment);
     });
 
-    it('warns when a paid session belongs to an order that cannot be paid any more', function () {
+    it('refunds a paid session of an order that cannot be paid any more and logs it as an automatic refund', function () {
         Log::spy();
         [$id, , $headers, $session] = stripePending($this);
         $this->postJson("/api/v1/orders/{$id}/cancel", [], $headers)->assertOk();
+        $this->stripe->pay($session, 'pi_test_3');
 
         stripeWebhook($this, $session)->assertOk();
 
-        Log::shouldHaveReceived('warning')->withArgs(fn ($m) => str_contains($m, "order {$id} was not applied"))->once();
-        expect(Order::find($id)->status)->toBe(OrderStatus::Cancelled);
+        Log::shouldHaveReceived('info')->withArgs(fn ($m) => str_contains($m, "order {$id}") && str_contains($m, 'refunded automatically'))->once();
+        Log::shouldNotHaveReceived('warning');
+        expect(Order::find($id)->status)->toBe(OrderStatus::Cancelled)->and(Payment::where('order_id', $id)->first()->status)->toBe(PaymentStatus::Refunded);
+    });
+
+    it('does not claim a refund for a session Stripe reports as unpaid (completed event of a slow payment method)', function () {
+        Log::spy();
+        [$id, , , $session] = stripePending($this);
+        $this->travel(20)->minutes(); // the order expired meanwhile; the session is still open and unpaid
+
+        stripeWebhook($this, $session)->assertOk();
+
+        Log::shouldHaveReceived('info')->withArgs(fn ($m) => str_contains($m, 'nothing to refund'))->once();
+        Log::shouldNotHaveReceived('warning');
+        expect($this->stripe->count('post', '/v1/refunds'))->toBe(0)->and(Order::find($id)->status)->toBe(OrderStatus::Expired);
     });
 
     it('gives one payment whichever of webhook and capture comes first', function (bool $webhookFirst) {

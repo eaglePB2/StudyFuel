@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Payments;
 
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Payments\PaymentGatewayException;
@@ -52,11 +54,34 @@ class StripeWebhookController extends Controller
 
             return response()->json(['message' => 'Try again.'], 503); // Stripe retries with backoff
         }
-        if ($result instanceof JsonResponse) {
-            // The order cannot be paid any more (expired, cancelled, slot or stock gone). Stripe may still hold the student's money.
-            Log::warning("Stripe webhook: order {$payment->order_id} was not applied (".$result->getData(true)['code'].'). Check the session in the Stripe dashboard and refund if it was paid.');
+        if ($result instanceof JsonResponse && ! $this->logUnapplied($payment, $result->getData(true)['code'])) {
+            return response()->json(['message' => 'Refund pending.'], 503); // charged but not refunded: Stripe retries with backoff
         }
 
         return response()->json(['received' => true]);
+    }
+
+    /**
+     * OrderCapture already refunds a paid session of a dead order, so say what the payment row shows afterwards:
+     * refunded (automatic refund), never charged (a session Stripe does not report as paid), or charged and NOT refunded
+     * (the refund failed: the only case that needs a human).
+     *
+     * @return bool false when the student is charged and NOT refunded, so the caller answers 503 and Stripe retries
+     */
+    private function logUnapplied(Payment $payment, string $code): bool
+    {
+        $payment->refresh();
+        $id = $payment->order_id;
+
+        $adminRefunded = $payment->order->status === OrderStatus::Refunded;
+
+        match (true) {
+            $adminRefunded => Log::info("Stripe webhook: order {$id} was refunded by an admin; nothing to apply ({$code})."),
+            $payment->status === PaymentStatus::Refunded => Log::info("Stripe webhook: order {$id} could not be paid any more ({$code}); the paid session was refunded automatically."),
+            $payment->capture_id === null => Log::info("Stripe webhook: order {$id} not applied ({$code}); Stripe does not report the session as paid, so there is nothing to refund."),
+            default => Log::warning("Stripe webhook: order {$id} not applied ({$code}) and its payment is NOT refunded (the failed refund is logged above). Refund it in the Stripe dashboard if retries keep failing."),
+        };
+
+        return $adminRefunded || $payment->status === PaymentStatus::Refunded || $payment->capture_id === null;
     }
 }

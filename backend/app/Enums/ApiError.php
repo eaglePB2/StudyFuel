@@ -25,6 +25,8 @@ enum ApiError: string
     case OutOfStock = 'out_of_stock';
     case SlotUnavailable = 'slot_unavailable';
     case PaymentDeclined = 'payment_declined';
+    case PaymentRefunded = 'payment_refunded';
+    case AmountTooSmall = 'amount_too_small';
     case PaymentGatewayError = 'payment_gateway_error';
     case OrderNotCollected = 'order_not_collected';
     case InvalidTransition = 'invalid_transition'; // partner advance and the dev hook
@@ -61,6 +63,8 @@ enum ApiError: string
             self::OutOfStock => 'An item in your order is out of stock. You were not charged.',
             self::SlotUnavailable => 'That pickup time is no longer available. Pick another.',
             self::PaymentDeclined => 'The payment was not approved or was declined. Try again.',
+            self::PaymentRefunded => 'This order could no longer be completed, so your payment has been refunded in full.',
+            self::AmountTooSmall => 'This order is below the minimum the payment service can charge. Add something to it.',
             self::PaymentGatewayError => 'The payment service is unavailable. Try again.',
             self::OrderNotCollected => 'You can rate an item once the order is collected.',
             self::InvalidTransition => 'That status change is not allowed.',

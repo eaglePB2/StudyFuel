@@ -11,7 +11,7 @@
  *   4. Export the CSV: UTF-8 BOM and the documented header columns.
  *   5. Strict axe (wcag2a/aa, 2.1 a/aa) on Orders list, order view and Refund modal, light AND dark mode.
  *      Violations are written to a11y-violations-p3.json.
- *   6. AF-P3-PAY-002: a paid order without a PayPal capture id (`--no-capture`) shows the "can't be refunded here"
+ *   6. AF-P3-PAY-002: a paid order without a payment capture id (`--no-capture`) shows the "can't be refunded here"
  *      notice and no Refund... button; a normal paid order shows no notice. Strict axe, light AND dark.
  *
  * Preconditions: the AF-P3 compose stack (project af3) is running, migrated and seeded (`php artisan db:seed`),
@@ -267,7 +267,7 @@ test('3. a failed refund shows the error and changes nothing', async ({ browser 
     await modal.getByRole('button', { name: /^Refund RM/ }).click();
   });
 
-  await test.step('The PayPal error is shown', async () => {
+  await test.step('The provider error is shown', async () => {
     await expect(
       page.getByText('The payment provider could not refund this order. Nothing was changed. Try again later.').first(),
     ).toBeVisible();
@@ -307,6 +307,7 @@ test('4. export the Orders CSV with a BOM and the documented columns', async ({ 
       'Code',
       'Created',
       'Paid at',
+      'Pickup at',
       'Status',
       'Shop',
       'Student name',
@@ -356,7 +357,7 @@ test('5. axe: no violations on Orders list, order view and Refund modal, light a
   }
 });
 
-test('6. a paid order without a PayPal capture shows the notice instead of Refund..., axe clean', async ({ browser }) => {
+test('6. a paid order without a capture id shows the notice instead of Refund..., axe clean', async ({ browser }) => {
   test.setTimeout(240_000);
   const bareCode = makeOrder(false, true);
   const normalCode = makeOrder();

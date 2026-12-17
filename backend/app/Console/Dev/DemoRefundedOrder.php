@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * student at the demo shop Kopi Corner. Registered only in local/testing (AppServiceProvider). Writes no audit entry.
  *   no option      the same refunded order every time (SF-DEMRFD, fictional)
  *   --refundable   a fresh paid order the admin panel can refund; --fail makes its refund fail (code SF-FAILxx)
- *                  --no-capture leaves capture_id empty (the panel shows the "refund it in PayPal" notice instead)
+ *                  --no-capture leaves capture_id empty (the panel shows the "refund it at the payment provider" notice instead)
  */
 class DemoRefundedOrder extends Command
 {
@@ -25,7 +25,7 @@ class DemoRefundedOrder extends Command
 
     public const REASON = 'Demo: the stall ran out of rice';
 
-    protected $signature = 'studyfuel:demo-refunded-order {--refundable : Create a new paid order instead} {--fail : With --refundable: its refund fails in the fake gateway} {--no-capture : With --refundable: no PayPal capture id is recorded, so the panel cannot refund it}';
+    protected $signature = 'studyfuel:demo-refunded-order {--refundable : Create a new paid order instead} {--fail : With --refundable: its refund fails in the fake gateway} {--no-capture : With --refundable: no payment capture id is recorded, so the panel cannot refund it}';
 
     protected $description = 'Dev only: a refunded demo order for the seeded student (or --refundable: a new paid one)';
 

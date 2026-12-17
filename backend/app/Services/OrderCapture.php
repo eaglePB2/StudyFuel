@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Payments\PaymentGateway;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Collects the payment of an order (docs/api/checkout-v1.md, `POST /orders/{id}/capture`). One code path for the
@@ -60,6 +61,9 @@ class OrderCapture
 
             return null;
         });
+        if ($early instanceof JsonResponse && $gateway->paysBeforeCapture() && $this->refundIfPaid($orderId, $gateway)) {
+            return ApiError::PaymentRefunded->response();
+        }
         if ($early) {
             return $early;
         }
@@ -92,6 +96,57 @@ class OrderCapture
             $order->update(['status' => OrderStatus::Paid, 'paid_at' => now(), 'pickup_token' => Order::newPickupToken()]);
 
             return $order;
+        });
+    }
+
+    /**
+     * A provider that is paid before we capture (Stripe) may hold the student's money for an order that can no longer be paid:
+     * it expired, was cancelled or replaced, or its slot/stock went. Ask the provider, and if it was paid, refund in full.
+     * The order keeps its terminal status (expired, cancelled, failed): `refunded` means "was paid and fulfilled-or-not, undone by an admin"
+     * and feeds sales, restock and the student's history, none of which applies to an order that never reached `paid`.
+     * The payment row records the money: captured (we saw the charge), then refunded.
+     *
+     * The order row lock serialises webhook and capture call; the second sees `refunded` and just answers the same. The refund's
+     * idempotency key (refund-{code}) covers a crash between the provider call and our save. A failed refund is logged and
+     * left as `captured` on the dead order; the next webhook retry or capture call tries again.
+     *
+     * @return bool true when the money is (now) back with the student
+     */
+    private function refundIfPaid(int $orderId, PaymentGateway $gateway): bool
+    {
+        return DB::transaction(function () use ($orderId, $gateway) {
+            $order = Order::query()->with('payment')->lockForUpdate()->findOrFail($orderId);
+            $payment = $order->payment;
+            if ($order->status->isPaidOrLater() || $order->status === OrderStatus::Refunded) {
+                return false; // paid, or refunded by an admin: not ours to undo
+            }
+            if ($payment->status === PaymentStatus::Refunded) {
+                return true;
+            }
+
+            if ($payment->capture_id === null) {
+                $result = $gateway->capture($payment); // read-only: asks the provider; an unreachable provider throws and the caller retries
+                $payment->payload = $result->payload;
+                if (! $result->captured) {
+                    $payment->save();
+
+                    return false; // the student never paid: nothing to give back
+                }
+                $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now(), 'capture_id' => $result->captureId]);
+            }
+
+            $refund = $gateway->refund($payment, 'Order could not be completed');
+            if (! $refund->ok) {
+                Log::error("Order {$order->code} ({$order->status->value}) was paid at the provider but the automatic refund failed: {$refund->error}. Retried on the next webhook or capture call.");
+
+                return false;
+            }
+            $payment->update([
+                'status' => PaymentStatus::Refunded, 'refund_id' => $refund->refundId,
+                'refund_status' => $refund->providerStatus, 'refunded_at' => now(),
+            ]);
+
+            return true;
         });
     }
 

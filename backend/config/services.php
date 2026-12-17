@@ -40,6 +40,7 @@ return [
     'stripe' => [
         'secret' => env('STRIPE_SECRET'), // sk_test_... (test mode) or sk_live_...
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'), // whsec_...; empty = the webhook endpoint refuses everything
+        'min_amount_sen' => (int) env('STRIPE_MIN_AMOUNT_SEN', 200), // Stripe's minimum charge in MYR (2.00); smaller orders are refused up front
     ],
 
     'slack' => [

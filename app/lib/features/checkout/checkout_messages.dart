@@ -17,6 +17,11 @@ abstract final class CheckoutMessages {
   static const noSlots =
       'No pickup times left today. Order ASAP or come back tomorrow.';
   static const chooseTime = 'Choose a time';
+  static const paymentRefunded =
+      "That order couldn't be completed, so your payment was refunded in full. "
+      'Go back and check out again.';
+  static const amountTooSmall =
+      'Orders under RM 2.00 cannot be paid by card. Add something to your cart.';
   static const notPayable =
       "This order can't be paid any more. Go back and check out again.";
 
@@ -27,6 +32,8 @@ abstract final class CheckoutMessages {
       'payment_declined' => paymentDeclined,
       'order_expired' => orderTimedOut,
       'order_not_payable' => notPayable,
+      'payment_refunded' => paymentRefunded,
+      'amount_too_small' => amountTooSmall,
       'out_of_stock' => outOfStock,
       'not_found' =>
         "We couldn't find that stall or order. It may have been "

@@ -24,8 +24,15 @@ To try it locally you need a public URL to `POST /webhooks/stripe` (a tunnel, or
 
 An empty `STRIPE_WEBHOOK_SECRET` makes the endpoint refuse everything (400). That is intended.
 
+## Minimum charge
+Stripe cannot charge less than MYR 2.00 ([minimum charge table](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts)). `POST /orders` answers 422 `amount_too_small` with `minimum_sen` below that. Config `services.stripe.min_amount_sen` / env `STRIPE_MIN_AMOUNT_SEN` (default 200), so a different settlement currency needs no code change.
+
 ## Refunds
 Admin full refund (AF-P3) calls Stripe `refunds.create` on the PaymentIntent with idempotency key `refund-{order code}`; Stripe `succeeded` is stored as `COMPLETED`, `pending` as `PENDING`.
 
-## Known gap
-Stripe takes the money on its page before the server checks slot capacity and stock. An order that fails those checks after the student paid is left `failed` and the payment stays on Stripe until refunded by hand in the dashboard (the webhook logs a warning naming the order). Follow-up: refund such sessions automatically.
+## Paid but no longer payable (automatic refund)
+Stripe takes the money on its page before the server checks slot capacity, stock and expiry. When capture (the student's call or the webhook) finds the order cannot be paid any more, it asks Stripe and, if the session is paid, refunds it at once (idempotency key `refund-{code}`) and answers `payment_refunded`. The order stays `expired`/`cancelled`/`failed`; the payment becomes `refunded`. Details: `docs/api/checkout-v1.md`.
+
+Why the gap exists at all: a Checkout Session cannot expire sooner than 30 minutes after creation, and we use 31; the order expires after 15 (`order_ttl_minutes`). They cannot be aligned. The webhook logs what happened: `info` for an automatic refund or an unpaid session, `warning` only when the student is charged and the automatic refund failed (the webhook then answers 503 so Stripe retries with backoff; the student's next capture call also retries; if it keeps failing, refund in the dashboard).
+
+Limit: a student who pays at minute 14 but whose webhook and return call both arrive after minute 15 is refunded, not served. Rare, and the student keeps the money.

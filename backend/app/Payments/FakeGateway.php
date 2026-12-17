@@ -40,6 +40,16 @@ class FakeGateway implements PaymentGateway
         return new CaptureResult($approved, ['approved' => $approved], $approved ? 'FAKE-CAP-'.Str::upper(Str::random(12)) : null);
     }
 
+    public function paysBeforeCapture(): bool
+    {
+        return false;
+    }
+
+    public function minimumAmountSen(): int
+    {
+        return 0;
+    }
+
     public function refund(Payment $payment, string $reason): RefundResult
     {
         $this->refundCalls++;

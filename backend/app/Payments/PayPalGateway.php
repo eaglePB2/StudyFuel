@@ -81,6 +81,17 @@ class PayPalGateway implements PaymentGateway
         throw new PaymentGatewayException("PayPal capture failed ({$response->status()}).");
     }
 
+    /** PayPal's capture() is what takes the money, so a failed check before it never leaves a charge behind. */
+    public function paysBeforeCapture(): bool
+    {
+        return false;
+    }
+
+    public function minimumAmountSen(): int
+    {
+        return 0;
+    }
+
     public function refund(Payment $payment, string $reason): RefundResult
     {
         $code = $payment->order->code;
