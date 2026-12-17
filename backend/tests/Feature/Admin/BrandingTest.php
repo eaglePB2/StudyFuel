@@ -21,13 +21,32 @@ function contrastRatio(string $a, string $b): float
 it('uses the AdminFuel logo and favicon, and ships them as vector files without a raster', function () {
     $panel = Filament::getPanel('admin');
 
-    expect($panel->getBrandLogo())->toBe('/brand/adminfuel-wordmark.svg')
+    expect($panel->getBrandLogo())->toBe('/brand/adminfuel-wordmark-line-on-light.svg')
+        ->and($panel->getDarkModeBrandLogo())->toBe('/brand/adminfuel-wordmark-line.svg')
         ->and($panel->getFavicon())->toBe('/brand/adminfuel-mark.svg');
 
-    foreach (['adminfuel-wordmark.svg', 'adminfuel-mark.svg'] as $file) {
+    foreach (['adminfuel-wordmark-line-on-light.svg', 'adminfuel-wordmark-line.svg', 'adminfuel-mark.svg'] as $file) {
         $svg = file_get_contents(public_path("brand/$file"));
         expect($svg)->toContain('<title>')->toContain('viewBox=')
-            ->not->toContain('<image')->not->toContain('data:image')->not->toContain('<rect fill="#fff');
+            ->not->toContain('<image')->not->toContain('data:image')->not->toContain('<rect fill="#fff')
+            ->not->toContain('<text');
+    }
+});
+
+it('ships the logos as one line (no subtitle row under the letters)', function () {
+    foreach (['adminfuel-wordmark-line-on-light.svg', 'adminfuel-wordmark-line.svg'] as $file) {
+        preg_match('/viewBox="\S+ \S+ (\S+) (\S+)"/', file_get_contents(public_path("brand/$file")), $m);
+        expect((float) $m[2] / (float) $m[1])->toBeLessThan(0.25, $file);
+    }
+});
+
+it('keeps every flat colour of each wordmark at 3:1 on its topbar (white in light mode, Filament gray-900 #1F1F1F in dark)', function () {
+    foreach (['adminfuel-wordmark-line-on-light.svg' => '#FFFFFF', 'adminfuel-wordmark-line.svg' => '#1F1F1F'] as $file => $bg) {
+        preg_match_all('/fill="(#[0-9A-Fa-f]{6})"/', file_get_contents(public_path("brand/$file")), $m);
+        expect($m[1])->not->toBeEmpty();
+        foreach (array_unique($m[1]) as $hex) {
+            expect(contrastRatio($hex, $bg))->toBeGreaterThanOrEqual(3.0, "$hex in $file on $bg");
+        }
     }
 });
 
@@ -45,7 +64,8 @@ it('keeps white text on the teal primary at AA, and leaves danger as Filament\'s
 
 it('serves the login page with the AdminFuel logo', function () {
     $this->get('/admin/login')->assertOk()
-        ->assertSee('/brand/adminfuel-wordmark.svg', false)
+        ->assertSee('/brand/adminfuel-wordmark-line-on-light.svg', false)
+        ->assertSee('/brand/adminfuel-wordmark-line.svg', false)
         ->assertSee('/brand/adminfuel-mark.svg', false)
         ->assertDontSee('/brand/studyfuel-mark.svg', false);
 });

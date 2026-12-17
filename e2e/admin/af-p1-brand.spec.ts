@@ -1,16 +1,17 @@
 /**
- * Feature:  AdminFuel AF-P1 CORE branding of the Filament panel (wordmark logo, favicon, teal primary, red danger)
- * Spec:     brand assets /brand/adminfuel-wordmark.svg and /brand/adminfuel-mark.svg; AdminPanelProvider
+ * Feature:  AdminFuel AF-P1 CORE branding of the Filament panel (one-line wordmark logo, favicon, teal primary, red danger)
+ * Spec:     brand assets /brand/adminfuel-wordmark-line-on-light.svg (light), /brand/adminfuel-wordmark-line.svg (dark), /brand/adminfuel-mark.svg; AdminPanelProvider
  * Written:  2026-12-16
  * Dev URL:  ADMIN_BASE_URL (brand stack: http://127.0.0.1:18100), Mailpit API MAILPIT_URL (http://127.0.0.1:18125)
  *
  * Scenarios
- *   1. Login page: logo is the AdminFuel wordmark and renders; favicon is adminfuel-mark.svg (not studyfuel-mark.svg).
- *   2. Dashboard: topbar logo is the AdminFuel wordmark and fits the topbar (height <= 2rem + 1px, not clipped).
+ *   1. Login page: logo is the AdminFuel one-line wordmark (on-light file in light mode, cyan one in dark) and renders; favicon is adminfuel-mark.svg (not studyfuel-mark.svg).
+ *   2. Dashboard: topbar logo is the AdminFuel wordmark (Filament renders both <img>, `dark:` classes hide one) and fits the topbar (height <= 2rem + 1px, not clipped).
  *   3. Primary submit button on login: white text on it is >= 4.5:1 (computed from styles), light and dark.
  *   4. Strict axe (wcag2a/aa, 2.1 a/aa, no exclusions) on login and dashboard, light and dark.
  *      Violations (any impact) are written to a11y-violations-brand.json.
- *   5. toHaveScreenshot of login and dashboard, light and dark (snapshots in af-p1-brand.spec.ts-snapshots/).
+ *   5. toHaveScreenshot of login and dashboard, light and dark (snapshots in af-p1-brand.spec.ts-snapshots/), plus the logo
+ *      element alone on both pages (tight tolerance: the full-page 1% tolerance is larger than the logo).
  *      Dashboard figures are dynamic, so <main> and the user menu are masked; the topbar and sidebar are compared.
  *   Danger stays Filament red: the Delete-style colour is asserted on a danger token (hue check, scenario 6).
  *
@@ -32,7 +33,7 @@ import { artisan, BASE_URL, randomPassword, toBase, waitForInviteLink } from './
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const STATE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'af1brand-e2e-')), 'admin.json');
 const admin = { email: `e2e.brand.${RUN}@e2e.test`, name: `E2E Brand Admin ${RUN}`, password: randomPassword() };
-const WORDMARK = '/brand/adminfuel-wordmark.svg';
+const WORDMARK = { light: '/brand/adminfuel-wordmark-line-on-light.svg', dark: '/brand/adminfuel-wordmark-line.svg' } as const;
 const MODES = ['light', 'dark'] as const;
 type Mode = (typeof MODES)[number];
 
@@ -64,7 +65,7 @@ async function openDashboard(page: Page, mode: Mode) {
   await expect(page.locator('html')).toHaveClass(mode === 'dark' ? /dark/ : /^((?!dark).)*$/);
 }
 
-const topbarLogo = (page: Page) => page.locator('.fi-topbar img[src="' + WORDMARK + '"]');
+const topbarLogo = (page: Page, mode: Mode) => page.locator(`.fi-topbar img[src="${WORDMARK[mode]}"]`);
 
 /** Normalise any CSS colour (rgb, oklch, color-mix ...) to sRGB [r,g,b] through a canvas pixel. */
 async function toRgb(page: Page, css: string): Promise<[number, number, number]> {
@@ -143,7 +144,7 @@ test('1. login page: AdminFuel wordmark and favicon', async ({ browser }) => {
   const { context, page } = await newPage(browser, 'light', false);
   await test.step('Open the login page', async () => openLogin(page, 'light'));
   await test.step('Logo is the AdminFuel wordmark and renders', async () => {
-    const logo = page.locator(`img[src="${WORDMARK}"]`);
+    const logo = page.locator(`img[src="${WORDMARK.light}"]`);
     await expect(logo).toBeVisible();
     await expect.poll(() => logo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
     await expect(page.locator('img[src*="studyfuel"]')).toHaveCount(0);
@@ -161,7 +162,7 @@ test('2. dashboard: topbar logo is the wordmark and fits the topbar', async ({ b
   const { context, page } = await newPage(browser, 'light', true);
   await test.step('Open the dashboard', async () => openDashboard(page, 'light'));
   await test.step('Topbar logo is the AdminFuel wordmark', async () => {
-    const logo = topbarLogo(page).first();
+    const logo = topbarLogo(page, 'light').first();
     await expect(logo).toBeVisible();
     await expect.poll(() => logo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   });
@@ -171,7 +172,7 @@ test('2. dashboard: topbar logo is the wordmark and fits the topbar', async ({ b
       const bar = document.querySelector('.fi-topbar')!.getBoundingClientRect();
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       return { h: img.height, w: img.width, top: img.top - bar.top, bottom: bar.bottom - img.bottom, rem };
-    }, WORDMARK);
+    }, WORDMARK.light);
     expect(m.w).toBeGreaterThan(0);
     expect(m.h).toBeLessThanOrEqual(2 * m.rem + 1);
     expect(m.top).toBeGreaterThanOrEqual(0);
@@ -229,19 +230,26 @@ for (const mode of MODES) {
     const login = await newPage(browser, mode, false);
     await test.step('Login page: axe', async () => {
       await openLogin(login.page, mode);
-      await expect(login.page.locator(`img[src="${WORDMARK}"]`)).toBeVisible();
+      await expect(login.page.locator(`img[src="${WORDMARK[mode]}"]`)).toBeVisible();
+      // Filament renders both logos and hides one with `dark:` classes: the other file must be hidden.
+      await expect(login.page.locator(`img[src="${WORDMARK[mode === 'light' ? 'dark' : 'light']}"]`)).toBeHidden();
       await axeScan(login.page, `login-${mode}`);
     });
     await test.step('Login page: screenshot', async () => {
       await expect(login.page).toHaveScreenshot(`login-${mode}.png`, { maxDiffPixelRatio: 0.01 });
+      // The page tolerance (1% = ~10k px) is bigger than the logo: pin the logo itself, so a wrong-colour file fails.
+      await expect(login.page.locator(`img[src="${WORDMARK[mode]}"]`)).toHaveScreenshot(`logo-login-${mode}.png`, { maxDiffPixels: 30 });
     });
     await login.context.close();
 
     const dash = await newPage(browser, mode, true);
     await test.step('Dashboard: axe', async () => {
       await openDashboard(dash.page, mode);
-      await expect(topbarLogo(dash.page).first()).toBeVisible();
+      await expect(topbarLogo(dash.page, mode).first()).toBeVisible();
       await axeScan(dash.page, `dashboard-${mode}`);
+    });
+    await test.step('Dashboard: topbar logo screenshot', async () => {
+      await expect(topbarLogo(dash.page, mode).first()).toHaveScreenshot(`logo-topbar-${mode}.png`, { maxDiffPixels: 30 });
     });
     await test.step('Dashboard: screenshot (figures and user name masked)', async () => {
       await expect(dash.page).toHaveScreenshot(`dashboard-${mode}.png`, {

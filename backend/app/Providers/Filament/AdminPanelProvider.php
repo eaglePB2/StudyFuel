@@ -47,7 +47,10 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class) // Filament's limiter, 5 attempts a minute (off only locally, see Login). No self-service reset: admins get an invite link.
             ->brandName('AdminFuel')
             // AdminFuel's own logo (brand/svg/adminfuel-*). Cyan and red stay in the logo; the UI colours are below.
-            ->brandLogo('/brand/adminfuel-wordmark.svg')
+            // Two one-line files: the cyan fails 3:1 on the white topbar, so light mode gets a darkened cyan
+            // (adminfuel-wordmark-line-on-light.svg, tools/brand_variants.py); dark mode keeps the original.
+            ->brandLogo('/brand/adminfuel-wordmark-line-on-light.svg')
+            ->darkModeBrandLogo('/brand/adminfuel-wordmark-line.svg')
             ->brandLogoHeight('2rem')
             ->favicon('/brand/adminfuel-mark.svg')
             ->darkMode()

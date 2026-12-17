@@ -8,21 +8,42 @@ admins use **AdminFuel** (the Filament panel at `/admin`). The launcher icon and
 | File | What |
 |---|---|
 | `source-png/<brand>-{mark,wordmark}-{transparent,white,profile}.png` | The originals from the PO. `-transparent` is the tracing source; `-white` has a white background and traces badly. |
-| `svg/<brand>-mark.svg` | Mark (`SF` / `PF` / `AF`) with its small label. |
-| `svg/<brand>-wordmark.svg` | Wordmark with its small second line (`-STUDYFUEL-`). |
-| `svg/partnerfuel-mark-icon.svg`, `svg/adminfuel-mark-icon.svg` | Mark without the small label: legible at favicon size. |
-| `svg/<brand>-wordmark-line.svg` | Wordmark without the second line: one-line logo for headers (the AdminFuel topbar). |
-| `svg/compare.png` | Source PNG next to the traced SVG, on white and on dark. |
-| `studyfuel-mark.svg`, `studyfuel-mark-icon.svg` | The earlier hand-drawn StudyFuel mark (no label, 2.4 KB). **Kept**: it is smoother than a trace, and `studyfuel-mark-icon.svg` is the source of the launcher-icon PNGs (`app/assets/branding/README.md`); `backend/public/brand/studyfuel-mark.svg` is a copy. `svg/studyfuel-mark.svg` is the traced version with the label. |
+| `svg/<brand>-mark.svg` | Mark (`SF` / `PF` / `AF`): letters and ribbon only, no text under it. All three share one canvas (one `viewBox`), so they are the same size and their letters sit in the same place. |
+| `svg/<brand>-wordmark.svg` | Wordmark with its small second line (`-STUDYFUEL-`). Not used by any app or panel. |
+| `svg/<brand>-wordmark-line.svg` | One-line wordmark, the logo for headers (the app bar, the AdminFuel topbar). The left and right ribbons are one shape: PartnerFuel and AdminFuel draw StudyFuel's ribbon paths (scaled to their letter height), only the gradient colours differ. |
+| `svg/<name>-on-dark.svg` | Dark-surface copy of the in-app logos (`studyfuel-mark`, `studyfuel-wordmark-line`, `partnerfuel-mark`, `partnerfuel-wordmark-line`), also in `app/assets/brand/`. `SfBrandLogo` picks it from the theme brightness. PartnerFuel needs no change on dark, so its copy is identical. |
+| `svg/adminfuel-wordmark-line-on-light.svg` | The AdminFuel line logo with the cyan darkened for the white Filament topbar; also in `backend/public/brand/`. `adminfuel-wordmark-line.svg` is the dark-mode logo (`brandLogo` / `darkModeBrandLogo`). |
+| `svg/compare.png` | Every logo on a white and on a dark surface, each with its surface variant where one exists (regenerated for the variants; the source-PNG column was dropped). |
+| `studyfuel-mark.svg`, `studyfuel-mark-icon.svg` | The earlier hand-drawn StudyFuel mark (no label, 2.4 KB). **Kept**: it is smoother than a trace, and `studyfuel-mark-icon.svg` is the source of the launcher-icon PNGs (`app/assets/branding/README.md`); `backend/public/brand/studyfuel-mark.svg` is a copy. The app now shows the traced `svg/studyfuel-mark.svg` (same canvas as PF and AF); the launcher icon and splash still come from the hand-drawn file. |
 | `studyfuel-mark-compare.png` | Comparison sheet of the hand-drawn mark. |
 
-Sizes (bytes): see `ls -l brand/svg`. Marks are 11-15 KB, wordmarks 20-27 KB, icons and lines 6-15 KB; all are plain paths plus
+Sizes (bytes): see `ls -l brand/svg`. Marks are 6-7 KB, two-line wordmarks 20-27 KB, one-line wordmarks 11-15 KB; all are plain paths plus
 `linearGradient`s, with no raster and no background.
 
-Regenerate: `python tools/brand_trace.py [name ...]` from the repo root (needs `numpy`). It splits each PNG into flat shapes
+Regenerate, from the repo root, in this order: `python tools/brand_trace.py [name ...]` (needs `numpy`), then
+`python tools/brand_finish.py` (one canvas for the marks, one ribbon shape for the wordmark lines, copies to `app/assets/brand/`
+and `backend/public/brand/`), then `python tools/brand_variants.py` (surface variants, below). `brand_trace.py` splits each PNG into flat shapes
 (one palette colour each) and ribbons (one shape per colour family, filled by a fitted `linearGradient`), outlines every shape
-from the alpha channel and writes `svg/`. vtracer was tried first: colour mode bands the ribbons into dozens of layers and
+from the alpha channel and writes `svg/`. It drops the small label row of the sources (marks) and the second line (wordmark lines). vtracer was tried first: colour mode bands the ribbons into dozens of layers and
 binary mode wobbles on the 500 px sources, so the tool does its own contouring instead.
+
+## Surface variants
+
+`python tools/brand_variants.py` (standard library only) copies a logo and moves every colour that is under 3.2:1 on its surface
+along its own lightness (hue and saturation kept). It prints the report below. Pale or grey gradient stops (the ribbons' glints)
+keep their colour. Letterforms (flat fills) against the surface:
+
+| Logo | Surface | Colour | Before | After |
+|---|---|---|---|---|
+| AdminFuel line logo | white `#FFFFFF` (Filament light topbar) | cyan `#5CE1E6` -> `#199FA4` | 1.57 | 3.21 |
+| AdminFuel line logo | white | red `#FF3131` | 3.66 | unchanged |
+| AdminFuel line logo | Filament dark `#1F1F1F` | cyan, red | 10.49 / 4.50 | unchanged (no variant) |
+| StudyFuel mark and wordmark | app dark `#121316` | blue `#004AAD` -> `#005EDB` | 2.28 | 3.21 |
+| StudyFuel | app dark | green `#7ED957` | 10.57 | unchanged |
+| PartnerFuel | app dark | coral `#FF5757`, violet `#8C52FF` | 5.97, 4.22 | unchanged |
+
+**Open, not changed (PO's call):** on the app's light surface the StudyFuel green `#7ED957` is 1.69:1 and the PartnerFuel coral
+`#FF5757` is 3.11:1 on white (2.98 on `#FAFAFC`). Both are main letterforms; a light variant is one more line in `JOBS`.
 
 ## Palette
 
@@ -45,6 +66,7 @@ UI colours derived from them (ratios are WCAG 2.x contrast):
 | PartnerFuel app, light | primary (white text on it) | `#8242FF` | 5.03; as text on the surface `#FAFAFC` 4.83 |
 | PartnerFuel app, dark | primary (`#2A0A66` text on it) | `#B592FF` | 6.39; as text on the surface `#121316` 7.54 |
 | PartnerFuel app | primary container (light / dark) | `#EDE4FF` on `#1E0052`; `#4A25A8` under `#EDE4FF` | 14.56 / 8.08 |
+| PartnerFuel app | secondary container: tonal button (Scan), selected segment, selected chip (light / dark) | `#E4DAF9` and `#3F3558`; text `#1B1030` and `#E9DEFF` | 13.49 / 8.79 |
 | AdminFuel panel | primary 600 (light buttons, links) | `#126F73` | 5.92 with white |
 | AdminFuel panel | primary 500 (dark-mode buttons) | `#148185` | 4.66 with white |
 | AdminFuel panel | primary 400 (links on dark) | `#38DAE0` | 7.94 on Filament's gray-800 `#2e2e2e` |
@@ -61,8 +83,3 @@ saturation and lowers the lightness until white text passes.
 - Do not recolour, stretch or add a background to a logo. Put it on a surface that is light enough for the blue or dark enough for
   the green / cyan (the traced SVGs have no background of their own).
 - Do not put the logo colours in `app/`'s widgets: only `sf_palette.dart` holds hex values.
-
-## Not done yet
-
-- **PartnerFuel wordmark in the partner shell header** needs an SVG renderer in the app, and `flutter_svg` is not in `app/pubspec.yaml`.
-  A new package needs the PO's approval. The traced `svg/partnerfuel-wordmark-line.svg` is ready for it.

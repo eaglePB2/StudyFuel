@@ -44,6 +44,11 @@ abstract final class SfPalette {
   static const Color partnerDarkOnPrimary = Color(0xFF2A0A66);
   static const Color partnerDarkPrimaryContainer = Color(0xFF4A25A8);
   static const Color partnerDarkOnPrimaryContainer = Color(0xFFEDE4FF);
+  // Tonal buttons, selected segments, selected filter chips and banners read secondaryContainer.
+  static const Color partnerLightSecondaryContainer = Color(0xFFE4DAF9);
+  static const Color partnerLightOnSecondaryContainer = Color(0xFF1B1030);
+  static const Color partnerDarkSecondaryContainer = Color(0xFF3F3558);
+  static const Color partnerDarkOnSecondaryContainer = Color(0xFFE9DEFF);
 
   // Light scheme.
   static const Color lightPrimaryContainer = Color(0xFFD9E2FF);

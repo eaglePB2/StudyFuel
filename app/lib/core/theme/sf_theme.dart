@@ -66,8 +66,8 @@ abstract final class SfTheme {
     SfColors.dark,
   );
 
-  /// PartnerFuel (merchant role): the student theme with the violet accent. Only the primary family and
-  /// [SfColors.accent] change; order-status colours, error and everything else are shared.
+  /// PartnerFuel (merchant role): the student theme with the violet accent. Only the primary and secondary-container
+  /// families and [SfColors.accent] change; order-status colours, error and everything else are shared.
   static ThemeData partnerLight() => _partnerLight;
   static ThemeData partnerDark() => _partnerDark;
 
@@ -77,6 +77,8 @@ abstract final class SfTheme {
       onPrimary: SfPalette.white,
       primaryContainer: SfPalette.partnerLightPrimaryContainer,
       onPrimaryContainer: SfPalette.partnerLightOnPrimaryContainer,
+      secondaryContainer: SfPalette.partnerLightSecondaryContainer,
+      onSecondaryContainer: SfPalette.partnerLightOnSecondaryContainer,
       surfaceTint: SfPalette.partnerAccent,
       inversePrimary: SfPalette.partnerDarkPrimary,
     ),
@@ -89,6 +91,8 @@ abstract final class SfTheme {
       onPrimary: SfPalette.partnerDarkOnPrimary,
       primaryContainer: SfPalette.partnerDarkPrimaryContainer,
       onPrimaryContainer: SfPalette.partnerDarkOnPrimaryContainer,
+      secondaryContainer: SfPalette.partnerDarkSecondaryContainer,
+      onSecondaryContainer: SfPalette.partnerDarkOnSecondaryContainer,
       surfaceTint: SfPalette.partnerDarkPrimary,
       inversePrimary: SfPalette.partnerAccent,
     ),

@@ -6,12 +6,14 @@ import 'package:studyfuel/app.dart';
 import 'package:studyfuel/core/api/api_client.dart';
 import 'package:studyfuel/core/api/api_exception.dart';
 import 'package:studyfuel/core/api/health_repository.dart';
+import 'package:studyfuel/core/components/components.dart' show SfBrand;
 import 'package:studyfuel/core/router/app_router.dart';
 import 'package:studyfuel/core/router/redirect.dart';
 import 'package:studyfuel/core/router/routes.dart';
 import 'package:studyfuel/features/auth/session_state.dart';
 import 'package:studyfuel/features/auth/user_role.dart';
 
+import '../../support/brand_finders.dart';
 import '../../support/browse_fixtures.dart';
 import '../../support/browse_harness.dart';
 import '../../support/cart_support.dart';
@@ -190,6 +192,8 @@ void main() {
       final c = await _pump(t, signedInAs(UserRole.admin));
       expect(_location(c), Routes.admin);
       expect(find.text('Admin uses the web dashboard'), findsOneWidget);
+      expect(brandLogo(SfBrand.studyfuel), findsOneWidget);
+      expect(find.text('Studyfuel'), findsNothing);
     });
 
     testWidgets('log out on profile returns to login', (t) async {
