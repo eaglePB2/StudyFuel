@@ -60,7 +60,9 @@ Future<ProviderContainer> _pump(
       ),
       partnerMenuRepositoryProvider.overrideWithValue(FakePartnerMenuRepo()),
       ...storeOverrides(FakePartnerStoreRepo()),
-      partnerSalesRepositoryProvider.overrideWithValue(sales ?? FakeSalesRepo()),
+      partnerSalesRepositoryProvider.overrideWithValue(
+        sales ?? FakeSalesRepo(),
+      ),
       alertPlayerProvider.overrideWithValue(FakeAlertPlayer()),
       cameraAccessProvider.overrideWithValue(FakeCameraAccess()),
       scannerViewBuilderProvider.overrideWithValue(FakeCamera().builder),
@@ -85,17 +87,22 @@ String _location(ProviderContainer c) => c
     .matchedLocation;
 
 void main() {
-  testWidgets('the partner header shows the PartnerFuel wordmark, not StudyFuel', (
-    t,
-  ) async {
-    await _pump(t);
-    expect(brandLogo(SfBrand.partnerfuel), findsOneWidget);
-    expect(brandLogo(SfBrand.studyfuel), findsNothing);
-    expect(
-      (svgOf(t, SfBrand.partnerfuel).bytesLoader as SvgAssetLoader).assetName,
-      'assets/brand/partnerfuel-wordmark-line.svg',
-    );
-  });
+  testWidgets(
+    'the partner header shows the PartnerFuel wordmark, not StudyFuel',
+    (t) async {
+      await _pump(t);
+      expect(brandLogo(SfBrand.partnerfuel), findsOneWidget);
+      expect(brandLogo(SfBrand.studyfuel), findsNothing);
+      // The merchant shell runs on the partner theme; the test host's theme decides the variant.
+      final logo = t.widget<SfBrandLogo>(brandLogo(SfBrand.partnerfuel));
+      expect(
+        (svgOf(t, SfBrand.partnerfuel).bytesLoader as SvgAssetLoader).assetName,
+        logo.assetFor(
+          Theme.of(t.element(brandLogo(SfBrand.partnerfuel))).brightness,
+        ),
+      );
+    },
+  );
 
   testWidgets('five tabs in order: Orders, Menu, Sales, Store, Profile', (
     t,

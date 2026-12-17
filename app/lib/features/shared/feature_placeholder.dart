@@ -12,7 +12,7 @@ class FeaturePlaceholder extends StatelessWidget {
     super.key,
   });
 
-  final String title;
+  final Widget title;
   final String message;
 
   /// Shown under the message (e.g. the dev "Switch role" tile).
@@ -21,7 +21,7 @@ class FeaturePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: title),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

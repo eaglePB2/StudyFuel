@@ -1,6 +1,8 @@
 """Trace brand/source-png/<name>-transparent.png into brand/svg/<name>.svg.
 
 Needs numpy only. Run from the repo root:  python tools/brand_trace.py [name ...]
+then  python tools/brand_finish.py  (one canvas for the marks, one chevron shape for the wordmark lines, copies to the
+app and the backend)  then  python tools/brand_variants.py  (surface variants).
 
 Why not vtracer: its colour mode bands the gradient ribbons into dozens of flat layers, and its
 binary mode wobbles on the 500px sources (stair-stepped edges, rounded corners). Instead each logo
@@ -278,8 +280,9 @@ def fit_gradient(xs, ys, rgb, alpha, gid):
     )
 
 
-def convert(name, icon=False):
-    """icon=True: the mark without its small STUDYFUEL-style label (legible at favicon size)."""
+def convert(name, icon=False, out=None):
+    """icon=True: drop the small STUDYFUEL-style label row (marks: no text under the letters; wordmarks: the one-line logo).
+    out: output file name without extension (default: name)."""
     brand = name.split("-")[0]
     a = read_png(f"{SRC}/{name}-transparent.png")
     alpha = a[..., 3].astype(float) / 255
@@ -290,9 +293,12 @@ def convert(name, icon=False):
     body = alpha > 0.08
     lab, n = label(body)
     if icon:
-        for i in range(1, n + 1):
-            yy = np.nonzero(lab == i)[0]
-            if yy.min() >= 300 and np.ptp(yy) < 30:  # label row of the marks
+        rows = [np.nonzero(lab == i)[0] for i in range(1, n + 1)]
+        tall_bottom = max(yy.max() for yy in rows if np.ptp(yy) >= 30)  # letters and ribbons
+        # the small label row: from y=300 down on a mark, below the letters and ribbons on a wordmark
+        from_y = tall_bottom - 5 if "wordmark" in name else 300
+        for i, yy in enumerate(rows, 1):
+            if yy.min() >= from_y and np.ptp(yy) < 30:
                 body &= lab != i
                 lab = np.where(lab == i, 0, lab)
     ys, xs = np.nonzero(body)
@@ -353,12 +359,12 @@ def convert(name, icon=False):
     w, h = bx1 - bx0, by1 - by0
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{bx0} {by0} {w} {h}" role="img">\n'
-        f"<title>{TITLES[name.removesuffix('-icon')] + (' icon' if icon else '')}</title>\n"
+        f"<title>{TITLES[name]}</title>\n"
         + ("<defs>\n" + "\n".join(defs) + "\n</defs>\n" if defs else "")
         + "\n".join(shapes)
         + "\n</svg>\n"
     )
-    name = name + "-icon" if icon else name
+    name = out or name
     open(f"{OUT}/{name}.svg", "w", encoding="utf-8").write(svg)
     print(name, len(svg), "bytes,", len(shapes), "paths,", len(defs), "gradients")
 
@@ -367,6 +373,8 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     names = sys.argv[1:] or [f"{b}-{k}" for b in PALETTE for k in ("mark", "wordmark")]
     for nm in names:
-        convert(nm)
-        if nm != "studyfuel-mark":  # SF keeps the hand-drawn brand/studyfuel-mark-icon.svg
+        if nm.endswith("-mark"):  # marks never carry the small label: letters and ribbon only
             convert(nm, icon=True)
+        else:  # the wordmark (two lines) and the one-line logo
+            convert(nm)
+            convert(nm, icon=True, out=nm + "-line")
