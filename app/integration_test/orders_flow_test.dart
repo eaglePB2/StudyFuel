@@ -73,6 +73,8 @@ void main() {
       ),
     );
     final code = codeText.data!;
+    // This test runs against the dev database: take its order, rating and comment out again.
+    addTearDown(() => forgetOrder(code));
 
     // Phase 2: the order page shows "received" with a QR.
     await tapOn(tester, find.text('View order'));
@@ -97,7 +99,7 @@ void main() {
     // Phase 4: no QR any more; rate the line with a comment.
     await _waitFor(tester, find.text('Save rating'));
     expect(find.byType(SfQrPanel), findsNothing);
-    // Unique per run: earlier runs leave their reviews on the food page.
+    // Unique per run, so a review left by a crashed earlier run is never mistaken for this one.
     final comment = 'Crispy and hot ${DateTime.now().microsecondsSinceEpoch}';
     final stars = find.descendant(
       of: find.byType(SfRatingInput),

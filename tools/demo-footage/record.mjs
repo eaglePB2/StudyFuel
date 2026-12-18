@@ -99,22 +99,28 @@ async function recordPhone(id) {
   const child = spawn(FLUTTER, flutterArgs, { cwd: path.join(ROOT, 'app'), env, shell: true });
   let log = '';
   let stopped = false;
-  const onData = (chunk) => {
-    for (const line of chunk.toString().split(/\r?\n/)) {
-      log += line + '\n';
-      if (line.includes('@@REC start') && !rec) rec = spawn(ADB, ['shell', 'screenrecord', '--size', '1080x2400', '--bit-rate', '16000000', remote]);
-      if (line.includes('@@REC stop') && !stopped) {
-        stopped = true;
-        spawn(ADB, ['shell', 'pkill', '-2', 'screenrecord']); // end the take now: the app's teardown screen must not be in it
-      }
+  const lineReader = () => {
+    let carry = ''; // the unfinished last line of the previous chunk: a marker can be split across two chunks
+    return (chunk) => {
+      const parts = (carry + chunk.toString()).split(/\r?\n/);
+      carry = parts.pop();
+      parts.forEach(onLine);
+    };
+  };
+  const onLine = (line) => {
+    log += line + '\n';
+    if (line.includes('@@REC start') && !rec) rec = spawn(ADB, ['shell', 'screenrecord', '--size', '1080x2400', '--bit-rate', '16000000', remote]);
+    if (line.includes('@@REC stop') && !stopped) {
+      stopped = true;
+      spawn(ADB, ['shell', 'pkill', '-2', 'screenrecord']); // end the take now: the app's teardown screen must not be in it
     }
   };
-  child.stdout.on('data', onData);
-  child.stderr.on('data', onData);
+  child.stdout.on('data', lineReader());
+  child.stderr.on('data', lineReader());
   await new Promise((r) => child.on('close', r));
   if (rec && !stopped) adb('shell', 'pkill', '-2', 'screenrecord'); // a failed take must not leave the recorder running
   if (rec) await new Promise((r) => (rec.exitCode !== null ? r() : rec.on('close', r)));
-  if (!rec || !stopped) throw new Error(`${id}: test did not reach both markers\n${log.slice(-3000)}`);
+  if (!rec || !stopped) throw new Error(redact(`${id}: test did not reach both markers\n${log.slice(-3000)}`));
   await sleep(500);
   adb('pull', remote, dest);
   if (!fs.existsSync(dest)) throw new Error(`${id}: pull failed`);
@@ -130,7 +136,7 @@ function recordAdmin(id) {
   for (const f of [raw, off]) fs.rmSync(f, { force: true });
   const e = { ...env, SHOT: id, FOOTAGE_OUT: OUT, ADMIN_BASE_URL: `http://localhost:${PORTS.APP_PORT}`, ADMIN_EMAIL: 'admin@footage.example', ADMIN_PASSWORD: adminPassword, REFUND_CODE: info.code ?? '' };
   const r = spawnSync('npx', ['playwright', 'test', `-g`, id], { cwd: path.join(ROOT, 'e2e', 'demo'), env: e, encoding: 'utf8', shell: true });
-  if (r.status !== 0) throw new Error(`${id} playwright failed:\n${r.stdout}\n${r.stderr}`);
+  if (r.status !== 0) throw new Error(redact(`${id} playwright failed:\n${r.stdout}\n${r.stderr}`));
   const offset = fs.readFileSync(off, 'utf8').trim();
   run('ffmpeg', ['-y', '-ss', offset, '-i', raw, '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-preset', 'slow', '-an', dest]);
   fs.rmSync(raw, { force: true });

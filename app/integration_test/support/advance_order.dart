@@ -35,3 +35,22 @@ Future<void> advanceOrder(String code, String status) async {
     client.close(force: true);
   }
 }
+
+/// Deletes order [code] with its lines, payments and ratings, via the backend's
+/// dev-only `DELETE /dev/orders/{code}` (docs/api/orders-v1.md), so a test that
+/// runs against the dev database leaves no order or review behind. Never throws:
+/// it runs in a tear-down and must not hide the test's own failure.
+Future<void> forgetOrder(String code) async {
+  final client = HttpClient();
+  try {
+    final url = '${backendOrigin(kApiBaseUrl)}/dev/orders/$code';
+    final req = await client.deleteUrl(Uri.parse(url));
+    req.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    final res = await req.close();
+    await res.drain<void>();
+  } on Object {
+    // best effort
+  } finally {
+    client.close(force: true);
+  }
+}

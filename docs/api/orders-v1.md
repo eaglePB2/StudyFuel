@@ -107,6 +107,8 @@ Visible ratings **with a comment** for that food, newest `updated_at` first, 10 
 - 422 `invalid_transition` for a same or backwards move, an order not yet paid (`pending_payment`, `expired`, `cancelled`, `failed`), or a missing or invalid `status`.
 - Errors use the usual `{message, code}` JSON whether or not `Accept: application/json` is sent.
 
+`DELETE /dev/orders/{code}` (same routing rules): deletes the order with its lines, payments and ratings, so an integration test can remove its own data. 200 `{"data": {"code": "SF-7K3Q9P"}}`, 404 `not_found` for an unknown code.
+
 ## Error codes added
 | Status | `code` |
 |---|---|

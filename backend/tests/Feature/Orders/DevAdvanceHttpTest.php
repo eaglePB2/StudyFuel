@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\OrderStatus;
+use App\Models\FoodRating;
+use App\Models\Order;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
 
@@ -73,6 +75,20 @@ it('refuses a missing or invalid status', function (mixed $status) {
 
 it('404s an unknown code as JSON', function () {
     advance('SF-ABCD22', 'preparing')->assertNotFound()->assertJsonPath('code', 'not_found');
+});
+
+it('forgets an order with its lines and rating, and 404s it afterwards', function () {
+    $order = mkOrder($this->student);
+    $rating = FoodRating::factory()->forItem($order->items()->firstOrFail())->create(['stars' => 5, 'comment' => 'Crispy']);
+    $other = mkOrder($this->student);
+
+    test()->deleteJson("/dev/orders/{$order->code}", [], ['Accept' => 'text/html'])->assertOk()->assertExactJson(['data' => ['code' => $order->code]]);
+
+    expect(Order::find($order->id))->toBeNull()
+        ->and(FoodRating::find($rating->id))->toBeNull()
+        ->and($order->items()->count())->toBe(0)
+        ->and(Order::find($other->id))->not->toBeNull();
+    test()->deleteJson("/dev/orders/{$order->code}", [], ['Accept' => 'text/html'])->assertNotFound()->assertJsonPath('code', 'not_found');
 });
 
 it('has no route for a malformed code', function () {
