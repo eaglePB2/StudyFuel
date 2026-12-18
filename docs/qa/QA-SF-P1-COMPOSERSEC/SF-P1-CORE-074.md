@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-067"
+issue_id: "SF-P1-CORE-074"
 name: Vendor changelogs show no breaking change
 type: Verification
 status: Closed

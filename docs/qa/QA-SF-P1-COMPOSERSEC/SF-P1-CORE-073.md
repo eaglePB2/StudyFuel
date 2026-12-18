@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-066"
+issue_id: "SF-P1-CORE-073"
 name: Lock consistent with composer.json
 type: Verification
 status: Closed

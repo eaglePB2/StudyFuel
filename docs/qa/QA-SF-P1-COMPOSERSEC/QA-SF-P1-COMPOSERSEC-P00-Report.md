@@ -29,8 +29,8 @@ None.
 <div style="page-break-before: always;"></div>
 
 ## 🟢 3. Verified Behaviours
-![[SF-P1-CORE-065]]
+![[SF-P1-CORE-072]]
 
-![[SF-P1-CORE-066]]
+![[SF-P1-CORE-073]]
 
-![[SF-P1-CORE-067]]
+![[SF-P1-CORE-074]]

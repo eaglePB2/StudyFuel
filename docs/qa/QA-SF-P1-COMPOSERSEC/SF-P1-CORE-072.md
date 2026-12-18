@@ -1,5 +1,5 @@
 ---
-issue_id: "SF-P1-CORE-065"
+issue_id: "SF-P1-CORE-072"
 name: Lock diff limited to stated packages
 type: Verification
 status: Closed
