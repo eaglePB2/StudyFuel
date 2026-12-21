@@ -14,7 +14,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 
 WORKDIR /var/www/html
 # The base image checks the Caddy admin port (2019), which php-server disables.
-HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=3 CMD curl -fsS http://localhost:8000/up || exit 1
+HEALTHCHECK --interval=15s --timeout=10s --start-period=60s --retries=3 CMD curl -fsS --connect-timeout 2 --max-time 8 http://localhost:8000/up || exit 1
 ENTRYPOINT ["entrypoint.sh"]
 # `--listen :8000` is a bare port, so plain HTTP with no auto-HTTPS. `--access-log` writes every request to stdout.
 CMD ["frankenphp", "php-server", "--root", "public/", "--listen", ":8000", "--access-log"]

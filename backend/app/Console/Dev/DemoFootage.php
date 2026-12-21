@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Dev;
 
 use App\Enums\OrderStatus;
 use App\Enums\Role;
@@ -11,10 +11,13 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\DemoFootageSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Dev only: puts the fictional footage database (DemoFootageSeeder) into the start state of one demo-video shot.
- * Refuses unless APP_ENV=local and DEMO_FOOTAGE_ALLOW=1. `base` wipes the database (migrate:fresh); every other state
+ * Registered only in local/testing (AppServiceProvider). Refuses unless APP_ENV=local and DEMO_FOOTAGE_ALLOW=1.
+ * `base` wipes the database (migrate:fresh) and refuses unless the database is empty or holds only @footage.example users;
+ * every other state
  * only swaps the live orders, so states can be run again in any order. The last stdout line is one JSON object for the driver.
  */
 class DemoFootage extends Command
@@ -46,6 +49,11 @@ class DemoFootage extends Command
         }
 
         if ($state === 'base') {
+            if (! $this->wipeIsSafe()) {
+                $this->error('Refused: this database holds users that are not @footage.example; `base` would wipe them.');
+
+                return self::FAILURE;
+            }
             Artisan::call('migrate:fresh', ['--force' => true]);
             app(DemoFootageSeeder::class)->run();
         } elseif (! User::where('email', DemoFootageSeeder::STUDENT_EMAIL)->exists()) {
@@ -58,6 +66,12 @@ class DemoFootage extends Command
         $this->line(json_encode((object) $this->build($state)));
 
         return self::SUCCESS;
+    }
+
+    /** True when there is no users table yet, or every user is a footage account. */
+    private function wipeIsSafe(): bool
+    {
+        return ! Schema::hasTable('users') || ! User::where('email', 'not like', '%@footage.example')->exists();
     }
 
     /** The recording student's orders, and any live order at the recording stall; the history (collected, refunded) stays. */

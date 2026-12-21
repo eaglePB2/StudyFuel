@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Console\Dev\DemoAdminHide;
+use App\Console\Dev\DemoFootage;
 use App\Console\Dev\DemoRefundedOrder;
 use App\Console\Dev\OrdersDevAdvance;
 use App\Models\Accounts\Admin;
@@ -93,7 +94,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('invite-accept', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
         if (self::devCommandsEnabled($this->app->environment())) {
-            $this->commands([OrdersDevAdvance::class, DemoAdminHide::class, DemoRefundedOrder::class]);
+            $this->commands([OrdersDevAdvance::class, DemoAdminHide::class, DemoRefundedOrder::class, DemoFootage::class]);
         }
     }
 

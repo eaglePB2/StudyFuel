@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\OrderStatus;
+use App\Models\Food;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
@@ -9,10 +10,12 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\DemoFootageSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /** The seeder alone (the command's `base` runs migrate:fresh, which would break the RefreshDatabase transaction). */
 function footageSeed(): void
 {
+    Storage::fake('local'); // the seeder writes about 42 pictures: never into the real storage folder
     config(['studyfuel.admin_demo_password' => 'footage-admin-pass']);
     (new DemoFootageSeeder)->run();
 }
@@ -169,13 +172,24 @@ it('refuses without the allow flag, outside local, for an unknown state, and wit
     expect(footageRun('s05')[0])->toBe(1);
 });
 
+it('refuses `base` without the flag, outside local, and on a database with real users (nothing is wiped)', function () {
+    $real = User::factory()->create(['email' => 'real@student.example.edu']);
+
+    [$code, $line] = footageRun('base', '0'); // the flag is missing: the environment guard refuses
+    expect($code)->toBe(1)->and($line)->toContain('needs APP_ENV=local');
+
+    [$code, $line] = footageRun('base'); // local and flagged: only the database guard stands between the command and migrate:fresh
+    expect($code)->toBe(1)->and($line)->toContain('not @footage.example')
+        ->and(User::find($real->id))->not->toBeNull();
+});
+
 it('gives every stall and every food a generated picture that the media route can serve', function () {
     footageSeed();
 
-    $paths = Merchant::pluck('image_path')->merge(\App\Models\Food::pluck('image_path'));
+    $paths = Merchant::pluck('image_path')->merge(Food::pluck('image_path'));
     expect($paths->count())->toBeGreaterThan(30)->and($paths->filter()->count())->toBe($paths->count());
     foreach ($paths as $path) {
         expect($path)->toMatch('#^(foods|merchants)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$#');
-        expect(\Illuminate\Support\Facades\Storage::disk('local')->exists($path))->toBeTrue();
+        expect(Storage::disk('local')->exists($path))->toBeTrue();
     }
 });
