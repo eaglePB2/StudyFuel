@@ -175,14 +175,12 @@ it('refuses without the allow flag, outside local, for an unknown state, and wit
 it('refuses `base` without the flag, outside local, and on a database with real users (nothing is wiped)', function () {
     $real = User::factory()->create(['email' => 'real@student.example.edu']);
 
-    expect(footageRun('base', '0')[0])->toBe(1)
-        ->and(footageRun('base')[0])->toBe(1)
-        ->and(User::find($real->id))->not->toBeNull();
+    [$code, $line] = footageRun('base', '0'); // the flag is missing: the environment guard refuses
+    expect($code)->toBe(1)->and($line)->toContain('needs APP_ENV=local');
 
-    putenv('DEMO_FOOTAGE_ALLOW=1'); // APP_ENV is "testing" here
-    expect(Artisan::call('studyfuel:demo-footage', ['state' => 'base']))->toBe(1)
+    [$code, $line] = footageRun('base'); // local and flagged: only the database guard stands between the command and migrate:fresh
+    expect($code)->toBe(1)->and($line)->toContain('not @footage.example')
         ->and(User::find($real->id))->not->toBeNull();
-    putenv('DEMO_FOOTAGE_ALLOW');
 });
 
 it('gives every stall and every food a generated picture that the media route can serve', function () {

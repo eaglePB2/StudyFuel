@@ -81,12 +81,16 @@ it('forgets an order with its lines and rating, and 404s it afterwards', functio
     $order = mkOrder($this->student);
     $rating = FoodRating::factory()->forItem($order->items()->firstOrFail())->create(['stars' => 5, 'comment' => 'Crispy']);
     $other = mkOrder($this->student);
+    $food = $rating->food;
+    $food->refreshRating();
+    expect($food->fresh()->rating_count)->toBe(1);
 
     test()->deleteJson("/dev/orders/{$order->code}", [], ['Accept' => 'text/html'])->assertOk()->assertExactJson(['data' => ['code' => $order->code]]);
 
     expect(Order::find($order->id))->toBeNull()
         ->and(FoodRating::find($rating->id))->toBeNull()
         ->and($order->items()->count())->toBe(0)
+        ->and($food->fresh()->rating_count)->toBe(0)
         ->and(Order::find($other->id))->not->toBeNull();
     test()->deleteJson("/dev/orders/{$order->code}", [], ['Accept' => 'text/html'])->assertNotFound()->assertJsonPath('code', 'not_found');
 });

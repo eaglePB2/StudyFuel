@@ -99,13 +99,20 @@ async function recordPhone(id) {
   const child = spawn(FLUTTER, flutterArgs, { cwd: path.join(ROOT, 'app'), env, shell: true });
   let log = '';
   let stopped = false;
+  const readers = [];
   const lineReader = () => {
     let carry = ''; // the unfinished last line of the previous chunk: a marker can be split across two chunks
-    return (chunk) => {
+    const read = (chunk) => {
       const parts = (carry + chunk.toString()).split(/\r?\n/);
       carry = parts.pop();
       parts.forEach(onLine);
     };
+    read.flush = () => {
+      if (carry) onLine(carry);
+      carry = '';
+    };
+    readers.push(read);
+    return read;
   };
   const onLine = (line) => {
     log += line + '\n';
@@ -118,6 +125,7 @@ async function recordPhone(id) {
   child.stdout.on('data', lineReader());
   child.stderr.on('data', lineReader());
   await new Promise((r) => child.on('close', r));
+  readers.forEach((read) => read.flush()); // a last line without a newline
   if (rec && !stopped) adb('shell', 'pkill', '-2', 'screenrecord'); // a failed take must not leave the recorder running
   if (rec) await new Promise((r) => (rec.exitCode !== null ? r() : rec.on('close', r)));
   if (!rec || !stopped) throw new Error(redact(`${id}: test did not reach both markers\n${log.slice(-3000)}`));
