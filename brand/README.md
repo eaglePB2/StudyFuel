@@ -10,10 +10,10 @@ admins use **AdminFuel** (the Filament panel at `/admin`). The launcher icon and
 | `source-png/<brand>-{mark,wordmark}-{transparent,white,profile}.png` | The originals from the PO. `-transparent` is the tracing source; `-white` has a white background and traces badly. |
 | `svg/<brand>-mark.svg` | Mark (`SF` / `PF` / `AF`): letters and ribbon only, no text under it. All three share one canvas (one `viewBox`), so they are the same size and their letters sit in the same place. |
 | `svg/<brand>-wordmark.svg` | Wordmark with its small second line (`-STUDYFUEL-`). Not used by any app or panel. |
-| `svg/<brand>-wordmark-line.svg` | One-line wordmark, the logo for headers (the app bar, the AdminFuel topbar). The left and right ribbons are one shape: PartnerFuel and AdminFuel draw StudyFuel's ribbon paths (scaled to their letter height), only the gradient colours differ. |
+| `svg/<brand>-wordmark-line.svg` | One-line wordmark, the logo for headers (the app bar, the AdminFuel topbar). The letters are set in the Gearzero font, converted to outlines (see Lettering and font licence). The left and right ribbons are one shape: PartnerFuel and AdminFuel draw StudyFuel's ribbon paths (scaled to their letter height), only the gradient colours differ. |
 | `svg/<name>-on-dark.svg` | Dark-surface copy of the in-app logos (`studyfuel-mark`, `studyfuel-wordmark-line`, `partnerfuel-mark`, `partnerfuel-wordmark-line`), also in `app/assets/brand/`. `SfBrandLogo` picks it from the theme brightness. PartnerFuel needs no change on dark, so its copy is identical. |
 | `svg/adminfuel-wordmark-line-on-light.svg` | The AdminFuel line logo with the cyan darkened for the white Filament topbar; also in `backend/public/brand/`. `adminfuel-wordmark-line.svg` is the dark-mode logo (`brandLogo` / `darkModeBrandLogo`). |
-| `svg/compare.png` | Every logo on a white and on a dark surface, each with its surface variant where one exists (regenerated for the variants; the source-PNG column was dropped). |
+| `svg/compare.png` | Every logo on a white and on a dark surface, each with its surface variant where one exists (regenerated for the variants; the source-PNG column was dropped). Made from `tools/brand_compare.html`: serve the repo root (`python -m http.server`), open it at 1200 px wide, full-page screenshot. |
 | `studyfuel-mark.svg`, `studyfuel-mark-icon.svg` | The earlier hand-drawn StudyFuel mark (no label, 2.4 KB). **Kept**: it is smoother than a trace, and `studyfuel-mark-icon.svg` is the source of the launcher-icon PNGs (`app/assets/branding/README.md`); `backend/public/brand/studyfuel-mark.svg` is a copy. The app now shows the traced `svg/studyfuel-mark.svg` (same canvas as PF and AF); the launcher icon and splash still come from the hand-drawn file. |
 | `studyfuel-mark-compare.png` | Comparison sheet of the hand-drawn mark. |
 
@@ -21,11 +21,25 @@ Sizes (bytes): see `ls -l brand/svg`. Marks are 6-7 KB, two-line wordmarks 20-27
 `linearGradient`s, with no raster and no background.
 
 Regenerate, from the repo root, in this order: `python tools/brand_trace.py [name ...]` (needs `numpy`), then
-`python tools/brand_finish.py` (one canvas for the marks, one ribbon shape for the wordmark lines, copies to `app/assets/brand/`
-and `backend/public/brand/`), then `python tools/brand_variants.py` (surface variants, below). `brand_trace.py` splits each PNG into flat shapes
+`python tools/brand_finish.py <path to gearzero.otf>` (needs `fonttools`; one canvas for the marks, one ribbon shape for the wordmark lines,
+Gearzero lettering, copies to `app/assets/brand/` and `backend/public/brand/`), then `python tools/brand_variants.py` (surface variants, below). `brand_trace.py` splits each PNG into flat shapes
 (one palette colour each) and ribbons (one shape per colour family, filled by a fitted `linearGradient`), outlines every shape
 from the alpha channel and writes `svg/`. It drops the small label row of the sources (marks) and the second line (wordmark lines). vtracer was tried first: colour mode bands the ribbons into dozens of layers and
 binary mode wobbles on the 500 px sources, so the tool does its own contouring instead.
+
+## Lettering and font licence
+
+The three one-line wordmarks (STUDYFUEL, PARTNERFUEL, ADMINFUEL) are set in **Gearzero** by `tools/brand_lettering.py`, called from
+`brand_finish.py`: the font's own advances and GPOS `kern` pairs, converted to plain paths (no `<text>`, no font name in the SVGs),
+one path per colour (STUDY / FUEL, PARTNER / FUEL, ADMIN / FUEL keep the traced colours). Height, baseline and centre are the traced
+letters'; the ribbon shapes and colours are unchanged, the two ribbon groups only move apart or together so the gap to the letters stays
+as it was. The marks (SF / PF / AF) and the two-line wordmarks are still the traced originals. Gearzero's A has no crossbar, so ADMINFUEL reads
+"ΛDMIN"; that is the typeface, not a bug.
+
+- Font: Gearzero, designer Hizkia Typia Nesia, from Fontria. Its README: "License: Free - Personal use (commercial license at source)".
+- **Commercial use of these wordmarks needs the commercial licence from the source.** The font's README only says "Free - Personal use"; whether this project's use counts as personal is the PO's call.
+- The `.otf` is **not in the repo and must never be committed**; keep it outside the checkout and pass its path to `brand_finish.py`
+  (or set `GEARZERO_OTF`). The generated SVGs contain outlines only.
 
 ## Surface variants
 
