@@ -1,4 +1,5 @@
 import 'package:studyfuel/core/api/api_exception.dart';
+import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/features/checkout/data/quote.dart';
 
 /// Copy for checkout and payment failures. Mirrors BrowseMessages.
@@ -21,7 +22,14 @@ abstract final class CheckoutMessages {
       "That order couldn't be completed, so your payment was refunded in full. "
       'Go back and check out again.';
   static const amountTooSmall =
-      'Orders under RM 2.00 cannot be paid by card. Add something to your cart.';
+      'This order is below the minimum for card payment. Add something to '
+      'your cart.';
+
+  /// [minimumSen] is the server's `minimum_sen`.
+  static String belowMinimum(int minimumSen) =>
+      'The order total is below the minimum of ${SfPrice.format(minimumSen)} '
+      'for card payment. Add something to your cart.';
+
   static const notPayable =
       "This order can't be paid any more. Go back and check out again.";
 

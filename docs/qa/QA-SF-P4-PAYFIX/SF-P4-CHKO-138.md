@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-138"
 name: No Flutter test for new codes
 type: Wishlist
-status: Open
+status: "Closed"
 severity: Low
 module: "CHKO"
 ---
@@ -15,3 +15,9 @@ module: "CHKO"
 > - **Action Items:**
 >   - [ ] `Backend`: None
 >   - [ ] `Frontend`: Add a CheckoutMessages test for both codes and a payment_notifier test for payment_refunded (no retry); consider no retry for amount_too_small.
+
+## History
+
+**Re-audit 2026-12-22 (uncommitted, base 46a6f90):** Closed. Tests added: checkout_repository_test.dart:179-191, payment_flow_test.dart:626-715 (payment_refunded no retry; amount_too_small minimum, Pay off, clears). amount_too_small no longer offers a retry (payment_notifier.dart:111-118, checkout_pay_bar.dart:43). Leftover: fallback without minimum_sen, see [SF-P4-CHKO-140](../QA-SF-P4-CHKO138/SF-P4-CHKO-140.md).
+
+**Closed 2026-12-22:** Fix by the task session on branch claude/chko-138-payment-errors-ca2adb; no PR yet. Checked by: flutter test test/features/checkout 152 passed, flutter analyze clean. Not tested: device or emulator run.

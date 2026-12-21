@@ -7,6 +7,7 @@ import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/features/cart/cart_state.dart';
 import 'package:studyfuel/features/checkout/data/checkout_repository.dart';
 import 'package:studyfuel/features/checkout/data/order.dart';
+import 'package:studyfuel/features/checkout/providers/checkout_quote_notifier.dart';
 import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
 import 'package:studyfuel/features/checkout/providers/payment_state.dart';
 
@@ -552,6 +553,32 @@ void main() {
       expect(find.text('Pay · RM 17.00'), findsOneWidget);
     });
 
+    // SF-P4-CHKO-138
+    testWidgets('payment_refunded: says refunded, no retry of the dead order', (
+      t,
+    ) async {
+      const refunded = ApiValidationException('x', code: 'payment_refunded');
+      final repo = FakeCheckoutRepository(
+        onCapture: (_) async => throw refunded,
+      );
+      final h = await _pump(t, repo);
+      await _toPayPal(t);
+      await _tap(t, 'Approve at PayPal');
+      expect(
+        find.text(
+          "That order couldn't be completed, so your payment was refunded in "
+          'full. Go back and check out again.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Try again'), findsNothing);
+      expect(repo.count('capture:501'), 1);
+      expect(repo.count('create'), 1);
+      await _tap(t, 'Back to checkout');
+      expect(topPath(h.router), '/checkout');
+      expect(h.cart.isEmpty, isFalse);
+    });
+
     testWidgets('forbidden: copy, no retry', (t) async {
       await _pump(
         t,
@@ -630,6 +657,61 @@ void main() {
       expect(find.text("Payment isn't responding. Try again."), findsOneWidget);
       expect(_state(h), isA<PaymentIdle>());
     });
+
+    // SF-P4-CHKO-138
+    testWidgets(
+      'amount_too_small: minimum from the server, Pay off, cart link',
+      (t) async {
+        final repo = FakeCheckoutRepository(
+          onQuote: (_) async => quoteOf(total: 150),
+          onCreate: (_) async => throw const AmountTooSmallException(200),
+        );
+        final h = await _pump(t, repo);
+        await _tap(t, 'Pay · RM 1.50');
+        const message =
+            'The order total is below the minimum of RM 2.00 for card payment. '
+            'Add something to your cart.';
+        expect(find.text(message), findsOneWidget);
+        expect(topPath(h.router), '/checkout');
+        expect(find.text('Try again'), findsNothing);
+        expect(repo.count('create'), 1);
+        // Pay is off: repeating the same call can only fail again.
+        final pay = t.widget<SfButton>(
+          find.widgetWithText(SfButton, 'Pay · RM 1.50'),
+        );
+        expect(pay.onPressed, isNull);
+        await _tap(t, 'Back to cart');
+        expect(topPath(h.router), '/student/cart');
+        expect(repo.count('create'), 1);
+      },
+    );
+
+    // SF-P4-CHKO-138
+    testWidgets(
+      'amount_too_small: the warning clears once the total reaches it',
+      (t) async {
+        var total = 150;
+        final repo = FakeCheckoutRepository(
+          onQuote: (_) async => quoteOf(total: total),
+          onCreate: (_) async => throw const AmountTooSmallException(200),
+        );
+        final h = await _pump(t, repo);
+        await _tap(t, 'Pay · RM 1.50');
+        expect(
+          find.textContaining('below the minimum of RM 2.00'),
+          findsOneWidget,
+        );
+        total = 250;
+        await h.container.read(checkoutQuoteProvider.notifier).refresh();
+        await settle(t);
+        expect(find.textContaining('below the minimum'), findsNothing);
+        expect(find.text('Back to cart'), findsNothing);
+        final pay = t.widget<SfButton>(
+          find.widgetWithText(SfButton, 'Pay · RM 2.50'),
+        );
+        expect(pay.onPressed, isNotNull);
+      },
+    );
 
     testWidgets('offline shows a notice and Pay stays usable', (t) async {
       var fail = true;

@@ -108,6 +108,14 @@ class PaymentNotifier extends Notifier<PaymentState> {
           pickupAt: ref.read(pickupChoiceProvider).pickupAt,
         ),
       );
+    } on AmountTooSmallException catch (e) {
+      state = PaymentIdle(
+        notice: PaymentNotice(
+          CheckoutMessages.belowMinimum(e.minimumSen),
+          SfBannerVariant.error,
+          minimumSen: e.minimumSen,
+        ),
+      );
     } on SlotUnavailableException catch (e) {
       _slotTaken(CheckoutMessages.slotTaken, e.quote);
     } on CartInvalidException catch (e) {
