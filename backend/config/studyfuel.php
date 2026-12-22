@@ -35,6 +35,9 @@ return [
     */
     'admin_demo_password' => env('ADMIN_DEMO_PASSWORD'),
 
+    // Student that the dev-only POST /dev/partner/demo-order creates. The demo-footage stack sets it to @footage.example.
+    'dev_demo_student_email' => env('DEV_DEMO_STUDENT_EMAIL', 'demo-student@studyfuel.test'),
+
     /*
     | Filament's admin login limiter (5 attempts a minute). Only APP_ENV=local may turn it off, for Playwright
     | runs that sign in many times (App\Filament\Pages\Auth\Login). Every other environment ignores this.

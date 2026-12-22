@@ -34,7 +34,7 @@ it('refunds an order in each refundable status', function (OrderStatus $status) 
     $order->refresh();
     $payment = $order->payment;
     expect($order->status)->toBe(OrderStatus::Refunded)->and($order->refunded_at)->not->toBeNull()->and($order->refund_reason)->toBe('Food was cold')
-        ->and($payment->status)->toBe(PaymentStatus::Refunded)->and($payment->refund_id)->toStartWith('FAKE-REF-')
+        ->and($payment->status)->toBe(PaymentStatus::Refunded)->and($payment->refund_id)->toStartWith('DEMO-REF-')
         ->and($payment->refund_status)->toBe('COMPLETED')->and($payment->refunded_at)->not->toBeNull();
 })->with(OrderStatus::chain());
 

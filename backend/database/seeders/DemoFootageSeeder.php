@@ -132,12 +132,12 @@ class DemoFootageSeeder extends Seeder
         ], $lines));
         if ($capture || $status === OrderStatus::Refunded) {
             $order->payment()->create([
-                'driver' => 'fake', 'provider_order_id' => 'FAKE-'.strtoupper(bin2hex(random_bytes(6))), 'status' => PaymentStatus::Captured,
-                'amount_sen' => $total, 'captured_at' => $paidAt, 'capture_id' => 'FAKE-CAP-'.strtoupper(bin2hex(random_bytes(6))),
+                'driver' => 'fake', 'provider_order_id' => 'DEMO-'.strtoupper(bin2hex(random_bytes(6))), 'status' => PaymentStatus::Captured,
+                'amount_sen' => $total, 'captured_at' => $paidAt, 'capture_id' => 'DEMO-CAP-'.strtoupper(bin2hex(random_bytes(6))),
             ]);
         }
         if ($status === OrderStatus::Refunded) {
-            $order->payment->update(['status' => PaymentStatus::Refunded, 'refund_id' => 'FAKE-REF-'.strtoupper(bin2hex(random_bytes(4))), 'refund_status' => 'COMPLETED', 'refunded_at' => $stamps['refunded_at']]);
+            $order->payment->update(['status' => PaymentStatus::Refunded, 'refund_id' => 'DEMO-REF-'.strtoupper(bin2hex(random_bytes(4))), 'refund_status' => 'COMPLETED', 'refunded_at' => $stamps['refunded_at']]);
         }
 
         return $order;

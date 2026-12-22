@@ -15,11 +15,11 @@ it('serves plain return and cancel pages without a session', function (string $p
     expect($response->headers->getCookies())->toBe([]);
 })->with(['/payments/return', '/payments/cancel']);
 
-it('shows the fake PayPal page with Approve and Cancel links', function () {
+it('shows the neutral card-payment demo page with Pay and Cancel links', function () {
     $payment = Payment::factory()->create();
 
     $this->get("/dev/fake-paypal/{$payment->provider_order_id}")
-        ->assertOk()->assertSee('Approve')->assertSee('Cancel')
+        ->assertOk()->assertSee('Card payment (demo)')->assertSee('Pay')->assertSee('Cancel')->assertDontSee('PayPal')->assertDontSee('Fake')
         ->assertSee("/dev/fake-paypal/{$payment->provider_order_id}?action=approve", false);
 });
 
@@ -42,7 +42,7 @@ it('cancelling redirects to the cancel url and capture stays declined', function
 });
 
 it('404s an unknown fake payment', function () {
-    $this->get('/dev/fake-paypal/FAKE-ABCDEFGHIJKL')->assertNotFound();
+    $this->get('/dev/fake-paypal/DEMO-ABCDEFGHIJKL')->assertNotFound();
 });
 
 it('registers the dev page only for the fake driver in local or testing', function () {

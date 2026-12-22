@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/features/checkout/payment_web_view.dart';
 
 /// Stands in for the platform web view, which a test cannot tap into. It does
-/// what a student's tap on the backend's fake PayPal page does: opens the
-/// page, follows its "Approve" link without following the redirect, and
+/// what a student's tap on the backend's demo card page does: opens the
+/// page, follows its "Pay" link without following the redirect, and
 /// navigates to the `Location` it answers with (the return_url).
 class FakePayPalPage extends StatelessWidget {
   const FakePayPalPage({required this.spec, super.key});
@@ -18,7 +18,7 @@ class FakePayPalPage extends StatelessWidget {
       final page = Uri.parse(spec.approveUrl);
       final html = await _get(client, page);
       final link = RegExp(
-        r'<a[^>]*href="([^"]+)"[^>]*>\s*Approve',
+        r'<a[^>]*href="([^"]+)"[^>]*>\s*Pay\b',
         caseSensitive: false,
       ).firstMatch(html.body)!.group(1)!.replaceAll('&amp;', '&');
       final approve = await _get(client, page.resolve(link));
@@ -48,9 +48,16 @@ class FakePayPalPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: FilledButton(
-        onPressed: () async => spec.allowNavigation(await _approveTarget()),
-        child: const Text('Approve on fake PayPal'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Card payment (demo)'),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () async => spec.allowNavigation(await _approveTarget()),
+            child: const Text('Pay'),
+          ),
+        ],
       ),
     );
   }

@@ -19,7 +19,7 @@ class PaymentFactory extends Factory
         return [
             'order_id' => Order::factory(),
             'driver' => 'fake',
-            'provider_order_id' => 'FAKE-'.Str::upper(Str::random(12)),
+            'provider_order_id' => 'DEMO-'.Str::upper(Str::random(12)),
             'status' => PaymentStatus::Created,
             'amount_sen' => 1000,
             'captured_at' => null,

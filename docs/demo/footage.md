@@ -16,8 +16,15 @@ The runner (`tools/demo-footage/record.mjs`): starts compose project `rec1`, res
 then for each shot resets the shot's state, drives it and records it, and finally converts the admin videos to H.264.
 Stop the stack afterwards: `docker compose -p rec1 down -v`.
 
+### The fake payment driver is enforced, not assumed
+The runner starts `rec1` with `-f docker-compose.yml -f tools/demo-footage/compose.rec.yml`. The override (loaded only by the runner; the `studyfuel` dev stack never sees it) sets container env on **app and queue**: `PAYMENT_DRIVER=fake`, empty `STRIPE_*` / `PAYPAL_CLIENT_*` secrets, mail host, port and mailer pinned to the stack's own Mailpit, `APP_ENV=local`. Container env beats `backend/.env`, so the developer's stripe/test keys cannot leak in.
+**Preflight:** after the stack is up and before anything is reset or recorded (also with `--no-up`), the runner asks the app and the queue container for the *resolved* `config('services.payment_driver')` and aborts (exit 2) unless both say `fake`. The app is checked before the database reset; the queue right after the `base` reset (its worker crash-loops until the migration has created the `jobs` table), still before any shot. A stack left over from before the override fails this check: `docker compose -p rec1 down -v`, then run again without `--no-up`.
+
+### Running a subset
+`node tools/demo-footage/record.mjs S04 S16` works after a full run: `base` resets the database each time. S08 used to leave `demo-student@studyfuel.test` behind (the dev route `POST /dev/partner/demo-order` creates its student), which the `base` guard (only `@footage.example` users may be wiped) refused. The override sets `DEV_DEMO_STUDENT_EMAIL=demo-student@footage.example`, so the guard stays as strict as it was. No `down -v` needed between runs.
+
 ## Prerequisites
-- Docker; compose project **rec1** on loopback ports `APP_PORT=8106`, `DB_PORT=5446`, `MAILPIT_UI_PORT=8129` (set by the runner; free ports, not the `studyfuel` project). `PAYMENT_DRIVER=fake` (`APP_ENV=local`): no PayPal page is ever opened and no credential is used.
+- Docker; compose project **rec1** on loopback ports `APP_PORT=8106`, `DB_PORT=5446`, `MAILPIT_UI_PORT=8129` (set by the runner; free ports, not the `studyfuel` project). `PAYMENT_DRIVER=fake` (internal key; shown as "Demo"; `APP_ENV=local`, see below): no PayPal or Stripe call is ever opened and no credential is used.
 - Android emulator `Pixel_10` running as `emulator-5554`. The runner sets `wm size 1080x2400` and the system-UI demo mode (clock 10:30, full battery, wifi, no notifications) and resets both afterwards. The API is `http://10.0.2.2:8106/api`.
 - Flutter (`app/`: `flutter pub get`), Node 22+, `ffmpeg`/`ffprobe`, and `cd e2e/demo; npm install; npx playwright install chromium`.
 - **Time of day:** pickup slots use the *server* clock (Asia/Kuala_Lumpur), not the emulator's demo clock. The demo stalls are open all day on every weekday, so record between **00:00 and about 23:00 Kuala Lumpur time** (a stall counts as closing soon from 23:29:59 and the slot wheel never crosses midnight, so after about 23:00 the pickup picker has no slots; S03 and S04 would fail).
@@ -38,7 +45,7 @@ files (recorded 2026-12-15). Each file has about 2.6 s of still head and 2.5 s o
 | S01 | S01.mp4 | 4 s | 9.37 s, 1080x2400 | Home -> Banyan Bites page | Generated stall/food pictures, not photos. |
 | S02 | S02.mp4 | 4 s | 8.12 s, 1080x2400 | Stall -> food -> Added to cart | Same. |
 | S03 | S03.mp4 | 4 s | 8.37 s, 1080x2400 | Cart (3 items) -> Checkout -> pickup time chosen | Goes one step further than "checkout button focused": it shows the real slot picker. |
-| S04 | S04.mp4 | 8 s | 13.20 s, 1080x2400 | Checkout -> pay -> Payment successful | The "PayPal approval" page is the app's own **fake PayPal** stand-in (a single "Approve on fake PayPal" button), the only thing a test can drive; the real sandbox page is never opened. |
+| S04 | S04.mp4 | 8 s | 13.20 s, 1080x2400 | Checkout -> pay -> Payment successful | The payment page is the dev-only **card-payment demo page** ("Card payment (demo)", a single "Pay" button; the footage shows no provider name). The driver stands in for it, the only thing a test can drive; no provider page is ever opened. |
 | S05 | S05.mp4 | 6 s | 10.78 s, 1080x2400 | Order received -> Preparing -> Ready | Status changes are made by the dev route and the screen is refreshed at once (time-compressed). |
 | S06 | S06.mp4 | 4 s | 6.64 s, 1080x2400 | Ready order -> QR | The QR is on the order page; the app has no separate full-screen QR view. |
 | S07 | S07.mp4 | 4 s | 14.68 s, 1080x2400 | Completed order -> 5 stars + comment -> saved | None. |
@@ -50,7 +57,7 @@ files (recorded 2026-12-15). Each file has about 2.6 s of still head and 2.5 s o
 | S13 | S13.mp4 | 4 s | 8.27 s, 1080x2400 | Store -> pause orders 15 min | The app has no open/close toggle; the closest real control is pausing new orders (resumed after the take). Opening hours are not shown. |
 | S14 | S14.mp4 | 6 s | 10.99 s, 1080x2400 | Sales Today -> 7 days -> revenue by day | "Weekly total" = the 7-days range revenue. |
 | S15 | S15.mp4 | 6 s | 12.43 s, 1920x1080 | Orders -> search SF-LUNCH2 -> order view | None. |
-| S16 | S16.mp4 | 8 s | 16.10 s, 1920x1080 | Order -> Refund... -> confirm -> Refunded | Fake payment driver; the refund goes through the fake gateway. |
+| S16 | S16.mp4 | 8 s | 16.10 s, 1920x1080 | Order -> Refund... -> confirm -> Refunded | Demo payment driver (shown as "Demo" in the order view, ids `DEMO-...`); the refund goes through the demo gateway. No "fake" or provider name appears on screen. |
 | S17 | S17.mp4 | 8 s | 9.27 s, 1920x1080 | Platform dashboard -> slow scroll | None. |
 
 Known limits for all phone shots: taps show as a small green crosshair (the Flutter test binding's pointer overlay; kept on purpose, it shows where the finger lands), no audio, `screenrecord` output has a variable frame rate (about 37 fps average).

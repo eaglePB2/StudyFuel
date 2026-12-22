@@ -44,7 +44,7 @@ it('creates a pending order with its payment and three urls on the request host'
             'cancel_url' => "http://10.0.2.2:8000/payments/cancel?order={$order->id}",
         ],
     ]);
-    expect($response->json('payment.approve_url'))->toStartWith('http://10.0.2.2:8000/dev/fake-paypal/FAKE-');
+    expect($response->json('payment.approve_url'))->toStartWith('http://10.0.2.2:8000/dev/fake-paypal/DEMO-');
 
     $payment = Payment::firstOrFail();
     expect($order->user_id)->toBe($student->id)->and($order->merchant_id)->toBe($shop->id)

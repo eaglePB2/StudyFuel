@@ -36,7 +36,7 @@ Route::withoutMiddleware('web')->group(function () {
     }
 
     if (FakeGateway::devPageEnabled()) {
-        Route::get('/dev/fake-paypal/{id}', [PaymentPageController::class, 'fakePayPal'])->where('id', 'FAKE-[A-Z0-9]{12}');
+        Route::get('/dev/fake-paypal/{id}', [PaymentPageController::class, 'demoCard'])->where('id', 'DEMO-[A-Z0-9]{12}');
     }
 });
 

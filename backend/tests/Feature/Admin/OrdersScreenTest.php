@@ -120,7 +120,7 @@ it('shows the order on its view page: items, totals, campus times, no placeholde
 
     Livewire::test(ViewOrder::class, ['record' => $order->id])
         ->assertSee($order->code)->assertSee('Aina Rahman')->assertSee('Kopi Corner')->assertSee('RM 5.00')->assertSee('RM 10.00')
-        ->assertSee('3 Dec 2026 10:00')->assertSee('3 Dec 2026 10:05')->assertSee('FAKE-CAP-1')
+        ->assertSee('3 Dec 2026 10:00')->assertSee('3 Dec 2026 10:05')->assertSee('FAKE-CAP-1')->assertSee('Demo')
         ->assertDontSee('Collected')->assertDontSee('Refund id')->assertDontSee('—');
 });
 
@@ -162,7 +162,7 @@ it('refunds from the view page, shows the refund block, audits and mails', funct
 
     Livewire::test(ViewOrder::class, ['record' => $order->id])
         ->callAction('refund', ['reason' => 'Food was cold'])->assertNotified('Order refunded')->assertHasNoActionErrors()
-        ->assertActionHidden('refund')->assertSee('Food was cold')->assertSee('FAKE-REF-')->assertSee('COMPLETED');
+        ->assertActionHidden('refund')->assertSee('Food was cold')->assertSee('DEMO-REF-')->assertSee('COMPLETED');
 
     expect($order->fresh()->status)->toBe(OrderStatus::Refunded)->and($food->fresh()->stock)->toBe(12)
         ->and(AdminAuditLog::where('action', 'order.refunded')->sole()->admin_id)->toBe($this->admin->id);

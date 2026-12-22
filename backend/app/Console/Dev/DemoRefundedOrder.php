@@ -56,12 +56,12 @@ class DemoRefundedOrder extends Command
             ]);
             $order->items()->create(['food_id' => $food->id, 'name' => $food->name, 'unit_price_sen' => $food->price_sen, 'quantity' => 1, 'line_total_sen' => $food->price_sen]);
             $order->payment()->create([
-                'driver' => 'fake', 'provider_order_id' => 'FAKE-'.strtoupper(bin2hex(random_bytes(6))), 'status' => PaymentStatus::Captured,
-                'amount_sen' => $order->total_sen, 'captured_at' => $order->paid_at, 'capture_id' => $this->option('no-capture') ? null : 'FAKE-CAP-'.strtoupper(bin2hex(random_bytes(6))),
+                'driver' => 'fake', 'provider_order_id' => 'DEMO-'.strtoupper(bin2hex(random_bytes(6))), 'status' => PaymentStatus::Captured,
+                'amount_sen' => $order->total_sen, 'captured_at' => $order->paid_at, 'capture_id' => $this->option('no-capture') ? null : 'DEMO-CAP-'.strtoupper(bin2hex(random_bytes(6))),
             ]);
             if (! $refundable) {
                 $order->update(['status' => OrderStatus::Refunded, 'refunded_at' => now(), 'refund_reason' => self::REASON]);
-                $order->payment->update(['status' => PaymentStatus::Refunded, 'refund_id' => 'FAKE-REF-DEMO', 'refund_status' => 'COMPLETED', 'refunded_at' => now()]);
+                $order->payment->update(['status' => PaymentStatus::Refunded, 'refund_id' => 'DEMO-REF-DEMO', 'refund_status' => 'COMPLETED', 'refunded_at' => now()]);
             }
         });
         $this->info($code.($refundable ? ': paid, ready to refund' : ': refunded'));
