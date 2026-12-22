@@ -113,18 +113,25 @@ Sources and regeneration steps are in [assets/branding/README.md](assets/brandin
 
 ## Integration test (real backend)
 
-`integration_test/auth_flow_test.dart` runs the whole SF-P2 auth flow (register, verify email, logout, forgot/reset password, login) on an Android emulator against the real Laravel API, reading the emailed codes from Mailpit.
+Every `integration_test/*_test.dart` (not `demo/`, which is the footage recorder) runs on an Android emulator against a **dedicated backend stack**: compose project `it1`, started and seeded by the runner. The main `studyfuel` stack is never touched, so its payment driver (Stripe) and data stay yours.
 
-Prerequisites:
-
-- `docker compose up -d` from the repo root (API on :8000, Mailpit on :8025).
-- An Android emulator running (the debug build allows cleartext to `10.0.2.2` and `localhost` only).
-
-```
-C:\devlutterinlutter.bat test integration_test/auth_flow_test.dart -d emulator-5554
+```powershell
+& "$env:LOCALAPPDATA/Android/Sdk/emulator/emulator.exe" -avd Pixel_10   # wait until it has booted (emulator-5554)
+node tools/integration/run.mjs                    # all files, once
+node tools/integration/run.mjs --runs 2           # all files twice, database reset before each pass
+node tools/integration/run.mjs orders_flow_test.dart   # chosen files only
 ```
 
-Optional overrides: `--dart-define=API_BASE_URL=http://10.0.2.2:8000/api` and `--dart-define=MAILPIT_URL=http://10.0.2.2:8025`. Each run registers a fresh `it<timestamp>@student.example.edu` account.
+Needs Docker, Node 22+ and Flutter (`FLUTTER`, `ADB`, `DEVICE` env override the default paths and `emulator-5554`). On a fresh clone the first start installs `backend/vendor` (the one-shot `composer` service); later starts skip it.
+
+What the runner does (`tools/integration/run.mjs`, override `tools/integration/compose.it.yml`):
+
+1. Starts project `it1` (API :8107, Mailpit :8130, database :5447, all on 127.0.0.1) with `PAYMENT_DRIVER=fake` and empty Stripe/PayPal keys on the app **and** the queue worker. The override is read only by this runner.
+2. Preflight: asks the app and queue containers for the resolved payment driver and aborts (exit 2) unless it is `fake`. The checkout tests need the demo card page ("Card payment (demo)"), which exists only on the fake driver.
+3. Resets the database (`migrate:fresh --seed`) and seeds what the tests are written against: the `PartnerSalesDemoSeeder` sales history and the `SF-DEMRFD` refunded order. `Kopi O` is hidden by an admin only while `partner_menu_flow_test.dart` runs. Browse and sales data are date-relative (the shop closed "today", sales up to today), which is why each pass starts from a fresh seed; a pass that crosses midnight (Kuala Lumpur) prints a warning, run it again.
+4. Clears the cache before each file (login is throttled to 5 a minute per account, and files log in as the same merchant back to back), runs `flutter test integration_test/<file> -d emulator-5554` with `API_BASE_URL=http://10.0.2.2:8107/api` and `MAILPIT_URL=http://10.0.2.2:8130`, and prints a PASS/FAIL table with seconds per file. Exit code 1 if any file failed.
+
+The stack is left running (a rerun is faster). Stop it with `docker compose -p it1 down`; add `-v` to drop its database volume. `--no-up` skips starting it when it is already up.
 
 ## Known limitations
 

@@ -12,7 +12,7 @@ import 'package:studyfuel/features/checkout/payment_web_view_factory.dart';
 import 'package:studyfuel/features/student_shell/student_shell.dart';
 
 import 'support/advance_order.dart';
-import 'support/fake_paypal_page.dart';
+import 'support/demo_card_payment_page.dart';
 import 'support/helpers.dart';
 
 Finder _foodCard(String name) =>
@@ -38,7 +38,7 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           paymentWebViewBuilderProvider.overrideWithValue(
-            (spec) => FakePayPalPage(spec: spec),
+            (spec) => DemoCardPaymentPage(spec: spec),
           ),
         ],
         child: const StudyfuelApp(),

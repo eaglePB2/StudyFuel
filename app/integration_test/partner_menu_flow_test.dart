@@ -11,6 +11,7 @@ import 'package:studyfuel/core/api/token_store.dart';
 import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/storage/shared_preferences_provider.dart';
 import 'package:studyfuel/features/merchant_menu/menu_food_row.dart';
+import 'package:studyfuel/features/merchant_menu/merchant_menu_screen.dart';
 import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 
 import 'support/helpers.dart';
@@ -29,6 +30,13 @@ Finder _row(String name) => find.widgetWithText(MenuFoodRow, name);
 
 Finder _inRow(String name, Finder what) =>
     find.descendant(of: _row(name), matching: what);
+
+/// The row's switch once it takes taps again: while a toggle's PATCH is in
+/// flight the app already shows the new state but the switch is disabled.
+Finder _enabledSwitch(String name) => _inRow(
+  name,
+  find.byWidgetPredicate((w) => w is Switch && w.onChanged != null),
+);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -105,9 +113,10 @@ void main() {
     await pumpUntilFound(tester, _inRow(name, find.text('RM 9.00')));
 
     // Off the menu and back on.
-    await tapOn(tester, _inRow(name, find.byType(Switch)));
+    await tapOn(tester, _enabledSwitch(name));
     await pumpUntilFound(tester, _inRow(name, find.text('Off menu')));
-    await tapOn(tester, _inRow(name, find.byType(Switch)));
+    await pumpUntilFound(tester, _enabledSwitch(name));
+    await tapOn(tester, _enabledSwitch(name));
     await pumpUntilGone(tester, _inRow(name, find.text('Off menu')));
 
     // Quick stock to 20: the Low badge goes. Opened from the overflow menu:
@@ -160,7 +169,20 @@ void main() {
         matching: find.text('Menu'),
       ),
     );
-    await pumpUntilFound(tester, _row(_seededHiddenFood));
+    // The list is lazy: the seeded food may be below the fold.
+    await tester.scrollUntilVisible(
+      _row(_seededHiddenFood),
+      200,
+      // The chip row scrolls sideways too: only the vertical list.
+      scrollable: find
+          .descendant(
+            of: find.byType(MerchantMenuScreen),
+            matching: find.byWidgetPredicate(
+              (w) => w is Scrollable && w.axis == Axis.vertical,
+            ),
+          )
+          .first,
+    );
     expect(
       _inRow(_seededHiddenFood, find.text('Hidden by admin')),
       findsOneWidget,
