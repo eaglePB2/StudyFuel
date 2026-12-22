@@ -4,6 +4,19 @@
 name: studyfuel
 
 services:
+  # One-shot: installs backend/vendor on a fresh clone, then exits. `app` waits for it, so the slow install (~22 min on a
+  # Windows bind mount) happens before the app container exists and cannot trip the app healthcheck. With vendor already
+  # in place it is a no-op (a few seconds). Not an `app` entrypoint step: the entrypoint's `artisan key:generate` needs vendor.
+  composer:
+    build: ./backend
+    entrypoint: ["sh", "-c"]
+    # Process timeout off: unzip on a Windows bind mount can exceed composer's default 300 s.
+    command: ["[ -f vendor/autoload.php ] || COMPOSER_PROCESS_TIMEOUT=0 composer install --no-interaction --prefer-dist"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ./backend:/var/www/html
+
   app:
     build: ./backend
     ports:
@@ -11,6 +24,8 @@ services:
     volumes:
       - ./backend:/var/www/html
     depends_on:
+      composer:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
 

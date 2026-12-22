@@ -13,8 +13,10 @@ docker compose exec app php artisan migrate --seed
 ```
 
 That is the whole setup. On first start the `app` container creates `backend/.env` from
-`.env.example`, runs `composer install` and generates `APP_KEY` (see `docker/entrypoint.sh`).
-The first start takes a few minutes (image build + composer); later starts take seconds.
+`.env.example` and generates `APP_KEY` (see `docker/entrypoint.sh`). A one-shot `composer` service
+installs `backend/vendor/` first and `app` waits for it, so the first `docker compose up -d` returns
+only when everything is up (exit 0, no second run needed). On a Windows bind mount that first install
+can take 20+ minutes; later starts skip it and take seconds.
 
 Check it:
 
