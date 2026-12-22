@@ -175,6 +175,21 @@ void main() {
       expect(quote.lines.single.problem, LineProblem.soldOut);
     });
 
+    // SF-P4-CHKO-138
+    test('422 amount_too_small carries the server minimum', () async {
+      final adapter = _error(422, 'amount_too_small', {'minimum_sen': 200});
+      final e = await _fails(() => _repo(adapter).createOrder(cart));
+      expect((e as AmountTooSmallException).minimumSen, 200);
+    });
+
+    // SF-P4-CHKO-138
+    test('amount_too_small without minimum_sen stays a plain 422', () async {
+      final e = await _failsApi(
+        () => _repo(_error(422, 'amount_too_small')).createOrder(cart),
+      );
+      expect(e.code, 'amount_too_small');
+    });
+
     test('cart_invalid without a readable quote is an unknown error', () async {
       final e = await _failsApi(
         () => _repo(_error(422, 'cart_invalid')).createOrder(cart),
@@ -317,7 +332,10 @@ void main() {
       );
       final asap = FakeAdapter.json(201, createdOrderJson());
       await _repo(asap).createOrder(cart);
-      expect((asap.requests.single.data as Map).containsKey('pickup_at'), false);
+      expect(
+        (asap.requests.single.data as Map).containsKey('pickup_at'),
+        false,
+      );
     });
 
     test('422 slot_unavailable at create carries the fresh quote', () async {

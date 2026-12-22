@@ -39,6 +39,8 @@ class CheckoutPayBar extends ConsumerWidget {
     final idle = payment is PaymentIdle;
     final choice = ref.watch(pickupChoiceProvider);
     final slot = choice.pickupAt;
+    final minimum = payment is PaymentIdle ? payment.notice?.minimumSen : null;
+    final belowMinimum = minimum != null && quote.totalSen < minimum;
     return SfBottomActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -60,6 +62,7 @@ class CheckoutPayBar extends ConsumerWidget {
             onPressed:
                 quote.canOrder &&
                     !choice.needsSlot &&
+                    !belowMinimum &&
                     (idle || payment is PaymentCreating)
                 ? () => _pay(context, ref)
                 : null,

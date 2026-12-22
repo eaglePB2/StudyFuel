@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/core/router/routes.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
@@ -33,7 +35,12 @@ class CheckoutBody extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final payment = ref.watch(paymentProvider);
     final idleNotice = payment is PaymentIdle ? payment.notice : null;
-    final notice = idleNotice?.inPickup == true ? null : idleNotice;
+    final shownNotice = idleNotice?.inPickup == true ? null : idleNotice;
+    final minimum = shownNotice?.minimumSen;
+    // The minimum warning goes away once the cart is big enough.
+    final notice = minimum != null && quote.totalSen >= minimum
+        ? null
+        : shownNotice;
     final pickupNotice = idleNotice?.inPickup == true ? idleNotice : null;
     final blocking = quote.blocking;
     return RefreshIndicator(
@@ -51,6 +58,15 @@ class CheckoutBody extends ConsumerWidget {
                   message: notice.message,
                   variant: notice.variant,
                 ),
+                if (notice.minimumSen != null) ...[
+                  const SizedBox(height: SfSpacing.sm),
+                  SfButton(
+                    label: 'Back to cart',
+                    variant: SfButtonVariant.outlined,
+                    fullWidth: true,
+                    onPressed: () => context.go(Routes.studentCart),
+                  ),
+                ],
                 const SizedBox(height: SfSpacing.lg),
               ],
               if (blocking != null) ...[

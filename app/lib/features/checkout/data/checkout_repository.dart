@@ -26,8 +26,17 @@ class SlotUnavailableException implements Exception {
   final Quote? quote;
 }
 
+/// 422 `amount_too_small`: the total is below the gateway's smallest charge.
+/// [minimumSen] is the server's figure (config, never hard-coded here).
+class AmountTooSmallException implements Exception {
+  const AmountTooSmallException(this.minimumSen);
+
+  final int minimumSen;
+}
+
 /// The endpoints of docs/api/checkout-v1.md. Failures are thrown as an
-/// [ApiException], or a [CartInvalidException] for `cart_invalid`.
+/// [ApiException], or a [CartInvalidException] for `cart_invalid` and an
+/// [AmountTooSmallException] for `amount_too_small`.
 abstract interface class CheckoutRepository {
   Future<Quote> quote(CartState cart);
   Future<CreatedOrder> createOrder(CartState cart, {DateTime? pickupAt});
@@ -112,6 +121,9 @@ class DioCheckoutRepository implements CheckoutRepository {
       } on FormatException {
         return const ApiUnknownException();
       }
+    }
+    if (api.code == 'amount_too_small' && body?['minimum_sen'] is int) {
+      return AmountTooSmallException(body!['minimum_sen'] as int);
     }
     if (api.code == 'slot_unavailable') {
       try {
