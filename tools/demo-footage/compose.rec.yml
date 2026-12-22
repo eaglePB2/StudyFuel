@@ -1,0 +1,27 @@
+# Compose override loaded ONLY by tools/demo-footage/record.mjs (`-f docker-compose.yml -f tools/demo-footage/compose.rec.yml`).
+# The dev stack (`studyfuel`) never reads it. Real container env beats backend/.env (Laravel's dotenv is immutable),
+# so everything pinned here is the same for the app and the queue worker, whatever the developer's .env says.
+x-rec-env: &rec-env
+  APP_ENV: local
+  PAYMENT_DRIVER: fake # no Stripe/PayPal network call, ever (docs/demo/footage.md)
+  # Empty on purpose: even a bug that picks a real driver finds no credential to use.
+  STRIPE_SECRET: ""
+  STRIPE_WEBHOOK_SECRET: ""
+  PAYPAL_CLIENT_ID: ""
+  PAYPAL_CLIENT_SECRET: ""
+  # Mail only ever goes to this stack's own Mailpit.
+  MAIL_MAILER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  MAIL_USERNAME: ""
+  MAIL_PASSWORD: ""
+  MAIL_SCHEME: ""
+  MAIL_URL: ""
+  # S08's dev route (DevDemoOrderController) creates its student here, on the only domain `base` may wipe.
+  DEV_DEMO_STUDENT_EMAIL: demo-student@footage.example
+
+services:
+  app:
+    environment: *rec-env
+  queue:
+    environment: *rec-env

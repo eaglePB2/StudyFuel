@@ -19,8 +19,6 @@ use Illuminate\Support\Str;
 /** Dev-only (docs/api/partner-orders-v1.md): a paid order at a shop for the demo student, so the app's integration test has one to advance. Routed only in local/testing. */
 class DevDemoOrderController extends Controller
 {
-    private const DEMO_EMAIL = 'demo-student@studyfuel.test';
-
     public function __invoke(Request $request): JsonResponse
     {
         $email = Email::normalise($request->input('merchant_email'));
@@ -62,9 +60,10 @@ class DevDemoOrderController extends Controller
 
     private function demoStudent(): User
     {
-        $student = User::query()->where('email', self::DEMO_EMAIL)->first();
+        $email = config('studyfuel.dev_demo_student_email');
+        $student = User::query()->where('email', $email)->first();
         if ($student === null) {
-            $student = new User(['name' => 'Demo Student', 'email' => self::DEMO_EMAIL]);
+            $student = new User(['name' => 'Demo Student', 'email' => $email]);
             $student->forceFill(['role' => Role::Student, 'email_verified_at' => now(), 'password' => Str::random(40)])->save();
         }
 

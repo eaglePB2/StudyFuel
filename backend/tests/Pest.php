@@ -149,7 +149,7 @@ function userWithRole(Role $role): User
     return $user;
 }
 
-/** What pressing Approve on the fake PayPal page does. */
+/** What pressing Pay on the demo card page does. */
 function approveFakePayment(int $orderId): void
 {
     $payment = Payment::query()->where('order_id', $orderId)->firstOrFail();

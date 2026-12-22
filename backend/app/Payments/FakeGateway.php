@@ -8,7 +8,7 @@ use App\Providers\AppServiceProvider;
 use Illuminate\Support\Str;
 
 /**
- * No network. The "provider page" is the dev-only route /dev/fake-paypal/{id}; pressing Approve there sets
+ * No network. The "provider page" is the dev-only route /dev/fake-paypal/{id}; pressing Pay there sets
  * `approved` in the payment's payload, and capture succeeds only after that.
  */
 class FakeGateway implements PaymentGateway
@@ -27,7 +27,7 @@ class FakeGateway implements PaymentGateway
 
     public function createOrder(Order $order): GatewayOrder
     {
-        $id = 'FAKE-'.Str::upper(Str::random(12));
+        $id = 'DEMO-'.Str::upper(Str::random(12));
 
         return new GatewayOrder($id, url('/dev/fake-paypal/'.$id), ['approved' => false]);
     }
@@ -37,7 +37,7 @@ class FakeGateway implements PaymentGateway
         $this->captureCalls++;
         $approved = (bool) ($payment->payload['approved'] ?? false);
 
-        return new CaptureResult($approved, ['approved' => $approved], $approved ? 'FAKE-CAP-'.Str::upper(Str::random(12)) : null);
+        return new CaptureResult($approved, ['approved' => $approved], $approved ? 'DEMO-CAP-'.Str::upper(Str::random(12)) : null);
     }
 
     public function paysBeforeCapture(): bool
@@ -55,10 +55,10 @@ class FakeGateway implements PaymentGateway
         $this->refundCalls++;
         $trigger = AppServiceProvider::devCommandsEnabled(app()->environment()) && str_starts_with($payment->order->code, self::FAIL_CODE_PREFIX);
         if (self::$failRefunds || $trigger) {
-            return new RefundResult(false, error: 'Fake refund failure.');
+            return new RefundResult(false, error: 'Demo refund failure.');
         }
 
-        return new RefundResult(true, 'FAKE-REF-'.Str::upper(Str::random(12)), 'COMPLETED');
+        return new RefundResult(true, 'DEMO-REF-'.Str::upper(Str::random(12)), 'COMPLETED');
     }
 
     /** The dev page exists only with this driver in a local/testing environment. */

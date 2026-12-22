@@ -15,6 +15,8 @@ const OUT = path.resolve(process.env.FOOTAGE_OUT ?? path.join(ROOT, 'footage-out
 const ADB = process.env.ADB ?? path.join(process.env.LOCALAPPDATA ?? '', 'Android', 'Sdk', 'platform-tools', 'adb.exe');
 const FLUTTER = process.env.FLUTTER ?? 'C:\\dev\\flutter\\bin\\flutter.bat';
 const PROJECT = 'rec1';
+// The override pins PAYMENT_DRIVER=fake (and more) on app AND queue. Only this runner loads it: the dev stack never does.
+const COMPOSE = ['compose', '-p', PROJECT, '-f', 'docker-compose.yml', '-f', 'tools/demo-footage/compose.rec.yml'];
 const PORTS = { APP_PORT: '8106', DB_PORT: '5446', MAILPIT_UI_PORT: '8129' };
 const PHONE = Array.from({ length: 14 }, (_, i) => `S${String(i + 1).padStart(2, '0')}`);
 const ADMIN = ['S15', 'S16', 'S17'];
@@ -38,7 +40,7 @@ const adb = (...a) => run(ADB, a, { allowFail: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function artisan(...a) {
-  return run('docker', ['compose', '-p', PROJECT, 'exec', '-T', '-e', 'DEMO_FOOTAGE_ALLOW=1', '-e', 'ADMIN_DEMO_PASSWORD', '-e', 'PAYMENT_DRIVER=fake', 'app', 'php', 'artisan', ...a]);
+  return run('docker', [...COMPOSE, 'exec', '-T', '-e', 'DEMO_FOOTAGE_ALLOW=1', '-e', 'ADMIN_DEMO_PASSWORD', 'app', 'php', 'artisan', ...a]);
 }
 
 function stateJson(state) {
@@ -54,25 +56,51 @@ function target(id, ext = 'mp4') {
 
 // ---- stack -----------------------------------------------------------------
 if (!flags.has('--no-up')) {
-  run('docker', ['compose', '-p', PROJECT, 'up', '-d', '--build', 'app', 'queue', 'db', 'mailpit'], { allowFail: true });
+  run('docker', [...COMPOSE, 'up', '-d', '--build', 'app', 'queue', 'db', 'mailpit'], { allowFail: true });
   for (let i = 0; i < 120; i++) {
     const h = run('docker', ['inspect', '-f', '{{.State.Health.Status}}', `${PROJECT}-app-1`], { allowFail: true }).trim();
     if (h === 'healthy') break;
     await sleep(5000);
   }
-  run('docker', ['compose', '-p', PROJECT, 'up', '-d', 'app', 'queue', 'db', 'mailpit']);
+  run('docker', [...COMPOSE, 'up', '-d', 'app', 'queue', 'db', 'mailpit']);
   // Speed: the bind-mounted source is slow to stat on Docker Desktop (API calls took 0.4-6 s); see zz-rec.ini.
   run('docker', ['cp', path.join(ROOT, 'tools', 'demo-footage', 'zz-rec.ini'), `${PROJECT}-app-1:/usr/local/etc/php/conf.d/zz-rec.ini`]);
-  run('docker', ['compose', '-p', PROJECT, 'restart', 'app', 'queue']);
+  run('docker', [...COMPOSE, 'restart', 'app', 'queue']);
   for (let i = 0; i < 60; i++) {
     if (run('docker', ['inspect', '-f', '{{.State.Health.Status}}', `${PROJECT}-app-1`], { allowFail: true }).trim() === 'healthy') break;
     await sleep(3000);
   }
 }
+
+// Preflight: the resolved config value (not the env var) in the app AND the queue container must be `fake`.
+// A stack started without the override (or by an older runner) keeps backend/.env's driver and would hit the real Stripe/PayPal.
+// The queue worker crash-loops on a fresh database (no `jobs` table until `base` migrates), so it can only be asked once the
+// database is migrated: the app is checked before the reset, the queue right after it. Both are before any shot is recorded.
+async function requireFakeDriver(service, tries) {
+  let found = 'unknown';
+  for (let i = 0; i < tries; i++) {
+    const r = spawnSync('docker', [...COMPOSE, 'exec', '-T', service, 'php', 'artisan', 'tinker', '--execute=echo "DRIVER=".(config("services.payment_driver") ?? "null");'], { cwd: ROOT, env, encoding: 'utf8' });
+    const m = /DRIVER=(\S+)/.exec(r.stdout ?? '');
+    if (m) {
+      found = m[1];
+      break;
+    }
+    found = `unknown (exit ${r.status}: ${(r.stderr ?? '').trim().slice(0, 200)})`;
+    await sleep(3000); // the container may be mid-restart
+  }
+  if (found !== 'fake') {
+    console.error(`ABORT: payment driver must be fake in the ${service} container, found ${found}. Nothing was recorded.\nThe stack was probably started without tools/demo-footage/compose.rec.yml: run \`docker compose -p ${PROJECT} down -v\`, then re-run this command without --no-up.`);
+    process.exit(2);
+  }
+  console.log(`preflight: ${service} payment driver = fake`);
+}
+await requireFakeDriver('app', 5);
+
 fs.mkdirSync(OUT, { recursive: true });
 for (const id of shots) target(id); // refuse early: before anything is reset or recorded
 console.log('reset database: base');
 artisan('studyfuel:demo-footage', 'base');
+await requireFakeDriver('queue', 30);
 
 // ---- phone -----------------------------------------------------------------
 function demoMode(on) {

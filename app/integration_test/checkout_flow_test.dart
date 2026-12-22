@@ -69,8 +69,8 @@ void main() {
 
     // 3. Pay with PayPal (fake driver), approve on its page.
     await tapOn(tester, find.text('Pay · RM 6.00'));
-    await _waitFor(tester, find.text('Approve on fake PayPal'));
-    await tapOn(tester, find.text('Approve on fake PayPal'));
+    await _waitFor(tester, find.text('Pay'));
+    await tapOn(tester, find.text('Pay'));
 
     // 4. Success: the order code is on screen and the cart is empty.
     await _waitFor(tester, find.text('Payment successful'));

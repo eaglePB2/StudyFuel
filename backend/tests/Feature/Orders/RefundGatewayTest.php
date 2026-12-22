@@ -96,7 +96,7 @@ it('writes the capture id when an order is captured', function () {
     $this->postJson("/api/v1/orders/{$order}/capture", [], bearer($user))->assertOk();
 
     $payment = Payment::where('order_id', $order)->sole();
-    expect($payment->status)->toBe(PaymentStatus::Captured)->and($payment->capture_id)->toStartWith('FAKE-CAP-');
+    expect($payment->status)->toBe(PaymentStatus::Captured)->and($payment->capture_id)->toStartWith('DEMO-CAP-');
 });
 
 it('reads the capture id from a PayPal capture response', function () {

@@ -150,7 +150,7 @@ class OrderResource extends Resource
                 ]),
             ),
             Section::make('Payment')->columns(3)->visible(fn (Order $r) => $r->payment !== null)->schema([
-                TextEntry::make('payment.driver')->label('Driver'),
+                TextEntry::make('payment.driver')->label('Driver')->formatStateUsing(fn (string $state) => $state === 'fake' ? 'Demo' : $state), // the internal key stays `fake`
                 TextEntry::make('payment.provider_order_id')->label('Provider order id'),
                 TextEntry::make('payment.capture_id')->label('Capture id')->placeholder('Not captured'),
                 TextEntry::make('payment.amount_sen')->label('Amount')->formatStateUsing(fn (int $state) => 'RM '.self::rm($state)),

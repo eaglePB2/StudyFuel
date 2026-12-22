@@ -193,3 +193,28 @@ it('gives every stall and every food a generated picture that the media route ca
         expect(Storage::disk('local')->exists($path))->toBeTrue();
     }
 });
+
+it('lets S08 add its student on a domain the base wipe guard accepts', function () {
+    $shop = mkShop();
+    mkFood($shop, ['stock' => 5]);
+    config(['studyfuel.dev_demo_student_email' => 'demo-student@'.DemoFootageSeeder::DOMAIN]); // what compose.rec.yml sets
+
+    test()->postJson('/dev/partner/demo-order', ['merchant_email' => $shop->user->email], ['Accept' => 'text/html'])->assertCreated();
+
+    expect(User::where('email', 'not like', '%@'.DemoFootageSeeder::DOMAIN)->where('id', '!=', $shop->user->id)->exists())->toBeFalse()
+        ->and(User::where('email', 'demo-student@'.DemoFootageSeeder::DOMAIN)->count())->toBe(1);
+});
+
+it('pins the fake payment driver and empty gateway keys on the recording stack app and queue', function () {
+    $file = base_path('../tools/demo-footage/compose.rec.yml');
+    $root = dirname($file, 3);
+    if (! is_file($file)) {
+        test()->markTestSkipped('the dev container mounts only backend/: copy tools/ and docker-compose.yml next to it to run this'); // shortcut: skipped in the stock container, so run it by hand after changing compose.rec.yml
+    }
+    $yaml = file_get_contents($file); // no YAML parser in the dependencies: the anchor is shared by both services, so text checks cover both
+    foreach (['PAYMENT_DRIVER: fake', 'STRIPE_SECRET: ""', 'STRIPE_WEBHOOK_SECRET: ""', 'PAYPAL_CLIENT_ID: ""', 'PAYPAL_CLIENT_SECRET: ""', 'DEV_DEMO_STUDENT_EMAIL: demo-student@'.DemoFootageSeeder::DOMAIN] as $line) {
+        expect($yaml)->toContain($line);
+    }
+    expect(preg_match_all('/^    environment: \*rec-env$/m', $yaml))->toBe(2); // app and queue
+    expect(file_get_contents($root.'/docker-compose.yml'))->not->toContain('PAYMENT_DRIVER'); // the dev stack is untouched
+});
