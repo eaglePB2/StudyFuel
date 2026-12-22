@@ -24,6 +24,12 @@ WidgetbookComponent sfListRowComponent() {
                 onTap: () {},
               ),
               SfListRow(
+                icon: Icons.dark_mode_outlined,
+                label: 'Theme',
+                value: 'Dark',
+                onTap: () {},
+              ),
+              SfListRow(
                 icon: Icons.logout,
                 label: 'Log out',
                 destructive: true,

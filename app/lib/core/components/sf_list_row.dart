@@ -44,26 +44,32 @@ class SfListRow extends StatelessWidget {
               horizontal: SfSpacing.lg,
               vertical: SfSpacing.sm,
             ),
-            child: Row(
-              children: [
-                Icon(icon, size: SfSizes.iconMd, color: destructive ? color : muted),
-                const SizedBox(width: SfSpacing.lg),
-                Expanded(
-                  child: Text(label, style: text.bodyLarge?.copyWith(color: color)),
-                ),
-                if (value != null) ...[
-                  const SizedBox(width: SfSpacing.sm),
-                  Flexible(
-                    child: Text(
-                      value!,
-                      textAlign: TextAlign.end,
-                      style: text.bodyMedium?.copyWith(color: muted),
-                    ),
+            // The value is a fixed-flex child capped at half the row, so the
+            // label is the only Expanded child and takes every leftover pixel:
+            // the chevron always sits flush at the trailing edge.
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                children: [
+                  Icon(icon, size: SfSizes.iconMd, color: destructive ? color : muted),
+                  const SizedBox(width: SfSpacing.lg),
+                  Expanded(
+                    child: Text(label, style: text.bodyLarge?.copyWith(color: color)),
                   ),
+                  if (value != null) ...[
+                    const SizedBox(width: SfSpacing.sm),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                      child: Text(
+                        value!,
+                        textAlign: TextAlign.end,
+                        style: text.bodyMedium?.copyWith(color: muted),
+                      ),
+                    ),
+                  ],
+                  if (!destructive)
+                    Icon(Icons.chevron_right, size: SfSizes.iconMd, color: muted),
                 ],
-                if (!destructive)
-                  Icon(Icons.chevron_right, size: SfSizes.iconMd, color: muted),
-              ],
+              ),
             ),
           ),
         ),
