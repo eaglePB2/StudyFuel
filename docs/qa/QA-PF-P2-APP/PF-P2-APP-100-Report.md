@@ -4,8 +4,8 @@ module: "Menu (MENU)"
 date: "2026-12-02"
 auditor: Ian
 bugs: 0
-wishlists: 6
-passes: 10
+wishlists: 7
+passes: 12
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
 ---
@@ -93,3 +93,11 @@ sign-off: false
 ![[PF-P2-MENU-119]]
 
 ![[PF-P2-MENU-120]]
+
+## Audit 2026-12-22: FoodPhotoField button width (uncommitted diff)
+
+**Verdict: PASS.** No bug. The photo button is now 160dp wide, equal to the preview, in the food form and the store form. flutter test (merchant_menu and merchant_store): 193 passed, 0 failed. One Low wishlist item: the test does not assert button height.
+
+- [PF-P2-MENU-121](PF-P2-MENU-121.md): button matches the preview (verified)
+- [PF-P2-MENU-122](PF-P2-MENU-122.md): related suites pass (verified)
+- [PF-P2-MENU-123](PF-P2-MENU-123.md): width test skips height (wishlist, Low)

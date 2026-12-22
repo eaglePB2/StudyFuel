@@ -65,12 +65,16 @@ class FoodPhotoField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: SfSpacing.sm),
-        SfButton(
-          key: const Key('food-photo-button'),
-          label: _hasPhoto ? 'Change photo' : 'Add photo',
-          icon: Icons.photo_camera_outlined,
-          variant: SfButtonVariant.tonal,
-          onPressed: onTap,
+        SizedBox(
+          width: _size,
+          child: SfButton(
+            key: const Key('food-photo-button'),
+            label: _hasPhoto ? 'Change photo' : 'Add photo',
+            icon: Icons.photo_camera_outlined,
+            variant: SfButtonVariant.tonal,
+            fullWidth: true,
+            onPressed: onTap,
+          ),
         ),
         const SizedBox(height: SfSpacing.xs),
         Text(
