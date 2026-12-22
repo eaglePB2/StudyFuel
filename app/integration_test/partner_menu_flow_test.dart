@@ -16,8 +16,10 @@ import 'package:studyfuel/features/merchant_shell/merchant_shell.dart';
 
 import 'support/helpers.dart';
 
-// Backend dependency (AF-P2): run `php artisan studyfuel:demo-admin-hide` first
-// (dev hook, local only). It hides the first food of the merchant's demo shop.
+// Backend dependency (AF-P2): `php artisan studyfuel:demo-admin-hide` (dev
+// hook, local only; tools/integration/run.mjs runs it for this file only,
+// because browse_flow needs the food visible). It hides the first food of the
+// merchant's demo shop.
 const _seededHiddenFood = 'Kopi O';
 
 Finder _byKey(String key) => find.byKey(Key(key));
@@ -169,19 +171,20 @@ void main() {
         matching: find.text('Menu'),
       ),
     );
-    // The list is lazy: the seeded food may be below the fold.
+    // The list is lazy: the seeded food may be below the fold. The chip row
+    // scrolls sideways too, so look for the vertical list, and wait for it:
+    // it does not exist while the menu is still loading.
+    final list = find.descendant(
+      of: find.byType(MerchantMenuScreen),
+      matching: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axis == Axis.vertical,
+      ),
+    );
+    await pumpUntilFound(tester, list);
     await tester.scrollUntilVisible(
       _row(_seededHiddenFood),
       200,
-      // The chip row scrolls sideways too: only the vertical list.
-      scrollable: find
-          .descendant(
-            of: find.byType(MerchantMenuScreen),
-            matching: find.byWidgetPredicate(
-              (w) => w is Scrollable && w.axis == Axis.vertical,
-            ),
-          )
-          .first,
+      scrollable: list.first,
     );
     expect(
       _inRow(_seededHiddenFood, find.text('Hidden by admin')),

@@ -30,6 +30,15 @@ const files = named.length
   ? named.map((f) => path.basename(f))
   : fs.readdirSync(TEST_DIR).filter((f) => f.endsWith('_test.dart')).sort(); // demo/ is a subfolder: never picked up
 
+// Pickup slots and "closing soon" follow the server clock (Asia/Kuala_Lumpur): the all-day stall counts as closing from
+// 23:29:59 and the slot wheel never crosses midnight, so the checkout tests cannot pass late in the evening.
+function requireDaytime() {
+  const hhmm = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit' });
+  if (hhmm >= '23:00') {
+    console.error(`ABORT: it is ${hhmm} in Kuala Lumpur. The checkout tests need 00:00-23:00 there (stalls close at 23:29, no pickup slots after about 23:00). Run again after midnight.`);
+    process.exit(3);
+  }
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function run(cmd, a, opts = {}) {
   const r = spawnSync(cmd, a, { cwd: ROOT, env, encoding: 'utf8', shell: cmd.endsWith('.bat'), maxBuffer: 1 << 28, ...opts });
@@ -80,6 +89,7 @@ if (!noUp) {
   run('docker', [...COMPOSE, 'up', '-d', 'app', 'queue', 'db', 'mailpit']);
 }
 await requireFakeDriver('app', 5);
+requireDaytime();
 
 if (!run(ADB, ['devices'], { allowFail: true }).stdout.includes(`${DEVICE}\tdevice`)) {
   throw new Error(`no ${DEVICE}: start the Pixel_10 AVD first ("$LOCALAPPDATA/Android/Sdk/emulator/emulator.exe" -avd Pixel_10)`);
@@ -91,12 +101,14 @@ const defines = [`API_BASE_URL=http://10.0.2.2:${PORTS.APP_PORT}/api`, `MAILPIT_
 const NEEDS_ADMIN_HIDE = new Set(['partner_menu_flow_test.dart']);
 const results = [];
 for (let n = 1; n <= runs; n++) {
+  requireDaytime();
   resetAndSeed();
   await requireFakeDriver('queue', 30);
   const klDate = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }); // the seeders' "today"
   const seededOn = klDate();
   for (const f of files) {
     // Login is throttled at 5 a minute per email and IP: files run back to back as the same merchant or student can hit it.
+    requireDaytime();
     artisan('cache:clear');
     artisan('studyfuel:demo-admin-hide', ...(NEEDS_ADMIN_HIDE.has(f) ? [] : ['--restore']));
     const t0 = Date.now();

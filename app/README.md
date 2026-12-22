@@ -131,6 +131,8 @@ What the runner does (`tools/integration/run.mjs`, override `tools/integration/c
 3. Resets the database (`migrate:fresh --seed`) and seeds what the tests are written against: the `PartnerSalesDemoSeeder` sales history and the `SF-DEMRFD` refunded order. `Kopi O` is hidden by an admin only while `partner_menu_flow_test.dart` runs. Browse and sales data are date-relative (the shop closed "today", sales up to today), which is why each pass starts from a fresh seed; a pass that crosses midnight (Kuala Lumpur) prints a warning, run it again.
 4. Clears the cache before each file (login is throttled to 5 a minute per account, and files log in as the same merchant back to back), runs `flutter test integration_test/<file> -d emulator-5554` with `API_BASE_URL=http://10.0.2.2:8107/api` and `MAILPIT_URL=http://10.0.2.2:8130`, and prints a PASS/FAIL table with seconds per file. Exit code 1 if any file failed.
 
+**Time of day:** the checkout tests follow the server clock (Asia/Kuala_Lumpur). The all-day stall counts as closing from 23:29 and there are no pickup slots after about 23:00, so the runner refuses to start (exit 3) between 23:00 and midnight there.
+
 The stack is left running (a rerun is faster). Stop it with `docker compose -p it1 down`; add `-v` to drop its database volume. `--no-up` skips starting it when it is already up.
 
 ## Known limitations

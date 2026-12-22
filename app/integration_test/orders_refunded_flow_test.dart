@@ -11,9 +11,9 @@ import 'package:studyfuel/features/student_shell/student_shell.dart';
 
 import 'support/helpers.dart';
 
-// The demo order comes from the backend dev command (idempotent, local only),
-// run on the host before this test:
-//   docker compose -p studyfuel exec -T app php artisan studyfuel:demo-refunded-order
+// The demo order comes from the backend dev command (idempotent, local only);
+// tools/integration/run.mjs runs it after resetting the database:
+//   php artisan studyfuel:demo-refunded-order
 // It gives student@studyfuel.test the refunded order SF-DEMRFD.
 const _code = 'SF-DEMRFD';
 const _refundReason = 'Demo: the stall ran out of rice';
