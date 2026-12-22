@@ -21,15 +21,18 @@ void main() {
     }
   });
 
-  test('every wordmark line reuses StudyFuel\'s ribbon paths', () {
-    Set<String> ribbons(String b) => RegExp(r'<path[^>]*fill="url\(#[^>]*>')
-        .allMatches(_read('../brand/svg/$b-wordmark-line.svg'))
-        .map((m) => RegExp(r'\sd="([^"]*)"').firstMatch(m.group(0)!)!.group(1)!)
-        .toSet();
-    final reference = ribbons('studyfuel');
-    expect(reference, isNotEmpty);
-    expect(ribbons('partnerfuel'), reference);
-    expect(ribbons('adminfuel'), reference);
+  test('every wordmark line carries its own mark\'s ribbon, right as in the mark and left mirrored', () {
+    // Same drawing = same sequence of path commands; the coordinates differ (scaled, placed, mirrored).
+    String shape(String d) => d.replaceAll(RegExp(r'[^MLCHVZ]'), '');
+    final d = RegExp(r'\sd="([^"]*)"');
+    for (final b in _brands) {
+      final mark = RegExp(r'<path[^>]*>').allMatches(_read('../brand/svg/$b-mark.svg')).map((m) => shape(d.firstMatch(m.group(0)!)!.group(1)!)).toList();
+      final line = RegExp(r'<path class="ribbon"[^>]*>').allMatches(_read('../brand/svg/$b-wordmark-line.svg')).map((m) => shape(d.firstMatch(m.group(0)!)!.group(1)!)).toList();
+      final ribbon = mark.sublist(mark.length - 2);
+      expect(line, hasLength(4), reason: b);
+      expect(line.sublist(0, 2), ribbon, reason: '$b left');
+      expect(line.sublist(2), ribbon, reason: '$b right');
+    }
   });
 
   test('every on-dark asset has a base file', () {
