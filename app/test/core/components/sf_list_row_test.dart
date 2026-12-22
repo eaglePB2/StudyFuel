@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/components/components.dart';
+import 'package:studyfuel/core/tokens/sf_spacing.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/render_matrix.dart';
@@ -75,6 +76,45 @@ void main() {
     expect(tester.widget<Text>(find.text('Log out')).style?.color, color);
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
+
+  // Ahem glyphs are full-em squares, so only a SHORT value is narrower than
+  // its half of the row, as real fonts are. That is the case that regressed.
+  for (final width in [360.0, 320.0]) {
+    testWidgets('chevrons share one right edge at ${width.toInt()}dp', (tester) async {
+      await pumpApp(
+        tester,
+        Column(
+          children: [
+            SfListRow(icon: Icons.person_outline, label: 'Edit profile', onTap: () {}),
+            SfListRow(
+              icon: Icons.brightness_6_outlined,
+              label: 'Appearance',
+              value: 'Dark',
+              onTap: () {},
+            ),
+            SfListRow(
+              icon: Icons.help_outline,
+              label: 'A rather long label that has to wrap',
+              value: 'A very long value that must wrap or shrink instead of overflowing',
+              onTap: () {},
+            ),
+          ],
+        ),
+      );
+      tester.view.physicalSize = Size(width, 800);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final edges = tester
+          .widgetList(find.byIcon(Icons.chevron_right))
+          .map((w) => tester.getTopRight(find.byWidget(w)).dx)
+          .toList();
+      final rowRight = tester.getTopRight(find.byType(Column).first).dx;
+      expect(edges, hasLength(3));
+      for (final e in edges) {
+        expect(e, rowRight - SfSpacing.lg, reason: 'chevron right edges: $edges');
+      }
+    });
+  }
 
   testWidgets('a long label wraps at 200% text without overflow', (tester) async {
     await pumpApp(
