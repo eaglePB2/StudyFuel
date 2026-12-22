@@ -55,8 +55,9 @@ keep their colour. Letterforms (flat fills) against the surface:
 | StudyFuel | app dark | green `#7ED957` | 10.57 | unchanged |
 | PartnerFuel | app dark | coral `#FF5757`, violet `#8C52FF` | 5.97, 4.22 | unchanged |
 
-**Open, not changed (PO's call):** on the app's light surface the StudyFuel green `#7ED957` is 1.69:1 and the PartnerFuel coral
-`#FF5757` is 3.11:1 on white (2.98 on `#FAFAFC`). Both are main letterforms; a light variant is one more line in `JOBS`.
+**Kept as they are (PO decision 2026-12-22):** on the app's light surface the StudyFuel green `#7ED957` is 1.69:1 and the PartnerFuel coral
+`#FF5757` is 3.11:1 on white (2.98 on `#FAFAFC`). Logotypes are exempt from WCAG 1.4.3 / 1.4.11, so no light variant is made
+(closes SF-P1-CORE-058 and PF-P1-CORE-013). If one is ever wanted, it is one more line in `JOBS`.
 
 ## Palette
 
