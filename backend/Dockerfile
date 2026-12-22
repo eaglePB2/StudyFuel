@@ -1,6 +1,7 @@
 FROM dunglas/frankenphp:1.14-php8.5
 
 # Dev image. Source is bind-mounted over /var/www/html by docker-compose.
+# `composer install` is not part of startup: the one-shot `composer` service in docker-compose.yml does it before `app` starts.
 # Plain `frankenphp php-server` (not Octane): normal per-request PHP with opcache, proper HTTP/1.1 keep-alive framing.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip \

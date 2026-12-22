@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-083"
 name: "Fresh clone needs second up"
 type: "Wishlist"
-status: "Open"
+status: "Resolved"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -45,3 +45,5 @@ With an empty `backend/vendor/`, the entrypoint runs `composer install` before t
 **Not checked:** Behaviour on a faster disk (WSL2 filesystem) where composer may finish inside 300 s.
 
 ## History
+
+- 2026-12-22: Resolved. One-shot `composer` compose service installs vendor before `app` starts (PO decision). Fresh-clone `up -d` exit 0 in 947 s, app healthy. Report: docs/qa/QA-SF-P1-COMPOSER1SHOT/QA-SF-P1-COMPOSER1SHOT-P00-Report.md (PASS).
