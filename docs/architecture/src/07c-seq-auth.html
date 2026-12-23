@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign-up: register, email code, verify</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1060px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · StudyFuel sign-up</p>
+    <h1>Sign-up: register, email code, verify</h1>
+    <div class="diagram-container">
+<svg viewBox="0 0 1060 796" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="07c-seq-auth-title 07c-seq-auth-desc">
+<title id="07c-seq-auth-title">Sign-up: register, email code, verify</title>
+<desc id="07c-seq-auth-desc">Sequence diagram: a student registers with a university email, the API issues a Sanctum token and queues a 6-digit email code, then verifies the code the student types in.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker><marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<line x1="130" y1="128" x2="130" y2="664" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="330" y1="128" x2="330" y2="664" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="530" y1="128" x2="530" y2="664" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="730" y1="128" x2="730" y2="664" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="930" y1="128" x2="930" y2="664" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="134" y1="192" x2="326" y2="192" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 334 232 H 360 Q 366 232 366 238 V 250 Q 366 256 360 256 H 334" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="334" y1="288" x2="526" y2="288" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 534 328 H 560 Q 566 328 566 334 V 346 Q 566 352 560 352 H 534" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="534" y1="384" x2="726" y2="384" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<line x1="326" y1="424" x2="134" y2="424" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<line x1="734" y1="464" x2="926" y2="464" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="134" y1="504" x2="326" y2="504" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<line x1="334" y1="544" x2="526" y2="544" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 534 584 H 560 Q 566 584 566 590 V 602 Q 566 608 560 608 H 534" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="326" y1="640" x2="134" y2="640" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="163.5" y="174" width="133.0" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="183" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">POST /v1/auth/register</text>
+<rect x="372.0" y="231" width="133.0" height="12" rx="2" fill="#f5f5f5"/><text x="378" y="240" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Validate; email domain</text>
+<rect x="372.0" y="243" width="144.0" height="12" rx="2" fill="#f5f5f5"/><text x="378" y="252" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">in allowed list (config)</text>
+<rect x="374.5" y="270" width="111.0" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="279" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">send(user, verify)</text>
+<rect x="572.0" y="327" width="127.5" height="12" rx="2" fill="#f5f5f5"/><text x="578" y="336" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">6-digit code, hashed,</text>
+<rect x="572.0" y="339" width="100.0" height="12" rx="2" fill="#f5f5f5"/><text x="578" y="348" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">valid 15 minutes</text>
+<rect x="582.8" y="366" width="94.5" height="12" rx="2" fill="#f5f5f5"/><text x="630.0" y="375" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">queue email job</text>
+<rect x="158.0" y="406" width="144.0" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="415" fill="#bf4520" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">201 Sanctum token + user</text>
+<rect x="785.5" y="446" width="89.0" height="12" rx="2" fill="#f5f5f5"/><text x="830.0" y="455" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">send over SMTP</text>
+<rect x="152.5" y="486" width="155.0" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="495" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">POST /v1/auth/email/verify</text>
+<rect x="388.2" y="526" width="83.5" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="535" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">consume(code)</text>
+<rect x="572.0" y="583" width="133.0" height="12" rx="2" fill="#f5f5f5"/><text x="578" y="592" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Check hash and expiry,</text>
+<rect x="572.0" y="595" width="122.0" height="12" rx="2" fill="#f5f5f5"/><text x="578" y="604" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">5 wrong tries per IP</text>
+<rect x="177.2" y="622" width="105.5" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="631" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">200 user verified</text>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="66" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="81.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+<text x="130" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Student app</text>
+<text x="130" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Flutter</text>
+<rect x="258" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="258" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="266" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="281.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="330" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Auth API</text>
+<text x="330" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/v1/auth/*</text>
+<rect x="458" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="458" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="466" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="481.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="530" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">EmailCodes</text>
+<text x="530" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Services</text>
+<rect x="658" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="658" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="666" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="681.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="730" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Queue worker</text>
+<text x="730" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">queue:work</text>
+<rect x="858" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="858" y="72" width="144" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="866" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="881.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="930" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">SMTP (Mailpit)</text>
+<text x="930" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">local compose</text>
+<text x="56" y="688" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">The student reads the code in their mailbox between the register and verify requests. Verify needs the token from register (auth:sanctum).</text>
+<text x="56" y="704" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">Forgot / reset password uses the same EmailCodes service; left out to stay within the lifeline budget.</text>
+<line x1="56" y1="724" x2="1004" y2="724" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="56" y="740" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="56" y="756" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="78" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Mobile app</text>
+<rect x="152" y="756" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="174" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Backend component</text>
+<rect x="283" y="756" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="305" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">External</text>
+<line x1="369" y1="761" x2="397" y2="761" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="405" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">HTTP request</text>
+<line x1="489" y1="761" x2="517" y2="761" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="525" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Internal call</text>
+<line x1="614" y1="761" x2="642" y2="761" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<text x="650" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Queued</text>
+<line x1="704" y1="761" x2="732" y2="761" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="740" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Return</text>
+<line x1="794" y1="761" x2="822" y2="761" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="830" y="764" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Headline response</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

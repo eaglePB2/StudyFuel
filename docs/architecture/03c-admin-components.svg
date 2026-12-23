@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="03c-admin-components-title 03c-admin-components-desc" id="d-03c-admin-components-root">
+        <title id="03c-admin-components-title">Admin panel: components</title>
+        <desc id="03c-admin-components-desc">Component diagram of the Filament admin panel showing resources, policies, admin services, queued notifications, the payment gateway and the data layer.</desc>
+        <defs>
+      <style>#d-03c-admin-components-root { --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-03c-admin-components-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-03c-admin-components-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-03c-admin-components-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="d-03c-admin-components-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="d-03c-admin-components-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="d-03c-admin-components-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<path d="M 160,144 V 232" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-03c-admin-components-arrow)"/>
+<path d="M 160,328 V 408" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-03c-admin-components-arrow)"/>
+<path d="M 280,280 H 360" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-03c-admin-components-arrow)"/>
+<path d="M 600,280 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-03c-admin-components-arrow)"/>
+<path d="M 440,328 V 432" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-03c-admin-components-arrow)"/>
+<path d="M 600,312 H 632 Q 640,312 640,320 V 464 Q 640,472 648,472 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-03c-admin-components-arrow)"/>
+<rect x="172" y="182" width="44" height="12" rx="2" fill="#f5f5f5"/><text x="194" y="191" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">MOUNTS</text>
+<rect x="174" y="360" width="64" height="12" rx="2" fill="#f5f5f5"/><text x="206" y="369" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">AUTHORISES</text>
+<rect x="302" y="254" width="36" height="12" rx="2" fill="#f5f5f5"/><text x="320" y="263" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CALLS</text>
+<rect x="614" y="254" width="52" height="12" rx="2" fill="#f5f5f5"/><text x="640" y="263" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NOTIFIES</text>
+<rect x="448" y="372" width="80" height="12" rx="2" fill="#f5f5f5"/><text x="488" y="381" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">READS, WRITES</text>
+<rect x="40" y="64" width="240" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="64" width="240" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="48" y="72" width="36" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="66.0" y="81" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PANEL</text>
+<text x="160.0" y="102" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Filament panel</text>
+<text x="160.0" y="118" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/admin · session login (web guard)</text>
+<text x="160.0" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">role admin, verified, active</text>
+<rect x="40" y="232" width="240" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="232" width="240" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="48" y="240" width="20" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="58.0" y="249" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="160.0" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Resources and widgets</text>
+<text x="160.0" y="286" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Admins · Partners · Students · Shops</text>
+<text x="160.0" y="300" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Foods · Tags · Reviews · Orders</text>
+<text x="160.0" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FAQ · Audit logs · dashboard</text>
+<rect x="40" y="408" width="240" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="408" width="240" height="96" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<rect x="48" y="416" width="40" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="68.0" y="425" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">POLICY</text>
+<text x="160.0" y="446" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Policies</text>
+<text x="160.0" y="462" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AdminPolicy: super admin only</text>
+<text x="160.0" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Partner, Student, Catalogue, Faq,</text>
+<text x="160.0" y="490" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AuditLog: any admin (audit read-only)</text>
+<rect x="360" y="232" width="240" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="360" y="232" width="240" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="368" y="240" width="48" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="392.0" y="249" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SERVICE</text>
+<text x="480.0" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Admin services</text>
+<text x="480.0" y="286" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Accounts · Audit · Faq</text>
+<text x="480.0" y="300" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Moderation · Refunds · Tags</text>
+<text x="480.0" y="314" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PlatformSales (dashboard)</text>
+<rect x="680" y="232" width="240" height="96" rx="6" fill="#f5f5f5"/>
+<rect x="680" y="232" width="240" height="96" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="688" y="240" width="36" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="706.0" y="249" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">QUEUE</text>
+<text x="800.0" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Queued notifications</text>
+<text x="800.0" y="286" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">InviteNotification</text>
+<text x="800.0" y="300" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CatalogueModerated · OrderRefunded</text>
+<rect x="360" y="432" width="240" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="360" y="432" width="240" height="80" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="368" y="440" width="32" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="384.0" y="449" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DATA</text>
+<text x="480.0" y="470" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Eloquent models</text>
+<text x="480.0" y="486" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app/Models · PostgreSQL</text>
+<text x="480.0" y="500" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">incl. admin audit log</text>
+<rect x="680" y="432" width="240" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="680" y="432" width="240" height="80" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="688" y="440" width="32" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="704.0" y="449" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PORT</text>
+<text x="800.0" y="470" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PaymentGateway</text>
+<text x="800.0" y="486" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">via Refunds · see 03b</text>
+<line x1="32" y1="540" x2="928" y2="540" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="32" y="556" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="32" y="564" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="54" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Component</text>
+<rect x="130" y="564" width="14" height="10" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="152" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Access control</text>
+<rect x="252" y="564" width="14" height="10" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<text x="274" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Data</text>
+<rect x="322" y="564" width="14" height="10" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<text x="344" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Queue / port</text>
+<line x1="432" y1="569" x2="460" y2="569" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-03c-admin-components-arrow)"/>
+<text x="468" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Uses</text>
+      </svg>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1104 938" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="erd-accounts-title erd-accounts-desc" id="d-04a-erd-accounts-catalogue-root">
+        <title id="erd-accounts-title">Studyfuel data model: accounts and catalogue</title>
+        <desc id="erd-accounts-desc">Entity-relationship diagram of the users, tokens, email codes, merchants, opening hours, foods and tags tables, key columns only.</desc>
+        <defs>
+      <style>#d-04a-erd-accounts-catalogue-root { --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #d-04a-erd-accounts-catalogue-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-04a-erd-accounts-catalogue-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-04a-erd-accounts-catalogue-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="d-04a-erd-accounts-catalogue-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="d-04a-erd-accounts-catalogue-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="d-04a-erd-accounts-catalogue-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<line x1="260" y1="332" x2="308" y2="332" stroke="#4f5d75" stroke-width="1"/>
+<text x="266" y="324" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">N</text>
+<text x="302" y="324" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" font-weight="600">1</text>
+<line x1="418" y1="188" x2="418" y2="236" stroke="#4f5d75" stroke-width="1"/>
+<text x="426" y="202" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">N</text>
+<text x="426" y="230" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">1</text>
+<line x1="418" y1="404" x2="418" y2="452" stroke="#4f5d75" stroke-width="1"/>
+<text x="426" y="418" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">1</text>
+<text x="426" y="446" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">0..1</text>
+<line x1="260" y1="528" x2="308" y2="528" stroke="#4f5d75" stroke-width="1"/>
+<text x="266" y="520" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">N</text>
+<text x="302" y="520" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" font-weight="600">1</text>
+<line x1="528" y1="528" x2="576" y2="528" stroke="#4f5d75" stroke-width="1"/>
+<text x="534" y="520" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">1</text>
+<text x="570" y="520" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" font-weight="600">N</text>
+<line x1="796" y1="508" x2="844" y2="508" stroke="#4f5d75" stroke-width="1"/>
+<text x="802" y="500" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">1</text>
+<text x="838" y="500" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" font-weight="600">N</text>
+<line x1="954" y1="540" x2="954" y2="588" stroke="#4f5d75" stroke-width="1"/>
+<text x="962" y="554" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">N</text>
+<text x="962" y="582" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">1</text>
+<line x1="528" y1="332" x2="576" y2="332" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<line x1="418" y1="640" x2="418" y2="688" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<line x1="686" y1="680" x2="686" y2="728" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<rect x="308" y="40" width="220" height="148" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="308" y="40" width="220" height="40" rx="6" fill="#2d3142" stroke="none" fill-opacity="0.04"/>
+<rect x="308" y="72" width="220" height="8" fill="#2d3142" fill-opacity="0.04"/>
+<line x1="308" y1="80" x2="528" y2="80" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="324" y="56" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE</text>
+<text x="324" y="72" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">email_codes</text>
+<text x="324" y="100" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># user_id</text>
+<text x="512" y="100" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK · FK users</text>
+<text x="324" y="120" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># purpose</text>
+<text x="512" y="120" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">verify | reset</text>
+<text x="324" y="140" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">code_hash</text>
+<text x="512" y="140" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">string</text>
+<text x="324" y="160" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">attempts</text>
+<text x="512" y="160" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">smallint</text>
+<text x="324" y="180" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">expires_at</text>
+<text x="512" y="180" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">timestamp</text>
+<rect x="308" y="236" width="220" height="168" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.04"/>
+<rect x="308" y="236" width="220" height="40" rx="6" fill="#bf4520" stroke="none" fill-opacity="0.10"/>
+<rect x="308" y="268" width="220" height="8" fill="#bf4520" fill-opacity="0.10"/>
+<line x1="308" y1="276" x2="528" y2="276" stroke="#bf4520" stroke-width="1" stroke-opacity="0.40"/>
+<text x="324" y="252" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE · ROOT OF ALL ROLES</text>
+<text x="324" y="268" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">users</text>
+<text x="324" y="296" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="512" y="296" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK</text>
+<text x="324" y="316" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">email</text>
+<text x="512" y="316" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">unique</text>
+<text x="324" y="336" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">role</text>
+<text x="512" y="336" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">student|merchant|admin</text>
+<text x="324" y="356" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">email_verified_at</text>
+<text x="512" y="356" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">nullable</text>
+<text x="324" y="376" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">deactivated_at</text>
+<text x="512" y="376" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">nullable</text>
+<text x="324" y="396" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">is_super_admin</text>
+<text x="512" y="396" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">bool</text>
+<rect x="40" y="236" width="220" height="148" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="40" y="236" width="220" height="40" rx="6" fill="#2d3142" stroke="none" fill-opacity="0.04"/>
+<rect x="40" y="268" width="220" height="8" fill="#2d3142" fill-opacity="0.04"/>
+<line x1="40" y1="276" x2="260" y2="276" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="56" y="252" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE · SANCTUM</text>
+<text x="56" y="268" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">personal_access_tokens</text>
+<text x="56" y="296" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="244" y="296" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK</text>
+<text x="56" y="316" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">tokenable_type</text>
+<text x="244" y="316" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">morph</text>
+<text x="56" y="336" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">tokenable_id</text>
+<text x="244" y="336" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">morph → users</text>
+<text x="56" y="356" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">token</text>
+<text x="244" y="356" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">unique</text>
+<text x="56" y="376" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">expires_at</text>
+<text x="244" y="376" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">nullable</text>
+<rect x="308" y="452" width="220" height="188" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="308" y="452" width="220" height="40" rx="6" fill="#2d3142" stroke="none" fill-opacity="0.04"/>
+<rect x="308" y="484" width="220" height="8" fill="#2d3142" fill-opacity="0.04"/>
+<line x1="308" y1="492" x2="528" y2="492" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="324" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE</text>
+<text x="324" y="484" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">merchants</text>
+<text x="324" y="512" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="512" y="512" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK</text>
+<text x="324" y="532" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">→ user_id</text>
+<text x="512" y="532" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">FK users · unique</text>
+<text x="324" y="552" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">name</text>
+<text x="512" y="552" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">string</text>
+<text x="324" y="572" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">is_active</text>
+<text x="512" y="572" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">bool</text>
+<text x="324" y="592" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">paused_at/_until</text>
+<text x="512" y="592" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">timestamp</text>
+<text x="324" y="612" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">unlisted_reason</text>
+<text x="512" y="612" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">nullable</text>
+<text x="324" y="632" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">slot_capacity</text>
+<text x="512" y="632" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">1..50</text>
+<rect x="40" y="452" width="220" height="148" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="40" y="452" width="220" height="40" rx="6" fill="#2d3142" stroke="none" fill-opacity="0.04"/>
+<rect x="40" y="484" width="220" height="8" fill="#2d3142" fill-opacity="0.04"/>
+<line x1="40" y1="492" x2="260" y2="492" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="56" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE</text>
+<text x="56" y="484" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">merchant_hours</text>
+<text x="56" y="512" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="244" y="512" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK</text>
+<text x="56" y="532" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">→ merchant_id</text>
+<text x="244" y="532" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">FK merchants</text>
+<text x="56" y="552" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">weekday</text>
+<text x="244" y="552" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">1..7</text>
+<text x="56" y="572" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">opens_at/closes_at</text>
+<text x="244" y="572" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">time</text>
+<text x="56" y="592" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">break_starts/ends</text>
+<text x="244" y="592" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">nullable</text>
+<rect x="576" y="452" width="220" height="228" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="576" y="452" width="220" height="40" rx="6" fill="#2d3142" stroke="none" fill-opacity="0.04"/>
+<rect x="576" y="484" width="220" height="8" fill="#2d3142" fill-opacity="0.04"/>
+<line x1="576" y1="492" x2="796" y2="492" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="592" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE · SOFT DELETE</text>
+<text x="592" y="484" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">foods</text>
+<text x="592" y="512" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="780" y="512" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK</text>
+<text x="592" y="532" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">→ merchant_id</text>
+<text x="780" y="532" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">FK merchants</text>
+<text x="592" y="552" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">name</text>
+<text x="780" y="552" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">string</text>
+<text x="592" y="572" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">price_sen</text>
+<text x="780" y="572" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">int &gt;= 0</text>
+<text x="592" y="592" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">stock</text>
+<text x="780" y="592" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">int &gt;= 0</text>
+<text x="592" y="612" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">is_active</text>
+<text x="780" y="612" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">bool</text>
+<text x="592" y="632" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">rating_average/_count</text>
+<text x="780" y="632" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">cached</text>
+<text x="592" y="652" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">admin_hidden_at</text>
+<text x="780" y="652" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">nullable</text>
+<text x="592" y="672" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">deleted_at</text>
+<text x="780" y="672" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">soft delete</text>
+<rect x="844" y="452" width="220" height="88" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" fill-opacity="0.04"/>
+<rect x="844" y="452" width="220" height="40" rx="6" fill="#2d3142" stroke="none" fill-opacity="0.06"/>
+<rect x="844" y="484" width="220" height="8" fill="#2d3142" fill-opacity="0.06"/>
+<line x1="844" y1="492" x2="1064" y2="492" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="860" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">JOIN TABLE</text>
+<text x="860" y="484" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">food_tag</text>
+<text x="860" y="512" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># → food_id</text>
+<text x="1048" y="512" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK · FK foods</text>
+<text x="860" y="532" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># → tag_id</text>
+<text x="1048" y="532" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK · FK tags</text>
+<rect x="844" y="588" width="220" height="108" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="844" y="588" width="220" height="40" rx="6" fill="#2d3142" stroke="none" fill-opacity="0.04"/>
+<rect x="844" y="620" width="220" height="8" fill="#2d3142" fill-opacity="0.04"/>
+<line x1="844" y1="628" x2="1064" y2="628" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<text x="860" y="604" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE</text>
+<text x="860" y="620" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" font-weight="600">tags</text>
+<text x="860" y="648" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
+<text x="1048" y="648" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK</text>
+<text x="860" y="668" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">name</text>
+<text x="1048" y="668" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">unique · lowercase</text>
+<text x="860" y="688" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">slug</text>
+<text x="1048" y="688" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">unique</text>
+<rect x="576" y="276" width="220" height="80" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="588" y="294" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">REFERENCED BY (04b, 04c)</text>
+<text x="588" y="312" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">orders.user_id</text>
+<text x="588" y="328" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">food_ratings.user_id</text>
+<text x="588" y="344" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">admin_audit_logs.admin_id</text>
+<rect x="308" y="688" width="220" height="48" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="320" y="706" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">REFERENCED BY (04b)</text>
+<text x="320" y="724" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">orders.merchant_id</text>
+<rect x="576" y="728" width="220" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="588" y="746" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">REFERENCED BY (04b)</text>
+<text x="588" y="764" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">order_items.food_id</text>
+<text x="588" y="780" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">food_ratings.food_id</text>
+<rect x="40" y="688" width="220" height="148" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="52" y="706" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">FRAMEWORK TABLES (NOT DRAWN)</text>
+<text x="52" y="730" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">password_reset_tokens</text>
+<text x="52" y="746" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">sessions</text>
+<text x="52" y="762" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">cache, cache_locks</text>
+<text x="52" y="778" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">jobs, job_batches</text>
+<text x="52" y="794" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">failed_jobs</text>
+<text x="52" y="814" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Laravel defaults, no domain data</text>
+<line x1="40" y1="840" x2="1064" y2="840" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="40" y="856" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="120" y="846" width="24" height="12" rx="3" fill="#fff" stroke="#2d3142"/>
+<text x="152" y="856" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">table</text>
+<rect x="200" y="846" width="24" height="12" rx="3" fill="#2d3142" stroke="#4f5d75" stroke-dasharray="4,3" fill-opacity="0.04"/>
+<text x="232" y="856" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">join table / other diagram</text>
+<rect x="400" y="846" width="24" height="12" rx="3" fill="#bf4520" stroke="#bf4520" fill-opacity="0.04"/>
+<text x="432" y="856" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">root entity</text>
+<text x="520" y="856" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># primary key   → foreign key   1 / N / 0..1 cardinality</text>
+<text x="40" y="888" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Key columns only; full column lists live in the migrations.</text>
+<text x="40" y="902" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">8 of the 15 project tables are drawn here (04b: 4, 04c: 3).</text>
+      </svg>
