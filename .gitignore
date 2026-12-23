@@ -26,3 +26,5 @@ e2e/demo/out
 e2e/demo/test-results
 footage-out/
 footage-out2/
+# Rendered videos are uploaded to GitHub, never committed
+*.mp4
