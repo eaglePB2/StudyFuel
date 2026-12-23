@@ -13,10 +13,10 @@ x-rec-env: &rec-env
   MAIL_MAILER: smtp
   MAIL_HOST: mailpit
   MAIL_PORT: "1025"
-  MAIL_USERNAME: ""
-  MAIL_PASSWORD: ""
-  MAIL_SCHEME: ""
-  MAIL_URL: ""
+  MAIL_USERNAME: "null"
+  MAIL_PASSWORD: "null"
+  MAIL_SCHEME: "null" # the string "null" is what .env.example uses (env() turns it into null)
+  # No MAIL_URL here: an empty one makes Laravel resolve the transport to "" ("Unsupported mail transport []").
   # S08's dev route (DevDemoOrderController) creates its student here, on the only domain `base` may wipe.
   DEV_DEMO_STUDENT_EMAIL: demo-student@footage.example
 

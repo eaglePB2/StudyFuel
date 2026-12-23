@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-115"
 name: "rec1 mail broken by MAIL_URL empty"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -45,4 +45,4 @@ github_issue: "None"
 
 ## History
 
-None yet.
+**Re-audit 2026-12-24 (uncommitted, branch claude/rec-mail-url-fix-461f21):** Closed. `tools/demo-footage/compose.rec.yml:16-19` drops `MAIL_URL` and sets scheme, username and password to `"null"`; the failure reproduced before and mail reached Mailpit after in the rec1 run. See [QA-SF-P1-RECMAIL](../QA-SF-P1-RECMAIL/QA-SF-P1-RECMAIL-P00-Report.md). Not tested: a full `record.mjs` run.
