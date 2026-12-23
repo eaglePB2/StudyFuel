@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1060 684" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="07a-seq-checkout-title 07a-seq-checkout-desc" id="d-07a-seq-checkout-root">
+<title id="07a-seq-checkout-title">Checkout: price the cart, create the order, open the payment page</title>
+<desc id="07a-seq-checkout-desc">Sequence diagram: the student app posts a cart to the orders API, which prices it on the server, saves a pending order, asks the payment gateway to create the provider order and returns an approve URL that the app opens.</desc>
+<defs>
+      <style>#d-07a-seq-checkout-root { --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-07a-seq-checkout-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-07a-seq-checkout-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-07a-seq-checkout-root .diagram-container { overflow-x: visible; }
+}</style><marker id="d-07a-seq-checkout-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="d-07a-seq-checkout-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker><marker id="d-07a-seq-checkout-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker><marker id="d-07a-seq-checkout-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<line x1="130" y1="128" x2="130" y2="552" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="330" y1="128" x2="330" y2="552" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="530" y1="128" x2="530" y2="552" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="730" y1="128" x2="730" y2="552" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="930" y1="128" x2="930" y2="552" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="134" y1="192" x2="326" y2="192" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow-link)"/>
+<line x1="334" y1="232" x2="526" y2="232" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<line x1="526" y1="272" x2="334" y2="272" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<path d="M 334 312 H 360 Q 366 312 366 318 V 330 Q 366 336 360 336 H 334" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<line x1="334" y1="368" x2="726" y2="368" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<line x1="726" y1="408" x2="334" y2="408" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<line x1="326" y1="448" x2="134" y2="448" stroke="#bf4520" stroke-width="1.4" marker-end="url(#d-07a-seq-checkout-arrow-accent)"/>
+<line x1="134" y1="488" x2="926" y2="488" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow-link)"/>
+<line x1="926" y1="528" x2="134" y2="528" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<rect x="182.8" y="174" width="94.5" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="183" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">POST /v1/orders</text>
+<rect x="393.8" y="214" width="72.5" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="223" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">quote(cart)</text>
+<rect x="369.0" y="254" width="122.0" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="263" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">total_sen, can_order</text>
+<rect x="372.0" y="311" width="116.5" height="12" rx="2" fill="#f5f5f5"/><text x="378" y="320" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Cancel old pending,</text>
+<rect x="372.0" y="323" width="122.0" height="12" rx="2" fill="#f5f5f5"/><text x="378" y="332" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">save pending_payment</text>
+<rect x="374.5" y="350" width="111.0" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="359" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">createOrder(order)</text>
+<rect x="360.8" y="390" width="138.5" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="399" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">approveUrl, provider id</text>
+<rect x="160.8" y="430" width="138.5" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="439" fill="#bf4520" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">201 order + approve_url</text>
+<rect x="380.0" y="470" width="100.0" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="479" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">open approve_url</text>
+<rect x="363.5" y="510" width="133.0" height="12" rx="2" fill="#f5f5f5"/><text x="430.0" y="519" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">redirect to return_url</text>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<rect x="66" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="81.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+<text x="130" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Student app</text>
+<text x="130" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Flutter</text>
+<rect x="258" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="258" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="266" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="281.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="330" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">OrderController</text>
+<text x="330" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /v1/orders</text>
+<rect x="458" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="458" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="466" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="481.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="530" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CheckoutQuoter</text>
+<text x="530" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Services</text>
+<rect x="658" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="658" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="666" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="681.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="730" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PaymentGateway</text>
+<text x="730" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Stripe / PayPal</text>
+<rect x="858" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="858" y="72" width="144" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="866" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="881.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="930" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Payment page</text>
+<text x="930" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">provider-hosted</text>
+<text x="56" y="576" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">Pricing never trusts the app: total_sen is computed from current menu prices (CheckoutQuoter), and POST /v1/checkout/quote runs the same code without writing.</text>
+<text x="56" y="592" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">Next: the app sees return_url and calls capture (07a-seq-capture).</text>
+<line x1="56" y1="612" x2="1004" y2="612" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="56" y="628" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="56" y="644" width="14" height="10" rx="2" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<text x="78" y="652" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Mobile app</text>
+<rect x="152" y="644" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="174" y="652" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Backend component</text>
+<rect x="283" y="644" width="14" height="10" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<text x="305" y="652" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">External</text>
+<line x1="369" y1="649" x2="397" y2="649" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow-link)"/>
+<text x="405" y="652" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">HTTP request</text>
+<line x1="489" y1="649" x2="517" y2="649" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<text x="525" y="652" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Internal call</text>
+<line x1="614" y1="649" x2="642" y2="649" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07a-seq-checkout-arrow)"/>
+<text x="650" y="652" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Return</text>
+<line x1="704" y1="649" x2="732" y2="649" stroke="#bf4520" stroke-width="1.2" marker-end="url(#d-07a-seq-checkout-arrow-accent)"/>
+<text x="740" y="652" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Headline response</text>
+</svg>

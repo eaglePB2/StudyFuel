@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studyfuel order lifecycle</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1144px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">State machine · Order lifecycle</p>
+    <h1>Order lifecycle</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1144 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="order-state-title order-state-desc">
+        <title id="order-state-title">Studyfuel order lifecycle</title>
+        <desc id="order-state-desc">State machine of the nine order statuses, from pending payment through paid, preparing, ready and collected, with the failed, expired, cancelled and refunded outcomes.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="440" y="100" width="664" height="136" rx="8" fill="rgba(45,49,66,0.03)" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="456" y="120" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">PAID LIFECYCLE · FORWARD ONLY</text>
+<path d="M 280,70 V 148" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 360,184 H 464" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<path d="M 576,184 H 632" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 744,184 H 800" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 912,184 H 968" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 200,184 H 104 Q 96,184 96,192 V 300" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 280,220 V 300" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 360,204 H 404 Q 412,204 412,212 V 300" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 772,236 V 300" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="288" y="102" width="40" height="13" rx="2" fill="#f5f5f5"/>
+<text x="292" y="112" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">CREATE</text>
+<rect x="389" y="166" width="46" height="13" rx="2" fill="#f5f5f5"/>
+<text x="412" y="176" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CAPTURE</text>
+<rect x="581" y="166" width="46" height="13" rx="2" fill="#f5f5f5"/>
+<text x="604" y="176" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PREPARE</text>
+<rect x="754" y="166" width="35" height="13" rx="2" fill="#f5f5f5"/>
+<text x="772" y="176" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">READY</text>
+<rect x="914" y="166" width="51" height="13" rx="2" fill="#f5f5f5"/>
+<text x="940" y="176" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">HANDOVER</text>
+<rect x="116" y="166" width="67" height="13" rx="2" fill="#f5f5f5"/>
+<text x="150" y="176" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CHECKS FAIL</text>
+<rect x="288" y="256" width="62" height="13" rx="2" fill="#f5f5f5"/>
+<text x="292" y="266" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">TTL PASSED</text>
+<rect x="420" y="256" width="40" height="13" rx="2" fill="#f5f5f5"/>
+<text x="424" y="266" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">CANCEL</text>
+<rect x="780" y="262" width="73" height="13" rx="2" fill="#f5f5f5"/>
+<text x="784" y="272" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">ADMIN REFUND</text>
+<circle cx="280" cy="64" r="6" fill="#2d3142"/>
+<rect x="200" y="148" width="160" height="72" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="280" y="182" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Pending payment</text>
+<text x="280" y="200" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pending_payment</text>
+<rect x="464" y="148" width="112" height="72" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="520" y="182" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Paid</text>
+<text x="520" y="200" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">paid</text>
+<rect x="632" y="148" width="112" height="72" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="688" y="182" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Preparing</text>
+<text x="688" y="200" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">preparing</text>
+<rect x="800" y="148" width="112" height="72" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="856" y="182" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Ready</text>
+<text x="856" y="200" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ready</text>
+<rect x="968" y="148" width="112" height="72" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="1024" y="182" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Collected</text>
+<text x="1024" y="200" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">collected</text>
+<rect x="40" y="300" width="112" height="72" rx="8" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="96" y="334" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Failed</text>
+<text x="96" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">failed</text>
+<rect x="224" y="300" width="112" height="72" rx="8" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="280" y="334" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Expired</text>
+<text x="280" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">expired</text>
+<rect x="356" y="300" width="112" height="72" rx="8" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="412" y="334" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Cancelled</text>
+<text x="412" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cancelled</text>
+<rect x="716" y="300" width="112" height="72" rx="8" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="772" y="334" fill="#2d3142" font-size="14" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" font-weight="600">Refunded</text>
+<text x="772" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">refunded</text>
+<line x1="40" y1="404" x2="1104" y2="404" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="420" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">TRANSITIONS · ACTOR · GUARD (VERIFIED IN CODE)</text>
+<text x="40" y="442" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">CREATE</text>
+<text x="150" y="442" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">student · POST v1/orders · cart valid, total &gt;= gateway minimum, pickup slot free if chosen (Checkout/OrderController.php:82)</text>
+<text x="40" y="458" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">CAPTURE</text>
+<text x="150" y="458" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">student · POST v1/orders/{id}/capture, or Stripe webhook · still pending, not expired, slot and stock OK, payment captured (Services/OrderCapture.php:96)</text>
+<text x="40" y="474" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">CHECKS FAIL</text>
+<text x="150" y="474" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">system, inside capture · pickup slot gone, or food out of stock or hidden, before any money moves (Services/OrderCapture.php:45,57)</text>
+<text x="40" y="490" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">TTL PASSED</text>
+<text x="150" y="490" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">system, lazy · unpaid order with no capture id past expires_at, seen on read, capture, cancel or next checkout; no scheduler (Models/Order.php:104)</text>
+<text x="40" y="506" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">CANCEL</text>
+<text x="150" y="506" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">student · POST v1/orders/{id}/cancel, or replaced by the student's next checkout · only while no capture id (Checkout/OrderController.php:143,68)</text>
+<text x="40" y="522" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">PREPARE</text>
+<text x="150" y="522" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">partner · POST v1/partner/orders/{id}/advance with status preparing · forward only (Partner/PartnerOrderController.php:43-48)</text>
+<text x="40" y="538" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">READY</text>
+<text x="150" y="538" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">partner · same endpoint with status ready; may skip preparing, the skipped step is stamped (Models/Order.php:85, Enums/OrderStatus.php)</text>
+<text x="40" y="554" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">HANDOVER</text>
+<text x="150" y="554" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">partner · POST v1/partner/handover by pickup token or code; also from paid or preparing; a second scan is refused (PartnerOrderController.php:62-70)</text>
+<text x="40" y="570" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">ADMIN REFUND</text>
+<text x="150" y="570" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">admin · Filament panel · from paid, preparing, ready or collected; payment captured and provider refund OK; stock restored only from paid (Services/Admin/Refunds.php:25-54)</text>
+<text x="40" y="596" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Not drawn: dev-only moves (orders:dev-advance command, POST dev/orders/{code}/advance, dev demo-order) exist only in local and testing (routes/web.php:32-36).</text>
+<text x="40" y="610" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">payments.status has its own short path: created, captured, refunded (admin refund, or automatic refund of a charged order that can no longer be paid). 'failed' exists but no code sets it.</text>
+<line x1="40" y1="638" x2="1104" y2="638" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="656" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="120" y="646" width="24" height="12" rx="4" fill="#fff" stroke="#2d3142"/>
+<text x="152" y="656" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">status</text>
+<rect x="200" y="646" width="24" height="12" rx="4" fill="rgba(45,49,66,0.05)" stroke="#4f5d75"/>
+<text x="232" y="656" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">final: no further move in code</text>
+<rect x="420" y="646" width="24" height="12" rx="4" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/>
+<text x="452" y="656" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">picked up</text>
+<text x="560" y="656" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Arrow label = trigger. Sublabel = value stored in orders.status.</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

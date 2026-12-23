@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Late payment: money for a dead order is refunded automatically</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1060px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · StudyFuel late payment</p>
+    <h1>Late payment: money for a dead order is refunded automatically</h1>
+    <div class="diagram-container">
+<svg viewBox="0 0 1060 852" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="07a-seq-late-refund-title 07a-seq-late-refund-desc">
+<title id="07a-seq-late-refund-title">Late payment: money for a dead order is refunded automatically</title>
+<desc id="07a-seq-late-refund-desc">Sequence diagram: Stripe reports a paid session for an order that has expired, been cancelled or failed; OrderCapture asks Stripe whether the session was paid, refunds it in full and the order keeps its terminal status.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker><marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<line x1="130" y1="128" x2="130" y2="720" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="394" y1="128" x2="394" y2="720" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="658" y1="128" x2="658" y2="720" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="922" y1="128" x2="922" y2="720" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<rect x="370" y="364" width="576" height="252" rx="4" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<line x1="918" y1="192" x2="134" y2="192" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 134 232 H 160 Q 166 232 166 238 V 250 Q 166 256 160 256 H 134" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="134" y1="288" x2="390" y2="288" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 398 328 H 424 Q 430 328 430 334 V 346 Q 430 352 424 352 H 398" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="398" y1="420" x2="654" y2="420" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="662" y1="460" x2="918" y2="460" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="398" y1="500" x2="654" y2="500" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="662" y1="540" x2="918" y2="540" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 398 580 H 424 Q 430 580 430 586 V 598 Q 430 604 424 604 H 398" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="390" y1="656" x2="134" y2="656" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<line x1="134" y1="696" x2="918" y2="696" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<rect x="456.8" y="174" width="138.5" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="183" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">session completed event</text>
+<rect x="172.0" y="231" width="144.0" height="12" rx="2" fill="#f5f5f5"/><text x="178" y="240" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Verify Stripe-Signature,</text>
+<rect x="172.0" y="243" width="100.0" height="12" rx="2" fill="#f5f5f5"/><text x="178" y="252" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">find payment row</text>
+<rect x="209.2" y="270" width="105.5" height="12" rx="2" fill="#f5f5f5"/><text x="262.0" y="279" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">capture(order_id)</text>
+<rect x="436.0" y="327" width="144.0" height="12" rx="2" fill="#f5f5f5"/><text x="442" y="336" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Order expired, cancelled</text>
+<rect x="436.0" y="339" width="133.0" height="12" rx="2" fill="#f5f5f5"/><text x="442" y="348" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">or failed: not payable</text>
+<rect x="445.8" y="402" width="160.5" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="411" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">capture(payment), read-only</text>
+<rect x="720.8" y="442" width="138.5" height="12" rx="2" fill="#f5f5f5"/><text x="790.0" y="451" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">retrieve session: paid?</text>
+<rect x="478.8" y="482" width="94.5" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="491" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">refund(payment)</text>
+<rect x="712.5" y="522" width="155.0" height="12" rx="2" fill="#f5f5f5"/><text x="790.0" y="531" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">create refund (idempotent)</text>
+<rect x="436.0" y="579" width="111.0" height="12" rx="2" fill="#f5f5f5"/><text x="442" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Payment: refunded.</text>
+<rect x="436.0" y="591" width="133.0" height="12" rx="2" fill="#f5f5f5"/><text x="442" y="600" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Order keeps its status</text>
+<rect x="212.0" y="638" width="100.0" height="12" rx="2" fill="#f5f5f5"/><text x="262.0" y="647" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">payment_refunded</text>
+<rect x="487.0" y="678" width="78.0" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="687" fill="#bf4520" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">200 received</text>
+<rect x="370" y="364" width="40" height="16" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.22)" stroke-width="1"/><text x="390" y="376" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">OPT</text><text x="382" y="394" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">[gateway is paid before capture: Stripe]</text>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="66" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="81.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="130" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">StripeWebhook</text>
+<text x="130" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /webhooks/stripe</text>
+<rect x="322" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="322" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="330" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="345.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="394" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">OrderCapture</text>
+<text x="394" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Services</text>
+<rect x="586" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="586" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="594" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="609.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+<text x="658" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">StripeGateway</text>
+<text x="658" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PaymentGateway</text>
+<rect x="850" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="850" y="72" width="144" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="858" y="80" width="30" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+<text x="873.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="922" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Stripe</text>
+<text x="922" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Checkout + refunds</text>
+<text x="56" y="744" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">Gateway replies are not drawn (budget). If the refund fails, the webhook answers 503 and Stripe retries; the app's own capture call runs the same code.</text>
+<text x="56" y="760" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">A session Stripe does not report as paid is never refunded.</text>
+<line x1="56" y1="780" x2="1004" y2="780" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="56" y="796" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="56" y="812" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="78" y="820" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">External</text>
+<rect x="142" y="812" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="164" y="820" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Backend component</text>
+<rect x="273" y="811" width="14" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="295" y="820" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Optional fragment</text>
+<line x1="404" y1="817" x2="432" y2="817" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="440" y="820" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Inbound HTTP</text>
+<line x1="524" y1="817" x2="552" y2="817" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="560" y="820" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Call</text>
+<line x1="604" y1="817" x2="632" y2="817" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="640" y="820" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Return</text>
+<line x1="694" y1="817" x2="722" y2="817" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="730" y="820" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Headline response</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

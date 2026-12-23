@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1060 892" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="07b-seq-handover-title 07b-seq-handover-desc" id="d-07b-seq-handover-root">
+<title id="07b-seq-handover-title">Pickup handover: QR scan or typed code</title>
+<desc id="07b-seq-handover-desc">Sequence diagram: the student shows a QR code and order code, the stall's app scans or types it, the partner orders API marks the order collected, and the student app later sees the collected status and offers rating.</desc>
+<defs>
+      <style>#d-07b-seq-handover-root { --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-07b-seq-handover-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-07b-seq-handover-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-07b-seq-handover-root .diagram-container { overflow-x: visible; }
+}</style><marker id="d-07b-seq-handover-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="d-07b-seq-handover-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker><marker id="d-07b-seq-handover-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker><marker id="d-07b-seq-handover-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<line x1="130" y1="128" x2="130" y2="760" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="394" y1="128" x2="394" y2="760" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="658" y1="128" x2="658" y2="760" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<line x1="922" y1="128" x2="922" y2="760" stroke="#2d3142" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.22"/>
+<rect x="370" y="420" width="312" height="140" rx="4" fill="none" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/>
+<line x1="378" y1="496" x2="674" y2="496" stroke="#2d3142" stroke-width="1" stroke-dasharray="4,3" stroke-opacity="0.20"/>
+<path d="M 134 192 H 160 Q 166 192 166 198 V 210 Q 166 216 160 216 H 134" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow)"/>
+<line x1="134" y1="248" x2="390" y2="248" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07b-seq-handover-arrow-open)"/>
+<path d="M 398 288 H 424 Q 430 288 430 294 V 306 Q 430 312 424 312 H 398" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow)"/>
+<line x1="398" y1="344" x2="654" y2="344" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow-link)"/>
+<path d="M 662 384 H 688 Q 694 384 694 390 V 402 Q 694 408 688 408 H 662" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow)"/>
+<line x1="654" y1="476" x2="398" y2="476" stroke="#bf4520" stroke-width="1.4" marker-end="url(#d-07b-seq-handover-arrow-accent)"/>
+<line x1="654" y1="540" x2="398" y2="540" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07b-seq-handover-arrow)"/>
+<line x1="134" y1="600" x2="918" y2="600" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow-link)"/>
+<line x1="918" y1="640" x2="134" y2="640" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07b-seq-handover-arrow)"/>
+<path d="M 134 680 H 160 Q 166 680 166 686 V 698 Q 166 704 160 704 H 134" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow)"/>
+<line x1="134" y1="736" x2="918" y2="736" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow-link)"/>
+<rect x="172.0" y="191" width="105.5" height="12" rx="2" fill="#f5f5f5"/><text x="178" y="200" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Show QR + SF-code</text>
+<rect x="172.0" y="203" width="144.0" height="12" rx="2" fill="#f5f5f5"/><text x="178" y="212" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">studyfuel:pickup:{token}</text>
+<rect x="184.5" y="230" width="155.0" height="12" rx="2" fill="#f5f5f5"/><text x="262.0" y="239" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">scan QR or read code aloud</text>
+<rect x="436.0" y="287" width="105.5" height="12" rx="2" fill="#f5f5f5"/><text x="442" y="296" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Token from QR, or</text>
+<rect x="436.0" y="299" width="111.0" height="12" rx="2" fill="#f5f5f5"/><text x="442" y="308" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">6 typed characters</text>
+<rect x="451.2" y="326" width="149.5" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="335" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">POST /v1/partner/handover</text>
+<rect x="700.0" y="383" width="160.5" height="12" rx="2" fill="#f5f5f5"/><text x="706" y="392" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Find in this shop's orders,</text>
+<rect x="700.0" y="395" width="138.5" height="12" rx="2" fill="#f5f5f5"/><text x="706" y="404" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">lock row, set collected</text>
+<rect x="462.2" y="458" width="127.5" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="467" fill="#bf4520" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">200 order (collected)</text>
+<rect x="462.2" y="522" width="127.5" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="531" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">422 already_collected</text>
+<rect x="448.5" y="582" width="155.0" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="591" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">GET /v1/orders/{id} (poll)</text>
+<rect x="448.5" y="622" width="155.0" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="631" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">status collected, can_rate</text>
+<rect x="172.0" y="679" width="83.5" height="12" rx="2" fill="#f5f5f5"/><text x="178" y="688" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">Rating prompt</text>
+<rect x="172.0" y="691" width="56.0" height="12" rx="2" fill="#f5f5f5"/><text x="178" y="700" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.02em">per item</text>
+<rect x="434.8" y="718" width="182.5" height="12" rx="2" fill="#f5f5f5"/><text x="526.0" y="727" fill="#2e5aa8" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.02em">PUT /v1/order-items/{id}/rating</text>
+<rect x="370" y="420" width="40" height="16" rx="2" fill="#f5f5f5" stroke="#2d3142" stroke-width="1" stroke-opacity="0.22"/><text x="390" y="432" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">ALT</text><text x="382" y="450" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">[order found, not yet collected]</text>
+<text x="382" y="510" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">[else: already handed over]</text>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="58" y="72" width="144" height="56" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<rect x="66" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="81.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+<text x="130" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Student app</text>
+<text x="130" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Flutter</text>
+<rect x="322" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="322" y="72" width="144" height="56" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<rect x="330" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="345.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+<text x="394" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Partner app</text>
+<text x="394" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Flutter</text>
+<rect x="586" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="586" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="594" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="609.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="658" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Partner API</text>
+<text x="658" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PartnerOrderController</text>
+<rect x="850" y="72" width="144" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="850" y="72" width="144" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="858" y="80" width="30" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.22"/>
+<text x="873.0" y="89" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="922" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Orders API</text>
+<text x="922" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OrderController</text>
+<text x="56" y="784" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">The pickup token is created when the order turns paid and is shown only while the order is active; the typed code is the order code (SF- plus 6 characters).</text>
+<text x="56" y="800" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">Rating is accepted only for a collected order (otherwise 422 order_not_collected).</text>
+<line x1="56" y1="820" x2="1004" y2="820" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="56" y="836" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="56" y="852" width="14" height="10" rx="2" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<text x="78" y="860" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Mobile app</text>
+<rect x="152" y="852" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="174" y="860" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Backend component</text>
+<rect x="283" y="851" width="14" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="1" stroke-opacity="0.30"/>
+<text x="305" y="860" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Alternative</text>
+<line x1="384" y1="857" x2="412" y2="857" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow-link)"/>
+<text x="420" y="860" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">HTTP request</text>
+<line x1="504" y1="857" x2="532" y2="857" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07b-seq-handover-arrow)"/>
+<text x="540" y="860" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Return</text>
+<line x1="594" y1="857" x2="622" y2="857" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07b-seq-handover-arrow-open)"/>
+<text x="630" y="860" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">In person</text>
+<line x1="699" y1="857" x2="727" y2="857" stroke="#bf4520" stroke-width="1.2" marker-end="url(#d-07b-seq-handover-arrow-accent)"/>
+<text x="735" y="860" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Headline response</text>
+</svg>
