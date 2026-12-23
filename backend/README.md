@@ -37,6 +37,17 @@ Stop with `docker compose down` (data kept in the `pgdata` volume); `docker comp
 If a host port is taken, override it: `APP_PORT`, `DB_PORT`, `MAILPIT_UI_PORT`, `ADMINER_PORT`
 (e.g. `$env:DB_PORT=5433; docker compose up -d`). The defaults were free when this was set up.
 
+## APP_URL and other ports
+
+`APP_URL` (`http://localhost:8000` in `.env.example`) is **not** pinned per stack: `docker-compose.yml`, `tools/integration/compose.it.yml` (stack `it1`, port 8107) and `tools/demo-footage/compose.rec.yml` (stack `rec1`, port 8106) do not set it, and every stack bind-mounts the same `backend/.env`. It does not matter for the API, because every URL the API returns is built from the **request's** host:
+
+- `avatar_url` (`UserResource.php:24`), `image_url` (`MerchantBrowse::imageUrl`, `MerchantBrowse.php:52`), the payment `return_url` / `cancel_url` (`PaymentUrls.php:15,20`, also sent to PayPal and Stripe) and the fake driver's `approve_url` (`FakeGateway.php:32`) all use `url()`. The demo card page links use `$request->url()` (`PaymentPageController.php:42-43`). So they carry whatever host and port the client called, for example `10.0.2.2:8107`.
+- The admin panel and the invite page use paths relative to the page (`/invite`, `/admin/login`), and Filament builds its links from the request.
+
+The one place that **does** use `APP_URL` is the set-password link in the invite email (`InviteNotification.php:28`, `route('invite.show')`). The notification is queued, so the link is built in the `queue` worker, a console process with no request; Laravel then derives the root URL from `config('app.url')` (`SetRequestForConsole`). Known limitation: on a stack that is not on port 8000 (`rec1` 8106, `it1` 8107, or a changed `APP_PORT`), an invite email in that stack's Mailpit points at `http://localhost:8000/invite/...`. Open it by replacing the host and port with the stack's own, or set `APP_URL` in that stack's container environment. The Playwright admin suite already works around it: it rewrites the host of the emailed link to its own base URL (`e2e/admin/helpers.ts:67`, stack on port 8101). The Flutter integration run and the footage recorder never open an invite link, and students never get a link (their codes are plain digits). Minor: `MAIL_EHLO_DOMAIN` defaults to the `APP_URL` host (`config/mail.php:49`), and the `public` disk's `url` uses `APP_URL` (`config/filesystems.php:44`) but nothing reads that disk.
+
+Because the API trusts the request host, a deployment behind a real domain needs trusted hosts/proxies configured first (see QA item SF-P4-CHKO-004).
+
 ## Seeded test users (dev/test values only)
 
 `php artisan migrate --seed` creates one verified user per role. Re-running is safe. Local and testing only: with `APP_ENV=production` the seeder creates nothing.

@@ -67,7 +67,7 @@ void main() {
     expect(find.text('Self-pickup'), findsOneWidget);
     expect(find.text('Ready about 30 min after payment'), findsOneWidget);
 
-    // 3. Pay with PayPal (fake driver), approve on its page.
+    // 3. Pay: the demo (fake) driver shows its "Card payment (demo)" page; tap Pay there.
     await tapOn(tester, find.text('Pay · RM 6.00'));
     await _waitFor(tester, find.text('Pay'));
     await tapOn(tester, find.text('Pay'));

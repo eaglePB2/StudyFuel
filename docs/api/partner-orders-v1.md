@@ -18,14 +18,14 @@ The contract between `backend/` and `app/` for phase PF-P1 Orders, the stall sid
   "customer": "Aina R.",
   "items": [ { "name": "Nasi Lemak Ayam", "quantity": 2 }, { "name": "Teh Tarik", "quantity": 1 } ],
   "item_count": 3, "total_sen": 1950,
-  "paid_at": "2026-12-02T09:01:10+08:00", "ready_at": "2026-12-02T09:31:10+08:00", "refunded_at": null,
+  "paid_at": "2026-12-02T09:01:10+08:00", "pickup_at": null, "ready_at": "2026-12-02T09:31:10+08:00", "refunded_at": null,
   "status_times": { "paid": "…", "preparing": "…", "ready": null, "collected": null }
 }
 ```
 - `customer` uses the same rule as `reviewer` in `orders-v1.md`: the first word of the name, plus the first letter of the last word, plus `.`. Never the email or phone.
 - `items` are the order lines' copied names and quantities, in line order.
 - SF-P7: the order has `pickup_at` (ISO time or `null` = ASAP) and, for a slotted order, `ready_at` is the slot time. `active` is sorted by `coalesce(pickup_at, paid_at + prep_minutes)` ascending, then `id` (see `pickup-slots-v1.md`).
-- `ready_at` is the estimate (`paid_at + prep_minutes`). It is still sent for a refunded order; the app must not show it there (AF-P3-ORDR-004). `status_times` holds the actual times.
+- `ready_at` is the estimate (`paid_at + prep_minutes`, or the slot time for a slotted order). It is still sent for a refunded order; the app must not show it there (AF-P3-ORDR-004). `status_times` holds the actual times.
 - The pickup token is **never** returned to the stall.
 
 ## Endpoints
@@ -43,7 +43,7 @@ The contract between `backend/` and `app/` for phase PF-P1 Orders, the stall sid
 Body `{ "status": "preparing" | "ready" }`. Forward only along `paid → preparing → ready`. A skipped step gets the same timestamp, as the dev command does. Runs under `lockForUpdate` on the order.
 - **200** `{ "data": PartnerOrder }`.
 - **422** `invalid_transition`: same-step or backwards move, the status `collected` (use handover), an invalid value, or an order that isn't active.
-- **404** `not_found`.
+- **404** `not_found`: not this shop's order, never paid, or refunded (a refunded order can be read but never advanced).
 
 ### `POST /partner/handover`, throttled 30/min per user
 Body: exactly one of `{ "pickup_token": "…" }` (the part after `studyfuel:pickup:`) or `{ "code": "SF-7K3Q9P" }`. `code` is case-insensitive and trimmed; the app may send it without the `SF-` prefix, and the server adds it.
@@ -68,7 +68,7 @@ Body: exactly one of `{ "pickup_token": "…" }` (the part after `studyfuel:pick
 `invalid_transition` (from `orders-v1.md`) is now used by a real endpoint too.
 
 ## App notes
-- **Merchant shell tabs**: Orders, Menu (still a placeholder until PF-P2), Profile. Profile reuses the SF-P6 screens (edit profile, change password, photo, appearance) and hides the student-only stats line and the student FAQ.
+- **Merchant shell tabs** (`merchant_shell.dart`): Orders, Menu, Sales, Store, Profile. Profile reuses the SF-P6 screens (edit profile, change password, photo, appearance) and hides the student-only stats line and the student FAQ.
 - **Orders screen**:
   - Two segments, Active and History.
   - Active cards: code, customer, items, an age since paid, and one primary action per status (`paid` → "Start preparing", `preparing` → "Mark ready", `ready` → "Hand over").

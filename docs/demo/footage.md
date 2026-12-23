@@ -25,6 +25,7 @@ The runner starts `rec1` with `-f docker-compose.yml -f tools/demo-footage/compo
 
 ## Prerequisites
 - Docker; compose project **rec1** on loopback ports `APP_PORT=8106`, `DB_PORT=5446`, `MAILPIT_UI_PORT=8129` (set by the runner; free ports, not the `studyfuel` project). `PAYMENT_DRIVER=fake` (internal key; shown as "Demo"; `APP_ENV=local`, see below): no PayPal or Stripe call is ever opened and no credential is used.
+- `APP_URL` is not set for `rec1`, so it stays `http://localhost:8000`. That is harmless here: every URL the API returns (images, payment return pages) uses the request's host, `10.0.2.2:8106`. Only invite emails would carry the wrong port, and no shot opens one (see [backend/README.md](../../backend/README.md#app_url-and-other-ports)).
 - Android emulator `Pixel_10` running as `emulator-5554`. The runner sets `wm size 1080x2400` and the system-UI demo mode (clock 10:30, full battery, wifi, no notifications) and resets both afterwards. The API is `http://10.0.2.2:8106/api`.
 - Flutter (`app/`: `flutter pub get`), Node 22+, `ffmpeg`/`ffprobe`, and `cd e2e/demo; npm install; npx playwright install chromium`.
 - **Time of day:** pickup slots use the *server* clock (Asia/Kuala_Lumpur), not the emulator's demo clock. The demo stalls are open all day on every weekday, so record between **00:00 and about 23:00 Kuala Lumpur time** (a stall counts as closing soon from 23:29:59 and the slot wheel never crosses midnight, so after about 23:00 the pickup picker has no slots; S03 and S04 would fail).

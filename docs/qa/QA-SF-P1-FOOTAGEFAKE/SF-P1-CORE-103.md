@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-103"
 name: "Stale fake PayPal wording in tests"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -40,4 +40,4 @@ The footage no longer shows these words, but a reader of the code still meets th
 
 ## History
 
-None yet.
+- 2026-12-23: Resolved in QA-SF-P1-READMEDOCS (PASS, see docs/qa/QA-SF-P1-READMEDOCS/QA-SF-P1-READMEDOCS-P00-Report.md).

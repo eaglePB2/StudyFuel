@@ -16,16 +16,19 @@ Every endpoint needs `auth:sanctum`, an active account and a verified email (403
 
 - Money is integer sen (MYR). The app formats it.
 - A merchant's tags are **derived**: the distinct tags of its active foods. There is no merchant tag table, so a shop's tags can never disagree with what it sells.
-- `is_open_now` is computed on the server in `config('studyfuel.timezone')` (default `Asia/Kuala_Lumpur`): today has a row, now is within `opens_at`–`closes_at`, and not within the break. The app never computes opening state. Boundaries: open from `opens_at` (inclusive) to `closes_at` (exclusive); closed from `break_starts_at` (inclusive), open again at `break_ends_at` (exclusive); same-day ranges only (no overnight hours), and a break with only one of its two times set is ignored.
-- Visible = `merchants.is_active` and, for food, `foods.is_active`. Invisible rows return 404 from detail endpoints and never appear in lists.
+- `is_open_now` is false while the shop is paused (`is_paused`), and otherwise computed on the server in `config('studyfuel.timezone')` (default `Asia/Kuala_Lumpur`): today has a row, now is within `opens_at`–`closes_at`, and not within the break. The app never computes opening state. Boundaries: open from `opens_at` (inclusive) to `closes_at` (exclusive); closed from `break_starts_at` (inclusive), open again at `break_ends_at` (exclusive); same-day ranges only (no overnight hours), and a break with only one of its two times set is ignored.
+- Visible = `merchants.is_active` and, for food, `foods.is_active` and not hidden by an admin (`foods.admin_hidden_at` is null). Invisible rows return 404 from detail endpoints and never appear in lists.
 - `available` = visible and `stock > 0`. Sold-out food is listed (greyed in the app), not hidden.
-- Image URLs are absolute (`Storage::disk('public')->url`) or `null`; the app shows `SfImagePlaceholder` for `null`. Seed data has no images.
+- Image URLs are absolute, built from the **request host** (`url('/media/<dir>/<file>')`, so the emulator's `10.0.2.2` works; never `APP_URL`), or `null`; the app shows `SfImagePlaceholder` for `null`. Seed data has no images.
 
 ## Resources
 **MerchantSummary**
 ```json
-{ "id": 3, "name": "Kopi Corner (demo)", "image_url": null, "tags": ["coffee", "breakfast"], "is_open_now": true }
+{ "id": 3, "name": "Kopi Corner (demo)", "image_url": null, "tags": ["coffee", "breakfast"], "is_open_now": true,
+  "is_paused": false, "paused_until": null }
 ```
+`is_paused` is true while the shop has paused orders (see [partner-store-v1.md](partner-store-v1.md)); `paused_until` is an ISO-8601 time in `config('studyfuel.timezone')`, or `null` for an open-ended pause or no pause.
+
 **Merchant** = MerchantSummary plus
 ```json
 { "description": "...", "address": "Block B, ground floor", "phone": "+60312345678", "email": "kopi@example.test",
@@ -66,11 +69,14 @@ Home "Popular foods" is `GET /foods?sort=popular&per_page=5`; the merchant page'
 ### `GET /foods/{id}`
 **200** `{ "data": Food }`. **404** `not_found`.
 
+### `GET /foods/{id}/reviews`
+Commented, non-hidden ratings of a food the caller may see (same visibility rule as food detail), newest edit first (`updated_at` desc, then `id` desc), 10 per page (fixed). **200** Laravel pagination `{ "data": Review[], "meta": {...}, "links": {...} }` with `Review = { id, stars, comment, reviewer, created_at, updated_at }`. `reviewer` is shortened ("Aina R."), never the email. **404** `not_found` for a missing or invisible food. Ratings are written by [orders-v1.md](orders-v1.md).
+
 ### `GET /tags/popular`
 The 10 tags used by the most visible foods, ties by name. **200** `{ "data": [ { "slug": "rice", "name": "rice", "food_count": 7 } ] }`.
 
 ## Seed data
-A `BrowseDemoSeeder` (called from `DatabaseSeeder`) creates 4 fictional merchants with "(demo)" in the name, about 20 foods, 8–12 tags, varied hours (one closed today, one on break at lunch), one inactive merchant, one inactive food and one sold-out food, so every state is visible. The seeded merchant user owns one shop. No real stall names, no photos, no fake reviews: ratings stay 0 until P5.
+A `BrowseDemoSeeder` (called from `DatabaseSeeder`) creates 4 fictional merchants with "(demo)" in the name, about 20 foods, 8–12 tags, varied hours (one closed today, one on break at lunch), one inactive merchant, one inactive food and one sold-out food, so every state is visible. The seeded merchant user owns one shop. No real stall names, no photos, no fake reviews: the seeder adds no ratings.
 
 ## Out of scope for P3
 Cart and "Add to cart" (P4), ratings input (P5), partner editing of shop, hours, food and images (PF), image upload, banners.

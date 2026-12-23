@@ -1,12 +1,97 @@
 # Studyfuel
 
-University food pre-order system: students order ahead and collect at campus stalls without queueing, partners (stalls) prepare orders, and admins run the platform. A 2026 rebuild of a 2023-24 diploma final-year project.
+A university food pre-order system: students order ahead and collect at campus stalls without queueing, partners (stalls) prepare and hand over orders, and admins run the platform.
 
-- `app/`: Flutter app for every role (student and partner), Android first
-- `backend/`: Laravel API + PostgreSQL in Docker
-- `docs/`: QA reports and reference material
+<!-- DEMO VIDEO: PO pastes the GitHub user-attachments link here -->
+> Demo video: coming soon (a walk-through of the student, partner and admin flows).
 
-See `PRODUCT.md` for what the product is and `CLAUDE.md` for the stack and conventions. Each folder's README has its run instructions.
+## Screenshots
+
+| StudyFuel (student): home / menu | PartnerFuel (partner): sales | AdminFuel (admin): dashboard |
+|---|---|---|
+| ![Student home and menu](docs/images/studyfuel-student-menu.png) | ![Partner sales screen](docs/images/partnerfuel-sales.png) | ![Admin dashboard](docs/images/adminfuel-dashboard.png) |
+
+All screenshots show demo data from the seeded demo accounts.
+
+## What I built
+
+- Rebuilt my 2023-24 diploma final-year project from scratch in 2026 (history: [case study](docs/case-study.md), [original project history](#original-project-history)).
+- One role-based Flutter app (student and partner; the role comes from the signed-in account), a Laravel API and a Filament admin panel at `/admin`.
+- Payments are server-side only, behind a `PaymentGateway` interface with Stripe, PayPal and a demo `fake` driver (`backend/app/Payments/`, driver chosen by `PAYMENT_DRIVER`). The server computes totals ([checkout contract](docs/api/checkout-v1.md)).
+- 15-minute pickup slots (today only, per-stall capacity, ASAP stays the default) ([contract](docs/api/pickup-slots-v1.md)). Handover by QR scan or typed order code ([contract](docs/api/partner-orders-v1.md)).
+- Admin panel with an audit log, full refunds through the payment gateway and CSV export ([admin docs](docs/admin/)).
+- Automated tests at four layers (backend, Flutter unit/widget, Flutter integration, Playwright), plus written QA audits (see below).
+
+## Tech stack
+
+Versions are read from the manifests in this repo.
+
+| Part | Stack |
+|---|---|
+| App | Flutter, Dart `^3.14.0` (`app/pubspec.yaml`); Flutter 3.50.1 stable per [app/README.md](app/README.md); `flutter_riverpod`, `go_router`, `dio`, `material_ui` |
+| API | Laravel `^13.17`, PHP `^8.3` required (`backend/composer.json`), Laravel Sanctum `^4.0`, Stripe SDK `^23.1` |
+| Admin | Filament `^5.12` |
+| Database | PostgreSQL 18 (`postgres:18`, `docker-compose.yml`) |
+| Runtime | Docker Compose; FrankenPHP 1.14 on PHP 8.5 (`dunglas/frankenphp:1.14-php8.5`, `backend/Dockerfile`); Mailpit and Adminer for local mail and DB browsing |
+| Tests | Pest `^4.7`, Flutter test + `integration_test`, Playwright |
+
+## Test evidence
+
+These are counts from recorded runs on the dates shown. They are not re-run by CI: the repo has no CI configuration (no `.github` folder).
+
+| Layer | Result | Date | Source |
+|---|---|---|---|
+| Backend (Pest) | 1534 passed, 1 skipped | 2026-12-22 | `docker compose exec app vendor/bin/pest` (command from [backend/README.md](backend/README.md)) |
+| Flutter unit and widget | 1761 tests | 2026-12-23 | `flutter test` in `app/` |
+| Flutter integration | 11 flows on the Android emulator, passing twice in a row (22/22) | recorded run (date not given in the repo) | `node tools/integration/run.mjs --runs 2`; 11 `*_test.dart` files in `app/integration_test/` |
+| Admin panel (Playwright) | 6 spec files, 38 tests in `e2e/admin` | `playwright test --list` (2026-12-23); counts tests as Playwright runs them, including the light/dark loop in the brand spec | [e2e/admin](e2e/admin) |
+
+Notes:
+- The Pest, `flutter test` and integration figures are the numbers I recorded; the repo does not store their raw output. The Playwright count was recounted from the spec files.
+- `e2e/demo` holds one footage-recording spec, not a test suite.
+- Some admin specs run axe accessibility scans (`@axe-core/playwright`), and the brand spec uses `toHaveScreenshot` snapshots.
+
+## QA process
+
+Every change is audited by a QA reviewer before it counts as done. Reports are in [docs/qa](docs/qa/): 47 report folders, plus impeccable UI audits, a [security review](docs/qa/security-review-SF-P7-slots.md) and wishlists of open items. Each finding has an ID like `SF-P3-MENU-001` (surface, phase, module, number) and each report ends in a PASS or FAIL verdict. The surface code (`builder_code`) is SF for the student app and the backend it needs, PF for the partner role, AF for the admin dashboard ([CLAUDE.md](CLAUDE.md)).
+
+## Run it locally
+
+Prerequisites: Docker; for the app, Flutter and an Android emulator (tested on `Pixel_10`); Node 22+ for the integration runner.
+
+From a fresh clone:
+
+```powershell
+docker compose up -d
+docker compose exec app php artisan migrate --seed
+```
+
+The first `docker compose up -d` runs a one-shot `composer` service that installs `backend/vendor/`; on a Windows bind mount this can take 20+ minutes, and later starts take seconds ([backend/README.md](backend/README.md#start)). Seeding creates one verified demo user per role plus demo shops and foods. The demo accounts are listed in the backend README ("Seeded test users"); the admin password comes from `ADMIN_DEMO_PASSWORD` in your `.env`.
+
+Then run the app on an emulator:
+
+```
+cd app
+flutter pub get
+flutter run
+```
+
+More detail per folder:
+- [backend/README.md](backend/README.md): API, auth, tests, decisions
+- [app/README.md](app/README.md): app setup, design system, tests, integration runner
+- [app/widgetbook/README.md](app/widgetbook/README.md): component catalogue
+- [brand/README.md](brand/README.md): logo and brand assets
+- [docs/demo/footage.md](docs/demo/footage.md): demo footage recording
+
+## More
+
+- [Architecture](docs/architecture/README.md)
+- [Case study](docs/case-study.md): from diploma project to rebuild
+- [Decision records](docs/decisions/)
+- [API contracts](docs/api/)
+- [QA reports](docs/qa/)
+- [PRODUCT.md](PRODUCT.md): what the product is
+- [CLAUDE.md](CLAUDE.md): stack decisions and conventions
 
 ## Local ports
 `docker-compose.yml` publishes every port (API 8000, Postgres 5432, Mailpit UI 8025, Adminer 8080) on `127.0.0.1` only, so nothing is reachable from the LAN.

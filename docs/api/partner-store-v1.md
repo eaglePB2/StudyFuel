@@ -77,7 +77,7 @@ Rules, with errors keyed `hours.N.field`:
 `[]` is allowed and means closed every day; the app warns before saving it. **200** `{ "data": Store }`.
 
 ### `POST /partner/store/image` / `DELETE /partner/store/image`
-The same rules and responses as the food image endpoints, with field `image`, throttled 20/min. The old file is deleted after the new one is saved. **200** `{ "data": Store }`.
+The same rules and responses as the food image endpoints, with field `image`; only `POST` is throttled (20/min per user). The old file is deleted after the new one is saved. **200** `{ "data": Store }`.
 
 ### `POST /partner/store/pause`, throttled 30/min per user
 Body `{ "minutes": 15 | 30 | 60 | null }`, where `null` means until reopened. Sets `paused_at = now` and `paused_until = now + minutes`, or `null`. Pausing while already paused replaces the old pause. **200** `{ "data": Store }`. **422** for any other `minutes` value (an empty string `""` included: it is not `null`), or a missing key.
@@ -91,7 +91,7 @@ Resumes. Not paused: **200**, no-op. **200** `{ "data": Store }`.
 | Checkout quote `blocking`, `POST /orders` `cart_invalid` quote | `merchant_paused` |
 
 ## App notes
-- **Merchant shell**: four tabs, Orders, Menu, Store, Profile.
+- **Merchant shell**: five tabs, Orders, Menu, Sales, Store, Profile (`merchant_shell.dart`).
 - **Pause control**:
   - The Orders app bar shows a status chip, "Taking orders" or "Paused · until 14:30" / "Paused". Tapping it opens the pause sheet.
   - The pause sheet offers 15 min, 30 min, 1 hour, "Until I reopen", and Resume when paused.
@@ -113,4 +113,4 @@ Resumes. Not paused: **200**, no-op. **200** `{ "data": Store }`.
   - Cart and checkout show copy for `merchant_paused`: "This stall has paused new orders. Try again soon."
 
 ## Out of scope for PF-P3
-Closed dates and holidays, overnight hours, a per-stall cut-off or prep time, admin activation (AF), sales dashboard (PF-P4), time-slot pickup.
+Closed dates and holidays, overnight hours, a per-stall cut-off or prep time, admin activation (AF), sales dashboard (PF-P4). Pickup slots came later (`slot_capacity` above, [pickup-slots-v1.md](pickup-slots-v1.md)).

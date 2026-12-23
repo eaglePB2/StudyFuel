@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-141"
 name: "API doc mapping line is stale"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -51,3 +51,5 @@ docs/api/checkout-v1.md:102 reads 'The app maps payment_refunded and amount_too_
 **Not checked:** Other docs (design, FAQ) were not searched.
 
 ## History
+
+- 2026-12-23: Resolved in QA-SF-P1-READMEDOCS (PASS, see docs/qa/QA-SF-P1-READMEDOCS/QA-SF-P1-READMEDOCS-P00-Report.md).
