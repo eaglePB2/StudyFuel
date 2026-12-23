@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-144"
 name: "Screenshot data is footage seed, not demo seed"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -52,3 +52,5 @@ None (text only).
 **Not checked:** None
 
 ## History
+
+- 2026-12-23: Closed. README screenshot caption now names the DemoFootageSeeder data set and links docs/demo/footage.md.

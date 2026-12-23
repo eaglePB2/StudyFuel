@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-145"
 name: "Case study lesson on line numbers is stale"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -51,3 +51,5 @@ None (text only).
 **Not checked:** None
 
 ## History
+
+- 2026-12-23: Closed. Case study says SF-P1-CORE-084 is fixed; ADR 0001 names Dockerfile instructions instead of line numbers.

@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-146"
 name: "Payment driver restart advice differs"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -52,3 +52,5 @@ None (text only).
 **Not checked:** None
 
 ## History
+
+- 2026-12-23: Closed. checkout-v1.md and stripe.md both say restart `app` only; the queue worker never resolves the gateway (evidence in the DOCSWISH report).

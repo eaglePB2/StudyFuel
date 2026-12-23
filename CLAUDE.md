@@ -17,7 +17,7 @@ legacy/    old student app, reference only
   - Students self-register. The email must end in an allowed university domain (from config/env, not hardcoded), and the account must verify the email (`MustVerifyEmail`) before it can order. Verifying proves the student controls the inbox; the domain check alone proves nothing.
   - Merchants and admins are created by an admin, never self-registered.
   - Every role check happens on the server (policies/middleware). The app only hides screens.
-- **Payment:** PayPal sandbox, server-side only, behind a `PaymentGateway` interface with a fake driver for tests. The server computes totals. No payment secret ever goes into the app.
+- **Payment:** Stripe (test mode, the driver in use) and PayPal sandbox, both server-side only, behind the `PaymentGateway` interface (`PAYMENT_DRIVER` selects the driver), plus a fake driver for tests. The server computes totals. No payment secret ever goes into the app.
 - **App UI:** component-based. Design tokens are a `ThemeExtension`, reusable `Sf*` widgets live in a shared design system, each feature has its own folder, and a Widgetbook catalogue shows every component. One widget per file, `const` constructors.
 - **Testing:** Laravel feature tests (Pest/PHPUnit); Flutter widget tests + `integration_test` on an emulator. Playwright only for web surfaces (admin dashboard, Widgetbook).
 - **Platforms:** Android first. iOS is a bonus: it needs Xcode 26 on macOS 15.6+.
@@ -41,7 +41,7 @@ Backend work takes the code of the surface it serves (e.g. cart API = SF).
 | P1 | Foundation | repo, Docker, Laravel skeleton, Flutter shell, design system, Widgetbook |
 | P2 | Auth | register, login, email verification, forgot/reset password, logout |
 | P3 | Browse | home/menu, merchant list + details, food details, search, tags |
-| P4 | Cart & Checkout | cart, checkout, PayPal payment |
+| P4 | Cart & Checkout | cart, checkout, payment (Stripe in use, PayPal sandbox driver kept) |
 | P5 | Orders | current/history orders, order details, QR pickup, rating |
 | P6 | Profile & Support | profile, edit profile, change password, FAQ |
 | P7 | Pickup slots | 15-minute pickup slots (today only), ASAP stays default, partner-set capacity per slot; agreed 2026-12-13 |
@@ -91,7 +91,7 @@ The admin dashboard is a **Filament** panel inside `backend/` at `/admin` (sessi
 |---|---|---|
 | P1 | Accounts | panel, admin login, admins (super admin manages admins), partners + their shop by invite link, students (deactivate/reactivate), audit log, CSV export of these tables |
 | P2 | Catalogue | shops (activate, view hours/pause), foods (hide/restore), tags (rename/merge/delete), ratings (hide/unhide), editable FAQ served to the app |
-| P3 | Orders | order search and detail, full refund through the PayPal gateway (new status `refunded`), orders CSV |
+| P3 | Orders | order search and detail, full refund through the payment gateway (new status `refunded`), orders CSV |
 | P4 | Dashboard | platform-wide sales, orders, active stalls and students, per-stall breakdown (real data only) |
 
 Decisions: new admins and partners get a one-time set-password invite link, never a default or admin-typed password. Payment types and the legacy 5% "profit" figure are dropped.

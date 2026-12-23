@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-142"
 name: "Hard-coded QA folder count and wording"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -51,3 +51,5 @@ None (text only).
 **Not checked:** None
 
 ## History
+
+- 2026-12-23: Closed. README and case study give the QA folder count with its date (2026-12-23) and say the verdict is stated in the summary near the top.

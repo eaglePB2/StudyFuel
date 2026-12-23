@@ -10,7 +10,7 @@ Stripe sits **beside** PayPal behind `PaymentGateway`. Pick one with `PAYMENT_DR
    STRIPE_SECRET=sk_test_...
    STRIPE_WEBHOOK_SECRET=
    ```
-3. Restart so the key is read: `docker compose up -d --force-recreate app queue`.
+3. Restart so the key is read: `docker compose up -d --force-recreate app`. The `queue` worker needs no restart: it only sends queued notification mail and never resolves the payment gateway.
 
 The currency is MYR. Stripe's minimum charge in MYR is RM 2.00, so a cheaper order makes Stripe refuse the session (the API answers 502 `payment_gateway_error`).
 

@@ -11,7 +11,7 @@ A university food pre-order system: students order ahead and collect at campus s
 |---|---|---|
 | ![Student home and menu](docs/images/studyfuel-student-menu.png) | ![Partner sales screen](docs/images/partnerfuel-sales.png) | ![Admin dashboard](docs/images/adminfuel-dashboard.png) |
 
-All screenshots show demo data from the seeded demo accounts.
+All screenshots show the demo-footage data set (`DemoFootageSeeder`: five stalls, about 700 orders and about 40 ratings over 21 to 28 days), not the smaller `migrate --seed` data. To reproduce it, see [docs/demo/footage.md](docs/demo/footage.md).
 
 ## What I built
 
@@ -43,7 +43,7 @@ These are counts from recorded runs on the dates shown. They are not re-run by C
 |---|---|---|---|
 | Backend (Pest) | 1534 passed, 1 skipped | 2026-12-22 | `docker compose exec app vendor/bin/pest` (command from [backend/README.md](backend/README.md)) |
 | Flutter unit and widget | 1761 tests | 2026-12-23 | `flutter test` in `app/` |
-| Flutter integration | 11 flows on the Android emulator, passing twice in a row (22/22) | recorded run (date not given in the repo) | `node tools/integration/run.mjs --runs 2`; 11 `*_test.dart` files in `app/integration_test/` |
+| Flutter integration | 11 flows on the Android emulator, passing twice in a row (22/22) | 2026-12-23 (builder's log in the [ITSTACK QA report](docs/qa/QA-SF-P1-ITSTACK/QA-SF-P1-ITSTACK-P00-Report.md); QA did not rerun it) | `node tools/integration/run.mjs --runs 2`; 11 `*_test.dart` files in `app/integration_test/` |
 | Admin panel (Playwright) | 6 spec files, 38 tests in `e2e/admin` | `playwright test --list` (2026-12-23); counts tests as Playwright runs them, including the light/dark loop in the brand spec | [e2e/admin](e2e/admin) |
 
 Notes:
@@ -53,7 +53,7 @@ Notes:
 
 ## QA process
 
-Every change is audited by a QA reviewer before it counts as done. Reports are in [docs/qa](docs/qa/): 47 report folders, plus impeccable UI audits, a [security review](docs/qa/security-review-SF-P7-slots.md) and wishlists of open items. Each finding has an ID like `SF-P3-MENU-001` (surface, phase, module, number) and each report ends in a PASS or FAIL verdict. The surface code (`builder_code`) is SF for the student app and the backend it needs, PF for the partner role, AF for the admin dashboard ([CLAUDE.md](CLAUDE.md)).
+Every change is audited by a QA reviewer before it counts as done. Reports are in [docs/qa](docs/qa/): 50 report folders (`QA-*` folders, one per audited change; counted 2026-12-23), plus impeccable UI audits, a [security review](docs/qa/security-review-SF-P7-slots.md) and wishlists of open items. Each finding has an ID like `SF-P3-MENU-001` (surface, phase, module, number) and each report states a PASS or FAIL verdict in its summary near the top. The surface code (`builder_code`) is SF for the student app and the backend it needs, PF for the partner role, AF for the admin dashboard ([CLAUDE.md](CLAUDE.md)).
 
 ## Run it locally
 

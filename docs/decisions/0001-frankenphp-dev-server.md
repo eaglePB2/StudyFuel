@@ -18,9 +18,9 @@ Requests were also slow (about 2 s each). One register took 24 s, above the app'
 
 ## Decision
 
-Serve the API with FrankenPHP 1.14 (`dunglas/frankenphp:1.14-php8.5`) in plain `frankenphp php-server --root public/ --listen :8000 --access-log` mode ([backend/Dockerfile](../../backend/Dockerfile): the `FROM` on line 1, the `CMD` on line 24). This is the option Laravel 13 documents for FrankenPHP ([deployment.md](https://github.com/laravel/docs/blob/13.x/deployment.md): `frankenphp php-server -r public/`).
+Serve the API with FrankenPHP 1.14 (`dunglas/frankenphp:1.14-php8.5`) in plain `frankenphp php-server --root public/ --listen :8000 --access-log` mode ([backend/Dockerfile](../../backend/Dockerfile): the `FROM` and `CMD` instructions). This is the option Laravel 13 documents for FrankenPHP ([deployment.md](https://github.com/laravel/docs/blob/13.x/deployment.md): `frankenphp php-server -r public/`).
 
-The base image's healthcheck targets the Caddy admin port 2019, which `php-server` disables. The Dockerfile therefore sets its own `HEALTHCHECK` on `/up` (line 21).
+The base image's healthcheck targets the Caddy admin port 2019, which `php-server` disables. The Dockerfile therefore sets its own `HEALTHCHECK` on `/up` (the `HEALTHCHECK` instruction).
 
 Cold-start follow-up (QA SF-P1-COLDSTART): the first `/up` boots Laravel from the bind mount with an empty opcache, which took 244 s right after a reboot. The healthcheck therefore has `--start-period=300s` (probes inside it are not counted as failures, and `--start-interval=5s` makes the container healthy on the first success), and [php-dev.ini](../../backend/docker/php-dev.ini) sets `max_execution_time=300` so that first request is not killed at the 30 s default. `composer install` is not part of app startup: a one-shot `composer` compose service runs it first and `app` waits for it with `service_completed_successfully` ([docker-compose.yml](../../docker-compose.yml)).
 

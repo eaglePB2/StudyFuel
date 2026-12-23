@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-125"
 name: "Unsourced diploma claim, stale CLAUDE.md"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -50,4 +50,4 @@ None.
 
 ## History
 
-None yet.
+- 2026-12-23: Closed. Diploma sentence removed; CLAUDE.md now names Stripe (test mode) as the payment provider (PO order, SF-P1-DOCSWISH).
