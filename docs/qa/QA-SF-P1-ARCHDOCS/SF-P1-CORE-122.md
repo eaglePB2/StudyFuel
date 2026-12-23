@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-122"
 name: "README says admins can delete nothing"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -51,4 +51,6 @@ None. Not a visual finding.
 
 ## History
 
-None yet.
+**Re-audit 2026-12-23 (HEAD f08101f plus uncommitted working-tree changes):** Closed. docs/architecture/README.md (05c note) now reads that admins cannot delete accounts, shops, foods, ratings, orders or audit entries (policies return false; foods and ratings are hidden), and that FAQ entries (FaqPolicy::delete, FaqActions.php:30) and tags (TagResource.php:67, Tags.php) are the only things they can delete. Verified against all six policies (Admin, Partner, Student, Catalogue, AdminAuditLog delete/deleteAny return false; FaqPolicy::delete true, deleteAny false) and `grep DeleteAction|->delete(` in app/Filament (only FaqActions.php:30 and TagResource.php:71). Residual: the sentence says both are shown in the diagram, but the FAQ delete is only implied by 'Edit the FAQ' (see SF-P1-CORE-133).
+
+**Closed 2026-12-23:** fixed by the code-worker on the working tree (docs only). Pull request: none yet (uncommitted). Checked by: reading the policies and Filament actions. Not tested: None

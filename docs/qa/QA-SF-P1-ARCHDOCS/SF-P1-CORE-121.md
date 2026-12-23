@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-121"
 name: "Derived-from cites lines past file end"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -54,4 +54,6 @@ None. Not a visual finding.
 
 ## History
 
-None yet.
+**Re-audit 2026-12-23 (HEAD f08101f plus uncommitted working-tree changes):** Closed. The eight past-EOF citations are fixed in docs/architecture/README.md: OrderCapture.php:27-100 and :64-66, :115-151 (capture and refundIfPaid, file is 166 lines), StripeWebhookController.php:28-62, EmailVerificationController.php:17-30 (42 lines), EmailCodes.php:26-82 (83), RegisterRequest.php:40-47 (48). Near-misses fixed: api.php:61 for capture, api.php:59-62 for checkout, path checkout/providers/payment_notifier.dart. A script re-checked all 82 path:line citations in README, src/*.html and the SVGs: every file resolves and every range is within the file; I read the cited lines for each changed range and all support the claim (list in report section 6).
+
+**Closed 2026-12-23:** fixed by the code-worker on the working tree (docs only); the PO decides the commit. Pull request: none yet (uncommitted). Checked by: citation script plus reading every changed range against the code. Not tested: None

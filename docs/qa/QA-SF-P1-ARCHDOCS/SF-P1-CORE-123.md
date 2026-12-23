@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-123"
 name: "Containers diagram labels HTTPS, repo shows HTTP"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -49,4 +49,6 @@ None. Label text only; see `docs/architecture/src/02-containers.html` lines 50-5
 
 ## History
 
-None yet.
+**Re-audit 2026-12-23 (HEAD f08101f plus uncommitted working-tree changes):** Closed. Both app-to-API and admin-browser-to-API labels now read HTTP in docs/architecture/02-containers.svg:32-33 and src/02-containers.html:50-51; the SVG matches the source text for all 49 labels. Consistent with 09-deployment (HTTP:8000), Dockerfile:24-25 and app_config.dart:5. The Stripe and PayPal HTTPS labels stay: PayPalGateway.php:169-171 builds `https://api-m...paypal.com`; StripeGateway uses StripeClient with no api_base override anywhere in the repo, so the SDK default https://api.stripe.com applies (SDK not installed in this checkout, so that last step is the documented SDK default, not read here). New side effect: the 02 legend still says the blue arrow style means 'HTTPS / external' while the two HTTP arrows are blue (SF-P1-CORE-134).
+
+**Closed 2026-12-23:** fixed by the code-worker on the working tree (docs only). Pull request: none yet (uncommitted). Checked by: diff of 02 src and SVG, label text compare, code reading. Not tested: Stripe SDK default URL (vendor folder absent)

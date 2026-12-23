@@ -1,3 +1,5 @@
+CLOSED in re-audit 2026-12-23: do not post this draft.
+
 Title: [SF-P1-CORE-121] Derived-from cites lines past file end
 
 Medium · CORE
