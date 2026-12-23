@@ -30,7 +30,7 @@ Small follow-ups after the orders:expire scheduler.
 
 - [ ] `Backend`: assert orders:expire is in Schedule::events() (SF-P4-CHKO-147).
 - [x] `Decision`: remove the overrides (SF-P4-CHKO-146, done).
-- [ ] `Backend`: find why the seeder idempotency test flakes, e.g. repeat it with a fixed seed (SF-P4-CHKO-153).
+- [ ] `Backend`: find why the seeder idempotency test flakes, e.g. repeat it with a frozen clock (SF-P4-CHKO-153).
 
 ### Screenshots
 
