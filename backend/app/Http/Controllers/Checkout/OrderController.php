@@ -64,7 +64,7 @@ class OrderController extends Controller
         // Serialise this student's orders: two concurrent checkouts cannot both cancel and create.
         User::query()->whereKey($user->id)->lockForUpdate()->first();
         $pending = Order::query()->where('user_id', $user->id)->where('status', OrderStatus::PendingPayment)->uncaptured();
-        (clone $pending)->where('expires_at', '<=', now())->update(['status' => OrderStatus::Expired]);
+        Order::query()->where('user_id', $user->id)->expirable()->update(['status' => OrderStatus::Expired]);
         $pending->update(['status' => OrderStatus::Cancelled]);
 
         $pickupAt = $request->validated('pickup_at') === null ? null : CarbonImmutable::parse($request->validated('pickup_at'));

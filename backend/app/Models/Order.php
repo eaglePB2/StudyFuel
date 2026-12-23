@@ -99,7 +99,7 @@ class Order extends Model
 
     /**
      * An unpaid order past `expires_at` IS expired: every read and write calls this, and the status is saved
-     * when it changes (no scheduler needed).
+     * when it changes (the `orders:expire` scheduler is the sweep; this is the backstop).
      */
     public function expireIfDue(): static
     {
@@ -123,6 +123,12 @@ class Order extends Model
     public function scopeUncaptured(Builder $query): void
     {
         $query->whereDoesntHave('payment', fn (Builder $p) => $p->whereNotNull('capture_id'));
+    }
+
+    /** Unpaid, uncharged and past `expires_at`: the one rule behind the lazy check, checkout and `orders:expire`. @param Builder<static> $query */
+    public function scopeExpirable(Builder $query): void
+    {
+        $query->where('status', OrderStatus::PendingPayment)->uncaptured()->where('expires_at', '<=', now());
     }
 
     /** The one "picked up" rule: collected, or refunded after pickup (`collected_at` set). */

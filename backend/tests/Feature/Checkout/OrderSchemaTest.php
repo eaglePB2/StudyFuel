@@ -19,6 +19,12 @@ it('keeps provider order ids unique', function () {
     Payment::factory()->create(['provider_order_id' => $payment->provider_order_id]);
 })->throws(QueryException::class);
 
+it('refuses a second payment for one order', function () {
+    $payment = Payment::factory()->create();
+
+    Payment::factory()->create(['order_id' => $payment->order_id]);
+})->throws(QueryException::class);
+
 it('rejects an unknown status', function () {
     $order = Order::factory()->create();
 
@@ -29,7 +35,7 @@ it('rejects an unknown payment status or driver', function (string $column, stri
     $payment = Payment::factory()->create();
 
     DB::table('payments')->where('id', $payment->id)->update([$column => $value]);
-})->throws(QueryException::class)->with([['status', 'bogus'], ['driver', 'braintree']]);
+})->throws(QueryException::class)->with([['status', 'bogus'], ['status', 'failed'], ['driver', 'braintree']]);
 
 it('rejects negative totals and a zero quantity', function (Closure $insert) {
     $insert();
