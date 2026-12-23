@@ -47,4 +47,6 @@ None. Text only.
 
 ## History
 
-- 2026-12-23: Closed (PO decision). The script now also checks the footers in docs/architecture/src/*.html and the SVGs; 190 citations in 43 files. Automation (CI) is still not set up.
+- 2026-12-23: Closed (PO decision). The script now also checks the footers in docs/architecture/src/*.html and the SVGs; 192 citations in 43 files. Automation (CI) is still not set up.
+
+**Re-audit 2026-12-23 (e7ac658):** Closed, confirmed. tools/docs/check-citations.mjs:9-14 now defaults to README, src/*.html and *.svg (43 files); PARTIAL form at :19 resolves `Services/OrderCapture.php::capture` under backend/app (exactly one match required) and the keyword check applies. Run gives 192 citations, not 190 as the closing line above says (count drift only). Negative test (6 bad cites in a scratch HTML: missing method, missing file, missing app/Models file, line 99999, unknown Foo.php, lowercase-dir form) caught 5; the lowercase-dir form was silently skipped, logged as SF-P1-CORE-165. CI is still not set up (stated in the closing line).

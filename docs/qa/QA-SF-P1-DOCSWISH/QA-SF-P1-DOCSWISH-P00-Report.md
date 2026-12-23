@@ -4,7 +4,7 @@ module: "CORE"
 date: "2026-12-23"
 auditor: "Ian"
 bugs: 0
-wishlists: 4
+wishlists: 5
 passes: 8
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
@@ -27,6 +27,7 @@ sign-off: false
 | [SF-P1-CORE-154](SF-P1-CORE-154.md) | CLAUDE.md says Stripe only | Low | None |
 | [SF-P1-CORE-155](SF-P1-CORE-155.md) | Footage caption says 28 days for all | Low | None |
 | [SF-P1-CORE-156](SF-P1-CORE-156.md) | Citation script checks one file only | Low | None |
+| [SF-P1-CORE-165](SF-P1-CORE-165.md) | Citation script skips lowercase short forms | Low | None |
 
 ## 3. Verified behaviours
 
@@ -51,4 +52,4 @@ Whether the remaining unchanged `Class::method` text in src/*.html footers is ac
 
 ## 6. Re-audits
 
-None.
+**2026-12-23 (e7ac658): PASS.** No bug. Items 153, 154, 155, 156 are Closed (154 as accepted by PO decision: PayPal docs and the driver stay until the driver code is removed; CLAUDE.md keeps "Stripe only"). `node tools/docs/check-citations.mjs` runs clean on 192 citations in 43 files (README, 21 src HTML, 21 SVG); a negative test caught 5 of 6 planted bad cites, the sixth is new item 165 (Low). PRODUCT.md: only line 36 changed (PayPal sandbox to Stripe test mode); lines 31 and 50 still say PayPal as old-system description, left by the same decision. The README citation note matches the script. Minor: closing line in 156 says 190 citations, actual 192.

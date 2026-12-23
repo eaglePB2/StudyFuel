@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-154"
 name: "CLAUDE.md says Stripe only"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -45,4 +45,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-23: Closed by PO decision (changed): the PayPal driver stays in the code, so CLAUDE.md and PRODUCT.md now name Stripe (in use) and PayPal sandbox plus the fake driver. The other PayPal docs stay as they are.

@@ -46,3 +46,5 @@ None. Text only.
 ## History
 
 - 2026-12-23: Closed. README says 21 to 28 days.
+
+**Re-audit 2026-12-23 (e7ac658):** Closed, confirmed. README.md:14 says 21 to 28 days, matching DemoFootageSeeder.php:100.

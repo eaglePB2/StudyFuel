@@ -22,7 +22,8 @@ Open wording and tooling follow-ups from the docs wishlist round of 2026-12-23.
 - [ ] SF-P1-CORE-153: add `stripe` to the driver sentence in docs/api/checkout-v1.md:122.
 - [ ] SF-P1-CORE-154: `Decision`: wording for the PayPal driver in CLAUDE.md.
 - [ ] SF-P1-CORE-155: reword the README caption (21 to 28 days).
-- [ ] SF-P1-CORE-156: let check-citations.mjs take several paths; `Decision`: CI or pre-commit.
+- [ ] SF-P1-CORE-156 (closed): `Decision` still open: CI or pre-commit.
+- [ ] SF-P1-CORE-165: make the short-form pattern in check-citations.mjs:19 accept lowercase directories or report unclaimed `.php::` cites.
 
 ### Screenshots
 

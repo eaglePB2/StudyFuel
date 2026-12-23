@@ -46,3 +46,5 @@ None. Text only.
 ## History
 
 - 2026-12-23: Closed. checkout-v1.md now says stripe or paypal outside local/testing.
+
+**Re-audit 2026-12-23 (e7ac658):** Closed, confirmed. docs/api/checkout-v1.md now names stripe and paypal outside local/testing (matches PaymentServiceProvider.php:27-29).
