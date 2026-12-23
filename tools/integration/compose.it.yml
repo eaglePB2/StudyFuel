@@ -29,3 +29,8 @@ services:
       - ./backend:/var/www/html
       - ./tools/integration/zz-it.ini:/usr/local/etc/php/conf.d/zz-it.ini:ro
     environment: *it-env
+  scheduler:
+    volumes:
+      - ./backend:/var/www/html
+      - ./tools/integration/zz-it.ini:/usr/local/etc/php/conf.d/zz-it.ini:ro
+    environment: *it-env

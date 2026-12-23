@@ -1,0 +1,38 @@
+---
+issue_id: "SF-P4-CHKO-146"
+name: "Inert scheduler compose overrides"
+type: "Wishlist"
+status: "Open"
+severity: "Low"
+module: "CHKO"
+github_issue: "None"
+---
+# The scheduler override blocks in compose.it.yml and compose.rec.yml are never used, because both runners start only app, queue, db and mailpit.
+
+## Summary
+
+### Description
+
+`tools/integration/run.mjs:87,89` and `tools/demo-footage/record.mjs:59,65` run `up -d` with named services (`app queue db mailpit`), so the new `scheduler` service never starts in those stacks. The `scheduler:` blocks added to `tools/integration/compose.it.yml:32-36` and `tools/demo-footage/compose.rec.yml:28-29` therefore do nothing. `docs/demo/footage.md:20` still says the override covers "app and queue".
+
+### Expected behavior
+
+* Either the runners start `scheduler` with the pinned env, or the dead override blocks are removed.
+
+### Actual behavior
+
+* The override lines are inert and look as if the scheduler were pinned to the fake driver.
+
+## Detail
+
+**Issue classification:** Wishlist, Low. No behaviour harm: without a scheduler those stacks use the lazy expiry check, which is the documented backstop.
+
+**Root cause:** Override files were extended to mirror `queue`, but the runners list services explicitly.
+
+**Evidence:**
+
+- `docker compose -f docker-compose.yml -f tools/integration/compose.it.yml config -q` passes (valid YAML), but `grep -n queue tools/integration/run.mjs tools/demo-footage/record.mjs` shows no `scheduler` in any `up` command.
+
+**Not checked:** Whether running the sweep during footage recording is wanted (it could expire demo orders mid-take).
+
+## History

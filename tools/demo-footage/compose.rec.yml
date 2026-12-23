@@ -25,3 +25,5 @@ services:
     environment: *rec-env
   queue:
     environment: *rec-env
+  scheduler:
+    environment: *rec-env

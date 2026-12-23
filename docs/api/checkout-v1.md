@@ -16,12 +16,12 @@ Every endpoint needs `auth:sanctum`, an active account, a verified email, and ro
 |---|---|---|
 | `orders` | `id`, `code` (unique, e.g. `SF-7K3Q9P`), `user_id`, `merchant_id`, `status`, `total_sen` (int), `expires_at`, `paid_at` (nullable), timestamps | `code` is what students and stalls read out; 6 chars from an alphabet without 0/O/1/I. |
 | `order_items` | `id`, `order_id`, `food_id`, `name`, `unit_price_sen`, `quantity`, `line_total_sen` | `name` and `unit_price_sen` are **copied** at order time; later menu edits never change an old order. |
-| `payments` | `id`, `order_id`, `driver` (`paypal`/`stripe`/`fake`), `provider_order_id` (unique), `status` (`created`/`captured`/`failed`/`refunded`), `amount_sen`, `captured_at`, `capture_id`, `refund_id`, `refund_status`, `refunded_at`, `payload` (json, provider response), timestamps | Unique `provider_order_id` makes capture idempotent. |
+| `payments` | `id`, `order_id`, `driver` (`paypal`/`stripe`/`fake`), `provider_order_id` (unique), `status` (`created`/`captured`/`refunded`), `amount_sen`, `captured_at`, `capture_id`, `refund_id`, `refund_status`, `refunded_at`, `payload` (json, provider response), timestamps | Unique `provider_order_id` makes capture idempotent; unique `order_id` allows one payment per order. |
 
 `orders.status`: `pending_payment`, `paid`, `failed`, `expired`, `cancelled` here; `preparing`, `ready`, `collected` and `refunded` come after `paid` (see [orders-v1.md](orders-v1.md)).
 
 - Money is integer sen (MYR). `total_sen` = sum of `line_total_sen`; no fees, tax or service charge.
-- A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required. **Exception: an order whose payment already has a `capture_id` (charged) never expires and is never cancelled** (not by reads, cancel or a new order); the capture retry finishes it `paid`.
+- A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. The `orders:expire` command (scheduled every minute by the `scheduler` compose service) sweeps them too; the lazy check is the backstop. **Exception: an order whose payment already has a `capture_id` (charged) never expires and is never cancelled** (not by reads, cancel or a new order); the capture retry finishes it `paid`.
 - Creating a new order sets the student's other `pending_payment` orders to `cancelled`. Order creation is serialised per student (the student row is locked inside the transaction).
 
 ## Order rules
