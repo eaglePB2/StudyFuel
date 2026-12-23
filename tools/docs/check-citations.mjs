@@ -1,14 +1,30 @@
-// Usage: node tools/docs/check-citations.mjs [path/to/README.md]   (run from the repo root; default docs/architecture/README.md)
-// Checks every repo path cited in the README: the file or directory exists, `path::name` finds the symbol in the file,
-// and any `:line` / `:a-b` lies inside the file. Bare file names without a directory are not checked.
+// Usage: node tools/docs/check-citations.mjs [file ...]   (run from the repo root)
+// Default files: docs/architecture/README.md, docs/architecture/src/*.html and docs/architecture/*.svg.
+// Checks every repo path cited: the file or directory exists, `path::name` finds the symbol in the file, and any
+// `:line` / `:a-b` lies inside the file. Diagram footers cite PHP as `Services/OrderCapture.php::capture`, relative to
+// backend/app: that must resolve to exactly one file there. Bare file names without `::` are not checked.
 // Exit 1 with the misses, 0 with a count.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const readme = path.resolve(process.argv[2] ?? path.join(root, 'docs/architecture/README.md'));
-const text = readFileSync(readme, 'utf8');
+const arch = path.join(root, 'docs/architecture');
+const files = process.argv.length > 2
+  ? process.argv.slice(2).map((f) => path.resolve(f))
+  : [path.join(arch, 'README.md'),
+     ...readdirSync(path.join(arch, 'src')).filter((f) => f.endsWith('.html')).map((f) => path.join(arch, 'src', f)),
+     ...readdirSync(arch).filter((f) => f.endsWith('.svg')).map((f) => path.join(arch, f))];
+
+// Short footer form: [Dir/]File.php::name, resolved under backend/app.
+const PARTIAL = /(?<![\w/])((?:[A-Z]\w*\/)*[A-Z]\w*\.php)(::\w+)/g;
+const appFiles = [];
+(function walk(d) {
+  for (const e of readdirSync(d, { withFileTypes: true })) {
+    const f = path.join(d, e.name);
+    e.isDirectory() ? walk(f) : appFiles.push(f.split(path.sep).join('/'));
+  }
+})(path.join(root, 'backend/app'));
 
 // root/dir/path with optional {a,b} groups, then ::name (chained as `, ::other`) or :line / :a-b.
 const CITE = /((?:backend|app|tools|docs)\/(?:[\w.*-]|\/|\{[^}]*\})+|docker-compose\.yml)((?:,? ?::\w+)+|:\d+(?:-\d+)?)?/g;
@@ -34,13 +50,18 @@ function checkFile(file, suffix, misses, cite) {
 
 const misses = [];
 let count = 0;
+for (const readme of files) {
+const text = readFileSync(readme, 'utf8');
+const where = path.relative(root, readme);
 for (const m of text.matchAll(CITE)) {
   if (/\bno $/.test(text.slice(0, m.index))) continue; // prose such as "there is no app/Jobs"
   const raw = m[1].replace(/[.,]+$/, '');
   const suffix = m[2] ?? '';
   for (const rel of expand(raw)) {
-    const cite = rel + suffix;
-    const target = path.join(root, rel.replace(/\/\*$/, ''));
+    const cite = `${where}: ${rel}${suffix}`;
+    let target = path.join(root, rel.replace(/\/\*$/, ''));
+    // Diagram labels write Laravel paths without the backend/ prefix (`app/Models`).
+    if (!existsSync(target) && existsSync(path.join(root, 'backend', rel))) target = path.join(root, 'backend', rel);
     count++;
     if (!existsSync(target)) {
       misses.push(`${cite}: path does not exist`);
@@ -51,9 +72,16 @@ for (const m of text.matchAll(CITE)) {
     }
   }
 }
+for (const m of text.matchAll(PARTIAL)) {
+  count++;
+  const hits = appFiles.filter((f) => f.endsWith('/' + m[1]));
+  if (hits.length !== 1) misses.push(`${where}: ${m[1]}${m[2]}: ${hits.length ? 'ambiguous' : 'no such file'} under backend/app`);
+  else checkFile(hits[0], m[2], misses, `${where}: ${m[1]}${m[2]}`);
+}
+}
 
 if (misses.length) {
-  console.error(`${misses.length} citation problem(s) in ${path.relative(root, readme)}:\n- ${misses.join('\n- ')}`);
+  console.error(`${misses.length} citation problem(s):\n- ${misses.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`OK: ${count} citations checked in ${path.relative(root, readme)}`);
+console.log(`OK: ${count} citations checked in ${files.length} files`);

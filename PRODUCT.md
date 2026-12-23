@@ -33,7 +33,7 @@ Full feature list of the original system: `docs/Documentation of all report.doc`
 - Partners never self-register: the university onboards them, and an admin creates the account. The partner then sets their own hours and open days.
 - Admin (web dashboard with side drawer and light/dark toggle): profile and password; totals (orders, members, revenue, products) and weekly/monthly/yearly sales charts; members (deactivate); partners (create, view, edit, deactivate, reset password); orders (list, detail with payment id); products (list, detail, deactivate). **Super Admin** additionally manages admins (create, edit, deactivate, reset password) and is the only one who can restore anything deactivated. New admin and partner accounts get a set-password email link, not the old shared default password.
 - Currency: MYR (Malaysia).
-- Payment: PayPal sandbox now; FPX/TNG only if a test environment becomes available.
+- Payment: Stripe (test mode); FPX/TNG only if a test environment becomes available.
 - QR pickup, as in the original: each partner has one static QR code (printed at the stall). The student scans it to confirm collection, and the server accepts it only for that student's own order at that partner, in the Ready state. Open decision: whether that's strong enough, since a photo of the printed code works from anywhere.
 - Open decision: roles. The original had Super Admin and Admin as separate levels. Decide in the AF phase whether that is a fourth role or a permission on admin.
 - Open decision: one order per partner. In the original, one order could include food from several stalls, each item with its own status. Decide in P4 whether checkout should split the cart into one order per partner.

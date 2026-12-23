@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-156"
 name: "Citation script checks one file only"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -47,4 +47,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-23: Closed (PO decision). The script now also checks the footers in docs/architecture/src/*.html and the SVGs; 190 citations in 43 files. Automation (CI) is still not set up.
