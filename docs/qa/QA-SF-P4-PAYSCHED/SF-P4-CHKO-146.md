@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-146"
 name: "Inert scheduler compose overrides"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -36,3 +36,5 @@ github_issue: "None"
 **Not checked:** Whether running the sweep during footage recording is wanted (it could expire demo orders mid-take).
 
 ## History
+
+- 2026-12-23: Closed. Removed the `scheduler` blocks from `tools/integration/compose.it.yml` and `tools/demo-footage/compose.rec.yml`; those stacks use the lazy expiry check (QA-SF-P1-ARCHREFRESH).

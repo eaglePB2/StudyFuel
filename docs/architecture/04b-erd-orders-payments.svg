@@ -28,7 +28,7 @@
 <text x="510" y="204" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" font-weight="600">N</text>
 <line x1="338" y1="384" x2="338" y2="432" stroke="#4f5d75" stroke-width="1"/>
 <text x="346" y="398" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">1</text>
-<text x="346" y="426" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">N</text>
+<text x="346" y="426" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">1</text>
 <line x1="756" y1="232" x2="804" y2="232" stroke="#4f5d75" stroke-width="1"/>
 <text x="762" y="224" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">N</text>
 <text x="798" y="224" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" font-weight="600">1</text>
@@ -96,13 +96,13 @@
 <text x="224" y="492" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace"># id</text>
 <text x="452" y="492" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">PK</text>
 <text x="224" y="512" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">→ order_id</text>
-<text x="452" y="512" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">FK orders</text>
+<text x="452" y="512" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">FK · unique</text>
 <text x="224" y="532" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">driver</text>
 <text x="452" y="532" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">paypal|fake|stripe</text>
 <text x="224" y="552" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">provider_order_id</text>
 <text x="452" y="552" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">unique</text>
 <text x="224" y="572" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">status</text>
-<text x="452" y="572" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">created…refunded</text>
+<text x="452" y="572" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">created|captured|refunded</text>
 <text x="224" y="592" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">amount_sen</text>
 <text x="452" y="592" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">int &gt;= 0</text>
 <text x="224" y="612" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">capture_id</text>
@@ -158,5 +158,5 @@
 <text x="472" y="736" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">root entity</text>
 <text x="560" y="736" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"># primary key   → foreign key   1 / N / 0..1 cardinality</text>
 <text x="40" y="768" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Key columns only; full column lists live in the migrations. 4 tables drawn here.</text>
-<text x="40" y="782" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">payments.order_id is not unique in the schema (the model declares hasOne).</text>
+<text x="40" y="782" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">payments.order_id is unique: one payment per order, so orders to payments is 1:1.</text>
       </svg>

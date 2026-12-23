@@ -17,7 +17,7 @@ then for each shot resets the shot's state, drives it and records it, and finall
 Stop the stack afterwards: `docker compose -p rec1 down -v`.
 
 ### The fake payment driver is enforced, not assumed
-The runner starts `rec1` with `-f docker-compose.yml -f tools/demo-footage/compose.rec.yml`. The override (loaded only by the runner; the `studyfuel` dev stack never sees it) sets container env on **app and queue**: `PAYMENT_DRIVER=fake`, empty `STRIPE_*` / `PAYPAL_CLIENT_*` secrets, mail host, port and mailer pinned to the stack's own Mailpit, `APP_ENV=local`. Container env beats `backend/.env`, so the developer's stripe/test keys cannot leak in.
+The runner starts `rec1` with `-f docker-compose.yml -f tools/demo-footage/compose.rec.yml`. The override (loaded only by the runner; the `studyfuel` dev stack never sees it) sets container env on **app and queue** (no scheduler in this stack; orders expire by the lazy check): `PAYMENT_DRIVER=fake`, empty `STRIPE_*` / `PAYPAL_CLIENT_*` secrets, mail host, port and mailer pinned to the stack's own Mailpit, `APP_ENV=local`. Container env beats `backend/.env`, so the developer's stripe/test keys cannot leak in.
 **Preflight:** after the stack is up and before anything is reset or recorded (also with `--no-up`), the runner asks the app and the queue container for the *resolved* `config('services.payment_driver')` and aborts (exit 2) unless both say `fake`. The app is checked before the database reset; the queue right after the `base` reset (its worker crash-loops until the migration has created the `jobs` table), still before any shot. A stack left over from before the override fails this check: `docker compose -p rec1 down -v`, then run again without `--no-up`.
 
 ### Running a subset

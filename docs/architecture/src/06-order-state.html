@@ -101,7 +101,7 @@
 <text x="40" y="474" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">CHECKS FAIL</text>
 <text x="150" y="474" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">system, inside capture · pickup slot gone, or food out of stock or hidden, before any money moves (Services/OrderCapture.php::capture)</text>
 <text x="40" y="490" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">TTL PASSED</text>
-<text x="150" y="490" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">system, lazy · unpaid order with no capture id past expires_at, seen on read, capture, cancel or next checkout; no scheduler (Models/Order.php::expireIfDue)</text>
+<text x="150" y="490" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">system · past expires_at, no capture id · orders:expire every minute (Console/Commands/ExpireOrders.php::handle); lazy backstop (Models/Order.php::expireIfDue)</text>
 <text x="40" y="506" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">CANCEL</text>
 <text x="150" y="506" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">student · POST v1/orders/{id}/cancel, or replaced by the student's next checkout · only while no capture id (Checkout/OrderController.php::cancel, ::create)</text>
 <text x="40" y="522" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">PREPARE</text>
@@ -113,7 +113,7 @@
 <text x="40" y="570" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600">ADMIN REFUND</text>
 <text x="150" y="570" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">admin · Filament panel · from paid, preparing, ready or collected; payment captured and provider refund OK; stock restored only from paid (Services/Admin/Refunds.php::refund)</text>
 <text x="40" y="596" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Not drawn: dev-only moves (orders:dev-advance command, POST dev/orders/{code}/advance, dev demo-order) exist only in local and testing (routes/web.php, devCommandsEnabled block).</text>
-<text x="40" y="610" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">payments.status has its own short path: created, captured, refunded (admin refund, or automatic refund of a charged order that can no longer be paid). 'failed' exists but no code sets it.</text>
+<text x="40" y="610" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">payments.status has its own short path: created, captured, refunded (admin refund, or automatic refund of a charged order that can no longer be paid). It has no failed value (order status failed stays).</text>
 <line x1="40" y1="638" x2="1104" y2="638" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
 <text x="40" y="656" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
 <rect x="120" y="646" width="24" height="12" rx="4" fill="#fff" stroke="#2d3142"/>
