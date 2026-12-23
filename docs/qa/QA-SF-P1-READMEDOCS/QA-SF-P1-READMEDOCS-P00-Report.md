@@ -11,7 +11,7 @@ sign-off: false
 ---
 # SF-P1 Foundation — Core (README showcase and docs fact-check)
 
-**Verdict: FAIL.** The README rewrite, the new case study, ADR 0001, the APP_URL section and the ten API contract edits are accurate against the code, and no secret, personal data or mismatched caption was found. Two factual slips remain: the Playwright suite runs 38 tests, not 36, and the case study says the 2023-24 version had "no automated tests" although its repositories hold generated test stubs. Five wording items are Wishlist. The Pest, Flutter and integration figures are external inputs and were not re-run.
+**Verdict: PASS (re-audit 2026-12-23).** The README rewrite, the new case study, ADR 0001, the APP_URL section and the ten API contract edits are accurate against the code, and no secret, personal data or mismatched caption was found. The two factual slips found in the first audit (Playwright count 36 vs 38; "no automated tests" for 2023-24) are fixed and closed. Five wording items are Wishlist. The Pest, Flutter and integration figures are external inputs and were not re-run.
 
 ## 1. Bugs and vulnerabilities
 
@@ -51,4 +51,4 @@ Pest 1534 passed + 1 skipped (2026-12-22), Flutter 1761 (2026-12-23) and integra
 
 ## 6. Re-audits
 
-None yet.
+- 2026-12-23: SF-P1-CORE-140 and SF-P1-CORE-141 Closed (38 tests in 6 files confirmed by `playwright test --list`; case study reworded to default scaffold tests, verified against `legacy/`). Only README.md and docs/case-study.md changed since c3083ed. Wishlist items 142-146 unchanged and open. Verdict PASS.

@@ -44,7 +44,7 @@ These are counts from recorded runs on the dates shown. They are not re-run by C
 | Backend (Pest) | 1534 passed, 1 skipped | 2026-12-22 | `docker compose exec app vendor/bin/pest` (command from [backend/README.md](backend/README.md)) |
 | Flutter unit and widget | 1761 tests | 2026-12-23 | `flutter test` in `app/` |
 | Flutter integration | 11 flows on the Android emulator, passing twice in a row (22/22) | recorded run (date not given in the repo) | `node tools/integration/run.mjs --runs 2`; 11 `*_test.dart` files in `app/integration_test/` |
-| Admin panel (Playwright) | 6 spec files, 36 tests in `e2e/admin` | counted from the spec files | [e2e/admin](e2e/admin) |
+| Admin panel (Playwright) | 6 spec files, 38 tests in `e2e/admin` | `playwright test --list` (2026-12-23); counts tests as Playwright runs them, including the light/dark loop in the brand spec | [e2e/admin](e2e/admin) |
 
 Notes:
 - The Pest, `flutter test` and integration figures are the numbers I recorded; the repo does not store their raw output. The Playwright count was recounted from the spec files.

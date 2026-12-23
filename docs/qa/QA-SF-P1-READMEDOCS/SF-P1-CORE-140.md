@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-140"
 name: "Playwright count is 36, runs are 38"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -56,3 +56,7 @@ None (text only).
 **Not checked:** A real `playwright test --list` (dependencies not installed).
 
 ## History
+
+**Re-audit 2026-12-23 (c3083ed + uncommitted edits):** Closed. README.md:47 and docs/case-study.md:66 now say "38 tests" in 6 spec files and define the count as Playwright's own, including the light/dark loop. I ran `playwright test --list` in `e2e/admin` (Playwright from `e2e/demo/node_modules`, stub for the uninstalled `@axe-core/playwright`, listing only): "Total: 38 tests in 6 files".
+
+**Closed 2026-12-23:** Fixed by the builder by editing the two documents; no decision needed. Pull request None, commit None (uncommitted). Checked by: independent `--list` run (38 in 6 files) and reading both lines. Not tested: tests were listed, not run.

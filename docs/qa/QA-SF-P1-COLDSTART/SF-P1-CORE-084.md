@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-084"
 name: "ADR 0001 stale references"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -47,3 +47,5 @@ The decision record points at Dockerfile lines that moved with this diff, and na
 **Not checked:** Other docs mentioning Dockerfile line numbers beyond a grep of backend/README.md and docs/decisions.
 
 ## History
+
+- 2026-12-23: Resolved in QA-SF-P1-READMEDOCS (PASS, see docs/qa/QA-SF-P1-READMEDOCS/QA-SF-P1-READMEDOCS-P00-Report.md).

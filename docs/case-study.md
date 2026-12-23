@@ -29,7 +29,7 @@ Scope is unchanged on purpose: campus pickup, not delivery.
 | Apps | Three: student app, merchant app (both Flutter), Laravel Blade admin website | One role-based Flutter app (role picked by the account after login) plus a Filament admin panel at `/admin` |
 | Accounts | Separate tables and logins for members, partners, admins | One users table with a role; role checks in server middleware ([backend/routes/api.php](../backend/routes/api.php)) |
 | Payments | PayPal handled in the Flutter app (client id and secret in app code) | Server-side only, behind a `PaymentGateway` interface with Stripe, PayPal and a `fake` demo driver ([PaymentGateway.php](../backend/app/Payments/PaymentGateway.php), [Stripe doc](payments/stripe.md)) |
-| Testing | Manual scenario tables, all passed: 12 + 11 + 31 cases; no automated tests | Automated layers: Pest, Flutter unit/widget, Flutter integration, Playwright, plus written QA audits (section 6) |
+| Testing | Manual scenario tables, all passed: 12 + 11 + 31 cases; only the frameworks' default scaffold tests (25 default Laravel test methods, one default `widget_test.dart` per Flutter app) | Automated layers: Pest, Flutter unit/widget, Flutter integration, Playwright, plus written QA audits (section 6) |
 | New admins and partners | A shared default password | One-time set-password invite link |
 
 Checked against the old code (reference-only `legacy/`, nothing copied): the student app depends on `firebase_core`/`firebase_auth` and a PayPal checkout package, with the PayPal client id and secret held in the app's own payment code; the Laravel project is configured for MySQL. The Laragon detail comes from the 2023-24 report.
@@ -63,10 +63,10 @@ Counts as verified by me on the dates shown. They are not re-run by this documen
 | Backend (Pest) | 1534 passed, 1 skipped (2026-12-22) |
 | Flutter unit and widget tests | 1761 (2026-12-23) |
 | Flutter integration flows | 11 flows, passing twice in a row: 22/22 (`node tools/integration/run.mjs --runs 2`) |
-| Admin panel (Playwright) | 6 spec files, 36 tests in [e2e/admin](../e2e/admin), plus one footage-recording spec |
+| Admin panel (Playwright) | 6 spec files, 38 tests in [e2e/admin](../e2e/admin) (`playwright test --list`, 2026-12-23; counts tests as Playwright runs them, including the light/dark loop), plus one footage-recording spec |
 | QA | 47 QA report folders under [docs/qa](qa/), plus impeccable design audits and a [security review](qa/security-review-SF-P7-slots.md) |
 
-For contrast, the 2023-24 version had 54 manual cases (12 + 11 + 31) and no automated, performance or security tests.
+For contrast, the 2023-24 version had 54 manual cases (12 + 11 + 31), and no tests of its own beyond the frameworks' default scaffold tests (25 default Laravel test methods, one default `widget_test.dart` per Flutter app); the report lists no performance or security tests.
 
 ## 7. Lessons and what I would do differently
 - **Chase the root cause, not the retry.** Random "Something went wrong" errors on the emulator came from `php artisan serve` responses with no `Content-Length`, losing the last byte in about 7% of cases through the emulator network. Adding client retries was tried and removed; switching the server fixed it at the source ([ADR 0001](decisions/0001-frankenphp-dev-server.md)). Register time fell to about 0.5 s after also queueing mail.

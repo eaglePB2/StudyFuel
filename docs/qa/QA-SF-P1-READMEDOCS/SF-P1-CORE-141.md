@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-141"
 name: "No automated tests claim is wrong"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -56,3 +56,7 @@ None (text only).
 **Not checked:** Whether the Breeze tests pass or run against the project (not run; legacy is read-only).
 
 ## History
+
+**Re-audit 2026-12-23 (c3083ed + uncommitted edits):** Closed. docs/case-study.md:32 and :69 no longer say "no automated tests". They say only the frameworks' default scaffold tests (25 default Laravel test methods, one default `widget_test.dart` per Flutter app) exist, and that the report lists no performance or security tests. Checked against `legacy/` (read-only): 25 `public function test` methods in `studyfuel-laravel/tests` (Breeze-style Auth, Profile, Example files); `widget_test.dart` in both `legacy/studyfuel/test` and `legacy/merchantfuel/test`. No other "no automated" claim about 2023-24 remains in README.md or docs/case-study.md (README.md:23 and case-study.md:8 describe the rebuild).
+
+**Closed 2026-12-23:** Fixed by the builder by rewording the two passages; no decision needed. Pull request None, commit None (uncommitted). Checked by: `grep` of both documents and a count of legacy test files and methods. Not tested: whether the legacy Breeze tests pass.
