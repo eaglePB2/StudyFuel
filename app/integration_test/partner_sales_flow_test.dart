@@ -1,6 +1,7 @@
 // Needs the PF-P4 partner dashboard endpoints
 // (docs/api/partner-dashboard-v1.md), the seeded merchant@studyfuel.test
-// account and the Kopi Corner demo sales:
+// account and the Kopi Corner demo sales (the seeder builds them relative to
+// today, so tools/integration/run.mjs reseeds before every pass):
 //   php artisan db:seed --class=PartnerSalesDemoSeeder
 // Read-only: nothing is changed on the server. The CSV share sheet is system
 // UI that the test cannot drive, so the export step only checks that no error

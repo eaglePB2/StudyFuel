@@ -21,8 +21,8 @@ import 'package:studyfuel/features/orders/providers/orders_providers.dart';
 import 'package:studyfuel/features/student_shell/student_shell.dart';
 
 import '../support/advance_order.dart';
+import '../support/demo_card_payment_page.dart';
 import '../support/demo_order.dart';
-import '../support/fake_paypal_page.dart';
 import '../support/helpers.dart';
 import 'demo_support.dart';
 
@@ -62,7 +62,7 @@ Future<void> _studentHome(WidgetTester tester) async {
     tester,
     overrides: [
       paymentWebViewBuilderProvider.overrideWithValue(
-        (spec) => FakePayPalPage(spec: spec),
+        (spec) => DemoCardPaymentPage(spec: spec),
       ),
     ],
   );

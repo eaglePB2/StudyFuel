@@ -1,0 +1,31 @@
+# Compose override loaded ONLY by tools/integration/run.mjs (`-f docker-compose.yml -f tools/integration/compose.it.yml`).
+# The dev stack (`studyfuel`) never reads it. Real container env beats backend/.env (Laravel's dotenv is immutable),
+# so everything pinned here is the same for the app and the queue worker, whatever the developer's .env says.
+x-it-env: &it-env
+  APP_ENV: local
+  PAYMENT_DRIVER: fake # no Stripe/PayPal network call, ever (app/README.md, "Integration test")
+  # Empty on purpose: even a bug that picks a real driver finds no credential to use.
+  STRIPE_SECRET: ""
+  STRIPE_WEBHOOK_SECRET: ""
+  PAYPAL_CLIENT_ID: ""
+  PAYPAL_CLIENT_SECRET: ""
+  # Mail only ever goes to this stack's own Mailpit.
+  MAIL_MAILER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  MAIL_USERNAME: "null"
+  MAIL_PASSWORD: "null"
+  MAIL_SCHEME: "null" # the string "null" is what .env.example uses (env() turns it into null)
+  # No MAIL_URL here: an empty one makes Laravel resolve the transport to "" ("Unsupported mail transport []").
+
+services:
+  app:
+    volumes:
+      - ./backend:/var/www/html
+      - ./tools/integration/zz-it.ini:/usr/local/etc/php/conf.d/zz-it.ini:ro
+    environment: *it-env
+  queue:
+    volumes:
+      - ./backend:/var/www/html
+      - ./tools/integration/zz-it.ini:/usr/local/etc/php/conf.d/zz-it.ini:ro
+    environment: *it-env

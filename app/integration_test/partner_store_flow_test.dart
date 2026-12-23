@@ -139,9 +139,15 @@ void main() {
         ),
       );
     } finally {
-      await repo.update({'description': original.description});
-      await repo.setHours(hoursBefore.cast<Map<String, dynamic>>());
-      await repo.resume();
+      // Best effort. An error here must not replace the one that failed the test (a dead API would hide the real cause).
+      try {
+        await repo.update({'description': original.description});
+        await repo.setHours(hoursBefore.cast<Map<String, dynamic>>());
+        await repo.resume();
+      } on Object catch (e) {
+        // ignore: avoid_print
+        print('cleanup failed (kept the shop as the test left it): $e');
+      }
     }
   });
 }

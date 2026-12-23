@@ -71,16 +71,17 @@ Future<void> pumpUntilFound(
     await tester.pump(const Duration(milliseconds: 100));
     if (finder.evaluate().isNotEmpty) return;
   }
-  final onScreen = find
-      .byType(Text)
-      .evaluate()
-      .map((e) => (e.widget as Text).data)
-      .whereType<String>()
-      .join(' | ');
   throw TimeoutException(
-    'Not found within $timeout: $finder\nOn screen: $onScreen',
+    'Not found within $timeout: $finder\nOn screen: ${_onScreen()}',
   );
 }
+
+String _onScreen() => find
+    .byType(Text)
+    .evaluate()
+    .map((e) => (e.widget as Text).data)
+    .whereType<String>()
+    .join(' | ');
 
 Future<void> pumpUntilGone(
   WidgetTester tester,
@@ -115,14 +116,20 @@ Future<Finder> pumpUntilHittable(
   Duration timeout = const Duration(seconds: 10),
 }) async {
   await pumpUntilFound(tester, finder, timeout: timeout);
-  final target = finder.last;
-  await tester.ensureVisible(target);
   final end = DateTime.now().add(timeout);
   while (DateTime.now().isBefore(end)) {
+    // Hit-testable matches only: the match list can change between two frames (list rebuild, route change).
+    final hittable = finder.hitTestable();
+    if (hittable.evaluate().isNotEmpty) return hittable.last;
+    if (finder.evaluate().isNotEmpty) {
+      // Every round: a page that lays out late (hours, reviews) moves the target after the first scroll.
+      await tester.ensureVisible(finder.last);
+    }
     await tester.pump(const Duration(milliseconds: 100));
-    if (target.hitTestable().evaluate().isNotEmpty) return target;
   }
-  throw TimeoutException('Not hittable within $timeout: $finder');
+  throw TimeoutException(
+    'Not hittable within $timeout: $finder\nOn screen: ${_onScreen()}',
+  );
 }
 
 Future<void> typeInto(WidgetTester tester, Finder finder, String text) async {

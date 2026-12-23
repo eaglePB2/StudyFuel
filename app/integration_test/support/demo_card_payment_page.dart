@@ -7,8 +7,8 @@ import 'package:studyfuel/features/checkout/payment_web_view.dart';
 /// what a student's tap on the backend's demo card page does: opens the
 /// page, follows its "Pay" link without following the redirect, and
 /// navigates to the `Location` it answers with (the return_url).
-class FakePayPalPage extends StatelessWidget {
-  const FakePayPalPage({required this.spec, super.key});
+class DemoCardPaymentPage extends StatelessWidget {
+  const DemoCardPaymentPage({required this.spec, super.key});
 
   final PaymentWebViewSpec spec;
 
