@@ -11,7 +11,7 @@ A university food pre-order system: students order ahead and collect at campus s
 |---|---|---|
 | ![Student home and menu](docs/images/studyfuel-student-menu.png) | ![Partner sales screen](docs/images/partnerfuel-sales.png) | ![Admin dashboard](docs/images/adminfuel-dashboard.png) |
 
-All screenshots show the demo-footage data set (`DemoFootageSeeder`: five stalls, about 700 orders and about 40 ratings over 28 days), not the smaller `migrate --seed` data. To reproduce it, see [docs/demo/footage.md](docs/demo/footage.md).
+All screenshots show the demo-footage data set (`DemoFootageSeeder`: five stalls, about 700 orders and about 40 ratings over 21 to 28 days), not the smaller `migrate --seed` data. To reproduce it, see [docs/demo/footage.md](docs/demo/footage.md).
 
 ## What I built
 

@@ -1,0 +1,54 @@
+---
+phase: "P1"
+module: "CORE"
+date: "2026-12-23"
+auditor: "Ian"
+bugs: 0
+wishlists: 4
+passes: 8
+tags: [QA, Architecture-Review, Release-Candidate]
+sign-off: false
+---
+# SF-P1 Foundation — Docs wishlist
+
+**Verdict: PASS.** No bug. The nine closed wishlist items (124, 125, 133, 134, 142 to 146) are fixed as written, and the new citation script runs clean on 168 citations and does catch a wrong method. Four new wishlist items remain: one stale driver sentence in checkout-v1.md, an overstated "Stripe only" in CLAUDE.md, a 28-day claim that holds for one stall, and the narrow reach of the script.
+
+## 1. Bugs and vulnerabilities
+
+| Finding | Title | Severity | Issue |
+|---|---|---|---|
+| None | No bug found | None | None |
+
+## 2. Wishlist
+
+| Finding | Title | Severity | Issue |
+|---|---|---|---|
+| [SF-P1-CORE-153](SF-P1-CORE-153.md) | checkout-v1 says only paypal works | Medium | None |
+| [SF-P1-CORE-154](SF-P1-CORE-154.md) | CLAUDE.md says Stripe only | Low | None |
+| [SF-P1-CORE-155](SF-P1-CORE-155.md) | Footage caption says 28 days for all | Low | None |
+| [SF-P1-CORE-156](SF-P1-CORE-156.md) | Citation script checks one file only | Low | None |
+
+## 3. Verified behaviours
+
+| Finding | Title |
+|---|---|
+| [SF-P1-CORE-157](SF-P1-CORE-157.md) | Citation check script works |
+| [SF-P1-CORE-158](SF-P1-CORE-158.md) | Class::method cites are accurate |
+| [SF-P1-CORE-159](SF-P1-CORE-159.md) | Stripe wording and Facts bullet true |
+| [SF-P1-CORE-160](SF-P1-CORE-160.md) | Legend and 06 rows consistent |
+| [SF-P1-CORE-161](SF-P1-CORE-161.md) | Counts, dates and links true |
+| [SF-P1-CORE-162](SF-P1-CORE-162.md) | Queue worker never resolves gateway |
+| [SF-P1-CORE-163](SF-P1-CORE-163.md) | Backend README and partner text true |
+| [SF-P1-CORE-164](SF-P1-CORE-164.md) | Closed items and file scope |
+
+## 4. Scope and method
+
+Subject: `git diff main...HEAD` on branch `claude/docs-wishlist-292978`, HEAD 6095a07 (one commit, 23 files: docs, READMEs, CLAUDE.md, two SVG and HTML sources, `tools/docs/check-citations.mjs`). Documentation fact-check against code, not a refactor, no `shortcut:` comment beyond one in the script (nested braces), no app UI changed so no axe run, no e2e. Tests run: `node tools/docs/check-citations.mjs` (OK, 168 citations) plus a scratch-file negative test of the script. Read about 40 cited methods and the diffs of every touched file. Item ids 153 to 164.
+
+## 5. Not checked
+
+Whether the remaining unchanged `Class::method` text in src/*.html footers is accurate (only the 06 rows were read). Rendering of the two SVGs (text diff only). Real Stripe behaviour. The closing-note claim that the SVGs were regenerated with `export_svg.py` (the diff shows matching text only).
+
+## 6. Re-audits
+
+None.
