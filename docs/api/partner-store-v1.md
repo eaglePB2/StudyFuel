@@ -39,7 +39,7 @@ The contract between `backend/` and `app/` for phase PF-P3 Store: a stall edits 
   "hours": [ { "weekday": 1, "opens_at": "08:00", "closes_at": "17:00", "break_starts_at": "13:00", "break_ends_at": "14:00" } ]
 }
 ```
-`admin_hidden` (AF-P2) is `null`, or `{ "reason": "Hygiene complaint" }` when the shop is hidden by an admin (`is_active` is false and `unlisted_reason` is set). The reason is also "Partner account deactivated" after a deactivation and reactivation, until an admin lists the shop again. The stall can still edit everything; only an admin lists it again.
+`admin_hidden` (AF-P2) is `null`, or `{ "reason": "Hygiene complaint" }` when the shop is hidden by an admin (`is_active` is false and `unlisted_reason` is set). The reason is also "Partner account deactivated": it is set when an admin deactivates the partner (`Accounts::DEACTIVATED_REASON`, `Accounts::deactivate`), and reactivating the account does not clear it, so the stall sees it (a deactivated partner cannot call the API: tokens are deleted, `403 account_deactivated`) until an admin lists the shop again. A shop an admin had already hidden keeps its own reason. The stall can still edit everything; only an admin lists it again.
 
 `hours` lists open days only, ordered by weekday, in the same shape as `browse-v1.md`. `pause.paused_until` is `null` while not paused, and also while paused until reopened. The app tells these apart with `pause.paused`.
 

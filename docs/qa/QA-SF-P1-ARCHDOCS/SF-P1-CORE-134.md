@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-134"
 name: "Fix wording and range nits"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -43,4 +43,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-23: Closed. 05c sentence reworded; StripeGateway/Refunds citations are now method names, identical in README and 06 footer.

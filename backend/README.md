@@ -1,7 +1,7 @@
 # Studyfuel backend
 
 Laravel 13 API (PHP 8.5) on PostgreSQL 18. Everything runs in Docker; no local PHP needed.
-Phases so far: SF-P1 (foundation), SF-P2 (auth API) and SF-P3 (browse API). Cart and orders are added in later phases.
+Built so far (see [docs/qa](../docs/qa/)): StudyFuel SF-P1 to SF-P7 (foundation, auth, browse, cart and checkout with Stripe payment, orders, profile and support, pickup slots), PartnerFuel PF-P1 to PF-P4 (orders, menu, store, dashboard) and the AdminFuel panel AF-P1 to AF-P4 (accounts, catalogue, orders and refunds, dashboard).
 
 ## Start
 
@@ -165,7 +165,7 @@ docker compose exec db createdb -U studyfuel studyfuel_test
 
 ## Decisions
 
-- **PHP image:** the official `dunglas/frankenphp:1.14-php8.5` image plus `pdo_pgsql` and `pcntl`, with Composer
+- **PHP image:** the official `dunglas/frankenphp:1.14-php8.5` image plus the PHP extensions `pdo_pgsql`, `pcntl`, `gd`, `exif`, `intl` and `zip` (installed in `backend/Dockerfile`), with Composer
   copied from the official `composer` image. 8.5 is the newest PHP that Laravel 13 supports (`php ^8.3`). The app is
   served by `frankenphp php-server` (plain HTTP on :8000, opcache on, not Octane): fine for dev, **not** a
   production setup (no TLS, no worker tuning).
@@ -173,7 +173,7 @@ docker compose exec db createdb -U studyfuel studyfuel_test
   `validate_timestamps=1`), so edited PHP, Blade views and config are served without a restart. Only the `queue`
   worker keeps old classes in memory: run `docker compose restart queue` after a code change it uses. After
   `composer install/update` or a change to `php-dev.ini`, rebuild/restart (`docker compose up -d --build`).
-- **Queue:** the `queue` service runs `queue:work`; verification and reset-code mail is queued (`ShouldQueue`), so
+- **Queue:** the `queue` service runs `queue:work`; mail is queued (`ShouldQueue` notifications: verification and reset codes, admin and partner invites, refund and catalogue-moderation notices), so
   register returns in about 0.5 s instead of waiting on mail rendering (1-3 s). The worker restarts on crash
   (`restart: unless-stopped`). A mail that fails 3 times lands in `failed_jobs` (`php artisan queue:failed`); the student
   can request the code again. The access log is on (`docker compose logs app`).

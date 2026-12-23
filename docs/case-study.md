@@ -64,14 +64,14 @@ Counts as verified by me on the dates shown. They are not re-run by this documen
 | Flutter unit and widget tests | 1761 (2026-12-23) |
 | Flutter integration flows | 11 flows, passing twice in a row: 22/22 (`node tools/integration/run.mjs --runs 2`) |
 | Admin panel (Playwright) | 6 spec files, 38 tests in [e2e/admin](../e2e/admin) (`playwright test --list`, 2026-12-23; counts tests as Playwright runs them, including the light/dark loop), plus one footage-recording spec |
-| QA | 47 QA report folders under [docs/qa](qa/), plus impeccable design audits and a [security review](qa/security-review-SF-P7-slots.md) |
+| QA | 50 QA report folders (counted 2026-12-23) under [docs/qa](qa/), plus impeccable design audits and a [security review](qa/security-review-SF-P7-slots.md) |
 
 For contrast, the 2023-24 version had 54 manual cases (12 + 11 + 31), and no tests of its own beyond the frameworks' default scaffold tests (25 default Laravel test methods, one default `widget_test.dart` per Flutter app); the report lists no performance or security tests.
 
 ## 7. Lessons and what I would do differently
 - **Chase the root cause, not the retry.** Random "Something went wrong" errors on the emulator came from `php artisan serve` responses with no `Content-Length`, losing the last byte in about 7% of cases through the emulator network. Adding client retries was tried and removed; switching the server fixed it at the source ([ADR 0001](decisions/0001-frankenphp-dev-server.md)). Register time fell to about 0.5 s after also queueing mail.
 - **Dev settings can hide bugs.** An opcache setting made the dev server silently serve stale code; it was reverted ([ADR 0001](decisions/0001-frankenphp-dev-server.md), follow-on findings).
-- **Hard-coded line numbers in docs go stale.** The ADR cited Dockerfile lines that later moved ([QA finding SF-P1-CORE-084](qa/QA-SF-P1-COLDSTART/SF-P1-CORE-084.md), still open). I would link to names, not line numbers.
+- **Hard-coded line numbers in docs go stale.** The ADR cited Dockerfile lines that later moved ([QA finding SF-P1-CORE-084](qa/QA-SF-P1-COLDSTART/SF-P1-CORE-084.md), fixed). The ADR now names the `FROM`, `HEALTHCHECK` and `CMD` instructions instead, and I would link to names, not line numbers.
 - **Reading the old report first paid off.** Its contradictions (self-pickup only, yet future work lists rider tracking) and flaws (separate account tables, secrets in the app) shaped the rebuild ([legacy notes](reference/legacy-fyp/README.md)).
 
 ## 8. What's next

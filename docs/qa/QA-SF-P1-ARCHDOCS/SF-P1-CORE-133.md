@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-133"
 name: "Legend says blue means HTTPS"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -41,4 +41,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-23: Closed. Diagram 02 legend now reads "HTTP(S) / external"; SVG regenerated with export_svg.py.

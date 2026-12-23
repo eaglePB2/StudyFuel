@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-124"
 name: "Line-number citations will rot"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -50,4 +50,4 @@ None.
 
 ## History
 
-None yet.
+- 2026-12-23: Closed. Citations in docs/architecture/README.md now use Class::method; tools/docs/check-citations.mjs checks them (run from repo root).

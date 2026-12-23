@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-143"
 name: "Integration run date stated as unknown"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -50,3 +50,5 @@ None (text only).
 **Not checked:** None
 
 ## History
+
+- 2026-12-23: Closed. README integration row now cites the ITSTACK report and its date 2026-12-23.
