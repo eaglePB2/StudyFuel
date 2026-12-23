@@ -126,7 +126,7 @@ Needs Docker, Node 22+ and Flutter (`FLUTTER`, `ADB`, `DEVICE` env override the 
 
 What the runner does (`tools/integration/run.mjs`, override `tools/integration/compose.it.yml`):
 
-1. Starts project `it1` (API :8107, Mailpit :8130, database :5447, all on 127.0.0.1) with `PAYMENT_DRIVER=fake` and empty Stripe/PayPal keys on the app **and** the queue worker. The override is read only by this runner.
+1. Starts project `it1` (API :8107, Mailpit :8130, database :5447, all on 127.0.0.1) with `PAYMENT_DRIVER=fake` and empty Stripe/PayPal keys on the app **and** the queue worker. No scheduler container runs here; unpaid orders expire by the lazy check. The override is read only by this runner.
 2. Preflight: asks the app and queue containers for the resolved payment driver and aborts (exit 2) unless it is `fake`. The checkout tests need the demo card page ("Card payment (demo)"), which exists only on the fake driver.
 3. Resets the database (`migrate:fresh --seed`) and seeds what the tests are written against: the `PartnerSalesDemoSeeder` sales history and the `SF-DEMRFD` refunded order. `Kopi O` is hidden by an admin only while `partner_menu_flow_test.dart` runs. Browse and sales data are date-relative (the shop closed "today", sales up to today), which is why each pass starts from a fresh seed; a pass that crosses midnight (Kuala Lumpur) prints a warning, run it again.
 4. Clears the cache before each file (login is throttled to 5 a minute per account, and files log in as the same merchant back to back), runs `flutter test integration_test/<file> -d emulator-5554` with `API_BASE_URL=http://10.0.2.2:8107/api` and `MAILPIT_URL=http://10.0.2.2:8130`, and prints a PASS/FAIL table with seconds per file. Exit code 1 if any file failed.
