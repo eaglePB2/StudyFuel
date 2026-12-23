@@ -18,9 +18,11 @@ Requests were also slow (about 2 s each). One register took 24 s, above the app'
 
 ## Decision
 
-Serve the API with FrankenPHP 1.14 (`dunglas/frankenphp:1.14-php8.5`) in plain `frankenphp php-server --root public/ --listen :8000 --access-log` mode ([backend/Dockerfile](../../backend/Dockerfile) lines 1 and 20). This is the option Laravel 13 documents for FrankenPHP ([deployment.md](https://github.com/laravel/docs/blob/13.x/deployment.md): `frankenphp php-server -r public/`).
+Serve the API with FrankenPHP 1.14 (`dunglas/frankenphp:1.14-php8.5`) in plain `frankenphp php-server --root public/ --listen :8000 --access-log` mode ([backend/Dockerfile](../../backend/Dockerfile): the `FROM` on line 1, the `CMD` on line 24). This is the option Laravel 13 documents for FrankenPHP ([deployment.md](https://github.com/laravel/docs/blob/13.x/deployment.md): `frankenphp php-server -r public/`).
 
-The base image's healthcheck targets the Caddy admin port 2019, which `php-server` disables. The Dockerfile therefore sets its own `HEALTHCHECK` on `/up` (line 17).
+The base image's healthcheck targets the Caddy admin port 2019, which `php-server` disables. The Dockerfile therefore sets its own `HEALTHCHECK` on `/up` (line 21).
+
+Cold-start follow-up (QA SF-P1-COLDSTART): the first `/up` boots Laravel from the bind mount with an empty opcache, which took 244 s right after a reboot. The healthcheck therefore has `--start-period=300s` (probes inside it are not counted as failures, and `--start-interval=5s` makes the container healthy on the first success), and [php-dev.ini](../../backend/docker/php-dev.ini) sets `max_execution_time=300` so that first request is not killed at the 30 s default. `composer install` is not part of app startup: a one-shot `composer` compose service runs it first and `app` waits for it with `service_completed_successfully` ([docker-compose.yml](../../docker-compose.yml)).
 
 ## Alternatives rejected
 
@@ -34,8 +36,8 @@ Source: [docs/qa/QA-SF-P1-DEVSERVER/](../qa/QA-SF-P1-DEVSERVER/SF-P1-DEVSERVER-0
 
 After the switch, responses carry `Content-Length` (verified 20/20) and Pest passed 207 tests. Register was still slow, 1.5-4.3 s with spikes up to 33 s, for two reasons:
 
-1. **Synchronous mail.** `EmailCodeNotification` was sent inline, costing 1.0-3.6 s. It is now `ShouldQueue` + `afterCommit` ([EmailCodeNotification.php](../../backend/app/Notifications/EmailCodeNotification.php) lines 12 and 21). A new `queue` compose service runs `queue:work --tries=3` on the database queue connection ([docker-compose.yml](../../docker-compose.yml) lines 16-18).
-2. **Opcache timestamp checks.** Opcache revalidated timestamps every 2 s across about 360 files on the Windows bind mount. Fixed with `opcache.validate_timestamps=0` in [backend/docker/php-dev.ini](../../backend/docker/php-dev.ini).
+1. **Synchronous mail.** `EmailCodeNotification` was sent inline, costing 1.0-3.6 s. It is now `ShouldQueue` + `afterCommit` ([EmailCodeNotification.php](../../backend/app/Notifications/EmailCodeNotification.php) lines 12 and 21). A new `queue` compose service runs `queue:work --tries=3 --sleep=1` on the database queue connection (`QUEUE_CONNECTION=database` in [backend/.env.example](../../backend/.env.example); the `queue` service in [docker-compose.yml](../../docker-compose.yml)).
+2. **Opcache timestamp checks.** Opcache revalidated timestamps every 2 s across about 360 files on the Windows bind mount. Originally fixed with `opcache.validate_timestamps=0` in [backend/docker/php-dev.ini](../../backend/docker/php-dev.ini). **Superseded by SF-P1-CORE-022:** the ini now sets `opcache.validate_timestamps=1`, because 0 served stale code silently. The 2 s revalidation stays on.
 
 Result: register takes 0.49-0.55 s.
 
@@ -44,6 +46,6 @@ Emulator integration tests: before, 3 of 6 passed (failures tied to register tim
 ## Consequences
 
 - Responses are properly framed, so the emulator truncation bug is gone at the source.
-- **Reload cost.** PHP, Blade and Composer changes need `docker compose restart app queue`. QA recommends keeping this over a larger `revalidate_freq` (SF-P1-CORE-022).
-- **Mail failure no longer rolls back register.** The job fails into `failed_jobs` and the user can use resend. The `queue` service has no restart policy; this is an open wishlist item (SF-P1-CORE-023).
+- **Reload cost.** With timestamp checks on (SF-P1-CORE-022), edits to PHP, Blade and config reach the `app` container without a restart. Only the `queue` worker keeps its classes in memory and needs `docker compose restart queue` after a code change. A change to `php-dev.ini` needs one image rebuild (`docker compose up -d --build`).
+- **Mail failure no longer rolls back register.** The job fails into `failed_jobs` and the user can use resend. The `queue` service has `restart: unless-stopped` (SF-P1-CORE-023, closed).
 - Dev only: no TLS, no worker tuning. Production hosting needs its own decision.

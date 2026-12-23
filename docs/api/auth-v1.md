@@ -28,10 +28,11 @@ The app shows its own copy per `code`; `message` is a fallback for unknown codes
   "phone": "+60123456789",
   "role": "student",
   "email_verified": false,
-  "created_at": "2026-11-28T10:00:00Z"
+  "created_at": "2026-11-28T10:00:00Z",
+  "avatar_url": null
 }
 ```
-`role` is `student | merchant | admin`. `phone` is E.164 or `null` (admin-created accounts may have none).
+`role` is `student | merchant | admin`. `phone` is E.164 or `null` (admin-created accounts may have none). `avatar_url` is an absolute URL built from the request host (`url('/avatars/<file>')`, so the emulator's `10.0.2.2` works) or `null` when no avatar is set; see [profile-v1.md](profile-v1.md).
 
 ## Email codes
 Verification and password reset use the same mechanism: a 6-digit code sent by email (Mailpit locally). No links, so the app needs no deep-link handling.
@@ -46,8 +47,8 @@ Verification and password reset use the same mechanism: a 6-digit code sent by e
 { "name": "Aina Rahman", "email": "aina@student.example.edu", "phone": "012-345 6789",
   "password": "...", "password_confirmation": "...", "device_name": "Pixel 8" }
 ```
-- `email`: valid, unique, and its domain (after `@`, case-insensitive) must exactly match one of `config('studyfuel.allowed_student_email_domains')`. Error key `email`, message names it as "a university email".
-- `phone`: Malaysian mobile. Strip spaces and dashes; accept `01XXXXXXXX(X)`, `601…`, `+601…`; store `+601…`.
+- `email`: required, trimmed and lower-cased before validation, valid, max 255, unique, and its domain (after `@`, case-insensitive) must exactly match one of `config('studyfuel.allowed_student_email_domains')`. Error key `email`, message names it as "a university email".
+- `phone`: required, Malaysian mobile. Strip spaces and dashes; accept `01XXXXXXXX(X)`, `601…`, `+601…`; store `+601…`.
 - `password`: min 8, at least one letter and one number, confirmed.
 - `name`: required, max 100. `name` and `device_name` (here and on login) reject NUL and other control characters with 422.
 - A concurrent register that races past the unique check hits the unique index and gets the same 422 on `email` (never a 500).
@@ -92,7 +93,7 @@ Resetting also marks the email verified (receiving the code proves inbox control
 
 ## Account states
 - `deactivated_at` (nullable timestamp) on `users`. A deactivated account cannot log in (403), and any authenticated call with an old token returns 403 `account_deactivated`. Setting it (AF phase) also revokes the user's tokens.
-- `User implements MustVerifyEmail`, with `sendEmailVerificationNotification()` overridden to send a code. The stock `verified` middleware then works as-is; its JSON response is replaced by 403 `email_unverified`. P2 adds no route that needs it; ordering (P4) will.
+- `User implements MustVerifyEmail`, with `sendEmailVerificationNotification()` overridden to send a code. The `verified` middleware alias is `EnsureEmailIsVerified`, which answers 403 `email_unverified` as JSON. Browse, checkout, orders and the partner routes use it; the auth and profile routes do not.
 
 ## Out of scope for P2
 Profile edit and change password (P6), admin-created accounts and set-password emails (AF), Google sign-in (dropped).

@@ -16,9 +16,9 @@ Every endpoint needs `auth:sanctum`, an active account, a verified email, and ro
 |---|---|---|
 | `orders` | `id`, `code` (unique, e.g. `SF-7K3Q9P`), `user_id`, `merchant_id`, `status`, `total_sen` (int), `expires_at`, `paid_at` (nullable), timestamps | `code` is what students and stalls read out; 6 chars from an alphabet without 0/O/1/I. |
 | `order_items` | `id`, `order_id`, `food_id`, `name`, `unit_price_sen`, `quantity`, `line_total_sen` | `name` and `unit_price_sen` are **copied** at order time; later menu edits never change an old order. |
-| `payments` | `id`, `order_id`, `driver` (`paypal`/`stripe`/`fake`), `provider_order_id` (unique), `status` (`created`/`captured`/`failed`), `amount_sen`, `captured_at`, `payload` (json, provider response), timestamps | Unique `provider_order_id` makes capture idempotent. |
+| `payments` | `id`, `order_id`, `driver` (`paypal`/`stripe`/`fake`), `provider_order_id` (unique), `status` (`created`/`captured`/`failed`/`refunded`), `amount_sen`, `captured_at`, `capture_id`, `refund_id`, `refund_status`, `refunded_at`, `payload` (json, provider response), timestamps | Unique `provider_order_id` makes capture idempotent. |
 
-`orders.status` in P4: `pending_payment`, `paid`, `failed`, `expired`, `cancelled`. P5 adds the kitchen and pickup states after `paid`.
+`orders.status`: `pending_payment`, `paid`, `failed`, `expired`, `cancelled` here; `preparing`, `ready`, `collected` and `refunded` come after `paid` (see [orders-v1.md](orders-v1.md)).
 
 - Money is integer sen (MYR). `total_sen` = sum of `line_total_sen`; no fees, tax or service charge.
 - A `pending_payment` order whose `expires_at` (created + 15 min) has passed **is** expired: every read and write treats it as `expired` and saves that status when it touches the row. No scheduler is required. **Exception: an order whose payment already has a `capture_id` (charged) never expires and is never cancelled** (not by reads, cancel or a new order); the capture retry finishes it `paid`.
@@ -29,7 +29,8 @@ Checked by `quote`, again by `POST /orders`, and stock again at capture.
 | Rule | Fails as |
 |---|---|
 | Merchant visible (`is_active`) | `merchant_unavailable` |
-| Merchant open now (`is_open_now`, browse-v1) | `merchant_closed` |
+| Merchant has an opening-hours row for now (today open, outside its break) | `merchant_closed` |
+| Merchant is not paused (`is_paused`, [partner-store-v1.md](partner-store-v1.md)) | `merchant_paused` |
 | Not within `order_cutoff_minutes` (30) of `closes_at` or `break_starts_at` | `closing_soon` |
 | Every `food_id` belongs to `merchant_id` and is visible | line problem `unavailable` |
 | `stock > 0` | line problem `sold_out` |
@@ -40,14 +41,15 @@ Checked by `quote`, again by `POST /orders`, and stock again at capture.
 
 ## Request body (quote and create)
 ```json
-{ "merchant_id": 3, "items": [ { "food_id": 41, "quantity": 2 }, { "food_id": 44, "quantity": 1 } ] }
+{ "merchant_id": 3, "pickup_at": null, "items": [ { "food_id": 41, "quantity": 2 }, { "food_id": 44, "quantity": 1 } ] }
 ```
+`pickup_at` is optional (`null` = ASAP); only `POST /orders` uses it, see [pickup-slots-v1.md](pickup-slots-v1.md). `merchant_id` and `food_id` are positive integers; `items` has 1-20 lines with distinct `food_id`.
 
 ## Resources
 **Quote**
 ```json
 {
-  "merchant": { "id": 3, "name": "Kopi Corner (demo)", "image_url": null, "tags": ["coffee"], "is_open_now": true },
+  "merchant": { "id": 3, "name": "Kopi Corner (demo)", "image_url": null, "tags": ["coffee"], "is_open_now": true, "is_paused": false, "paused_until": null },
   "lines": [
     { "food_id": 41, "name": "Nasi Lemak Ayam", "unit_price_sen": 850, "quantity": 2, "line_total_sen": 1700, "stock": 12, "problem": null },
     { "food_id": 44, "name": "Teh Tarik", "unit_price_sen": 250, "quantity": 1, "line_total_sen": 250, "stock": 0, "problem": "sold_out" }
@@ -55,12 +57,14 @@ Checked by `quote`, again by `POST /orders`, and stock again at capture.
   "total_sen": 1700,
   "blocking": null,
   "can_order": false,
-  "prep_minutes": 30
+  "prep_minutes": 30,
+  "slots": { ... }
 }
 ```
+- `slots`: the pickup-slot listing of [pickup-slots-v1.md](pickup-slots-v1.md).
 - `problem`: `null`, `unavailable`, `sold_out`, `insufficient_stock`. For `unavailable`, `name`/`unit_price_sen` are `null` and `line_total_sen` is 0.
 - `total_sen` counts only lines with no problem.
-- `blocking`: `null`, `merchant_unavailable`, `merchant_closed`, `closing_soon`.
+- `blocking`: `null`, `merchant_unavailable`, `merchant_closed`, `merchant_paused`, `closing_soon` (first failing rule, in that order).
 - `can_order` = `blocking == null` and no line has a problem.
 - **Price changes are detected by the app**: it compares its cached price with `unit_price_sen` and marks the line "Price updated". The server does not know what the app showed.
 
@@ -69,13 +73,14 @@ Checked by `quote`, again by `POST /orders`, and stock again at capture.
 {
   "id": 501, "code": "SF-7K3Q9P", "status": "paid",
   "merchant": { "id": 3, "name": "Kopi Corner (demo)" },
-  "items": [ { "food_id": 41, "name": "Nasi Lemak Ayam", "unit_price_sen": 850, "quantity": 2, "line_total_sen": 1700 } ],
+  "items": [ { "id": 9, "food_id": 41, "name": "Nasi Lemak Ayam", "unit_price_sen": 850, "quantity": 2, "line_total_sen": 1700, "rating": null } ],
   "total_sen": 1700,
   "created_at": "2026-11-30T09:00:00+08:00", "expires_at": "2026-11-30T09:15:00+08:00",
-  "paid_at": "2026-11-30T09:01:10+08:00", "ready_at": "2026-11-30T09:31:10+08:00"
+  "paid_at": "2026-11-30T09:01:10+08:00", "pickup_at": null, "ready_at": "2026-11-30T09:31:10+08:00",
+  "pickup_token": "...", "status_times": { ... }, "can_rate": false, "refund": null
 }
 ```
-`ready_at` = `paid_at + prep_minutes`, `null` until paid. Times are ISO 8601 in `config('studyfuel.timezone')`.
+Without a pickup slot, `ready_at` = `paid_at + prep_minutes`, `null` until paid; with one it is the slot time. Times are ISO 8601 in `config('studyfuel.timezone')`. The fields added after P4 (`pickup_token`, `status_times`, `can_rate`, `refund`, item `rating`) are explained in [orders-v1.md](orders-v1.md).
 
 ## Endpoints
 
@@ -91,7 +96,7 @@ Runs the same rules, creates the order (`pending_payment`) and the gateway order
 - The app opens `approve_url` in an in-app web view and watches navigation: a URL starting with `return_url` means approved (call capture); one starting with `cancel_url` means the student backed out (call cancel). The app never builds these URLs itself.
 - `return_url`/`cancel_url` and the fake driver's `approve_url` use the **request's** host, so they work from the emulator (`10.0.2.2`). `GET /payments/return` and `/payments/cancel` (web routes) render a plain "You can close this page" page in case a browser does load them.
 - **422** `{message, code: "cart_invalid", quote: Quote}` when any rule fails; the app shows the quote's problems.
-- **422** `{message, code: "amount_too_small", minimum_sen, quote}` when the total is below the gateway's smallest charge (`PaymentGateway::minimumAmountSen()`: Stripe = `STRIPE_MIN_AMOUNT_SEN`, default 200 = MYR 2.00, per Stripe's minimum-charge table at https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts; PayPal and fake: none). Checked before anything is cancelled or created, so the student's pending order survives.
+- **422** `{message, code: "amount_too_small", minimum_sen, quote}` when the total is below the gateway's smallest charge (`PaymentGateway::minimumAmountSen()`: Stripe = `STRIPE_MIN_AMOUNT_SEN`, default 200 = MYR 2.00, per Stripe's minimum-charge table at https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts; PayPal and fake: none). Checked before anything is cancelled or created, so the student's pending order survives. The app needs `minimum_sen` from this body: it shows "below the minimum of RM x.xx" with the server's figure (never a hard-coded one) and a Back to cart button (`CheckoutMessages.belowMinimum`, `checkout_body.dart`).
 - **502** `{message, code: "payment_gateway_error"}` if the gateway can't create its order; nothing is saved.
 
 ### `POST /orders/{id}/capture`
@@ -99,7 +104,8 @@ Collects the payment (`App\Services\OrderCapture`, shared with the Stripe webhoo
 - **200** `{ "data": Order }` when paid. **Idempotent**: an already-paid order returns 200 with no second capture.
 - **422** `order_expired` past `expires_at`; `order_not_payable` if `cancelled`/`failed`.
 - **422** `out_of_stock`: stock dropped below a quantity before capture. The gateway capture is **not** called, the order becomes `failed`, the student is not charged.
-- **422** `payment_refunded` (**Stripe only**): the order could not be paid any more (`order_expired`, `order_not_payable`, `out_of_stock` or `slot_unavailable` above) **and Stripe says the student had already paid**, so the server refunded it in full. The order keeps its terminal status (`expired`/`cancelled`/`failed`), its payment becomes `refunded` (`refund_id`, `refunded_at`). The app maps `payment_refunded` and `amount_too_small` to its own copy (`CheckoutMessages`). Calling capture again (or the webhook arriving) answers the same, with no second refund. If the refund itself fails the original error code is answered, the failure is logged, and the next capture call or webhook retry tries again.
+- **422** `payment_refunded` (**Stripe only**): the order could not be paid any more (`order_expired`, `order_not_payable`, `out_of_stock` or `slot_unavailable` above) **and Stripe says the student had already paid**, so the server refunded it in full. The order keeps its terminal status (`expired`/`cancelled`/`failed`), its payment becomes `refunded` (`refund_id`, `refunded_at`). The app maps `payment_refunded` to its own copy (`CheckoutMessages`). Calling capture again (or the webhook arriving) answers the same, with no second refund. If the refund itself fails the original error code is answered, the failure is logged, and the next capture call or webhook retry tries again.
+- **422** `slot_unavailable` (order with a pickup slot): the slot passed or filled up before the money moved. The order becomes `failed`; body `{message, code}` without a quote. See [pickup-slots-v1.md](pickup-slots-v1.md).
 - **422** `payment_declined`: the gateway says the payment wasn't approved or was declined. The order stays `pending_payment` so the student can retry before expiry.
 - **502** `payment_gateway_error`: gateway unreachable. Nothing changes; retry is safe (the provider's idempotency key is the order `code`).
 
@@ -107,13 +113,13 @@ Collects the payment (`App\Services\OrderCapture`, shared with the Stripe webhoo
 Student backed out of payment. `pending_payment` → `cancelled`, **200** `{ "data": Order }`. Already cancelled: 200. Any other status, or a charged order (capture id stored, not yet `paid`): 422 `order_not_payable`.
 
 ### `GET /orders/{id}`
-**200** `{ "data": Order }`. P5 adds the list endpoint.
+**200** `{ "data": Order }`. The list endpoint `GET /orders` is in [orders-v1.md](orders-v1.md).
 
 ## Payment gateway
 `App\Payments\PaymentGateway` with `createOrder(Order): GatewayOrder{providerOrderId, approveUrl}` and `capture(Payment): CaptureResult{captured|declined, payload, captureId}`, `refund(Payment, reason): RefundResult`; transport failures throw `PaymentGatewayException` (→ 502).
 - **`paypal`**: Orders v2 REST (`intent: CAPTURE`, currency `MYR`), OAuth client-credentials token cached until expiry, `Http` client with timeouts. Base URL from `PAYPAL_MODE` (`sandbox` → `api-m.sandbox.paypal.com`, `live` → `api-m.paypal.com`). Keys from `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` via `config/services.php`, **only** in `backend/.env` (gitignored); `.env.example` lists the names with empty values.
-- **`fake`**: no network. `approve_url` is a dev-only page `GET /dev/fake-paypal/{providerOrderId}` (a neutral "Card payment (demo)" page, ids `DEMO-...`, shown as "Demo" in the admin) with "Pay" and "Cancel" links that redirect to the order's return/cancel URL. Capture succeeds after Pay, returns `declined` otherwise. The route exists only when the fake driver is active and `APP_ENV` is `local` or `testing`.
-- Driver from `PAYMENT_DRIVER`, **no default** (fail closed): `fake` is accepted only when `APP_ENV` is `local` or `testing`; any other environment needs `PAYMENT_DRIVER=paypal`, otherwise checkout and capture answer 502 `payment_gateway_error` and the server logs the config error (no secrets), never falling back to fake. Pest and the emulator integration tests use `fake`. The real sandbox check sets `PAYMENT_DRIVER=paypal` and restarts `app queue`.
+- **`fake`**: no network. `approve_url` is a dev-only page `GET /dev/fake-paypal/{providerOrderId}` (a neutral "Card payment (demo)" page, ids `DEMO-...`, shown as "Demo" in the admin) with "Pay" and "Cancel" links that redirect to the order's return/cancel URL. Capture succeeds after Pay, returns `declined` otherwise. The route exists only when the fake driver is active and `APP_ENV` is `local` or `testing` (`FakeGateway::devPageEnabled()`).
+- Driver from `PAYMENT_DRIVER`, **no default** (fail closed): `fake` is accepted only when `APP_ENV` is `local` or `testing`; any other environment needs `PAYMENT_DRIVER=paypal`, otherwise checkout and capture answer 502 `payment_gateway_error` and the server logs the config error (no secrets), never falling back to fake. Pest and the emulator integration tests use `fake`. The real sandbox check sets `PAYMENT_DRIVER=paypal` and restarts `app`.
 - **`paypal` capture answer**: sent with `Prefer: return=representation` (PayPal's default answer is minimal, without capture details). A `COMPLETED` order whose answer has no `purchase_units.0.payments.captures.0` is never read as declined: the gateway GETs the order and decides from that, and if the details are still missing it answers 502 (retry is safe: same `PayPal-Request-Id`, an already captured order is looked up). A capture that is not `COMPLETED` (e.g. `PENDING`) is still `payment_declined` (no status for "received, not settled" exists yet).
 - **`stripe`**: Stripe Checkout, the hosted page (`mode=payment`, currency `myr`, one line item of the server's `total_sen`). `provider_order_id` is the Checkout Session id (`cs_...`); `approve_url` is the session url; success/cancel URLs are the same `return_url`/`cancel_url` as above, so the app needs no change. The student pays on Stripe's page *before* capture, so capture only confirms: it retrieves the session server-side and counts it paid only on `payment_status = paid` (amount, currency and order id must match, else 502). `capture_id` is the PaymentIntent id (`pi_...`), which a refund needs. Idempotency key: `order-{code}` on create, `refund-{code}` on refund. Key from `STRIPE_SECRET` (config `services.stripe`). Setup and the optional webhook: `docs/payments/stripe.md`.
 - **Webhook** `POST /webhooks/stripe` (Stripe only; no auth, no CSRF, throttled 120/min): `checkout.session.completed` and `checkout.session.async_payment_succeeded` run the same `OrderCapture` as the capture call, so webhook and capture in either order give one payment. A bad, stale or missing `Stripe-Signature`, or an empty `STRIPE_WEBHOOK_SECRET`, answers 400 and changes nothing. If Stripe cannot be asked it answers 503 (Stripe retries). PayPal has no webhook: capture-on-return plus idempotent capture covers it.

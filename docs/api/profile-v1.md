@@ -7,7 +7,7 @@ The contract between `backend/` and `app/` for phase SF-P6 Profile & Support. Bo
 - **Change password needs the current password** and revokes every other token; the device that changed it stays signed in. (A cookie/session login has no token of its own, so all personal tokens are revoked.)
 - **Profile photo**: uploaded by the student, center-cropped and re-encoded by the server.
 - **Order stats** on the profile: orders collected, member since.
-- **FAQ and the theme setting live in the app.** No API for either.
+- **The theme setting lives in the app.** No API for it. (The FAQ was static in the app in P6; it is now served by `GET /v1/faq`, see [faq-v1.md](faq-v1.md).)
 
 ## Access
 Every endpoint: `auth:sanctum` and an active account (403 `account_deactivated`). Any role may use them (partners get a profile in PF), **except** `stats`, which is student only (403 `forbidden`). Email verification is **not** required: an unverified student may still fix a typo in their name.
@@ -70,7 +70,7 @@ None. All failures above use existing codes or field validation.
 - **Photo**: pick from gallery or camera with `image_picker` (`maxWidth`/`maxHeight` 1024 to keep uploads small); the server does the crop. Remove photo from the same sheet.
 - **Change password**: on 204 the app stays signed in and says other devices were signed out.
 - **Theme**: System / Light / Dark in `shared_preferences`, applied to `MaterialApp.themeMode` at start-up and live.
-- **FAQ**: static list in the app, copy written fresh (never copied from `legacy/`). Expandable rows. Topics: what StudyFuel is, ordering and pickup with the QR, payment (PayPal), cancelling, ratings, account and password, contact.
+- **FAQ**: fetched from `GET /v1/faq` ([faq-v1.md](faq-v1.md)), shown as expandable rows per category; the last good response is cached on the phone.
 
 ## Out of scope for P6
-Changing email, deleting the account, admin-edited FAQ (AF), partner profile screens (PF), push notification settings.
+Changing email, deleting the account, partner profile screens (PF), push notification settings.

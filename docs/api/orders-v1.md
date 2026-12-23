@@ -12,7 +12,7 @@ The contract between `backend/` and `app/` for phase SF-P5 Orders. Both sides bu
 As `checkout-v1.md`: `auth:sanctum`, active, verified, role **student** (403 `forbidden`). Another student's order or order item is 404 `not_found`. `GET /foods/{id}/reviews` is open to any verified active user (any role), like the rest of Browse.
 
 ## Order status
-Full lifecycle (P4 values unchanged, P5 adds three):
+Full lifecycle (P4 values unchanged, P5 adds three; `refunded` is added by AF-P3):
 
 ```
 pending_payment ──capture──▶ paid ──stall──▶ preparing ──stall──▶ ready ──stall scans QR──▶ collected
@@ -21,8 +21,9 @@ pending_payment ──capture──▶ paid ──stall──▶ preparing ─�
        ├─▶ cancelled  (student backed out of payment)
        └─▶ failed     (out of stock at capture)
 ```
+- `refunded` is a final status set only by an admin refund of a paid order (AF-P3); it is not part of the forward chain above.
 - **Active** = `paid`, `preparing`, `ready`. **History** = `collected` and `refunded`. Orders that were never paid (`pending_payment`, `expired`, `cancelled`, `failed`) never appear in either list; they remain reachable by id for the P4 flow only.
-- Stall-side refusal/refund of a paid order is out of scope (PF/AF).
+- Stall-side refusal of a paid order is out of scope; the refund is an admin action (AF-P3).
 - Each step sets its timestamp (`preparing_at`, `marked_ready_at`, `collected_at`; see Data model).
 
 ## Data model changes
@@ -42,8 +43,8 @@ pending_payment ──capture──▶ paid ──stall──▶ preparing ─�
   "merchant": { "id": 3, "name": "Kopi Corner (demo)" },
   "items_summary": "2× Nasi Lemak Ayam, 1× Teh Tarik",
   "item_count": 3, "total_sen": 1950,
-  "paid_at": "2026-12-01T09:01:10+08:00", "ready_at": "2026-12-01T09:31:10+08:00",
-  "collected_at": null
+  "paid_at": "2026-12-01T09:01:10+08:00", "pickup_at": null, "ready_at": "2026-12-01T09:31:10+08:00",
+  "collected_at": null, "refund": null
 }
 ```
 `items_summary`: lines in order, `"{quantity}× {name}"` joined by `", "`, cut to the first 3 lines plus `" +N more"`. `item_count` = sum of quantities.
@@ -120,4 +121,4 @@ Visible ratings **with a comment** for that food, newest `updated_at` first, 10 
 - Polling: order details every 15 s while visible and active; the orders list every 30 s while visible. Stop when the app is paused or the order is no longer active.
 
 ## Out of scope for P5
-Stall actions and the QR scanner (PF), refunds and stall cancellation, push notifications, review moderation UI (AF), time-slot pickup (future).
+Stall actions and the QR scanner (PF), stall cancellation, push notifications, review moderation UI (AF). Pickup slots are in [pickup-slots-v1.md](pickup-slots-v1.md), refunds are an admin action (AF-P3).

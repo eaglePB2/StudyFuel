@@ -133,6 +133,8 @@ What the runner does (`tools/integration/run.mjs`, override `tools/integration/c
 
 **Time of day:** the checkout tests follow the server clock (Asia/Kuala_Lumpur). The all-day stall counts as closing from 23:29 and there are no pickup slots after about 23:00, so the runner refuses to start (exit 3) between 23:00 and midnight there.
 
+`APP_URL` is not pinned for `it1` and does not need to be: the API builds image and payment URLs from the request host (`10.0.2.2:8107`); see [backend/README.md](../backend/README.md#app_url-and-other-ports).
+
 The stack is left running (a rerun is faster). Stop it with `docker compose -p it1 down`; add `-v` to drop its database volume. `--no-up` skips starting it when it is already up.
 
 ## Known limitations

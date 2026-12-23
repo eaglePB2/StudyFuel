@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
-/** A pending order made through the API and approved on the fake PayPal page. @return array{int, array} */
+/** A pending order made through the API and paid on the demo card page. @return array{int, array} */
 function approvedOrder(object $test): array
 {
     $shop = mkOpenShop();

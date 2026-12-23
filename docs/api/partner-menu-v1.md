@@ -29,7 +29,7 @@ The contract between `backend/` and `app/` for phase PF-P2 Menu: a stall manages
 ## Images (shared with PF-P3)
 - Upload rules are the same as avatars (`profile-v1.md`): JPEG, PNG or WebP, at most 5 MB, at least **256×256**, decoded with GD, EXIF orientation applied. The output differs: a square **800×800** JPEG at quality 85, with no metadata.
 - **Extract the avatar pipeline** into one image service that takes the output size, and use it from both places. Don't duplicate it.
-- Served by a new web route `GET /media/{dir}/{uuid}.jpg`, with `dir` limited to `foods` (P3 adds `merchants`). It reads from the `local` disk and sends `Cache-Control: public, max-age=31536000, immutable`. No auth: the UUID is the access control. Anything else returns 404.
+- Served by a new web route `GET /media/{dir}/{uuid}.jpg`, with `dir` limited to `foods` and `merchants` (the shop image of PF-P3). It reads from the `local` disk and sends `Cache-Control: public, max-age=31536000, immutable`. No auth: the UUID is the access control. Anything else returns 404.
 - `MerchantBrowse::imageUrl()` builds the URL from the **request host** (as `avatar_url` does), never from `APP_URL` or `Storage::url`. Every `image_url` in Browse, the cart and order responses then works from the emulator. Existing seeds have `null` images, so no data changes.
 
 ## Tag normalisation
@@ -55,7 +55,7 @@ Input: an array of up to **5** strings. For each one: trim, collapse inner white
 ## Endpoints
 
 ### `GET /partner/foods?filter=all|on|off|low_stock&q=…`
-The shop's non-deleted foods, ordered by name, not paginated (capped at 500). `filter` defaults to `all`. `q` is a case-insensitive substring match on the name.
+The shop's non-deleted foods, ordered by name, not paginated (capped at 500). `filter` defaults to `all`. `q` is a case-insensitive substring match on the name (max 100 characters, valid UTF-8, no control characters, else 422). An unknown `filter` is 422.
 **200**
 ```json
 { "data": [PartnerFood], "meta": { "counts": { "all": 24, "on": 21, "off": 3, "low_stock": 4 }, "low_stock_threshold": 5 } }
