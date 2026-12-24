@@ -5,7 +5,7 @@ A university food pre-order system: students order ahead and collect at campus s
 <!-- DEMO VIDEO: PO pastes the GitHub user-attachments link here -->
 > Demo video: coming soon (a walk-through of the student, partner and admin flows).
 
-**Contents:** [Screenshots](#screenshots) · [What I built](#what-i-built) · [Tech stack](#tech-stack) · [Test evidence](#test-evidence) · [QA process](#qa-process) · [Run it locally](#run-it-locally) · [Documentation](#documentation) · [Local ports](#local-ports) · [Original project history](#original-project-history)
+**Contents:** [Screenshots](#screenshots) · [What I built](#what-i-built) · [Tech stack](#tech-stack) · [Test evidence](#test-evidence) · [QA process](#qa-process) · [Run it locally](#run-it-locally) · [Documentation](#documentation) · [Local ports](#local-ports) · [Original project history](#original-project-history) · [About this repo](#about-this-repo)
 
 ## Screenshots
 
@@ -121,3 +121,6 @@ Per folder:
 Browse one with `git checkout archive/studyfuel-final`, or open Tags on GitHub. Two side lines that the original repositories never merged (student `modified_version`, Laravel `API-Test`) are folded in as history-only merges: their commits are kept, and the final code is unchanged.
 
 These histories were rewritten before import to remove credentials and config (Firebase keys and app config, the PayPal sandbox secret, a bundled binary), so their commit IDs differ from the original repositories. They are read-only reference; nothing on `main` depends on them.
+
+## About this repo
+Portfolio project: the code is public to read, but it is not licensed for reuse (no licence file, so all rights are reserved), and pull requests are not accepted.
