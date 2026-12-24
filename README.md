@@ -98,7 +98,7 @@ How it works:
 - [API contracts](docs/api/): one versioned contract per area (auth, browse, checkout, orders, pickup slots, profile, FAQ, partner menu, orders, store and dashboard)
 - [Payments: Stripe](docs/payments/stripe.md): test-mode setup and the webhook
 - [Admin panel](docs/admin/): accounts, catalogue, orders and refunds, dashboard
-- [Decision records](docs/decisions/): why a choice was made
+- [Decision records](docs/decisions/): why a choice was made (dev server, auth, one app, admin panel, payments, invites, refund sweep, pickup slots)
 - [Design briefs](docs/design/): UI direction for the partner orders and menu screens and the slot picker
 - [CLAUDE.md](CLAUDE.md): stack decisions, conventions and the QA code scheme
 
