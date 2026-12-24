@@ -5,8 +5,9 @@ import 'package:studyfuel/features/orders/data/orders_repository.dart';
 
 import '../../support/partner_harness.dart';
 
-// Local wall-clock ISO (no offset) so the test does not depend on the zone.
-String _at(int h, int m) => DateTime(2026, 12, 13, h, m).toIso8601String();
+// Campus wall-clock ISO with the server's +08:00 offset.
+String _at(int h, int m) =>
+    '2026-12-13T${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:00+08:00';
 
 void main() {
   testWidgets('a slotted order says Pickup 12:30, an ASAP order says ASAP', (

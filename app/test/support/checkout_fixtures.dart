@@ -91,7 +91,9 @@ Quote quoteOf({
 /// A slot of today as the quote lists it; [hour]:[minute] local time.
 Map<String, dynamic> slotJson(int hour, int minute, {bool available = true}) =>
     {
-      'pickup_at': DateTime(2026, 12, 13, hour, minute).toIso8601String(),
+      'pickup_at':
+          '2026-12-13T${hour.toString().padLeft(2, '0')}:'
+          '${minute.toString().padLeft(2, '0')}:00+08:00',
       'available': available,
     };
 

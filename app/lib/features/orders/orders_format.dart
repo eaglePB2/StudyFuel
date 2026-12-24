@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:studyfuel/core/config/app_config.dart';
 
 /// Wall-clock time in the device's zone, e.g. `09:31` or `9:31 AM`.
 String clockLabel(BuildContext context, DateTime time) =>
@@ -8,8 +9,9 @@ String clockLabel(BuildContext context, DateTime time) =>
     );
 
 /// A pickup slot as the stall owners read it: 24h, no AM/PM, e.g. `12:30`.
+/// Always campus wall-clock time ([kCampusUtcOffset]), not the device zone.
 String slotTime(DateTime time) {
-  final t = time.toLocal();
+  final t = time.toUtc().add(kCampusUtcOffset);
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(t.hour)}:${two(t.minute)}';
 }
@@ -34,6 +36,8 @@ String relativeDate(DateTime when, DateTime now) {
 String spokenCode(String code) {
   final parts = code.split('-');
   String spell(String s, String sep) => s.split('').join(sep);
-  return [spell(parts.first, ' '), ...parts.skip(1).map((p) => spell(p, ', '))]
-      .join(', ');
+  return [
+    spell(parts.first, ' '),
+    ...parts.skip(1).map((p) => spell(p, ', ')),
+  ].join(', ');
 }

@@ -10,8 +10,8 @@ import '../../support/checkout_harness.dart';
 
 const _pay = 'Pay · RM 17.00';
 
-final _slot1230 = DateTime(2026, 12, 13, 12, 30);
-final _slot1300 = DateTime(2026, 12, 13, 13);
+final _slot1230 = DateTime.utc(2026, 12, 13, 4, 30); // 12:30 +08:00
+final _slot1300 = DateTime.utc(2026, 12, 13, 5); // 13:00 +08:00
 
 Quote _quote([List<Map<String, dynamic>>? slots]) => quoteOf(
   slots:
@@ -29,9 +29,7 @@ Future<void> _tap(WidgetTester t, String text) async {
 }
 
 SfButton _payButton(WidgetTester t) => t.widget<SfButton>(
-  find.byWidgetPredicate(
-    (w) => w is SfButton && w.label.startsWith('Pay ·'),
-  ),
+  find.byWidgetPredicate((w) => w is SfButton && w.label.startsWith('Pay ·')),
 );
 
 void main() {

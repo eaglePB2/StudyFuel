@@ -11,7 +11,7 @@ import '../../support/orders_fixtures.dart';
 import '../../support/orders_harness.dart';
 
 // Local wall-clock ISO (no offset) so the test does not depend on the zone.
-final _slot = DateTime(2026, 12, 13, 12, 30).toIso8601String();
+final _slot = '2026-12-13T12:30:00+08:00';
 
 void main() {
   testWidgets('list: a slotted order says Pickup at, ASAP keeps Ready around', (
