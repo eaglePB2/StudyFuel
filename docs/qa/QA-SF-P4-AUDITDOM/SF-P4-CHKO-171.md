@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-171"
 name: "Citation checker URL rule hides adjacent cites"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CHKO"
 github_issue: "None"
@@ -34,7 +34,7 @@ github_issue: "None"
 
 ### Suggested Action Items
 
-- [ ] `Tooling`: end the URL match at `["'<>)\]\s]` (or require a trailing-punctuation set), and add a scratch test with the anchor case.
+- [x] `Tooling`: end the URL match at `["'<>)\]\s]` (or require a trailing-punctuation set), and add a scratch test with the anchor case.
 
 ### Screenshots
 
@@ -62,3 +62,5 @@ None: command line.
 ## History
 
 **Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** `tools/docs/check-citations.mjs` URL skip changed from `\S+` to `[^\s"'<>)\]`]+`, so a URL hides only itself; header comment states exactly that. Proof with fixtures outside the repo: `<a href="https://x">backend/app/Nope.php::gone</a>` exits 1 and names the cite; a URL alone (`https://example.com/a/index.php::foo`) exits 0; `[x](https://e.com/a.php::b) backend/app/Nope.php::gone` exits 1; a `citation-ignore` line exits 0; the repo run is `OK: 202 citations checked in 43 files`, exit 0. Status left for the re-audit.
+
+**Re-audit 2026-12-24 (aa0a610):** Closed. `tools/docs/check-citations.mjs:63` now blanks `\b[a-z][\w+.-]*:\/\/[^\s"'<>)\]`]+`, so a URL hides only itself; the header comment (lines 7-8) says the same. Fixtures outside the repo (scratchpad `f/`), exit codes: anchor `<a href="https://x.example/a">backend/app/Nope/Missing.php::gone</a>` 1 (also single-quote variant and an SVG `<text>` pair); markdown link then broken cite 1; `(https://e.com/a) backend/app/Nope.php::gone` 1; URL then backtick then cite 1; `[1]` glued to the cite 1; URL with `?q=a::b` and nothing else 0, with a broken cite after a space 1; URL alone 0; `citation-ignore` line 0; repo run `OK: 202 citations checked in 43 files`, exit 0 (same as before the change). Not covered, judged acceptable: a cite glued to a URL with no delimiter (`https://e.com/a#backend/...`, `...;backend/...`, `...,backend/...`) or placed inside an unclosed `(` of a URL is still hidden, because those characters are legal in a URL and the text cannot be told apart from it. No pull request; no PO decision was needed. Not tested: no automated test was added (see SF-P4-CHKO-172).

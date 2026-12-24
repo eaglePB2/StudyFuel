@@ -11,7 +11,7 @@ sign-off: false
 ---
 # SF-P4 Cart & Checkout — Refund audit, domain matching, wishlist batch
 
-**Verdict: FAIL.** One open bug: the new URL skip in the citation checker also hides a broken cite that sits right after a URL (SF-P4-CHKO-171). It is a docs tool, not product code.
+**Verdict: PASS (re-audit 2026-12-24, aa0a610).** No open bug. The one bug, the citation checker URL skip hiding a cite right after a URL (SF-P4-CHKO-171), is fixed and Closed. It was a docs tool, not product code.
 
 The money and auth changes are sound. Each automatic refund writes one System audit entry, the admin refund records an already-refunded charge, and subdomain matching has no bypass I could find. No vulnerability. Six Wishlist items, all Low.
 
@@ -19,7 +19,7 @@ The money and auth changes are sound. Each automatic refund writes one System au
 
 | Finding | Title | Severity | Issue |
 |---|---|---|---|
-| [SF-P4-CHKO-171](SF-P4-CHKO-171.md) | URL skip in check-citations hides an adjacent broken cite | Medium | ISSUE-SF-P4-CHKO-171.md |
+| [SF-P4-CHKO-171](SF-P4-CHKO-171.md) | URL skip in check-citations hides an adjacent broken cite | Medium | None (closed in re-audit; draft ISSUE-SF-P4-CHKO-171.md not to be posted) |
 
 ## 2. Wishlist
 
@@ -58,4 +58,4 @@ Migration run on PostgreSQL, pint, the Filament screens in a browser, PHP tests.
 
 ## 6. Re-audits
 
-None.
+- 2026-12-24 (aa0a610): SF-P4-CHKO-171 Closed (URL skip now stops at whitespace and `" ' < > ) ] backtick`; 17 scratch fixtures and the repo run, 202 citations, all as expected). The 177/179 History hash fill checked: a97a588 exists and matches. No new findings. Wishlist items 172 to 180 and AUTH-115 to 117 untouched and still as logged. Verdict FAIL changed to PASS.

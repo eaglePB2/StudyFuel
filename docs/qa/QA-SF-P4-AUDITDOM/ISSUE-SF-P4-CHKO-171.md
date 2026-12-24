@@ -43,4 +43,4 @@ None: command line.
 - Report items: [SF-P4-CHKO-171](SF-P4-CHKO-171.md); SF-P1-CORE-179 depends on it.
 - Found in: audit 2026-12-24, review of a97a588
 - Related: SF-P4-CHKO-172
-- Fixed in: not yet
+- Fixed in: aa0a610 (verified in re-audit 2026-12-24, status Closed). No GitHub issue needed; do not post this draft.
