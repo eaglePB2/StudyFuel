@@ -79,11 +79,11 @@ void main() {
       expect(h.cart.isEmpty, isTrue);
     });
 
-    testWidgets('ready time shows in local time; no ready_at, no line', (
+    testWidgets('ready time shows in campus time; no ready_at, no line', (
       t,
     ) async {
       final ready = DateTime.utc(2026, 11, 30, 1, 31, 10);
-      final local = TimeOfDay.fromDateTime(ready.toLocal());
+      final local = TimeOfDay.fromDateTime(ready.add(const Duration(hours: 8)));
       await _pump(
         t,
         FakeCheckoutRepository(

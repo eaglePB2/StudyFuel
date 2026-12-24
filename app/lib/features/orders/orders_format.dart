@@ -1,24 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studyfuel/core/config/app_config.dart';
 
-/// Wall-clock time in the device's zone, e.g. `09:31` or `9:31 AM`.
+/// [time] as campus wall-clock time ([kCampusUtcOffset]). The result is flagged
+/// UTC but only its fields (year..minute) mean anything: read those, never
+/// compare it with a real instant.
+DateTime campusTime(DateTime time) => time.toUtc().add(kCampusUtcOffset);
+
+/// Campus wall-clock time, e.g. `09:31` or `9:31 AM`.
 String clockLabel(BuildContext context, DateTime time) =>
     MaterialLocalizations.of(context).formatTimeOfDay(
-      TimeOfDay.fromDateTime(time.toLocal()),
+      TimeOfDay.fromDateTime(campusTime(time)),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
 
 /// A pickup slot as the stall owners read it: 24h, no AM/PM, e.g. `12:30`.
-/// Always campus wall-clock time ([kCampusUtcOffset]), not the device zone.
+/// Always campus wall-clock time, not the device zone.
 String slotTime(DateTime time) {
-  final t = time.toUtc().add(kCampusUtcOffset);
+  final t = campusTime(time);
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(t.hour)}:${two(t.minute)}';
 }
 
-/// Medium date in the device's zone, e.g. `Dec 9, 2026`.
+/// Medium date in campus time, e.g. `Wed, Dec 9`.
 String dateLabel(BuildContext context, DateTime time) =>
-    MaterialLocalizations.of(context).formatMediumDate(time.toLocal());
+    MaterialLocalizations.of(context).formatMediumDate(campusTime(time));
 
 /// "Just now", "5 minutes ago", "2 days ago", "3 months ago".
 String relativeDate(DateTime when, DateTime now) {

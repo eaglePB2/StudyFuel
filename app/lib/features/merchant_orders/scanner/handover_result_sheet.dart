@@ -10,14 +10,15 @@ enum ResultAction { scanNext, retry, done }
 
 /// "Today at 09:40" or "2 Dec 2026, 09:40".
 String handedOverLabel(BuildContext context, DateTime when, DateTime now) {
-  final local = when.toLocal();
+  final local = campusTime(when);
+  final campusNow = campusTime(now);
   final today =
-      local.year == now.year &&
-      local.month == now.month &&
-      local.day == now.day;
-  final clock = clockLabel(context, local);
+      local.year == campusNow.year &&
+      local.month == campusNow.month &&
+      local.day == campusNow.day;
+  final clock = clockLabel(context, when);
   if (today) return 'today at $clock';
-  return '${MaterialLocalizations.of(context).formatMediumDate(local)}, $clock';
+  return '${dateLabel(context, when)}, $clock';
 }
 
 Future<ResultAction?> showHandoverResult(

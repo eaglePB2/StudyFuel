@@ -33,9 +33,9 @@ An order **occupies** one place in its slot (`orders.pickup_at` equals the slot 
 One migration adds both.
 
 ## Locking
-Capacity is checked under a lock on the **merchant row** (`FOR UPDATE`), taken only when the order has a `pickup_at`:
-- `POST /orders`: after the student row lock and after the student's other pending orders were cancelled (so a replaced order frees its place).
-- `POST /orders/{id}/capture`: step 1, after the order lock and **before** the foods lock and the gateway call. Lock order everywhere: user → order → merchant → foods (no cycles).
+Capacity is checked under a lock on the **merchant row**, taken only when the order has a `pickup_at`:
+- `POST /orders`: `FOR NO KEY UPDATE` (the transaction also covers the gateway call, and `FOR UPDATE` would block the `FOR KEY SHARE` every order insert for the stall takes through the foreign key, ASAP included; slotted checkouts of one stall still queue behind each other). Taken after the student row lock and after the student's other pending orders were cancelled (so a replaced order frees its place).
+- `POST /orders/{id}/capture`: `FOR UPDATE` (no network call, so the lock lasts milliseconds, and it conflicts with both modes, so create and capture still exclude each other). Taken at step 1, after the order lock and **before** the foods lock and the gateway call. Lock order everywhere: user → order → merchant → foods (no cycles).
 
 ## Quote gains `slots`
 `POST /checkout/quote` (no new endpoint) returns, next to `prep_minutes`:

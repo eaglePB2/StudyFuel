@@ -9,6 +9,7 @@ import 'package:studyfuel/core/tokens/sf_sizes.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/checkout/data/order.dart';
 import 'package:studyfuel/features/checkout/providers/payment_notifier.dart';
+import 'package:studyfuel/features/orders/orders_format.dart';
 
 /// "Payment successful" with the order code to read out at the stall. Back
 /// only goes home: there is nothing to return to.
@@ -34,7 +35,6 @@ class PaymentSuccessView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final ready = order.readyAt;
-    final localizations = MaterialLocalizations.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -78,7 +78,7 @@ class PaymentSuccessView extends ConsumerWidget {
                           if (ready != null) ...[
                             const SizedBox(height: SfSpacing.lg),
                             Text(
-                              'Ready around ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(ready.toLocal()), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))} at ${order.merchantName}',
+                              'Ready around ${clockLabel(context, ready)} at ${order.merchantName}',
                               style: SfText.tabular(text.titleMedium),
                               textAlign: TextAlign.center,
                             ),
