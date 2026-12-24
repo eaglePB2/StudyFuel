@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-156"
 name: "Failed refund reported as zero errors"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -52,4 +52,4 @@ None: not visible in the UI.
 
 ## History
 
-None.
+Closed 2026-12-24 by QA-SF-P4-SWEEPHARD. `refundIfPaid` returns `App\Enums\RefundOutcome` (Refunded, NothingToRefund, Refused) instead of a bool. The sweep counts `Refused` and thrown errors in the summary and returns exit code 1 when any occurred: money still held for a student is a failure a monitor must see. `schedule:run` reports the exit code as a failed task but still runs other events and the next sweep; the overlap lock is released (SF-P4-CHKO-163).

@@ -44,4 +44,4 @@ None: backend only.
 - Report items: SF-P4-CHKO-154 to 157 in docs/qa/QA-SF-P4-REFUNDSWEEP/
 - Found in: audit 2026-12-24, review of commit 75a81e1
 - Related: SF-P4-CHKO-131 (closed by this change)
-- Fixed in: not yet
+- Fixed in: QA-SF-P4-SWEEPHARD (docs/qa/QA-SF-P4-SWEEPHARD/)

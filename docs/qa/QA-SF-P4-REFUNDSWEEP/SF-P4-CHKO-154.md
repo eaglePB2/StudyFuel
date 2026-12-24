@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-154"
 name: "Unresolvable orders retried and starve batch"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CHKO"
 github_issue: "None"
@@ -53,4 +53,4 @@ None: not visible in the UI.
 
 ## History
 
-None.
+Closed 2026-12-24 by QA-SF-P4-SWEEPHARD. (a) `StripeGateway::refund` reads Stripe's error code `charge_already_refunded` (`\Stripe\ErrorObject::CODE_CHARGE_ALREADY_REFUNDED`, listed at https://docs.stripe.com/error-codes) and returns `RefundResult(alreadyRefunded: true)`; `OrderCapture::refundIfPaid` records the payment as `refunded` (no refund id) so it leaves the sweep's set. Any other refusal stays `captured` and is retried. (b) The sweep takes orders least recently looked at first (`payments.updated_at`, then id) and touches that column after every unresolved look, so stuck orders rotate through the batch: nothing can starve a newer late payment. Retry noise for genuinely stuck orders remains, but is spread, not blocking. Tests: `SweepLatePaymentsTest` (already refunded by hand, other refusal not mistaken, 100 stuck orders then one paid late; the last fails with the old ordering).

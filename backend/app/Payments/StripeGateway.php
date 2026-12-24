@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Log;
 use Stripe\Exception\ApiErrorException;
+use Stripe\ErrorObject;
 use Stripe\StripeClient;
 
 /**
@@ -96,6 +97,11 @@ class StripeGateway implements PaymentGateway
                 ['idempotency_key' => "refund-{$code}"],
             ));
         } catch (PaymentGatewayException $e) {
+            // Stripe's own code (https://docs.stripe.com/error-codes): staff refunded it in the dashboard, or our key expired after a crash.
+            $prev = $e->getPrevious();
+            if ($prev instanceof ApiErrorException && $prev->getStripeCode() === ErrorObject::CODE_CHARGE_ALREADY_REFUNDED) {
+                return new RefundResult(false, error: 'Stripe says this payment is already refunded.', alreadyRefunded: true);
+            }
             Log::warning("Stripe refund of {$code} failed: {$e->getMessage()}");
 
             return new RefundResult(false, error: 'Stripe could not be reached or refused the request.');

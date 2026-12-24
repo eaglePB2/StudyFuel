@@ -17,7 +17,7 @@ class StripeHttpFake implements ClientInterface
     /** @var array<string, array> sessions by id */
     public array $sessions = [];
 
-    /** Status of the next refund answers; 'fail' answers HTTP 500. */
+    /** Status of the next refund answers; 'fail' answers HTTP 500, 'already_refunded' answers Stripe's 400 charge_already_refunded. */
     public string $refundStatus = 'succeeded';
 
     public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
@@ -32,6 +32,10 @@ class StripeHttpFake implements ClientInterface
             return $this->ok($this->sessions[$m[1]]);
         }
         if ($method === 'post' && $path === '/v1/refunds') {
+            if ($this->refundStatus === 'already_refunded') {
+                return [json_encode(['error' => ['type' => 'invalid_request_error', 'code' => 'charge_already_refunded', 'message' => 'Charge ch_1 has already been refunded.']]), 400, []];
+            }
+
             return $this->refundStatus === 'fail'
                 ? [json_encode(['error' => ['type' => 'api_error', 'message' => 'boom sk_test_secret']]), 500, []]
                 : $this->ok(['id' => 're_test_1', 'object' => 'refund', 'status' => $this->refundStatus, 'payment_intent' => $params['payment_intent']]);

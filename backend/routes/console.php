@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('orders:expire')->everyMinute()->withoutOverlapping();
-Schedule::command('payments:sweep-late')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('orders:expire')->everyMinute()->withoutOverlapping(5);
+Schedule::command('payments:sweep-late')->everyFiveMinutes()->withoutOverlapping(10);

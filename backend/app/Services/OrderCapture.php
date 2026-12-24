@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ApiError;
 use App\Enums\OrderStatus;
+use App\Enums\RefundOutcome;
 use App\Enums\PaymentStatus;
 use App\Models\Food;
 use App\Models\Merchant;
@@ -61,7 +62,7 @@ class OrderCapture
 
             return null;
         });
-        if ($early instanceof JsonResponse && $gateway->paysBeforeCapture() && $this->refundIfPaid($orderId, $gateway)) {
+        if ($early instanceof JsonResponse && $gateway->paysBeforeCapture() && $this->refundIfPaid($orderId, $gateway) === RefundOutcome::Refunded) {
             return ApiError::PaymentRefunded->response();
         }
         if ($early) {
@@ -110,18 +111,19 @@ class OrderCapture
      * idempotency key (refund-{code}) covers a crash between the provider call and our save. A failed refund is logged and
      * left as `captured` on the dead order; the next webhook retry, capture call or `payments:sweep-late` run tries again.
      *
-     * @return bool true when the money is (now) back with the student
+     * A provider that says the charge is already refunded (staff did it by hand) is recorded as `refunded` with no refund id, so the
+     * order leaves the sweep's set instead of being retried and refused for days. The money is back either way.
      */
-    public function refundIfPaid(int $orderId, PaymentGateway $gateway): bool
+    public function refundIfPaid(int $orderId, PaymentGateway $gateway): RefundOutcome
     {
         return DB::transaction(function () use ($orderId, $gateway) {
             $order = Order::query()->with('payment')->lockForUpdate()->findOrFail($orderId);
             $payment = $order->payment;
             if ($order->status->isPaidOrLater() || $order->status === OrderStatus::Refunded) {
-                return false; // paid, or refunded by an admin: not ours to undo
+                return RefundOutcome::NothingToRefund; // paid, or refunded by an admin: not ours to undo
             }
             if ($payment->status === PaymentStatus::Refunded) {
-                return true;
+                return RefundOutcome::Refunded;
             }
 
             if ($payment->capture_id === null) {
@@ -130,23 +132,29 @@ class OrderCapture
                 if (! $result->captured) {
                     $payment->save();
 
-                    return false; // the student never paid: nothing to give back
+                    return RefundOutcome::NothingToRefund; // the student never paid: nothing to give back
                 }
                 $payment->update(['status' => PaymentStatus::Captured, 'captured_at' => now(), 'capture_id' => $result->captureId]);
             }
 
             $refund = $gateway->refund($payment, 'Order could not be completed');
+            if ($refund->alreadyRefunded) {
+                $payment->update(['status' => PaymentStatus::Refunded, 'refunded_at' => now()]);
+                Log::notice("Order {$order->code} was already refunded at the provider; recorded as refunded.");
+
+                return RefundOutcome::Refunded;
+            }
             if (! $refund->ok) {
                 Log::error("Order {$order->code} ({$order->status->value}) was paid at the provider but the automatic refund failed: {$refund->error}. Retried on the next webhook, capture call or late-payment sweep.");
 
-                return false;
+                return RefundOutcome::Refused;
             }
             $payment->update([
                 'status' => PaymentStatus::Refunded, 'refund_id' => $refund->refundId,
                 'refund_status' => $refund->providerStatus, 'refunded_at' => now(),
             ]);
 
-            return true;
+            return RefundOutcome::Refunded;
         });
     }
 

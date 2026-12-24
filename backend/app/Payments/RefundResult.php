@@ -10,5 +10,6 @@ final readonly class RefundResult
         public ?string $refundId = null,
         public ?string $providerStatus = null, // COMPLETED or PENDING when ok
         public ?string $error = null,
+        public bool $alreadyRefunded = false, // the provider says the money was already returned (e.g. by hand in its dashboard)
     ) {}
 }
