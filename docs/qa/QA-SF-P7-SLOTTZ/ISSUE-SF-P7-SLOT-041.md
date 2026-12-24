@@ -1,3 +1,5 @@
+CLOSED: fixed in 2063c26 and verified by QA-SF-P7-SLOTDOCTZ. Do not post.
+
 # Wishlist: remaining toLocal time labels (SF-P7-SLOT)
 
 **Description:** Time labels other than pickup slots still use `toLocal()`: payment_success_view.dart:81 "Ready around", orders_format.dart `clockLabel` and `dateLabel`, handover_result_sheet.dart:13.

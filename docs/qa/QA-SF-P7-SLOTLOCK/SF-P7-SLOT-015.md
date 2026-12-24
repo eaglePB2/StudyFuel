@@ -2,7 +2,7 @@
 issue_id: "SF-P7-SLOT-015"
 name: "API doc still says FOR UPDATE"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "SLOT"
 github_issue: "None"
@@ -41,4 +41,6 @@ docs/api/pickup-slots-v1.md:36 says capacity is checked under a `FOR UPDATE` loc
 
 ## History
 
-None
+**Re-audit 2026-12-24 (2063c26):** Closed. docs/api/pickup-slots-v1.md:36-38 now gives `FOR NO KEY UPDATE` for create (OrderController.php:73) and `FOR UPDATE` for capture (OrderCapture.php:176), matching ADR 0008 line 19.
+
+**Closed 2026-12-24:** Doc edited to match code, checked by QA-SF-P7-SLOTDOCTZ. Pull request none yet, commit 2063c26. Checked by: reading doc, code and ADR side by side. Not tested: None

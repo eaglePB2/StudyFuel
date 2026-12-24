@@ -1,3 +1,5 @@
+CLOSED: fixed in 2063c26 and verified by QA-SF-P7-SLOTDOCTZ. Do not post.
+
 Title: [SF-P7-SLOT-015] API doc still says FOR UPDATE
 
 Low · SLOT

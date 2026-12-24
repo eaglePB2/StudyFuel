@@ -19,7 +19,10 @@ ProfileRepository _repo(FakeAdapter adapter) =>
 void main() {
   group('models', () {
     test('User.fromJson reads avatar_url', () {
-      expect(User.fromJson(profileUserJson(avatar: avatarUrl)).avatarUrl, avatarUrl);
+      expect(
+        User.fromJson(profileUserJson(avatar: avatarUrl)).avatarUrl,
+        avatarUrl,
+      );
     });
 
     test('User.fromJson without a photo (null or missing key)', () {
@@ -28,7 +31,9 @@ void main() {
     });
 
     test('ProfileStats.fromJson', () {
-      final s = ProfileStats.fromJson(statsJson()['data'] as Map<String, dynamic>);
+      final s = ProfileStats.fromJson(
+        statsJson()['data'] as Map<String, dynamic>,
+      );
       expect(s.ordersCollected, 7);
       expect(s.memberSince.toUtc(), DateTime.utc(2026, 11, 15, 2));
     });
@@ -44,6 +49,25 @@ void main() {
         startsWith('1 order collected'),
       );
     });
+
+    test('statsLine names the month in campus time, not the input zone', () {
+      String month(DateTime d) =>
+          statsLine(ProfileStats(ordersCollected: 2, memberSince: d));
+      // 16:00 UTC on 30 Nov is 00:00 on 1 Dec at the campus.
+      expect(
+        month(DateTime.utc(2026, 11, 30, 16)),
+        endsWith('Member since Dec 2026'),
+      );
+      expect(
+        month(DateTime.utc(2026, 11, 30, 15, 59)),
+        endsWith('Member since Nov 2026'),
+      );
+      // 09:00 -07:00 on 30 Nov is 00:00 on 1 Dec at the campus.
+      expect(
+        month(DateTime.parse('2026-11-30T09:00:00-07:00')),
+        endsWith('Member since Dec 2026'),
+      );
+    });
   });
 
   group('ProfileRepository requests', () {
@@ -51,7 +75,8 @@ void main() {
       final adapter = routedAdapter({
         'PATCH /v1/me': (_) => jsonResponse(200, {'user': profileUserJson()}),
       });
-      final user = await _repo(adapter).updateProfile(name: 'Aina', phone: null);
+      final user = await _repo(adapter)
+          .updateProfile(name: 'Aina', phone: null);
       expect(user.name, 'Aina Rahman');
       expect(adapter.requests.single.data, {'name': 'Aina', 'phone': null});
     });
@@ -86,10 +111,8 @@ void main() {
         'POST /v1/me/avatar': (_) =>
             jsonResponse(200, {'user': profileUserJson(avatar: avatarUrl)}),
       });
-      final user = await _repo(adapter).uploadAvatar(
-        path: file.path,
-        filename: 'me.jpg',
-      );
+      final user = await _repo(adapter)
+          .uploadAvatar(path: file.path, filename: 'me.jpg');
       final body = adapter.requests.single.data as FormData;
       expect(body.files.single.key, 'avatar');
       expect(body.files.single.value.filename, 'me.jpg');
