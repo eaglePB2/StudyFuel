@@ -5,6 +5,8 @@ A university food pre-order system: students order ahead and collect at campus s
 <!-- DEMO VIDEO: PO pastes the GitHub user-attachments link here -->
 > Demo video: coming soon (a walk-through of the student, partner and admin flows).
 
+**Contents:** [Screenshots](#screenshots) · [What I built](#what-i-built) · [Tech stack](#tech-stack) · [Test evidence](#test-evidence) · [QA process](#qa-process) · [Run it locally](#run-it-locally) · [Documentation](#documentation) · [Local ports](#local-ports) · [Original project history](#original-project-history)
+
 ## Screenshots
 
 | StudyFuel (student): home / menu | PartnerFuel (partner): sales | AdminFuel (admin): dashboard |
@@ -76,22 +78,31 @@ flutter pub get
 flutter run
 ```
 
-More detail per folder:
+## Documentation
+
+Start here:
+- [Case study](docs/case-study.md): from diploma project to rebuild, and what changed
+- [Architecture](docs/architecture/README.md): 21 diagrams (system context, containers, components, ERDs, use cases per role, order states, sequences, flows, deployment)
+- [PRODUCT.md](PRODUCT.md): what the product is and who it is for
+
+How it works:
+- [API contracts](docs/api/): one versioned contract per area (auth, browse, checkout, orders, pickup slots, profile, FAQ, partner menu, orders, store and dashboard)
+- [Payments: Stripe](docs/payments/stripe.md): test-mode setup and the webhook
+- [Admin panel](docs/admin/): accounts, catalogue, orders and refunds, dashboard
+- [Decision records](docs/decisions/): why a choice was made
+- [Design briefs](docs/design/): UI direction for the partner orders and menu screens and the slot picker
+- [CLAUDE.md](CLAUDE.md): stack decisions, conventions and the QA code scheme
+
+Quality:
+- [QA reports](docs/qa/): one folder per audited change, with findings and verdicts
+
+Per folder:
 - [backend/README.md](backend/README.md): API, auth, tests, decisions
 - [app/README.md](app/README.md): app setup, design system, tests, integration runner
 - [app/widgetbook/README.md](app/widgetbook/README.md): component catalogue
 - [brand/README.md](brand/README.md): logo and brand assets
 - [docs/demo/footage.md](docs/demo/footage.md): demo footage recording
-
-## More
-
-- [Architecture](docs/architecture/README.md)
-- [Case study](docs/case-study.md): from diploma project to rebuild
-- [Decision records](docs/decisions/)
-- [API contracts](docs/api/)
-- [QA reports](docs/qa/)
-- [PRODUCT.md](PRODUCT.md): what the product is
-- [CLAUDE.md](CLAUDE.md): stack decisions and conventions
+- [docs/reference/legacy-fyp/README.md](docs/reference/legacy-fyp/README.md): figures from the original 2023-24 FYP report, showing what the old apps did
 
 ## Local ports
 `docker-compose.yml` publishes every port (API 8000, Postgres 5432, Mailpit UI 8025, Adminer 8080) on `127.0.0.1` only, so nothing is reachable from the LAN.
