@@ -50,4 +50,4 @@ None. Text only.
 
 ## History
 
-**Re-audit 2026-12-24 (audit-domains-batch, uncommitted at time of writing):** Closed. The DOCSWISH, ARCHREFRESH and RECMAIL drafts are ticked (165, 167, 168, 174), their reports have a section 6 line, and the History of 165, 166, 167, 168 and 174 names fix commit 661b144 and says that no PO decision is recorded (168: the seeder change was PO-approved). Checked by reading `git show --stat 661b144` and each edited file; not tested.
+**Re-audit 2026-12-24 (audit-domains-batch, commit a97a588):** Closed. The DOCSWISH, ARCHREFRESH and RECMAIL drafts are ticked (165, 167, 168, 174), their reports have a section 6 line, and the History of 165, 166, 167, 168 and 174 names fix commit 661b144 and says that no PO decision is recorded (168: the seeder change was PO-approved). Checked by reading `git show --stat 661b144` and each edited file; not tested.

@@ -61,4 +61,4 @@ None: command line.
 
 ## History
 
-None.
+**Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** `tools/docs/check-citations.mjs` URL skip changed from `\S+` to `[^\s"'<>)\]`]+`, so a URL hides only itself; header comment states exactly that. Proof with fixtures outside the repo: `<a href="https://x">backend/app/Nope.php::gone</a>` exits 1 and names the cite; a URL alone (`https://example.com/a/index.php::foo`) exits 0; `[x](https://e.com/a.php::b) backend/app/Nope.php::gone` exits 1; a `citation-ignore` line exits 0; the repo run is `OK: 202 citations checked in 43 files`, exit 0. Status left for the re-audit.

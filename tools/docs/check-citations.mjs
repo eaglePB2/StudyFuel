@@ -4,7 +4,8 @@
 // `:line` / `:a-b` lies inside the file. Diagram footers cite PHP as `Services/OrderCapture.php::capture`, relative to
 // backend/app: that must resolve to exactly one file there. Bare file names without `::` are not checked, but any
 // `X.php::...` text that no pattern claims is reported, never skipped.
-// Not citations, never checked: any `scheme://...` URL, and every line containing `citation-ignore` (put it in an HTML
+// Not citations, never checked: any `scheme://...` URL, only up to the next whitespace, quote, `<`, `>`, `)`, `]` or
+// backtick (text after that is still checked, e.g. `<a href="https://x">backend/app/X.php::y</a>`), and every line containing `citation-ignore` (put it in an HTML
 // comment, or in prose, on a line that writes `.php::` as syntax). A real broken cite on any other line still fails.
 // Exit 1 with the misses, 0 with a count.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -59,7 +60,7 @@ let count = 0;
 for (const readme of files) {
 // Blank (not delete) URLs and marked lines so match indexes stay put.
 const blank = (m) => m.replace(/\S/g, ' ');
-const text = readFileSync(readme, 'utf8').replace(/\b[a-z][\w+.-]*:\/\/\S+/gi, blank).replace(/^.*citation-ignore.*$/gm, blank);
+const text = readFileSync(readme, 'utf8').replace(/\b[a-z][\w+.-]*:\/\/[^\s"'<>)\]`]+/gi, blank).replace(/^.*citation-ignore.*$/gm, blank);
 const where = path.relative(root, readme);
 for (const m of text.matchAll(CITE)) {
   if (/\bno $/.test(text.slice(0, m.index))) continue; // prose such as "there is no app/Jobs"
