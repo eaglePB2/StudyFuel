@@ -159,7 +159,7 @@ docker compose exec db createdb -U studyfuel studyfuel_test
 - `app/Enums/Role.php`: `student | merchant | admin`, cast on `User::$role`. `role` is **not** mass-assignable;
   only the seeder / an admin code path may set it, via `forceFill`.
 - `config/studyfuel.php`: `allowed_student_email_domains`, from env `STUDYFUEL_STUDENT_EMAIL_DOMAINS`
-  (comma-separated). Enforced at registration (exact, case-insensitive match on the part after `@`).
+  (comma-separated; `.env.example` lists the seeded Malaysian domains, from the PO's notes and unverified). Enforced at registration: the part after `@` must equal an entry or be a subdomain of one, case-insensitive. Tests pin the list to `student.example.edu` in `phpunit.xml`.
 - Auth is Laravel Sanctum bearer tokens, one per device, expiring after 30 days. See "Auth API" below.
 - Mail: `MAIL_MAILER=smtp` to `mailpit:1025`; open Mailpit to see it.
 

@@ -60,10 +60,23 @@ it('rejects emails outside the allowed domains', function (string $email) {
     expect(User::count())->toBe(0);
 })->with([
     'other domain' => 'aina@gmail.com',
-    'subdomain' => 'aina@mail.student.example.edu',
     'suffix trick' => 'aina@evilstudent.example.edu',
+    'suffix trick, longer' => 'aina@xstudent.example.edu.evil.com',
+    'parent of an allowed domain' => 'aina@example.edu',
     'domain as local part' => 'student.example.edu@gmail.com',
 ]);
+
+it('accepts the allowed domain and any subdomain of it', function (string $email) {
+    config(['studyfuel.allowed_student_email_domains' => ['utm.my']]);
+
+    $this->postJson(AUTH.'/register', registerBody(['email' => $email]))->assertCreated();
+})->with(['exact' => 'aina@utm.my', 'subdomain' => 'aina@graduate.utm.my', 'deep subdomain' => 'aina@a.b.UTM.my']);
+
+it('does not treat a lookalike as a subdomain', function (string $email) {
+    config(['studyfuel.allowed_student_email_domains' => ['utm.my']]);
+
+    $this->postJson(AUTH.'/register', registerBody(['email' => $email]))->assertUnprocessable()->assertJsonValidationErrors('email');
+})->with(['no dot before' => 'aina@evilutm.my', 'domain as prefix' => 'aina@utm.my.evil.com', 'other tld' => 'aina@graduate.utm.com']);
 
 it('rejects every email when no domain is configured', function () {
     config(['studyfuel.allowed_student_email_domains' => []]);

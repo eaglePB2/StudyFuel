@@ -8,7 +8,8 @@ use Illuminate\Support\Arr;
 
 /**
  * The one writer of admin_audit_logs. Call it inside the DB transaction of the change it records.
- * No-op without a signed-in admin (the make-admin command has none to attribute).
+ * record() is a no-op without a signed-in admin (the make-admin command has none to attribute).
+ * recordSystem() is for automatic actions with no human behind them (admin_id null, shown as "System").
  */
 class Audit
 {
@@ -23,6 +24,18 @@ class Audit
             return;
         }
 
+        $this->write($adminId, $action, $subject, $changes);
+    }
+
+    /** @param array<string, array{mixed, mixed}> $changes {field: [old, new]} */
+    public function recordSystem(string $action, ?Model $subject = null, array $changes = []): void
+    {
+        $this->write(null, $action, $subject, $changes);
+    }
+
+    /** @param array<string, array{mixed, mixed}> $changes */
+    private function write(?int $adminId, string $action, ?Model $subject, array $changes): void
+    {
         $changes = Arr::except($changes, self::SECRETS);
 
         AdminAuditLog::create([

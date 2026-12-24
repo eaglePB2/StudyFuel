@@ -22,6 +22,9 @@ class FakeGateway implements PaymentGateway
     /** Tests flip this to make every refund fail. */
     public static bool $failRefunds = false;
 
+    /** Tests flip this to make every refund answer "already refunded at the provider". */
+    public static bool $alreadyRefunded = false;
+
     /** Local/testing only: a refund of an order whose code starts with this fails (the e2e run's failure trigger). The code generator has no letter I, so a real order never matches. */
     public const FAIL_CODE_PREFIX = 'SF-FAIL';
 
@@ -56,6 +59,10 @@ class FakeGateway implements PaymentGateway
         $trigger = AppServiceProvider::devCommandsEnabled(app()->environment()) && str_starts_with($payment->order->code, self::FAIL_CODE_PREFIX);
         if (self::$failRefunds || $trigger) {
             return new RefundResult(false, error: 'Demo refund failure.');
+        }
+
+        if (self::$alreadyRefunded) {
+            return new RefundResult(false, error: 'Already refunded.', alreadyRefunded: true);
         }
 
         return new RefundResult(true, 'DEMO-REF-'.Str::upper(Str::random(12)), 'COMPLETED');

@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-165"
 name: "Imports out of alphabetical order"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -49,4 +49,4 @@ None: not visible in the UI.
 
 ## History
 
-None.
+- 2026-12-24: Fixed by hand in OrderCapture.php and StripeGateway.php. Pint (in `vendor/bin`) was run on the changed backend files, default ruleset.

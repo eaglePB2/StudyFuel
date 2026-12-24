@@ -21,8 +21,8 @@ Two wording follow-ups from the architecture refresh audit of 2026-12-23.
 
 ### Suggested Action Items
 
-- [ ] `Docs`: re-audit PAYSCHED: add 153 row, count 3, TPL-04 note in 146 (SF-P1-CORE-167).
-- [ ] `Docs`: reword 153 and its action item: suspect `$now`, not the seed (SF-P1-CORE-168).
+- [x] `Docs` (closed in 661b144): re-audit PAYSCHED: add 153 row, count 3, TPL-04 note in 146 (SF-P1-CORE-167).
+- [x] `Docs` (closed in 661b144): reword 153 and its action item: suspect `$now`, not the seed (SF-P1-CORE-168).
 
 ### Screenshots
 

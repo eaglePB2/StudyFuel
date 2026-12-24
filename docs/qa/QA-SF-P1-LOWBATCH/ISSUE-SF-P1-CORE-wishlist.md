@@ -24,9 +24,9 @@ Two open Low follow-ups (and one fixed) from the audit of the Low wishlist batch
 
 ### Suggested Action Items
 
-- [ ] `Docs`: tick or fold the closed items in the three older drafts, add section 6 lines, add commit 661b144 to the History lines (SF-P1-CORE-177).
+- [x] `Docs`: tick or fold the closed items in the three older drafts, add section 6 lines, add commit 661b144 to the History lines (SF-P1-CORE-177, closed 2026-12-24).
 - [x] `Docs`: limit the Faker sentence in SF-P4-CHKO-153 to the seed loop (SF-P1-CORE-178, fixed in 189c723, re-checked).
-- [ ] `Tooling`: add a skip rule or a header note to `tools/docs/check-citations.mjs` (SF-P1-CORE-179).
+- [x] `Tooling`: add a skip rule or a header note to `tools/docs/check-citations.mjs` (SF-P1-CORE-179, closed 2026-12-24).
 
 ### Screenshots
 

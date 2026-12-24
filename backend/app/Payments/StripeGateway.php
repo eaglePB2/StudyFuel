@@ -5,8 +5,8 @@ namespace App\Payments;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Log;
-use Stripe\Exception\ApiErrorException;
 use Stripe\ErrorObject;
+use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 
 /**

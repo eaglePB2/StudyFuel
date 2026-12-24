@@ -1,4 +1,3 @@
-<!-- Closed 2026-12-24 at re-audit: fixed in the working tree, do not post. -->
 Title: [SF-P1-CORE-189] 0008 miscounts SF-P7 wishlist items
 
 Medium · CORE

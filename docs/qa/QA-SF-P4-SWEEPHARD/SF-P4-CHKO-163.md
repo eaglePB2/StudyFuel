@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-163"
 name: "Exit 1 reported as exception every run"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -53,4 +53,4 @@ None: not visible in the UI.
 
 ## History
 
-None.
+- 2026-12-24: Closed as accepted. PO decision: keep the alert every 5 minutes (current behaviour). No code change.

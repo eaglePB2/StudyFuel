@@ -46,4 +46,4 @@ None. Text only.
 
 ## History
 
-- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). `SF-P4-PAYSCHED-00-Report.md` now has `wishlists: 3`, the row for SF-P4-CHKO-153, a verdict sentence naming three items and a section 6 entry; the SF-P4-CHKO-146 History has the TPL-04 closing note (decision, commit 7035c0b, how checked, not tested). The decider of 146 is not named in the sources, so the note says so instead of guessing.
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). `SF-P4-PAYSCHED-00-Report.md` now has `wishlists: 3`, the row for SF-P4-CHKO-153, a verdict sentence naming three items and a section 6 entry; the SF-P4-CHKO-146 History has the TPL-04 closing note (decision, commit 7035c0b, how checked, not tested). The decider of 146 is not named in the sources, so the note says so instead of guessing. Fix commit 661b144 (branch claude/low-wishlist-batch-771197); no PO decision is recorded for this item, QA verified the fix in QA-SF-P1-LOWBATCH on 2026-12-24.

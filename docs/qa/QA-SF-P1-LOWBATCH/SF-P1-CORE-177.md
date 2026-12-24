@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-177"
 name: "Closed items leave stale issue drafts"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -25,7 +25,7 @@ SF-P1-CORE-165, 167, 168 and 174 are closed, but their issue drafts still carry 
 
 ### Suggested Action Items
 
-- [ ] `Docs`: tick the boxes (or fold them under "Already fixed and re-checked"), add section 6 lines, and add the commit to the six History lines.
+- [x] `Docs`: tick the boxes (or fold them under "Already fixed and re-checked"), add section 6 lines, and add the commit to the six History lines.
 
 ### Screenshots
 
@@ -50,4 +50,4 @@ None. Text only.
 
 ## History
 
-None yet.
+**Re-audit 2026-12-24 (audit-domains-batch, commit a97a588):** Closed. The DOCSWISH, ARCHREFRESH and RECMAIL drafts are ticked (165, 167, 168, 174), their reports have a section 6 line, and the History of 165, 166, 167, 168 and 174 names fix commit 661b144 and says that no PO decision is recorded (168: the seeder change was PO-approved). Checked by reading `git show --stat 661b144` and each edited file; not tested.

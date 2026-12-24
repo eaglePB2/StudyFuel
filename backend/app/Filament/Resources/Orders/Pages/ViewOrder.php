@@ -31,7 +31,10 @@ class ViewOrder extends ViewRecord
                 ->action(function (Order $record, array $data, Action $action) {
                     AccountActions::guard(fn () => app(Refunds::class)->refund($record, $data['reason']));
                     $record->refresh()->load('user', 'merchant', 'payment', 'items'); // the page shows the refunded order now
-                    $action->successNotificationTitle('Order refunded')->success();
+                    // No refund id: the provider had already returned the money (refunded by hand), so we only recorded it.
+                    $action->successNotificationTitle($record->payment->refund_id === null
+                        ? 'Order marked refunded: the payment provider had already refunded this payment'
+                        : 'Order refunded')->success();
                 }),
         ];
     }

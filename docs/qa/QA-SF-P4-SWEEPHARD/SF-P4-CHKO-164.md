@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-164"
 name: "Admin refund ignores alreadyRefunded"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -49,4 +49,4 @@ None: not visible in the UI.
 
 ## History
 
-None.
+- 2026-12-24: Fixed. Refunds::refund treats `alreadyRefunded` like the sweep: order and payment recorded as refunded (no refund id), audited with `already_refunded_at_provider`, admin told. Tested in OrdersScreenTest.

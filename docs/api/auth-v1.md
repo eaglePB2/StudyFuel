@@ -47,7 +47,7 @@ Verification and password reset use the same mechanism: a 6-digit code sent by e
 { "name": "Aina Rahman", "email": "aina@student.example.edu", "phone": "012-345 6789",
   "password": "...", "password_confirmation": "...", "device_name": "Pixel 8" }
 ```
-- `email`: required, trimmed and lower-cased before validation, valid, max 255, unique, and its domain (after `@`, case-insensitive) must exactly match one of `config('studyfuel.allowed_student_email_domains')`. Error key `email`, message names it as "a university email".
+- `email`: required, trimmed and lower-cased before validation, valid, max 255, unique, and its domain (after `@`, case-insensitive) must equal one of `config('studyfuel.allowed_student_email_domains')` or be a subdomain of one (`graduate.utm.my` passes with `utm.my`; `evilutm.my` does not). Error key `email`, message names it as "a university email".
 - `phone`: required, Malaysian mobile. Strip spaces and dashes; accept `01XXXXXXXX(X)`, `601…`, `+601…`; store `+601…`.
 - `password`: min 8, at least one letter and one number, confirmed.
 - `name`: required, max 100. `name` and `device_name` (here and on login) reject NUL and other control characters with 422.
