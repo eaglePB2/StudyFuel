@@ -54,6 +54,6 @@ None: backend only.
 
 ## History
 
-None.
+**Re-audit 2026-12-24 (aa0c9c3):** Closed. RegisterTest.php:98-103 now also feeds `no-at-sign` and `aina@` (domain `''`) against config `['']`. Reasoned from RegisterRequest.php:42-46: both inputs give `$domain = ''`; without `$a !== ''` the check `$domain === $a` is true and the rule passes, so the `toBeFalse()` fails; with the guard it stays false. Lead's run agrees (guard removed: 1 failed, 36 passed; restored: 37 passed, 119 assertions). `git diff 41d9586..HEAD -- backend/app` is empty, so the source is unchanged.
 
-- 2026-12-24: Resolved. The empty-entry test now also feeds `no-at-sign` and `aina@` (domain '') against config `['']`. Proof: with the `$a !== ''` guard removed the test fails (1 failed, 36 passed); with the guard restored RegisterTest passes (37 passed, 119 assertions). Source unchanged.
+**Closed 2026-12-24:** Test added by code-worker, no decision needed. Pull request: None yet, commit aa0c9c3. Checked by: reading the code path and the lead's pass/fail runs; I did not run Pest. Not tested: Pest by me (no Docker or database run allowed).
