@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-157"
 name: "Overlap lock outlives crashed run"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -49,4 +49,4 @@ None: not visible in the UI.
 
 ## History
 
-None.
+Closed 2026-12-24 by QA-SF-P4-SWEEPHARD. Laravel 13.48.0 defaults `withoutOverlapping()` to 1440 minutes (`vendor/laravel/framework/src/Illuminate/Console/Scheduling/ManagesAttributes.php:88,186`). `payments:sweep-late` now uses 10 minutes (two intervals) and `orders:expire` 5 (`backend/routes/console.php`). The lock is only an optimisation: correctness comes from the row lock and the idempotency key, so a run that outlives the lock cannot double refund. Tests assert both values.

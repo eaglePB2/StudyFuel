@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-155"
 name: "Race and idempotency tests prove little"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CHKO"
 github_issue: "None"
@@ -53,4 +53,4 @@ None: not visible in the UI.
 
 ## History
 
-None.
+Closed 2026-12-24 by QA-SF-P4-SWEEPHARD. `SweepLatePaymentsTest` now asserts the `Idempotency-Key: refund-{code}` header sent to `/v1/refunds`, covers a full batch of 100 stuck orders plus one late payment, covers an empty `STRIPE_SECRET` (every order counted as an error, exit 1, no Stripe call), and the sequential test is renamed honestly. A real stale-id test selects an order, lets it be refunded (or admin-refunded) through the models, then calls `refundIfPaid`: no Stripe call. A true multi-process race is not reproduced: Pest runs in one process and a transaction per test, so a second connection cannot see the test's rows; the lock itself is Postgres `FOR UPDATE`, not code of ours.

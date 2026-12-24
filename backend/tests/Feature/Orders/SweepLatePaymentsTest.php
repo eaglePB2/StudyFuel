@@ -3,6 +3,7 @@
 use App\Console\Commands\SweepLatePayments;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\RefundOutcome;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
@@ -104,7 +105,8 @@ it('survives a Stripe refund failure, keeps the order eligible and succeeds on t
     $this->stripe->pay($session2, 'pi_test_2');
     $this->stripe->refundStatus = 'fail';
 
-    $this->artisan('payments:sweep-late')->expectsOutput('Checked 2 order(s), refunded 0, 0 error(s).')->assertSuccessful();
+    // Stripe refused both: the summary counts them and the exit code says so (SF-P4-CHKO-156).
+    $this->artisan('payments:sweep-late')->expectsOutput('Checked 2 order(s), refunded 0, 2 error(s).')->assertExitCode(1);
     expect($order->payment->fresh()->status)->toBe(PaymentStatus::Captured)
         ->and($other->payment->fresh()->status)->toBe(PaymentStatus::Captured);
 
@@ -121,7 +123,7 @@ it('logs a Stripe outage on one order and carries on with the rest', function ()
     unset($this->stripe->sessions[$s1]); // the fake has no route for it: the retrieve throws, like an unreachable Stripe
     Log::spy();
 
-    $this->artisan('payments:sweep-late')->expectsOutput('Checked 2 order(s), refunded 1, 1 error(s).')->assertSuccessful();
+    $this->artisan('payments:sweep-late')->expectsOutput('Checked 2 order(s), refunded 1, 1 error(s).')->assertExitCode(1);
 
     expect($fine->payment->fresh()->status)->toBe(PaymentStatus::Refunded)
         ->and($broken->payment->fresh()->status)->toBe(PaymentStatus::Created);
@@ -138,15 +140,102 @@ it('does not refund twice when the capture call or the webhook path got there fi
     expect($this->stripe->count('post', '/v1/refunds'))->toBe(1);
 });
 
-it('refunds only once when the order is refunded between the sweep selecting it and locking it', function () {
+it('answers "refunded" on a second call for the same order without a second Stripe refund', function () {
     [$order, $session] = endedStripeOrder($this);
     $this->stripe->pay($session);
     $capture = app(App\Services\OrderCapture::class);
 
-    // Same call the sweep makes for an id it selected earlier: the row lock + status re-check answer "already refunded".
-    expect($capture->refundIfPaid($order->id, app(StripeGateway::class)))->toBeTrue()
-        ->and($capture->refundIfPaid($order->id, app(StripeGateway::class)))->toBeTrue()
+    // Sequential, not a race: this pins the status re-check. A true multi-process race is not reproduced (see SF-P4-CHKO-155).
+    expect($capture->refundIfPaid($order->id, app(StripeGateway::class)))->toBe(RefundOutcome::Refunded)
+        ->and($capture->refundIfPaid($order->id, app(StripeGateway::class)))->toBe(RefundOutcome::Refunded)
         ->and($this->stripe->count('post', '/v1/refunds'))->toBe(1);
+});
+
+it('does not touch Stripe for an id the sweep selected that was refunded or paid before the lock was taken', function (string $change) {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+    $capture = app(App\Services\OrderCapture::class);
+    $ids = [$order->id]; // what the sweep's select returned
+
+    // Someone gets there first, through the models, after the select and before refundIfPaid locks the row.
+    match ($change) {
+        'payment refunded' => $order->payment->update(['status' => PaymentStatus::Refunded]),
+        'order refunded by an admin' => $order->update(['status' => OrderStatus::Refunded, 'paid_at' => now(), 'pickup_token' => Order::newPickupToken(), 'refunded_at' => now(), 'refund_reason' => 'Admin refund']),
+    };
+
+    foreach ($ids as $id) {
+        $capture->refundIfPaid($id, app(StripeGateway::class));
+    }
+
+    expect($this->stripe->count('post', '/v1/refunds'))->toBe(0)
+        ->and($this->stripe->count('get', '/v1/checkout/sessions/'))->toBe(0);
+})->with(['payment refunded', 'order refunded by an admin']);
+
+it('sends the refund-{code} idempotency key so a retried refund cannot refund twice at Stripe', function () {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+
+    $this->artisan('payments:sweep-late')->assertSuccessful();
+
+    $refunds = array_values(array_filter($this->stripe->calls, fn ($c) => $c['path'] === '/v1/refunds'));
+    expect($refunds)->toHaveCount(1)
+        ->and($refunds[0]['headers'])->toContain("Idempotency-Key: refund-{$order->code}");
+});
+
+it('records a payment Stripe says is already refunded (by hand in the dashboard) as refunded and stops asking', function () {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+    $this->stripe->refundStatus = 'already_refunded';
+
+    $this->artisan('payments:sweep-late')->expectsOutput('Checked 1 order(s), refunded 1, 0 error(s).')->assertSuccessful();
+    $this->artisan('payments:sweep-late')->expectsOutput('Checked 0 order(s), refunded 0, 0 error(s).')->assertSuccessful();
+
+    $payment = $order->payment->fresh();
+    expect($payment->status)->toBe(PaymentStatus::Refunded)
+        ->and($payment->refund_id)->toBeNull()
+        ->and($payment->refunded_at)->not->toBeNull()
+        ->and($order->fresh()->status)->toBe(OrderStatus::Expired)
+        ->and($this->stripe->count('post', '/v1/refunds'))->toBe(1);
+});
+
+it('does not take a Stripe refusal for another reason as "already refunded"', function () {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+    $this->stripe->refundStatus = 'fail';
+
+    $this->artisan('payments:sweep-late')->assertExitCode(1);
+
+    expect($order->payment->fresh()->status)->toBe(PaymentStatus::Captured);
+});
+
+it('lets a newer late payment through behind a full batch of orders that never resolve', function () {
+    // BATCH unpaid orders (Stripe keeps answering "open"), then one paid late: oldest-first-by-id would never reach it.
+    $stuck = collect(range(1, SweepLatePayments::BATCH))->map(fn () => endedStripeOrder($this)[0]);
+    [$late, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+
+    $this->travel(1)->minutes(); // a look is only visible once the clock has moved on from the orders' creation
+    $this->artisan('payments:sweep-late')->expectsOutput('Checked '.SweepLatePayments::BATCH.' order(s), refunded 0, 0 error(s).')->assertSuccessful();
+    expect($late->payment->fresh()->status)->toBe(PaymentStatus::Created)  // not in the first batch
+        ->and($stuck->first()->payment->fresh()->updated_at->gt($late->payment->fresh()->updated_at))->toBeTrue();
+
+    $this->travel(1)->minutes();
+    $this->artisan('payments:sweep-late')->expectsOutput('Checked '.SweepLatePayments::BATCH.' order(s), refunded 1, 0 error(s).')->assertSuccessful(); // the late one first, then 99 stuck
+    expect($late->payment->fresh()->status)->toBe(PaymentStatus::Refunded);
+});
+
+it('does not call Stripe and counts every order as an error when STRIPE_SECRET is empty', function () {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+    config(['services.stripe.secret' => '']);
+    app()->forgetInstance(PaymentGateway::class);
+    app()->forgetInstance(StripeGateway::class);
+    $before = count($this->stripe->calls);
+
+    $this->artisan('payments:sweep-late')->expectsOutput('Checked 1 order(s), refunded 0, 1 error(s).')->assertExitCode(1);
+
+    expect(count($this->stripe->calls))->toBe($before)
+        ->and($order->payment->fresh()->status)->toBe(PaymentStatus::Created);
 });
 
 it('schedules payments:sweep-late every five minutes without overlapping', function () {
@@ -154,5 +243,12 @@ it('schedules payments:sweep-late every five minutes without overlapping', funct
 
     expect($events)->toHaveCount(1)
         ->and($events->first()->expression)->toBe('*/5 * * * *')
-        ->and($events->first()->withoutOverlapping)->toBeTrue();
+        ->and($events->first()->withoutOverlapping)->toBeTrue()
+        ->and($events->first()->expiresAt)->toBe(10); // Laravel's default is 1440 minutes: a killed run would block the sweep for a day
+});
+
+it('gives orders:expire a short overlap lock as well', function () {
+    $event = collect(app(Schedule::class)->events())->first(fn (Event $e) => str_contains($e->command, 'orders:expire'));
+
+    expect($event->withoutOverlapping)->toBeTrue()->and($event->expiresAt)->toBe(5);
 });
