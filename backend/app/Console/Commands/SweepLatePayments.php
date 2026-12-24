@@ -67,8 +67,8 @@ class SweepLatePayments extends Command
 
         $this->info("Checked {$orders->count()} order(s), refunded {$refunded}, {$failed} error(s).");
 
-        // Non-zero when a student's money is still held or Stripe could not be asked, so a monitor can alert. The scheduler ignores a
-        // failed event's exit code for other events and releases the overlap lock, so the next run still happens.
+        // Non-zero when a student's money is still held or Stripe could not be asked, so a monitor can alert. schedule:run turns the
+        // exit code into a reported exception (ScheduleRunCommand.php:210-220) caught per event: other events and the next run still happen.
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
 }

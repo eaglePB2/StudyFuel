@@ -52,4 +52,4 @@ None: not visible in the UI.
 
 ## History
 
-Closed 2026-12-24 by QA-SF-P4-SWEEPHARD. `refundIfPaid` returns `App\Enums\RefundOutcome` (Refunded, NothingToRefund, Refused) instead of a bool. The sweep counts `Refused` and thrown errors in the summary and returns exit code 1 when any occurred: money still held for a student is a failure a monitor must see. The scheduler runs the next event and the next run regardless, and the overlap lock is released when the command ends.
+Closed 2026-12-24 by QA-SF-P4-SWEEPHARD. `refundIfPaid` returns `App\Enums\RefundOutcome` (Refunded, NothingToRefund, Refused) instead of a bool. The sweep counts `Refused` and thrown errors in the summary and returns exit code 1 when any occurred: money still held for a student is a failure a monitor must see. `schedule:run` reports the exit code as a failed task but still runs other events and the next sweep; the overlap lock is released (SF-P4-CHKO-163).
