@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-118"
 name: "Empty-entry guard not pinned by test"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "AUTH"
 github_issue: "None"
@@ -55,3 +55,5 @@ None: backend only.
 ## History
 
 None.
+
+- 2026-12-24: Resolved. The empty-entry test now also feeds `no-at-sign` and `aina@` (domain '') against config `['']`. Proof: with the `$a !== ''` guard removed the test fails (1 failed, 36 passed); with the guard restored RegisterTest passes (37 passed, 119 assertions). Source unchanged.

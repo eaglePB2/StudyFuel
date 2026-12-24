@@ -98,7 +98,8 @@ it('ignores a trailing dot and case in the email domain', function () {
 it('skips an empty configured entry instead of matching every domain ending in a dot', function () {
     config(['studyfuel.allowed_student_email_domains' => ['']]);
 
-    expect(universityRulePasses('aina@x.'))->toBeFalse()->and(universityRulePasses('aina@utm.my'))->toBeFalse();
+    expect(universityRulePasses('aina@x.'))->toBeFalse()->and(universityRulePasses('aina@utm.my'))->toBeFalse()
+        ->and(universityRulePasses('no-at-sign'))->toBeFalse()->and(universityRulePasses('aina@'))->toBeFalse(); // domain '' must not equal the empty entry
 });
 
 it('rejects every email when no domain is configured', function () {
