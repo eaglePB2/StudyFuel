@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-174"
 name: "Migration rollback and deploy order"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -54,4 +54,4 @@ None: backend only.
 
 ## History
 
-None.
+**Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** Migration `down()` throws a readable RuntimeException while System rows exist, otherwise restores NOT NULL; rows are never deleted. Deploy-order note added to `docs/payments/stripe.md` (sweep paragraph) and `backend/README.md` (Deploying a new version). No automated test: the suite runs on RefreshDatabase and `down()` would alter the schema mid-run; verified by reading.

@@ -76,7 +76,7 @@ Shows what is stored when a student orders food. An order belongs to one student
 
 ![Data model 3 of 3: admin audit log and FAQ](04c-erd-admin-faq.svg)
 
-Shows the two admin-side tables. Every admin action is written to an append-only audit log that records who did it, what changed and which row it touched. The FAQ shown in the app is stored as categories and entries that admins can edit.
+Shows the two admin-side tables. Every admin action is written to an append-only audit log that records who did it (an automatic action, such as a late-payment refund, has no admin and is shown as "System"), what changed and which row it touched. The FAQ shown in the app is stored as categories and entries that admins can edit.
 
 <sub>**Derived from:** backend/database/migrations/2026_12_04_100100_create_admin_audit_logs_table.php, 2026_12_07_100100_create_faq_tables.php; backend/app/Models/AdminAuditLog.php, FaqCategory.php, FaqEntry.php; backend/app/Services/Admin/Audit.php (the one writer), Moderation.php, Refunds.php, Tags.php, Accounts.php, Faq.php (audited subject types).<br>**Left out:** Key columns only; full column lists live in the migrations. 3 tables drawn. The audit log's `subject_type` / `subject_id` is a polymorphic reference with no database foreign key, drawn as a dashed line to a note listing the subject types found in the code (users, merchants, foods, food_ratings, orders, tags, FAQ rows). The seeded FAQ text is not shown.</sub>
 

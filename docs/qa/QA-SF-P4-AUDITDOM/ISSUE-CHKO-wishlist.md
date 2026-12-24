@@ -29,12 +29,12 @@ The batch has one bug (own issue). These six Low items remain.
 
 ### Suggested Action Items
 
-- [ ] `Tooling`: 172 - list marked lines in the checker summary; add a test.
-- [ ] `Backend`: 173 - add a "System" filter option.
-- [ ] `Backend`: 174 - explicit `down()`; deploy note.
-- [ ] `Docs`: 175 - update the four places.
-- [ ] `Backend`: 115 - skip empty entries; strip `.`/`*.`.
-- [ ] `Decision`: 116 - keep the list in `.env.example` or ship only the example domain.
+- [x] `Tooling`: 172 - list marked lines in the checker summary; add a test.
+- [x] `Backend`: 173 - add a "System" filter option.
+- [x] `Backend`: 174 - explicit `down()`; deploy note.
+- [x] `Docs`: 175 - update the four places.
+- [x] `Backend`: 115 - skip empty entries; strip `.`/`*.`.
+- [x] `Decision`: 116 (accepted by the PO 2026-12-24, kept as is) - keep the list in `.env.example` or ship only the example domain.
 
 ### Screenshots
 

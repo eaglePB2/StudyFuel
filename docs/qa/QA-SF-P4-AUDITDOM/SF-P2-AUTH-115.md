@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-115"
 name: "Domain matching relies on config hygiene"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "AUTH"
 github_issue: "None"
@@ -54,4 +54,4 @@ None: backend only.
 
 ## History
 
-None.
+**Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** `RegisterRequest::universityEmail` ignores empty entries and a trailing dot on the email domain; `config/studyfuel.php` strips leading `*.`/`.` and trailing `.` and drops dot-only entries. Tests added in `RegisterTest.php` and `ConfigTest.php`.

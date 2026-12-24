@@ -48,7 +48,7 @@ it('rejects deactivated accounts', function (string $method, string $uri) {
 it('answers 404 for another shop\'s food and for a deleted food', function (string $method, string $suffix) {
     Storage::fake('local');
     $shop = mkShop();
-    $other = mkFood(mkShop());
+    $other = mkFood(mkShop(), ['stock' => 7]);
     $deleted = mkFood($shop);
     $deleted->delete();
     $headers = bearer($shop->user);

@@ -48,6 +48,10 @@ The one place that **does** use `APP_URL` is the set-password link in the invite
 
 Because the API trusts the request host, a deployment behind a real domain needs trusted hosts/proxies configured first (see QA item SF-P4-CHKO-004).
 
+## Deploying a new version
+
+Run `php artisan migrate` **before** the new code serves traffic or runs the scheduler: automatic refunds write an audit entry with a null `admin_id` (migration `2026_12_24_100000`), which an unmigrated database rejects. That migration's `down()` refuses to run while System entries exist (the audit log is append-only; rows are never deleted).
+
 ## Seeded test users (dev/test values only)
 
 `php artisan migrate --seed` creates one verified user per role. Re-running is safe. Local and testing only: with `APP_ENV=production` the seeder creates nothing.

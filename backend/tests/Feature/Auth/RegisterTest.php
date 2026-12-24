@@ -2,10 +2,12 @@
 
 use App\Enums\EmailCodePurpose;
 use App\Enums\Role;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Services\EmailCodes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Validator;
 
 beforeEach(fn () => Notification::fake());
 
@@ -77,6 +79,27 @@ it('does not treat a lookalike as a subdomain', function (string $email) {
 
     $this->postJson(AUTH.'/register', registerBody(['email' => $email]))->assertUnprocessable()->assertJsonValidationErrors('email');
 })->with(['no dot before' => 'aina@evilutm.my', 'domain as prefix' => 'aina@utm.my.evil.com', 'other tld' => 'aina@graduate.utm.com']);
+
+/** The email rule rejects some odd domains first, so run only the university rule to pin its own normalisation. */
+function universityRulePasses(string $email): bool
+{
+    $rule = collect((new RegisterRequest)->rules()['email'])->last();
+
+    return Validator::make(['email' => $email], ['email' => [$rule]])->passes();
+}
+
+it('ignores a trailing dot and case in the email domain', function () {
+    config(['studyfuel.allowed_student_email_domains' => ['utm.my']]);
+
+    expect(universityRulePasses('aina@UTM.my.'))->toBeTrue()
+        ->and(universityRulePasses('aina@evilutm.my.'))->toBeFalse();
+});
+
+it('skips an empty configured entry instead of matching every domain ending in a dot', function () {
+    config(['studyfuel.allowed_student_email_domains' => ['']]);
+
+    expect(universityRulePasses('aina@x.'))->toBeFalse()->and(universityRulePasses('aina@utm.my'))->toBeFalse();
+});
 
 it('rejects every email when no domain is configured', function () {
     config(['studyfuel.allowed_student_email_domains' => []]);

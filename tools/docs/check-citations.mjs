@@ -6,7 +6,8 @@
 // `X.php::...` text that no pattern claims is reported, never skipped.
 // Not citations, never checked: any `scheme://...` URL, only up to the next whitespace, quote, `<`, `>`, `)`, `]` or
 // backtick (text after that is still checked, e.g. `<a href="https://x">backend/app/X.php::y</a>`), and every line containing `citation-ignore` (put it in an HTML
-// comment, or in prose, on a line that writes `.php::` as syntax). A real broken cite on any other line still fails.
+// comment, or in prose, on a line that writes `.php::` as syntax). The marker hides the WHOLE line, real cites included, so keep it
+// on short lines; the OK summary prints how many lines were skipped. A real broken cite on any other line still fails.
 // Exit 1 with the misses, 0 with a count.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -57,10 +58,11 @@ function checkFile(file, suffix, misses, cite) {
 
 const misses = [];
 let count = 0;
+let ignored = 0;
 for (const readme of files) {
 // Blank (not delete) URLs and marked lines so match indexes stay put.
 const blank = (m) => m.replace(/\S/g, ' ');
-const text = readFileSync(readme, 'utf8').replace(/\b[a-z][\w+.-]*:\/\/[^\s"'<>)\]`]+/gi, blank).replace(/^.*citation-ignore.*$/gm, blank);
+const text = readFileSync(readme, 'utf8').replace(/^.*citation-ignore.*$/gm, (l) => (ignored++, blank(l))).replace(/\b[a-z][\w+.-]*:\/\/[^\s"'<>)\]`]+/gi, blank);
 const where = path.relative(root, readme);
 for (const m of text.matchAll(CITE)) {
   if (/\bno $/.test(text.slice(0, m.index))) continue; // prose such as "there is no app/Jobs"
@@ -103,4 +105,4 @@ if (misses.length) {
   console.error(`${misses.length} citation problem(s):\n- ${misses.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`OK: ${count} citations checked in ${files.length} files`);
+console.log(`OK: ${count} citations checked in ${files.length} files (${ignored} line(s) skipped by citation-ignore)`);

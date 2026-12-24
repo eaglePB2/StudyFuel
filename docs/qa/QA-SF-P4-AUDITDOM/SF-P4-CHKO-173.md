@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-173"
 name: "Audit log filter cannot select System"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -54,4 +54,4 @@ None: not captured (no browser run).
 
 ## History
 
-None.
+**Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** Admin filter in `AdminAuditLogResource.php` now offers "System" (`whereNull('admin_id')`) plus the admins; Livewire test added in `AuditLogTest.php`.

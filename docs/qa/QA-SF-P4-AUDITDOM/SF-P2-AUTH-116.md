@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-116"
 name: "Unverified domains enabled by default"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "AUTH"
 github_issue: "None"
@@ -55,4 +55,4 @@ None: configuration.
 
 ## History
 
-None.
+**Closed 2026-12-24 (accepted):** Risk accepted by the PO (decision 2026-12-24, relayed by the manager): `.env.example` keeps the list; no change.
