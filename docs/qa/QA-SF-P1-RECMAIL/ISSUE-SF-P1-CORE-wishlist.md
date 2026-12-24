@@ -20,7 +20,7 @@ Low · CORE
 
 ### Suggested Action Items
 
-- [ ] `Docs`: add the run line under `docs/demo/footage.md:38` (SF-P1-CORE-174).
+- [x] `Docs` (closed in 661b144): add the run line under `docs/demo/footage.md:38` (SF-P1-CORE-174).
 
 ### Screenshots
 

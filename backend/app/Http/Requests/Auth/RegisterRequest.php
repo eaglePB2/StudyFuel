@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\NoControlCharacters;
 use App\Support\Email;
 use App\Support\MalaysianPhone;
 use Closure;
-use App\Rules\NoControlCharacters;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -39,9 +39,13 @@ class RegisterRequest extends FormRequest
 
     private function universityEmail(string $attribute, mixed $value, Closure $fail): void
     {
-        $domain = substr(strrchr((string) $value, '@') ?: '', 1);
+        $domain = strtolower(substr(strrchr((string) $value, '@') ?: '', 1));
 
-        if (! in_array(strtolower($domain), config('studyfuel.allowed_student_email_domains'), true)) {
+        // The domain itself or any subdomain of it (graduate.utm.my for utm.my). The leading dot keeps evilutm.my out.
+        $allowed = collect(config('studyfuel.allowed_student_email_domains'))
+            ->contains(fn (string $a) => $domain === $a || str_ends_with($domain, '.'.$a));
+
+        if (! $allowed) {
             $fail('The email must be a university email.');
         }
     }

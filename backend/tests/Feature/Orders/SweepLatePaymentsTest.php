@@ -4,13 +4,16 @@ use App\Console\Commands\SweepLatePayments;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\RefundOutcome;
+use App\Models\AdminAuditLog;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use App\Payments\PaymentGateway;
 use App\Payments\StripeGateway;
+use App\Services\OrderCapture;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Stripe\ApiRequestor;
 use Tests\Support\StripeHttpFake;
@@ -134,7 +137,7 @@ it('does not refund twice when the capture call or the webhook path got there fi
     [$order, $session] = endedStripeOrder($this);
     $this->stripe->pay($session);
 
-    app(App\Services\OrderCapture::class)->capture($order->id, null, app(StripeGateway::class)); // webhook path: refunds
+    app(OrderCapture::class)->capture($order->id, null, app(StripeGateway::class)); // webhook path: refunds
     $this->artisan('payments:sweep-late')->expectsOutput('Checked 0 order(s), refunded 0, 0 error(s).')->assertSuccessful();
 
     expect($this->stripe->count('post', '/v1/refunds'))->toBe(1);
@@ -143,7 +146,7 @@ it('does not refund twice when the capture call or the webhook path got there fi
 it('answers "refunded" on a second call for the same order without a second Stripe refund', function () {
     [$order, $session] = endedStripeOrder($this);
     $this->stripe->pay($session);
-    $capture = app(App\Services\OrderCapture::class);
+    $capture = app(OrderCapture::class);
 
     // Sequential, not a race: this pins the status re-check. A true multi-process race is not reproduced (see SF-P4-CHKO-155).
     expect($capture->refundIfPaid($order->id, app(StripeGateway::class)))->toBe(RefundOutcome::Refunded)
@@ -154,7 +157,7 @@ it('answers "refunded" on a second call for the same order without a second Stri
 it('does not touch Stripe for an id the sweep selected that was refunded or paid before the lock was taken', function (string $change) {
     [$order, $session] = endedStripeOrder($this);
     $this->stripe->pay($session);
-    $capture = app(App\Services\OrderCapture::class);
+    $capture = app(OrderCapture::class);
     $ids = [$order->id]; // what the sweep's select returned
 
     // Someone gets there first, through the models, after the select and before refundIfPaid locks the row.
@@ -251,4 +254,52 @@ it('gives orders:expire a short overlap lock as well', function () {
     $event = collect(app(Schedule::class)->events())->first(fn (Event $e) => str_contains($e->command, 'orders:expire'));
 
     expect($event->withoutOverlapping)->toBeTrue()->and($event->expiresAt)->toBe(5);
+});
+
+it('writes one system audit entry per automatic refund, and none for the next runs', function () {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+
+    $this->artisan('payments:sweep-late')->assertSuccessful();
+    $this->artisan('payments:sweep-late')->assertSuccessful();
+
+    $entry = AdminAuditLog::where('action', 'order.refunded_automatically')->sole();
+    expect($entry->admin_id)->toBeNull()
+        ->and($entry->subject_type)->toBe($order->getMorphClass())->and($entry->subject_id)->toBe($order->id)
+        ->and($entry->changes['order_code'])->toBe([null, $order->code])
+        ->and($entry->changes['order_status'])->toBe([null, 'expired'])
+        ->and($entry->changes['already_refunded_at_provider'])->toBe([null, false]);
+});
+
+it('audits a charge Stripe says was already refunded, flagged as such', function () {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+    $this->stripe->refundStatus = 'already_refunded';
+
+    $this->artisan('payments:sweep-late')->assertSuccessful();
+    $this->artisan('payments:sweep-late')->assertSuccessful();
+
+    expect(AdminAuditLog::sole()->changes['already_refunded_at_provider'])->toBe([null, true]);
+});
+
+it('writes no audit entry when nothing was refunded or Stripe refused', function () {
+    [$unpaid] = endedStripeOrder($this);
+    [$refused, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+    $this->stripe->refundStatus = 'fail';
+
+    $this->artisan('payments:sweep-late')->assertExitCode(1);
+
+    expect(AdminAuditLog::count())->toBe(0);
+});
+
+it('rolls the audit entry back with the refund when the transaction fails', function () {
+    [$order, $session] = endedStripeOrder($this);
+    $this->stripe->pay($session);
+    // The audit row is written inside the refund's transaction: a failure after it must leave neither behind.
+    DB::beginTransaction();
+    app(OrderCapture::class)->refundIfPaid($order->id, app(StripeGateway::class));
+    DB::rollBack();
+
+    expect(AdminAuditLog::count())->toBe(0)->and($order->payment->fresh()->status)->not->toBe(PaymentStatus::Refunded);
 });

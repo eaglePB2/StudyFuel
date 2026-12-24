@@ -48,7 +48,7 @@ class AdminAuditLogResource extends Resource
             ]))
             ->columns([
                 TextColumn::make('created_at')->label('Time')->dateTime('j M Y H:i:s')->sortable(),
-                TextColumn::make('admin.name')->label('Admin'),
+                TextColumn::make('admin.name')->label('Admin')->placeholder('System'), // no admin = an automatic action
                 TextColumn::make('action')->badge()->color('gray'),
                 TextColumn::make('subject')->state(fn (AdminAuditLog $record) => self::subjectLabel($record))
                     ->url(fn (AdminAuditLog $record) => self::subjectUrl($record)),

@@ -21,12 +21,12 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     Notification::fake();
-    FakeGateway::$failRefunds = false;
+    FakeGateway::$failRefunds = FakeGateway::$alreadyRefunded = false;
     $this->admin = mkAdmin();
     actingAsAdmin($this->admin);
 });
 
-afterEach(fn () => FakeGateway::$failRefunds = false);
+afterEach(fn () => FakeGateway::$failRefunds = FakeGateway::$alreadyRefunded = false);
 
 it('hides never-paid orders by default and shows them when asked', function () {
     $old = mkRefundable(OrderStatus::Collected);
@@ -187,6 +187,23 @@ it('shows a red notification and changes nothing when PayPal fails', function ()
 
     expect($order->fresh()->status)->toBe(OrderStatus::Paid)->and(AdminAuditLog::count())->toBe(0);
     Notification::assertNothingSent();
+});
+
+it('records an order the provider already refunded by hand as refunded, with no refund id, and says so', function () {
+    $order = mkRefundable(OrderStatus::Paid);
+    $food = Food::find(lineOf($order)->food_id);
+    FakeGateway::$alreadyRefunded = true;
+
+    Livewire::test(ViewOrder::class, ['record' => $order->id])
+        ->callAction('refund', ['reason' => 'Food was cold'])
+        ->assertNotified('Order marked refunded: the payment provider had already refunded this payment');
+
+    $payment = $order->payment->fresh();
+    expect($order->fresh()->status)->toBe(OrderStatus::Refunded)
+        ->and($payment->status)->toBe(PaymentStatus::Refunded)->and($payment->refund_id)->toBeNull()->and($payment->refunded_at)->not->toBeNull()
+        ->and($food->fresh()->stock)->toBe(12)
+        ->and(AdminAuditLog::where('action', 'order.refunded')->sole()->changes['already_refunded_at_provider'])->toBe([null, true]);
+    Notification::assertSentTo($order->user, OrderRefunded::class);
 });
 
 it('exports the filtered orders as CSV with the spec columns, escaped, and audits it', function () {

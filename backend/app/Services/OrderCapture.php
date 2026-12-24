@@ -4,12 +4,14 @@ namespace App\Services;
 
 use App\Enums\ApiError;
 use App\Enums\OrderStatus;
-use App\Enums\RefundOutcome;
 use App\Enums\PaymentStatus;
+use App\Enums\RefundOutcome;
 use App\Models\Food;
 use App\Models\Merchant;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Payments\PaymentGateway;
+use App\Services\Admin\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -141,6 +143,7 @@ class OrderCapture
             if ($refund->alreadyRefunded) {
                 $payment->update(['status' => PaymentStatus::Refunded, 'refunded_at' => now()]);
                 Log::notice("Order {$order->code} was already refunded at the provider; recorded as refunded.");
+                $this->auditAutomaticRefund($order, $payment, true);
 
                 return RefundOutcome::Refunded;
             }
@@ -153,9 +156,19 @@ class OrderCapture
                 'status' => PaymentStatus::Refunded, 'refund_id' => $refund->refundId,
                 'refund_status' => $refund->providerStatus, 'refunded_at' => now(),
             ]);
+            $this->auditAutomaticRefund($order, $payment, false);
 
             return RefundOutcome::Refunded;
         });
+    }
+
+    /** One audit entry per automatic refund, written in the refund's own transaction, with no admin behind it ("System"). */
+    private function auditAutomaticRefund(Order $order, Payment $payment, bool $alreadyRefunded): void
+    {
+        app(Audit::class)->recordSystem('order.refunded_automatically', $order, [
+            'order_code' => [null, $order->code], 'amount_sen' => [null, $payment->amount_sen],
+            'order_status' => [null, $order->status->value], 'already_refunded_at_provider' => [null, $alreadyRefunded],
+        ]);
     }
 
     private function slotGone(Order $order): bool

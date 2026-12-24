@@ -45,4 +45,4 @@ None. Not visual.
 
 ## History
 
-- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). `docs/demo/footage.md` (Test bullet under "How it works") now gives the exact commands: copy `compose.rec.yml` and `docker-compose.yml` next to `backend/` in the rec1 app container, then `exec -e APP_ENV=testing app php artisan test --filter=DemoFootageTest`, with the expected counts. Not run: rec1 was not started by this batch.
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). `docs/demo/footage.md` (Test bullet under "How it works") now gives the exact commands: copy `compose.rec.yml` and `docker-compose.yml` next to `backend/` in the rec1 app container, then `exec -e APP_ENV=testing app php artisan test --filter=DemoFootageTest`, with the expected counts. Not run: rec1 was not started by this batch. Fix commit 661b144 (branch claude/low-wishlist-batch-771197); no PO decision is recorded for this item, QA verified the fix in QA-SF-P1-LOWBATCH on 2026-12-24.

@@ -11,7 +11,7 @@ sign-off: false
 ---
 # SF-P1 Foundation — Low wishlist batch
 
-**Verdict: PASS.** No bug. The schedule test, the citation script change, the footage run commands and the correction notes check out. Re-audit of 189c723: the seeder now uses its own `Randomizer(Mt19937)` with the same draws, no global `mt_` call is left, and SF-P4-CHKO-153 is Closed. Two Low wishlist items remain open: stale issue drafts for closed items (177) and no escape hatch in the new citation catch-all (179). Item 178 is closed.
+**Verdict: PASS.** No bug. The schedule test, the citation script change, the footage run commands and the correction notes check out. Re-audit of 189c723: the seeder now uses its own `Randomizer(Mt19937)` with the same draws, no global `mt_` call is left, and SF-P4-CHKO-153 is Closed. Items 177 (stale issue drafts) and 179 (no escape hatch in the citation catch-all) were closed afterwards (see section 6). Item 178 is closed.
 
 ## 1. Bugs and vulnerabilities
 
@@ -23,9 +23,9 @@ sign-off: false
 
 | Finding | Title | Severity | Issue |
 |---|---|---|---|
-| [SF-P1-CORE-177](SF-P1-CORE-177.md) | Closed items leave stale issue drafts | Low | ISSUE-SF-P1-CORE-wishlist.md |
+| [SF-P1-CORE-177](SF-P1-CORE-177.md) | Closed items leave stale issue drafts (closed 2026-12-24) | Low | ISSUE-SF-P1-CORE-wishlist.md |
 | [SF-P1-CORE-178](SF-P1-CORE-178.md) | CHKO-153 claim about Faker is wrong (closed in 189c723) | Low | ISSUE-SF-P1-CORE-wishlist.md |
-| [SF-P1-CORE-179](SF-P1-CORE-179.md) | Citation script fails prose and URLs | Low | ISSUE-SF-P1-CORE-wishlist.md |
+| [SF-P1-CORE-179](SF-P1-CORE-179.md) | Citation script fails prose and URLs (closed 2026-12-24) | Low | ISSUE-SF-P1-CORE-wishlist.md |
 
 ## 3. Verified behaviours
 
@@ -55,3 +55,5 @@ Any test run (no Docker or PHP allowed to QA). The footage commands (rec1 not st
 ## 6. Re-audits
 
 **2026-12-24 (189c723): PASS.** No bug. SF-P1-CORE-178 Closed (153 sentence limited to the seed loop). SF-P4-CHKO-153 is Closed by the seeder change; verified as SF-P1-CORE-185. 177 and 179 stay Open.
+
+**2026-12-24 (audit-domains-batch): 177 and 179 Closed.** 177: drafts ticked and section 6 lines added in DOCSWISH, ARCHREFRESH and RECMAIL; History lines name 661b144. 179: the script skips URLs and lines marked `citation-ignore`; scratch runs and a repo run (OK, 202 citations) are in the 179 History.

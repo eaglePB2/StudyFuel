@@ -135,3 +135,9 @@ it('links the subject while it exists', function () {
     Livewire::test(ListAdminAuditLogs::class)->assertSee("/admin/partners/{$partner->id}/edit");
     expect($entry->subject)->not->toBeNull();
 });
+
+it('shows an entry with no admin as System', function () {
+    app(Audit::class)->recordSystem('order.refunded_automatically', null, ['order_code' => [null, 'SF-X']]);
+
+    Livewire::test(ListAdminAuditLogs::class)->assertSee('System')->assertSee('order.refunded_automatically');
+});

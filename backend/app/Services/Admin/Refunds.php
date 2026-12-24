@@ -45,13 +45,14 @@ class Refunds
 
             $payment = $locked->payment;
             $result = $this->gateway->refund($payment, $reason);
-            if (! $result->ok) {
+            if (! $result->ok && ! $result->alreadyRefunded) {
                 throw new AccountRuleException('The payment provider could not refund this order. Nothing was changed. Try again later.');
             }
 
             $previous = $locked->status;
             $restock = self::restocks($locked);
             $locked->update(['status' => OrderStatus::Refunded, 'refunded_at' => now(), 'refund_reason' => $reason]);
+            // alreadyRefunded: staff refunded the charge by hand at the provider. The money is back, so record it (no refund id).
             $payment->update([
                 'status' => PaymentStatus::Refunded, 'refund_id' => $result->refundId,
                 'refund_status' => $result->providerStatus, 'refunded_at' => now(),
@@ -67,6 +68,7 @@ class Refunds
             $this->audit->record('order.refunded', $locked, [
                 'order_code' => [null, $locked->code], 'amount_sen' => [null, $payment->amount_sen],
                 'previous_status' => [null, $previous->value], 'restocked' => [null, $restock],
+                ...($result->alreadyRefunded ? ['already_refunded_at_provider' => [null, true]] : []),
             ]);
 
             $locked->user->notify(new OrderRefunded($locked->code, $locked->merchant->name, $payment->amount_sen, $reason));

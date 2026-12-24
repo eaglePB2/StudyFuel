@@ -47,4 +47,4 @@ None. Text only.
 
 ## History
 
-- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). Added a dated correction note to SF-P1-CORE-159, to ISSUE-SF-P1-CORE-wishlist.md:17 and to the first re-audit entry in the DOCSWISH report section 6; the original wording is kept. Current fact: Stripe in use, PayPal sandbox driver kept (CLAUDE.md:20).
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). Added a dated correction note to SF-P1-CORE-159, to ISSUE-SF-P1-CORE-wishlist.md:17 and to the first re-audit entry in the DOCSWISH report section 6; the original wording is kept. Current fact: Stripe in use, PayPal sandbox driver kept (CLAUDE.md:20). Fix commit 661b144 (branch claude/low-wishlist-batch-771197); no PO decision is recorded for this item, QA verified the fix in QA-SF-P1-LOWBATCH on 2026-12-24.

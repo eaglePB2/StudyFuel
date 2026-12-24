@@ -43,3 +43,5 @@ My own Docker run. `record.mjs` end to end, any video or shot. The vendor `MailM
 ## 6. Re-audits
 
 2026-12-24: SF-P1-CORE-115 (QA-SF-P1-ITSTACK) Closed by this fix; see its History.
+
+2026-12-24 (661b144, QA-SF-P1-LOWBATCH): SF-P1-CORE-174 Closed; `docs/demo/footage.md` now gives the DemoFootageTest run commands. Not run in rec1 by QA.

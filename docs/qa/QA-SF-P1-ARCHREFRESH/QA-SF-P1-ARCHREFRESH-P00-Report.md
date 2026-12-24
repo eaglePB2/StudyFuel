@@ -46,4 +46,4 @@ Visual rendering of the SVGs (coordinates only). Live run of the it1 and rec1 st
 
 ## 6. Re-audits
 
-None.
+**2026-12-24 (661b144, QA-SF-P1-LOWBATCH): PASS.** Items 167 and 168 are Closed (PAYSCHED report got the 153 row, count 3 and the TPL-04 note in 146; the CHKO-153 root cause was corrected). Fix commit 661b144.
