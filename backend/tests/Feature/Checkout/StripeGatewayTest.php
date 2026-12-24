@@ -303,7 +303,7 @@ describe('minimum charge (SF-P4-CHKO-119)', function () {
 
     it('takes exactly the minimum, and the figure comes from config', function () {
         $shop = mkOpenShop();
-        $food = mkFood($shop, ['price_sen' => 200]);
+        $food = mkFood($shop, ['price_sen' => 200, 'stock' => 5]);
         $headers = bearer(User::factory()->create());
 
         $this->postJson('/api/v1/orders', cartBody($shop, [[$food, 1]]), $headers)->assertCreated();
