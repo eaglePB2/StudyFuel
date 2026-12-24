@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-193"
 name: "Unsourced timing claim in 0007"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -44,3 +44,7 @@ docs/decisions/0007-late-payment-refund-sweep.md:32 derives a timing from the 5-
 **Not checked:** None
 
 ## History
+
+**Re-audit 2026-12-24 (0e30f27 plus uncommitted working tree):** Closed. 0007:32 now starts with 'Inference:' and keeps the statement that the sources state no service level.
+
+**Closed 2026-12-24:** Fixed by code-worker in docs/decisions, no pull request or commit yet; accepted by qa-reviewer re-audit. Checked by: read the diff against each source and ran `node tools/docs/check-citations.mjs` (OK, 202 citations in 43 files). Not tested: None

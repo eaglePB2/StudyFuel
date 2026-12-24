@@ -11,7 +11,7 @@ sign-off: false
 ---
 # SF-P1 Foundation — Decision records
 
-**Verdict: FAIL.** Five factual errors are open in records 0003, 0004, 0005, 0007 and 0008. One link points to the wrong file, one count is wrong, two alternatives are unsourced and 0007 details the sweep hardening.
+**Verdict: PASS (re-audit 2026-12-24).** All five bugs and three wishlist items from the first audit are fixed in records 0003, 0004, 0005, 0007 and 0008 and re-checked against their sources. The fixes add no new unsourced claim. `check-citations` passes (202 citations). The fixes are uncommitted.
 
 Dates, all 14 commit hashes, links, the index rows and the legacy descriptions check out. `check-citations` passes (202 citations). Only README.md and docs/decisions/ changed.
 
@@ -57,4 +57,4 @@ Dates, all 14 commit hashes, links, the index rows and the legacy descriptions c
 
 ## 6. Re-audits
 
-None.
+- 2026-12-24 (0e30f27 plus uncommitted working tree): SF-P1-CORE-186 to 193 all Closed. Verdict FAIL changed to PASS. `node tools/docs/check-citations.mjs` OK, 202 citations in 43 files.

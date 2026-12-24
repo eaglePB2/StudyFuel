@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-192"
 name: "First-person source wording in 0005"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -44,3 +44,7 @@ docs/decisions/0005-server-side-payments-behind-gateway.md:29 uses first person 
 **Not checked:** None
 
 ## History
+
+**Re-audit 2026-12-24 (0e30f27 plus uncommitted working tree):** Closed. 0005:29 now reads 'not written in the commit message or the docs' with no first person.
+
+**Closed 2026-12-24:** Fixed by code-worker in docs/decisions, no pull request or commit yet; accepted by qa-reviewer re-audit. Checked by: read the diff against each source and ran `node tools/docs/check-citations.mjs` (OK, 202 citations in 43 files). Not tested: None

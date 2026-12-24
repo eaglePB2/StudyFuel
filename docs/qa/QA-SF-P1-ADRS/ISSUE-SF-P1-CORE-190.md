@@ -1,3 +1,4 @@
+<!-- Closed 2026-12-24 at re-audit: fixed in the working tree, do not post. -->
 Title: [SF-P1-CORE-190] Unsourced alternatives in 0004 and 0005
 
 Medium · CORE

@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-189"
 name: "0008 says ten wishlists, source has eleven"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -44,3 +44,7 @@ docs/decisions/0008-fifteen-minute-pickup-slots.md:31 says "ten wishlist items".
 **Not checked:** None
 
 ## History
+
+**Re-audit 2026-12-24 (0e30f27 plus uncommitted working tree):** Closed. 0008:31 now says eleven wishlist items and notes that the report front matter says 11 while its summary text says ten. Checked: SF-P7-SLOT-00-Report.md:7 'wishlists: 11'; 11 item files of type Wishlist (SF-P7-SLOT-001..010, AF-P5-SLOT-001).
+
+**Closed 2026-12-24:** Fixed by code-worker in docs/decisions, no pull request or commit yet; accepted by qa-reviewer re-audit. Checked by: read the diff against each source and ran `node tools/docs/check-citations.mjs` (OK, 202 citations in 43 files). Not tested: None

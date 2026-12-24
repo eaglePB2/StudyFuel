@@ -23,8 +23,7 @@ Build the dashboard as a **Filament** panel inside `backend/` at `/admin`. It re
 ## Alternatives rejected
 
 - **Keep the Blade admin.** Replaced; the sources do not record reasons beyond the replacement itself.
-- **Admin screens inside the Flutter app.** The app shows admins a redirect page to the web dashboard instead ([app/lib/core/router/redirect.dart](../../app/lib/core/router/redirect.dart)::redirectFor). No comparison of effort or UX is recorded.
-- Other admin frameworks: none recorded in the sources.
+- Other alternatives (admin screens in the app, other admin frameworks): none recorded in the sources.
 
 ## Consequences
 

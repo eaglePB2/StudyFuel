@@ -23,13 +23,13 @@ Add a scheduled command, `payments:sweep-late`, that refunds such payments witho
 ## Alternatives rejected
 
 - **Webhook only.** QA item SF-P4-CHKO-131 found it leaves late payments unrefunded when the webhook is not configured.
-- **Making the webhook mandatory in production.** The item's action list offered "say the webhook is required in production" or "consider a scheduled sweep"; the sweep was chosen, so no webhook is needed ([SF-P4-CHKO-131](../qa/QA-SF-P4-PAYFIX/SF-P4-CHKO-131.md)).
+- **Making the webhook mandatory in production.** The item's action item reads: "Say in docs/payments/stripe.md that the webhook is required in production for the automatic refund; consider a scheduled sweep of captured-or-open Stripe sessions of dead orders." The recorded resolution is the sweep, so no webhook is needed ([SF-P4-CHKO-131](../qa/QA-SF-P4-PAYFIX/SF-P4-CHKO-131.md)).
 - **Aligning the session and order lifetimes.** Stated as not possible: Stripe's 30-minute minimum against the 15-minute order lifetime ([docs/payments/stripe.md](../payments/stripe.md)).
 - **A new gateway method for the sweep.** The reviewers note the author used `StripeGateway` directly and added no new gateway method; they judged it consistent with the webhook path ([QA report](../qa/QA-SF-P4-REFUNDSWEEP/SF-P4-REFUNDSWEEP-00-Report.md), section 4). The author's reasons are not recorded.
 
 ## Consequences
 
-- A late payment is refunded within about one sweep interval plus the time to reach the order, with no webhook. This follows from the 5-minute schedule; the sources do not state a service-level promise.
+- Inference: with the 5-minute schedule, a late payment is refunded within about one sweep interval, with no webhook. The sources do not state a service-level promise.
 - Known limit: a student who pays at minute 14 whose webhook and return call both arrive after minute 15 is refunded, not served ([docs/payments/stripe.md](../payments/stripe.md)).
-- The QA verdict was PASS with four open wishlist items about batch fill, test strength, exit codes and lock expiry ([QA report](../qa/QA-SF-P4-REFUNDSWEEP/SF-P4-REFUNDSWEEP-00-Report.md)). Hardening of these is in progress.
+- The QA verdict was PASS with open wishlist items ([QA report](../qa/QA-SF-P4-REFUNDSWEEP/SF-P4-REFUNDSWEEP-00-Report.md)). Hardening is in progress.
 - Tests: [backend/tests/Feature/Orders/SweepLatePaymentsTest.php](../../backend/tests/Feature/Orders/SweepLatePaymentsTest.php).

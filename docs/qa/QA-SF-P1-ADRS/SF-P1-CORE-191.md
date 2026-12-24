@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-191"
 name: "Unmarked inference in 0003"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -44,3 +44,7 @@ docs/decisions/0003-one-role-based-flutter-app.md:28 ends with "so a wrong role 
 **Not checked:** None
 
 ## History
+
+**Re-audit 2026-12-24 (0e30f27 plus uncommitted working tree):** Closed. 0003:28 no longer contains 'a wrong role never needs a second build'; it now says screens depend on the role of the signed-in account, cited to app/README.md:3.
+
+**Closed 2026-12-24:** Fixed by code-worker in docs/decisions, no pull request or commit yet; accepted by qa-reviewer re-audit. Checked by: read the diff against each source and ran `node tools/docs/check-citations.mjs` (OK, 202 citations in 43 files). Not tested: None

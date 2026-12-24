@@ -24,9 +24,9 @@ All payment calls run on the server, behind one interface. The server computes t
 
 - **Payment inside the app (the legacy design).** Excluded by "No payment secret ever goes into the app" and listed as a flaw to fix.
 - **Remove the PayPal driver once Stripe worked.** The product owner decided on 2026-12-23 that the PayPal driver stays ([QA item SF-P1-CORE-154](../qa/QA-SF-P1-DOCSWISH/SF-P1-CORE-154.md)). The documents say it stays "until the driver code is removed"; no reason is written there.
-- **Tests against a real provider.** The `fake` driver exists so tests and demos make no network calls ([architecture README](../architecture/README.md), payment section).
+- Other alternatives: none recorded in the sources.
 
-Why Stripe was added beside PayPal is not written in the commit message or the docs I checked. One related fact is recorded: PayPal pending-payment handling is deferred "until a working sandbox is available" ([case study](../case-study.md); [SF-P4-CHKO-001](../qa/QA-SF-P4-API/SF-P4-CHKO-001.md)). The sources do not link that to the Stripe decision.
+Why Stripe was added beside PayPal is not written in the commit message or the docs. One related fact is recorded: PayPal pending-payment handling is deferred "until a working sandbox is available" ([case study](../case-study.md); [SF-P4-CHKO-001](../qa/QA-SF-P4-API/SF-P4-CHKO-001.md)). The sources do not link that to the Stripe decision.
 
 ## Consequences
 

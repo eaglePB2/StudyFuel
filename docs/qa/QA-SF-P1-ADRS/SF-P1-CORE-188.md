@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-188"
 name: "0007 misstates QA action items as options"
 type: "Bug"
-status: "Open"
+status: "Closed"
 severity: "Medium"
 module: "CORE"
 github_issue: "None"
@@ -44,3 +44,7 @@ docs/decisions/0007-late-payment-refund-sweep.md:26 says the item's action list 
 **Not checked:** None
 
 ## History
+
+**Re-audit 2026-12-24 (0e30f27 plus uncommitted working tree):** Closed. 0007:26 now quotes the action item verbatim (matches SF-P4-CHKO-131.md:16 first checkbox) and says the recorded resolution is the sweep; the 'Done:' text on that line supports it. It is no longer presented as an either-or.
+
+**Closed 2026-12-24:** Fixed by code-worker in docs/decisions, no pull request or commit yet; accepted by qa-reviewer re-audit. Checked by: read the diff against each source and ran `node tools/docs/check-citations.mjs` (OK, 202 citations in 43 files). Not tested: None

@@ -25,6 +25,6 @@ Ship one Flutter app. The role comes from the signed-in account, not from a choi
 ## Consequences
 
 - One codebase, one design system and one API client serve students and merchants; the design-system components are shared and a Widgetbook catalogue shows them ([CLAUDE.md](../../CLAUDE.md), "App UI").
-- A student and a partner install the same app. Which screens appear depends only on `user.role` after login, so a wrong role never needs a second build.
+- A student and a partner install the same app. Which screens appear depends on the role of the signed-in account ([app/README.md](../../app/README.md)).
 - Platform scope is unchanged: Android first, iOS only if Xcode 26 on macOS 15.6+ is available ([CLAUDE.md](../../CLAUDE.md)).
-- The admin role signs in to the app but is redirected to a page that sends them to the web dashboard, so the app carries a placeholder for it ([app/lib/features/shared/admin_hidden.dart](../../app/lib/features/shared/admin_hidden.dart)).
+- The admin role signs in to the app but is redirected to a page that sends them to the web dashboard, so the app carries a placeholder for it ([app/lib/features/auth/admin_placeholder_screen.dart](../../app/lib/features/auth/admin_placeholder_screen.dart), routed in [app_router.dart](../../app/lib/core/router/app_router.dart)).
