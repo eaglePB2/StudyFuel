@@ -28,7 +28,7 @@ The design brief rejects a free time input and a time-picker dial, because slots
 
 ## Consequences
 
-- QA verdict PASS with no open bugs and eleven wishlist items (the report front matter says `wishlists: 11`; its summary text says ten) ([QA report](../qa/QA-SF-P7-SLOT/SF-P7-SLOT-00-Report.md)). The report's two Medium items were the merchant row lock held across the gateway call ([SF-P7-SLOT-001](../qa/QA-SF-P7-SLOT/SF-P7-SLOT-001.md), still marked Open in that file) and slot labels shown in device time zone ([SF-P7-SLOT-002](../qa/QA-SF-P7-SLOT/SF-P7-SLOT-002.md)).
+- QA verdict PASS with no open bugs and eleven wishlist items (SF-P7-SLOT-001 to 010 and AF-P5-SLOT-001) ([QA report](../qa/QA-SF-P7-SLOT/SF-P7-SLOT-00-Report.md)). The report's two Medium items were the merchant row lock held across the gateway call ([SF-P7-SLOT-001](../qa/QA-SF-P7-SLOT/SF-P7-SLOT-001.md), still marked Open in that file) and slot labels shown in device time zone ([SF-P7-SLOT-002](../qa/QA-SF-P7-SLOT/SF-P7-SLOT-002.md)).
 - A security review of the slots diff exists: [security-review-SF-P7-slots.md](../qa/security-review-SF-P7-slots.md).
 - Slots are today-only, so a stall's unused capacity is never carried over and nothing is booked across days.
 - Tests: [backend/tests/Feature/Slots/PickupSlotsTest.php](../../backend/tests/Feature/Slots/PickupSlotsTest.php).

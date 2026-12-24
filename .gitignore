@@ -26,5 +26,6 @@ e2e/demo/out
 e2e/demo/test-results
 footage-out/
 footage-out2/
-# Rendered videos are uploaded to GitHub, never committed
+# Rendered videos are uploaded to GitHub, never committed; the one exception is the demo video with sound
 *.mp4
+!docs/demo/studyfuel-demo.mp4

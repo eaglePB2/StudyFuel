@@ -26,7 +26,7 @@ All payment calls run on the server, behind one interface. The server computes t
 - **Remove the PayPal driver once Stripe worked.** The product owner decided on 2026-12-23 that the PayPal driver stays ([QA item SF-P1-CORE-154](../qa/QA-SF-P1-DOCSWISH/SF-P1-CORE-154.md)). The documents say it stays "until the driver code is removed"; no reason is written there.
 - Other alternatives: none recorded in the sources.
 
-Why Stripe was added beside PayPal is not written in the commit message or the docs. One related fact is recorded: PayPal pending-payment handling is deferred "until a working sandbox is available" ([case study](../case-study.md); [SF-P4-CHKO-001](../qa/QA-SF-P4-API/SF-P4-CHKO-001.md)). The sources do not link that to the Stripe decision.
+**Why Stripe was added beside PayPal** (product owner, stated 2026-12-24): access to the PayPal account was lost and it could not be registered again, so the PayPal sandbox could no longer be used. Stripe was chosen for the remaining payment testing. This is also why PayPal pending-payment handling is deferred "until a working sandbox is available" ([case study](../case-study.md); [SF-P4-CHKO-001](../qa/QA-SF-P4-API/SF-P4-CHKO-001.md)).
 
 ## Consequences
 

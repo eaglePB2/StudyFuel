@@ -4,6 +4,8 @@ A university food pre-order system: students order ahead and collect at campus s
 
 https://github.com/user-attachments/assets/9e9d18c9-2948-4d8b-96e1-cf337329e8a5
 
+Full 1080p copy (with sound, 2 min): [docs/demo/studyfuel-demo.mp4](docs/demo/studyfuel-demo.mp4).
+
 **Contents:** 
 - [Screenshots](#screenshots)
 - [What I built](#what-i-built)
@@ -52,7 +54,7 @@ These are counts from recorded runs on the dates shown. They are not re-run by C
 
 | Layer | Result | Date | Source |
 |---|---|---|---|
-| Backend (Pest) | 1534 passed, 1 skipped | 2026-12-22 | `docker compose exec app vendor/bin/pest` (command from [backend/README.md](backend/README.md)) |
+| Backend (Pest) | 1575 passed, 1 skipped (7176 assertions) | 2026-12-24 | `docker compose exec app php -d memory_limit=1G vendor/bin/pest` (base command from [backend/README.md](backend/README.md); the full suite needs the memory flag) |
 | Flutter unit and widget | 1761 tests | 2026-12-23 | `flutter test` in `app/` |
 | Flutter integration | 11 flows on the Android emulator, passing twice in a row (22/22) | 2026-12-23 (builder's log in the [ITSTACK QA report](docs/qa/QA-SF-P1-ITSTACK/QA-SF-P1-ITSTACK-P00-Report.md); QA did not rerun it) | `node tools/integration/run.mjs --runs 2`; 11 `*_test.dart` files in `app/integration_test/` |
 | Admin panel (Playwright) | 6 spec files, 38 tests in `e2e/admin` | `playwright test --list` (2026-12-23); counts tests as Playwright runs them, including the light/dark loop in the brand spec | [e2e/admin](e2e/admin) |
