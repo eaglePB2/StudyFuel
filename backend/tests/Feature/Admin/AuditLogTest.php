@@ -136,6 +136,18 @@ it('links the subject while it exists', function () {
     expect($entry->subject)->not->toBeNull();
 });
 
+it('filters the audit log to System entries (no admin) or to one admin', function () {
+    $this->accounts->deactivate(User::factory()->create());
+    app(Audit::class)->recordSystem('order.refunded_automatically');
+    $byAdmin = AdminAuditLog::whereNotNull('admin_id')->firstOrFail();
+    $system = AdminAuditLog::whereNull('admin_id')->firstOrFail();
+
+    Livewire::test(ListAdminAuditLogs::class)
+        ->filterTable('admin_id', 'system')->assertCanSeeTableRecords([$system])->assertCanNotSeeTableRecords([$byAdmin])
+        ->resetTableFilters()
+        ->filterTable('admin_id', $this->me->id)->assertCanSeeTableRecords([$byAdmin])->assertCanNotSeeTableRecords([$system]);
+});
+
 it('shows an entry with no admin as System', function () {
     app(Audit::class)->recordSystem('order.refunded_automatically', null, ['order_code' => [null, 'SF-X']]);
 

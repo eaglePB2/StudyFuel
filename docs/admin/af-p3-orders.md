@@ -46,7 +46,7 @@ The legacy admin orders area was view-only: a list sorted and filtered in the br
 3. Call `gateway->refund()` while holding the lock.
    - Admin refunds are rare, and holding the lock stops a stall from advancing or handing over the order mid-refund.
    - The idempotency key makes retries safe.
-4. **On failure:** change nothing, write no audit entry and send no mail. The admin sees "The payment provider could not refund this order. Nothing was changed. Try again later."
+4. **On failure:** change nothing, write no audit entry and send no mail. The one exception is a provider answer `charge_already_refunded` (staff refunded it by hand at the provider): the order and payment are recorded as refunded with no refund id, the normal `order.refunded` audit entry is written (with `already_refunded_at_provider`), stock is restocked as usual and the student is mailed. The admin sees "The payment provider could not refund this order. Nothing was changed. Try again later."
 5. **On success**, in the same transaction:
    - set the order to `refunded`, with `refunded_at` and `refund_reason`;
    - set the payment's refund fields;

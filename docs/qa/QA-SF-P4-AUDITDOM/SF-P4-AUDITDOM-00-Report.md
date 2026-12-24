@@ -4,8 +4,8 @@ module: "CHKO"
 date: "2026-12-24"
 auditor: "Ian"
 bugs: 1
-wishlists: 6
-passes: 6
+wishlists: 7
+passes: 7
 tags: [QA, Architecture-Review, Release-Candidate]
 sign-off: false
 ---
@@ -31,6 +31,7 @@ The money and auth changes are sound. Each automatic refund writes one System au
 | [SF-P4-CHKO-175](SF-P4-CHKO-175.md) | Docs still describe old audit and refund | Low | ISSUE-CHKO-wishlist.md |
 | [SF-P2-AUTH-115](SF-P2-AUTH-115.md) | Domain matching relies on config hygiene | Low | ISSUE-CHKO-wishlist.md |
 | [SF-P2-AUTH-116](SF-P2-AUTH-116.md) | Unverified domains enabled by default | Low | ISSUE-CHKO-wishlist.md |
+| [SF-P2-AUTH-118](SF-P2-AUTH-118.md) | Empty-entry guard not pinned by test | Low | ISSUE-CHKO-wishlist.md |
 
 ## 3. Verified behaviours
 
@@ -42,6 +43,7 @@ The money and auth changes are sound. Each automatic refund writes one System au
 | [SF-P2-AUTH-117](SF-P2-AUTH-117.md) | Domain matching bypass cases rejected |
 | [SF-P4-CHKO-179](SF-P4-CHKO-179.md) | Security review: nothing at confidence 8 or higher |
 | [SF-P4-CHKO-180](SF-P4-CHKO-180.md) | Imports, docs and QA draft edits correct |
+| [SF-P4-CHKO-181](SF-P4-CHKO-181.md) | Wishlist fixes verified by reading |
 
 ## 4. Scope and method
 
@@ -58,4 +60,6 @@ Migration run on PostgreSQL, pint, the Filament screens in a browser, PHP tests.
 
 ## 6. Re-audits
 
+- 2026-12-24 (aa0c9c3): SF-P2-AUTH-118 Closed (RegisterTest.php:98-103 adds `no-at-sign` and `aina@` against `['']`; without the `$a !== ''` guard the domain `''` equals the entry and the test fails; lead's run 1 failed/36 passed without it, 37 passed/119 assertions with it; `backend/app` diff empty). Issue draft ticked. No new findings. Verdict stays PASS. Not run by me: Pest.
 - 2026-12-24 (aa0a610): SF-P4-CHKO-171 Closed (URL skip now stops at whitespace and `" ' < > ) ] backtick`; 17 scratch fixtures and the repo run, 202 citations, all as expected). The 177/179 History hash fill checked: a97a588 exists and matches. No new findings. Wishlist items 172 to 180 and AUTH-115 to 117 untouched and still as logged. Verdict FAIL changed to PASS.
+- 2026-12-24 (1653656): SF-P4-CHKO-172, 173, 174, 175 and SF-P2-AUTH-115 Closed (fixes verified by reading; node tests 6 pass, checker OK 202). SF-P2-AUTH-116 Closed as accepted by the PO (record checked). MenuAccessTest deflake does not weaken the assertion. New: SF-P2-AUTH-118 (Wishlist, Low, empty-entry guard test does not pin the guard). No open bug; verdict PASS. Not run: Pest, Docker, PostgreSQL migration, browser.

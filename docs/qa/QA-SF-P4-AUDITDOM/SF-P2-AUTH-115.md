@@ -2,7 +2,7 @@
 issue_id: "SF-P2-AUTH-115"
 name: "Domain matching relies on config hygiene"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "AUTH"
 github_issue: "None"
@@ -54,4 +54,6 @@ None: backend only.
 
 ## History
 
-None.
+**Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** `RegisterRequest::universityEmail` ignores empty entries and a trailing dot on the email domain; `config/studyfuel.php` strips leading `*.`/`.` and trailing `.` and drops dot-only entries. Tests added in `RegisterTest.php` and `ConfigTest.php`.
+
+**Re-audit 2026-12-24 (1653656):** Closed. config/studyfuel.php:11 trims `.` and `*` from both ends after lowercasing, then array_filter drops empties: `*`, `..`, `.` give nothing, `a*b` stays literal (no match). RegisterRequest.php:42-46 rtrims dots from the email domain and skips empty entries; an empty list still rejects all (existing test). `x@utm.my.` now matches utm.my, which is correct (the email rule bails first anyway). ConfigTest.php:30 and RegisterTest.php:83-102 call the rule closure directly (sound, the email rule would otherwise mask it). Gap logged as SF-P2-AUTH-118.

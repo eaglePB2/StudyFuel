@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-175"
 name: "Docs still describe old audit and refund"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CHKO"
 github_issue: "None"
@@ -54,4 +54,6 @@ None: docs.
 
 ## History
 
-None.
+**Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** Updated `docs/admin/af-p3-orders.md` (alreadyRefunded branch), `docs/admin/af-p1-notes.md` (`recordSystem`), `docs/architecture/README.md` and the 04c ERD (`admin_id?`, null = System; src html and svg), `docs/api/checkout-v1.md` (System audit entry). `node tools/docs/check-citations.mjs`: OK, 202 citations.
+
+**Re-audit 2026-12-24 (1653656):** Closed. af-p1-notes.md, af-p3-orders.md step 4, checkout-v1.md, architecture README and the 04c ERD (svg and src html, both `admin_id?` / `FK users · null = System`, no overlap at the text positions) agree with the code. 04a only names the FK column. `node tools/docs/check-citations.mjs` OK.

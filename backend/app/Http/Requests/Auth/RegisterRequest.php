@@ -39,11 +39,11 @@ class RegisterRequest extends FormRequest
 
     private function universityEmail(string $attribute, mixed $value, Closure $fail): void
     {
-        $domain = strtolower(substr(strrchr((string) $value, '@') ?: '', 1));
+        $domain = rtrim(strtolower(substr(strrchr((string) $value, '@') ?: '', 1)), '.');
 
         // The domain itself or any subdomain of it (graduate.utm.my for utm.my). The leading dot keeps evilutm.my out.
         $allowed = collect(config('studyfuel.allowed_student_email_domains'))
-            ->contains(fn (string $a) => $domain === $a || str_ends_with($domain, '.'.$a));
+            ->contains(fn (string $a) => $a !== '' && ($domain === $a || str_ends_with($domain, '.'.$a)));
 
         if (! $allowed) {
             $fail('The email must be a university email.');

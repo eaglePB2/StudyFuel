@@ -58,7 +58,13 @@ class AdminAuditLogResource extends Resource
             ])
             ->defaultSort('id', 'desc')
             ->filters([
-                SelectFilter::make('admin_id')->label('Admin')->relationship('admin', 'name'),
+                SelectFilter::make('admin_id')->label('Admin')
+                    ->options(fn () => ['system' => 'System'] + User::where('role', Role::Admin)->orderBy('name')->pluck('name', 'id')->all())
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        null, '' => $query,
+                        'system' => $query->whereNull('admin_id'),
+                        default => $query->where('admin_id', $data['value']),
+                    }),
                 SelectFilter::make('action')->options(fn () => AdminAuditLog::query()->distinct()->orderBy('action')->pluck('action', 'action')->all()),
                 Filter::make('created_at')->schema([DatePicker::make('from'), DatePicker::make('until')])
                     ->query(fn (Builder $query, array $data) => $query
