@@ -108,11 +108,11 @@ class OrderCapture
      *
      * The order row lock serialises webhook and capture call; the second sees `refunded` and just answers the same. The refund's
      * idempotency key (refund-{code}) covers a crash between the provider call and our save. A failed refund is logged and
-     * left as `captured` on the dead order; the next webhook retry or capture call tries again.
+     * left as `captured` on the dead order; the next webhook retry, capture call or `payments:sweep-late` run tries again.
      *
      * @return bool true when the money is (now) back with the student
      */
-    private function refundIfPaid(int $orderId, PaymentGateway $gateway): bool
+    public function refundIfPaid(int $orderId, PaymentGateway $gateway): bool
     {
         return DB::transaction(function () use ($orderId, $gateway) {
             $order = Order::query()->with('payment')->lockForUpdate()->findOrFail($orderId);
@@ -137,7 +137,7 @@ class OrderCapture
 
             $refund = $gateway->refund($payment, 'Order could not be completed');
             if (! $refund->ok) {
-                Log::error("Order {$order->code} ({$order->status->value}) was paid at the provider but the automatic refund failed: {$refund->error}. Retried on the next webhook or capture call.");
+                Log::error("Order {$order->code} ({$order->status->value}) was paid at the provider but the automatic refund failed: {$refund->error}. Retried on the next webhook, capture call or late-payment sweep.");
 
                 return false;
             }

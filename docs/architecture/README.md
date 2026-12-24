@@ -152,9 +152,9 @@ After the student pays, the order is only marked paid once the server has asked 
 
 ![Late payment: money for a dead order is refunded automatically](07a-seq-late-refund.svg)
 
-If a student's Stripe payment lands after the order has expired, been cancelled or failed, the server asks Stripe whether the session was paid and, if so, refunds it in full. The order keeps its terminal status; the payment row records the refund. This protects students from being charged for food they cannot collect.
+If a student's Stripe payment lands after the order has expired, been cancelled or failed, the server asks Stripe whether the session was paid and, if so, refunds it in full. The order keeps its terminal status; the payment row records the refund. This protects students from being charged for food they cannot collect. The webhook is only the fast path: the scheduled command `payments:sweep-late` (every 5 minutes) finds recent dead orders with an unrefunded Stripe payment and runs the same `refundIfPaid`, so the refund happens with no webhook too.
 
-<sub>**Derived from:** backend/app/Services/OrderCapture.php::capture, ::refundIfPaid, backend/app/Http/Controllers/Payments/StripeWebhookController.php::__invoke, backend/app/Payments/StripeGateway.php::capture, ::refund, backend/app/Payments/PaymentGateway.php (paysBeforeCapture), backend/app/Enums/ApiError.php::PaymentRefunded<br>**Left out:** gateway reply arrows (budget); the 503 retry when the refund fails and the admin-refund case are in the footnote/not drawn; PayPal and fake drivers (paysBeforeCapture is false, so this path does not run).</sub>
+<sub>**Derived from:** backend/app/Services/OrderCapture.php::capture, ::refundIfPaid, backend/app/Http/Controllers/Payments/StripeWebhookController.php::__invoke, backend/app/Console/Commands/SweepLatePayments.php::handle, backend/routes/console.php, backend/app/Payments/StripeGateway.php::capture, ::refund, backend/app/Payments/PaymentGateway.php (paysBeforeCapture), backend/app/Enums/ApiError.php::PaymentRefunded<br>**Left out:** gateway reply arrows (budget); the 503 retry when the refund fails and the admin-refund case are in the footnote/not drawn; PayPal and fake drivers (paysBeforeCapture is false, so this path does not run).</sub>
 
 ### Pickup handover: QR scan or typed code
 

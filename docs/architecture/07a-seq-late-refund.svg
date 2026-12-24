@@ -71,7 +71,7 @@
 <text x="922" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Stripe</text>
 <text x="922" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Checkout + refunds</text>
 <text x="56" y="744" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">Gateway replies are not drawn (budget). If the refund fails, the webhook answers 503 and Stripe retries; the app's own capture call runs the same code.</text>
-<text x="56" y="760" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">A session Stripe does not report as paid is never refunded.</text>
+<text x="56" y="760" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.02em">A session Stripe does not report as paid is never refunded. Without a webhook, payments:sweep-late (every 5 min) runs the same refundIfPaid.</text>
 <line x1="56" y1="780" x2="1004" y2="780" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
 <text x="56" y="796" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
 <rect x="56" y="812" width="14" height="10" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>

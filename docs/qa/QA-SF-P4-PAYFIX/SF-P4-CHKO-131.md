@@ -2,7 +2,7 @@
 issue_id: "SF-P4-CHKO-131"
 name: Refund needs a capture or webhook call
 type: Wishlist
-status: Open
+status: Closed
 severity: Low
 module: "CHKO"
 ---
@@ -13,5 +13,7 @@ module: "CHKO"
 > - **Root Cause:** Event-driven design, no sweeper.
 > - **Impact:** Unrefunded money until noticed.
 > - **Action Items:**
->   - [ ] `Backend`: Say in docs/payments/stripe.md that the webhook is required in production for the automatic refund; consider a scheduled sweep of captured-or-open Stripe sessions of dead orders.
+>   - [x] `Backend`: Say in docs/payments/stripe.md that the webhook is required in production for the automatic refund; consider a scheduled sweep of captured-or-open Stripe sessions of dead orders. Done: `payments:sweep-late` (every 5 min) runs OrderCapture::refundIfPaid for recent dead orders, so no webhook is needed; docs/payments/stripe.md updated.
 >   - [ ] `Frontend`: None
+> [!success] Resolution
+> Closed 2026-12-24 by the scheduled `payments:sweep-late` command (backend/app/Console/Commands/SweepLatePayments.php, scheduled in backend/routes/console.php). QA: docs/qa/QA-SF-P4-REFUNDSWEEP/.
