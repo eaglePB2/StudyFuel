@@ -35,7 +35,7 @@ The batch has one bug (own issue). These six Low items remain.
 - [x] `Docs`: 175 - update the four places.
 - [x] `Backend`: 115 - skip empty entries; strip `.`/`*.`.
 - [x] `Decision`: 116 (accepted by the PO 2026-12-24, kept as is) - keep the list in `.env.example` or ship only the example domain.
-- [ ] `Tests`: SF-P2-AUTH-118 - pin the empty-entry guard (no-`@` input against `['']`).
+- [x] `Tests`: SF-P2-AUTH-118 - pin the empty-entry guard (no-`@` input against `['']`).
 
 ### Screenshots
 
