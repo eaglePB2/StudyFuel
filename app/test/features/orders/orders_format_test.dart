@@ -24,6 +24,14 @@ void main() {
     expect(relativeDate(now.add(const Duration(minutes: 5)), now), 'Just now');
   });
 
+  test('slotTime shows campus time whatever zone the DateTime carries', () {
+    // 12:30 at the stall (+08:00) is 04:30 UTC.
+    expect(slotTime(DateTime.parse('2026-12-13T12:30:00+08:00')), '12:30');
+    expect(slotTime(DateTime.utc(2026, 12, 13, 4, 30)), '12:30');
+    expect(slotTime(DateTime.parse('2026-12-12T21:30:00-07:00')), '12:30');
+    expect(slotTime(DateTime.utc(2026, 12, 13, 16, 5)), '00:05');
+  });
+
   test('spokenCode spells the code for a screen reader', () {
     expect(spokenCode('SF-7K3Q9P'), 'S F, 7, K, 3, Q, 9, P');
   });

@@ -313,7 +313,7 @@ void main() {
       });
       final q = await _repo(adapter).quote(cart);
       expect(q.slots.map((s) => s.available), [true, false]);
-      expect(q.slots.first.pickupAt, DateTime(2026, 12, 13, 12, 30));
+      expect(q.slots.first.pickupAt, DateTime.utc(2026, 12, 13, 4, 30));
     });
 
     test('a quote without slots has none', () async {
@@ -324,7 +324,7 @@ void main() {
 
     test('createOrder sends pickup_at as UTC, and omits it for ASAP', () async {
       final adapter = FakeAdapter.json(201, createdOrderJson());
-      final slot = DateTime(2026, 12, 13, 12, 30);
+      final slot = DateTime.utc(2026, 12, 13, 4, 30);
       await _repo(adapter).createOrder(cart, pickupAt: slot);
       expect(
         (adapter.requests.single.data as Map)['pickup_at'],
