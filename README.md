@@ -2,10 +2,19 @@
 
 A university food pre-order system: students order ahead and collect at campus stalls without queueing, partners (stalls) prepare and hand over orders, and admins run the platform.
 
-<!-- DEMO VIDEO: PO pastes the GitHub user-attachments link here -->
-> Demo video: coming soon (a walk-through of the student, partner and admin flows).
+https://github.com/user-attachments/assets/9e9d18c9-2948-4d8b-96e1-cf337329e8a5
 
-**Contents:** [Screenshots](#screenshots) · [What I built](#what-i-built) · [Tech stack](#tech-stack) · [Test evidence](#test-evidence) · [QA process](#qa-process) · [Run it locally](#run-it-locally) · [Documentation](#documentation) · [Local ports](#local-ports) · [Original project history](#original-project-history) · [About this repo](#about-this-repo)
+**Contents:** 
+- [Screenshots](#screenshots)
+- [What I built](#what-i-built)
+- [Tech stack](#tech-stack)
+- [Test evidence](#test-evidence)
+- [QA process](#qa-process)
+- [Run it locally](#run-it-locally)
+- [Documentation](#documentation)
+- [Local ports](#local-ports)
+- [Original project history](#original-project-history)
+- [About this repo](#about-this-repo)
 
 ## Screenshots
 
