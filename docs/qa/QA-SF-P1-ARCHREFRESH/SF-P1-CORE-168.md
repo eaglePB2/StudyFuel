@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-168"
 name: "CHKO-153 root cause says random hours"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -25,7 +25,7 @@ github_issue: "None"
 
 ### Suggested Action Items
 
-- [ ] `Docs`: reword 153 and the ISSUE-paysched-wishlist.md action item: suspect the date-relative `$now`; try `Carbon::setTestNow` in the test (a suggestion, not tested).
+- [x] `Docs`: reword 153 and the ISSUE-paysched-wishlist.md action item: suspect the date-relative `$now`; try `Carbon::setTestNow` in the test (a suggestion, not tested).
 
 ### Screenshots
 
@@ -45,4 +45,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). This item's own theory (the moving clock) is refuted for the test as written: `PartnerSalesDemoSeederTest.php:13` calls `salesNow()` in `beforeEach`, so the clock is frozen. The seeder does depend on the clock (one hour moved between two seeds: 388 orders and 755400 sen became 389 and 758100), but nothing moves it in this test. A single-test loop passed 26 of 26, and one full-suite run failed with figures that match no clock (first seed 405 orders, second 388; a clock sweep gives 385 to 393). SF-P4-CHKO-153 is corrected accordingly (root cause not proven, clock not the cause, stays Open) and so is its action item in ISSUE-paysched-wishlist.md. SF-P4-CHKO-152 got a dated correction note for its "random hours" wording.

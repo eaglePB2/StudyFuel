@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-167"
 name: "PAYSCHED report lacks 153, 146 closure"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -26,7 +26,7 @@ github_issue: "None"
 
 ### Suggested Action Items
 
-- [ ] `Docs`: qa-reviewer re-audit of PAYSCHED adds the 153 row, sets wishlists to 3, adds a section 6 line, and writes the TPL-04 closing note in 146 once the commit exists.
+- [x] `Docs`: qa-reviewer re-audit of PAYSCHED adds the 153 row, sets wishlists to 3, adds a section 6 line, and writes the TPL-04 closing note in 146 once the commit exists.
 
 ### Screenshots
 
@@ -46,4 +46,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). `SF-P4-PAYSCHED-00-Report.md` now has `wishlists: 3`, the row for SF-P4-CHKO-153, a verdict sentence naming three items and a section 6 entry; the SF-P4-CHKO-146 History has the TPL-04 closing note (decision, commit 7035c0b, how checked, not tested). The decider of 146 is not named in the sources, so the note says so instead of guessing.

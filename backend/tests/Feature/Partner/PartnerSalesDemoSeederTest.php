@@ -23,6 +23,8 @@ function demoFigures(User $student): array
     return [
         'orders' => $orders->count(), 'items' => OrderItem::whereIn('order_id', $orders->pluck('id'))->count(),
         'ratings' => FoodRating::where('user_id', $student->id)->count(), 'revenue' => (int) $orders->sum('total_sen'),
+        // First and last paid_at: if this test ever flakes again, the diff says at once whether the clock window or the random stream moved (SF-P4-CHKO-153).
+        'first' => $orders->min('paid_at'), 'last' => $orders->max('paid_at'),
     ];
 }
 

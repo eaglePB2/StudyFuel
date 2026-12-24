@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-165"
 name: "Citation script skips lowercase short forms"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -25,7 +25,7 @@ The short-form pattern (PARTIAL, tools/docs/check-citations.mjs:19) requires eve
 
 ### Suggested Action Items
 
-- [ ] `Tooling`: loosen the directory segment to `\w+/`, or report any `.php::` text that no pattern claimed.
+- [x] `Tooling`: loosen the directory segment to `\w+/`, or report any `.php::` text that no pattern claimed.
 
 ### Screenshots
 
@@ -45,4 +45,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). `tools/docs/check-citations.mjs` now matches short PHP cites in any directory case (`lower/OrderCapture.php::capture` is checked and reported when it does not resolve), and any `X.php::...` text that neither pattern claims fails loudly. Still dependency-free. Repo run: OK, 200 citations in 43 files (same count as before the change); a scratch file with a lowercase cite, `routes/api.php::x`, a bare `Weird.php::` and a missing method exits 1 with all four reported.

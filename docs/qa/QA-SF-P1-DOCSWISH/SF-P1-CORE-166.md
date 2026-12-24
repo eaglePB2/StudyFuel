@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-166"
 name: "QA notes still say Stripe only"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -27,7 +27,7 @@ After the PO changed decision 154, SF-P1-CORE-159 (Verified), the issue draft an
 
 ### Suggested Action Items
 
-- [ ] `Docs`: update the three texts or mark them superseded.
+- [x] `Docs`: update the three texts or mark them superseded.
 
 ### Screenshots
 
@@ -47,4 +47,4 @@ None. Text only.
 
 ## History
 
-None yet.
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). Added a dated correction note to SF-P1-CORE-159, to ISSUE-SF-P1-CORE-wishlist.md:17 and to the first re-audit entry in the DOCSWISH report section 6; the original wording is kept. Current fact: Stripe in use, PayPal sandbox driver kept (CLAUDE.md:20).
