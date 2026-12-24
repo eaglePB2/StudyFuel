@@ -36,6 +36,16 @@ The runner starts `rec1` with `-f docker-compose.yml -f tools/demo-footage/compo
 - Phone: `app/integration_test/demo/footage_test.dart` (one `testWidgets` per shot). The driver prints `@@REC start` / `@@REC stop`; the runner starts/stops `adb shell screenrecord` on them. Pre-roll (login, navigation) is not recorded. Each take has about 2.6 s of still head (the recorder starts about 1 s after the marker, so at least 1 s survives) and 2.5 s of still tail; the runner ends the recording at the stop marker, before the app's teardown screen. Slow dev-API calls make loading skeletons visible, so takes run longer than the nominal action time; `record.mjs` speeds the API up (`zz-rec.ini`, opcache without mtime checks) and taps "Try again" when a section gives up. A failed shot does not stop the others; the runner lists them at the end (`FAILED: ...`).
 - Admin: `e2e/demo/admin-footage.spec.ts` (Playwright, viewport and `recordVideo.size` 1920x1080). Login happens in a throwaway context; the recorded context starts on the start screen and the runner trims the page-load seconds.
 - Test: `backend/tests/Feature/Demo/DemoFootageTest.php`.
+  Run it inside the `rec1` stack from the repo root (PowerShell) with `APP_ENV=testing`, because the override pins `APP_ENV=local` and container env beats `phpunit.xml`; without it one test fails. The pin test (compose.rec.yml) skips unless `tools/` and `docker-compose.yml` sit next to `backend/` (that is `/var/www`), so copy them in first:
+
+  ```powershell
+  docker compose -p rec1 exec -T app mkdir -p /var/www/tools/demo-footage
+  docker compose -p rec1 cp tools/demo-footage/compose.rec.yml app:/var/www/tools/demo-footage/compose.rec.yml
+  docker compose -p rec1 cp docker-compose.yml app:/var/www/docker-compose.yml
+  docker compose -p rec1 exec -T -e APP_ENV=testing app php artisan test --filter=DemoFootageTest
+  ```
+
+  Expected: 9 passed, 0 skipped. Without the copy: 8 passed, 1 skipped; without `APP_ENV=testing`: 1 failed (SF-P1-CORE-174). The command was assembled from those results and not re-run by the batch that wrote it.
 
 ## Shots
 Delivered files in `video-studio/projects/studyfuel/footage/`, all H.264. Duration and resolution are the ffprobe values of those

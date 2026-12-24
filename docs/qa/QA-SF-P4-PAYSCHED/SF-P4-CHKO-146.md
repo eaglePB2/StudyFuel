@@ -38,3 +38,6 @@ github_issue: "None"
 ## History
 
 - 2026-12-23: Closed. Removed the `scheduler` blocks from `tools/integration/compose.it.yml` and `tools/demo-footage/compose.rec.yml`; those stacks use the lazy expiry check (QA-SF-P1-ARCHREFRESH).
+
+**Closed 2026-12-23:** Decision: remove the inert `scheduler` override blocks instead of starting a scheduler in those stacks (recorded as done in ISSUE-paysched-wishlist.md; the decider is not named there). Pull request: none, commit only, 7035c0b. Checked by: QA-SF-P1-ARCHREFRESH (SF-P1-CORE-169): `docker compose -f docker-compose.yml -f <override> config -q` passes for both override files, and no other reference to the removed blocks was found. Not tested: running the it1 or rec1 stack with the blocks gone.
+

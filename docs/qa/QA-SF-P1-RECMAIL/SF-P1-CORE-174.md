@@ -2,7 +2,7 @@
 issue_id: "SF-P1-CORE-174"
 name: "DemoFootageTest fails in rec1 container"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "CORE"
 github_issue: "None"
@@ -25,7 +25,7 @@ In the rec1 app container `php artisan test --filter=DemoFootageTest` gives 7 pa
 
 ### Suggested Action Items
 
-- [ ] `Docs`: add one line under `docs/demo/footage.md:38`: run with `-e APP_ENV=testing` and note the pin test needs `tools/` and `docker-compose.yml` beside `backend/`.
+- [x] `Docs`: add one line under `docs/demo/footage.md:38`: run with `-e APP_ENV=testing` and note the pin test needs `tools/` and `docker-compose.yml` beside `backend/`.
 
 ### Screenshots
 
@@ -45,4 +45,4 @@ None. Not visual.
 
 ## History
 
-None yet.
+- 2026-12-24: Closed (QA-SF-P1-LOWBATCH). `docs/demo/footage.md` (Test bullet under "How it works") now gives the exact commands: copy `compose.rec.yml` and `docker-compose.yml` next to `backend/` in the rec1 app container, then `exec -e APP_ENV=testing app php artisan test --filter=DemoFootageTest`, with the expected counts. Not run: rec1 was not started by this batch.

@@ -2,7 +2,8 @@
 // Default files: docs/architecture/README.md, docs/architecture/src/*.html and docs/architecture/*.svg.
 // Checks every repo path cited: the file or directory exists, `path::name` finds the symbol in the file, and any
 // `:line` / `:a-b` lies inside the file. Diagram footers cite PHP as `Services/OrderCapture.php::capture`, relative to
-// backend/app: that must resolve to exactly one file there. Bare file names without `::` are not checked.
+// backend/app: that must resolve to exactly one file there. Bare file names without `::` are not checked, but any
+// `X.php::...` text that no pattern claims is reported, never skipped.
 // Exit 1 with the misses, 0 with a count.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -16,8 +17,11 @@ const files = process.argv.length > 2
      ...readdirSync(path.join(arch, 'src')).filter((f) => f.endsWith('.html')).map((f) => path.join(arch, 'src', f)),
      ...readdirSync(arch).filter((f) => f.endsWith('.svg')).map((f) => path.join(arch, f))];
 
-// Short footer form: [Dir/]File.php::name, resolved under backend/app.
-const PARTIAL = /(?<![\w/])((?:[A-Z]\w*\/)*[A-Z]\w*\.php)(::\w+)/g;
+// Short footer form: [dir/]File.php::name, resolved under backend/app. Any case: a lowercase dir (`routes/api.php::x`) is
+// matched and reported when it does not resolve, never skipped.
+const PARTIAL = /(?<![\w/.-])((?:[\w.-]+\/)*[\w.-]+\.php)(::\w+)/g;
+// Anything that looks like a PHP cite (`...php::`). If neither CITE nor PARTIAL claimed it, it fails loudly.
+const PHP_CITE_LIKE = /[\w./-]*\.php::[^\s<>"')\]`,;]*/g;
 const appFiles = [];
 (function walk(d) {
   for (const e of readdirSync(d, { withFileTypes: true })) {
@@ -72,11 +76,21 @@ for (const m of text.matchAll(CITE)) {
     }
   }
 }
-for (const m of text.matchAll(PARTIAL)) {
+const claimed = []; // [start, end) of every CITE match: PARTIAL must not re-read the tail of a full path
+for (const m of text.matchAll(CITE)) claimed.push([m.index, m.index + m[0].length]);
+const overlaps = (a, b) => claimed.some(([s, e]) => a < e && b > s);
+const partials = [...text.matchAll(PARTIAL)].filter((m) => !overlaps(m.index, m.index + m[0].length));
+for (const m of partials) {
   count++;
   const hits = appFiles.filter((f) => f.endsWith('/' + m[1]));
   if (hits.length !== 1) misses.push(`${where}: ${m[1]}${m[2]}: ${hits.length ? 'ambiguous' : 'no such file'} under backend/app`);
   else checkFile(hits[0], m[2], misses, `${where}: ${m[1]}${m[2]}`);
+}
+const phpCited = [...[...text.matchAll(CITE)].filter((m) => m[2]?.includes('::')), ...partials];
+for (const t of text.matchAll(PHP_CITE_LIKE)) {
+  if (!phpCited.some((m) => m.index < t.index + t[0].length && m.index + m[0].length > t.index)) {
+    misses.push(`${where}: ${t[0]}: looks like a PHP citation but matches no known form`);
+  }
 }
 }
 

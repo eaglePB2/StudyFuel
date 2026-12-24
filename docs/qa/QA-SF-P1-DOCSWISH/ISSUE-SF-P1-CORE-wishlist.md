@@ -14,7 +14,7 @@ Open wording and tooling follow-ups from the docs wishlist round of 2026-12-23.
 
 ### Actual behavior
 
-* checkout-v1.md:122 says only `paypal`; CLAUDE.md:20 says "Stripe only" though PayPal still exists.
+* checkout-v1.md:122 says only `paypal`; CLAUDE.md:20 says "Stripe only" though PayPal still exists. (Correction 2026-12-24, SF-P1-CORE-166: superseded; CLAUDE.md:20 now says Stripe in use, PayPal sandbox driver kept.)
 * README.md:14 says 28 days for all stalls; the script reads one file.
 
 ### Suggested Action Items
