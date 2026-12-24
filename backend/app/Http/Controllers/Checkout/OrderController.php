@@ -69,7 +69,8 @@ class OrderController extends Controller
 
         $pickupAt = $request->validated('pickup_at') === null ? null : CarbonImmutable::parse($request->validated('pickup_at'));
         if ($pickupAt !== null) { // merchant lock after the student lock; replaced orders above already freed their place
-            $shop = Merchant::query()->with('hours')->lockForUpdate()->findOrFail($quote['merchant']['id']);
+            // FOR NO KEY UPDATE, not FOR UPDATE: held across the gateway call, it must not block the FOR KEY SHARE of every other order insert for this stall.
+            $shop = Merchant::query()->with('hours')->lockForNoKeyUpdate()->findOrFail($quote['merchant']['id']);
             if (! PickupSlots::onGrid($shop, $pickupAt, CarbonImmutable::now()) || PickupSlots::isFull($shop, $pickupAt)) {
                 throw new ApiException(ApiError::SlotUnavailable);
             }

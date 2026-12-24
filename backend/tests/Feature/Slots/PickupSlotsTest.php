@@ -163,14 +163,20 @@ describe('create', function () {
         placeSlotted($this, '2026-11-30T10:30:00+08:00', User::factory()->create())->assertUnprocessable()->assertJsonPath('code', 'slot_unavailable');
     });
 
-    it('locks the merchant row while checking', function () {
-        $queries = [];
-        DB::listen(function ($q) use (&$queries) {
-            $queries[] = $q->sql;
+    // SF-P7-SLOT-001: FOR UPDATE would block the FOR KEY SHARE of every order insert for the stall while the gateway call runs.
+    it('locks the merchant row FOR NO KEY UPDATE while checking, never FOR UPDATE', function () {
+        $locks = [];
+        DB::listen(function ($q) use (&$locks) {
+            if (str_contains($q->sql, 'from "merchants"') && str_contains($q->sql, ' for ')) {
+                $locks[] = $q->sql;
+            }
         });
         placeSlotted($this, '2026-11-30T10:30:00+08:00')->assertCreated();
 
-        expect(collect($queries)->contains(fn ($sql) => str_contains($sql, 'from "merchants"') && str_contains($sql, 'for update')))->toBeTrue();
+        expect($locks)->not->toBeEmpty();
+        foreach ($locks as $sql) {
+            expect($sql)->toContain('for no key update')->not->toContain('for update');
+        }
     });
 });
 
