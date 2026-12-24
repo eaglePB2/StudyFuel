@@ -45,4 +45,4 @@ Live scheduler tick on a migrated database (the stack database was unmigrated; Q
 
 ## 6. Re-audits
 
-**2026-12-24 (QA-SF-P1-LOWBATCH, SF-P1-CORE-167):** the report lacked the row for SF-P4-CHKO-153 and still counted two wishlist items; it now lists three. SF-P4-CHKO-146 was closed on 2026-12-23 (commit 7035c0b, closing note added in TPL-04 form). SF-P4-CHKO-147 is closed by the Low wishlist batch; SF-P4-CHKO-153 stays Open with a corrected root cause (see its History).
+**2026-12-24 (QA-SF-P1-LOWBATCH, SF-P1-CORE-167):** the report lacked the row for SF-P4-CHKO-153 and still counted two wishlist items; it now lists three. SF-P4-CHKO-146 was closed on 2026-12-23 (commit 7035c0b, closing note added in TPL-04 form). SF-P4-CHKO-147 is closed by the Low wishlist batch; SF-P4-CHKO-153 is closed with a corrected root cause: not the clock, fixed by giving the seeder its own random generator (see its History).

@@ -14,18 +14,23 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use RuntimeException;
 
 /**
  * Dev-only (docs/api/partner-dashboard-v1.md): about 35 days of collected orders at "Kopi Corner (demo)" so the Sales tab has
  * something to show. Run by hand, never from DatabaseSeeder; needs BrowseDemoSeeder first. Idempotent: it removes the demo
- * shopper's ratings and orders, then rebuilds them from a fixed random seed. No payments, no stock changes.
+ * shopper's ratings and orders, then rebuilds them from a fixed random seed (its own Randomizer). No payments, no stock changes.
  */
 class PartnerSalesDemoSeeder extends Seeder
 {
     private const EMAIL = 'sales-demo-student@studyfuel.test';
 
     private const DAYS = 35;
+
+    /** Own generator: the global mt_rand state is never touched, so nothing else in the process can shift the sequence. */
+    private Randomizer $rng;
 
     /** Local hours, busy ones repeated so they are picked more often. */
     private const HOURS = [8, 8, 8, 9, 9, 9, 10, 11, 12, 12, 12, 13, 13, 13, 14, 14, 15, 16];
@@ -47,12 +52,12 @@ class PartnerSalesDemoSeeder extends Seeder
             FoodRating::query()->where('user_id', $student->id)->delete();
             Order::query()->where('user_id', $student->id)->delete(); // lines cascade
 
-            mt_srand(20261203);
+            $this->rng = new Randomizer(new Mt19937(20261203));
             $now = CarbonImmutable::now(config('studyfuel.timezone'));
             $items = [];
             for ($d = self::DAYS - 1; $d >= 0; $d--) {
-                for ($n = mt_rand(6, 16); $n > 0; $n--) {
-                    $paidAt = $now->startOfDay()->subDays($d)->setTime(self::HOURS[mt_rand(0, count(self::HOURS) - 1)], mt_rand(0, 59), mt_rand(0, 59))->utc(); // stored as given, so UTC
+                for ($n = $this->rng->getInt(6, 16); $n > 0; $n--) {
+                    $paidAt = $now->startOfDay()->subDays($d)->setTime(self::HOURS[$this->rng->getInt(0, count(self::HOURS) - 1)], $this->rng->getInt(0, 59), $this->rng->getInt(0, 59))->utc(); // stored as given, so UTC
                     if ($paidAt->greaterThan($now)) {
                         continue;
                     }
@@ -78,12 +83,12 @@ class PartnerSalesDemoSeeder extends Seeder
     private function order(Merchant $shop, User $student, $foods, CarbonImmutable $paidAt): array
     {
         $picks = [];
-        $want = min(mt_rand(1, 3), $foods->count());
+        $want = min($this->rng->getInt(1, 3), $foods->count());
         while (count($picks) < $want) {
-            $picks[mt_rand(0, $foods->count() - 1)] = true; // mt_rand only: shuffle() would reseed
+            $picks[$this->rng->getInt(0, $foods->count() - 1)] = true;
         }
         $lines = collect(array_keys($picks))->map(fn ($i) => $foods[$i])->map(function ($food) { // by position: Eloquent's only() filters by id
-            $quantity = mt_rand(1, 3);
+            $quantity = $this->rng->getInt(1, 3);
 
             return ['food_id' => $food->id, 'name' => $food->name, 'unit_price_sen' => $food->price_sen,
                 'quantity' => $quantity, 'line_total_sen' => $food->price_sen * $quantity];
@@ -107,7 +112,7 @@ class PartnerSalesDemoSeeder extends Seeder
             $at = $items[$i]->order->collected_at;
             FoodRating::query()->forceCreate([
                 'order_item_id' => $items[$i]->id, 'user_id' => $student->id, 'food_id' => $items[$i]->food_id,
-                'stars' => mt_rand(3, 5), 'comment' => $i % 2 === 0 ? self::COMMENTS[mt_rand(0, 3)] : null,
+                'stars' => $this->rng->getInt(3, 5), 'comment' => $i % 2 === 0 ? self::COMMENTS[$this->rng->getInt(0, 3)] : null,
                 'created_at' => $at, 'updated_at' => $at,
             ]);
         }
