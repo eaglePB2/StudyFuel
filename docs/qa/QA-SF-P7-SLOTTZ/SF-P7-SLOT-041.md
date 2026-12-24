@@ -2,7 +2,7 @@
 issue_id: "SF-P7-SLOT-041"
 name: "Other time labels use device zone"
 type: "Wishlist"
-status: "Open"
+status: "Closed"
 severity: "Low"
 module: "SLOT"
 github_issue: "None"
@@ -33,4 +33,6 @@ github_issue: "None"
 
 ## History
 
-None.
+**Re-audit 2026-12-24 (2063c26):** Closed. `grep toLocal( app/lib` is empty; clockLabel/dateLabel (orders_format.dart:7-26), payment_success_view.dart:81, handover_result_sheet.dart:12-22 and profile_header.dart:19 use `campusTime()`. orders_format_test.dart covers UTC, -07:00, +08:00 and campus midnight. The test gap for handedOverLabel/statsLine is tracked as SF-P7-SLOT-065.
+
+**Closed 2026-12-24:** Decision: all rendered times are campus time. Pull request none yet, commit 2063c26. Checked by: grep, code read, analyze, 1765 tests pass. Not tested: device in another zone.

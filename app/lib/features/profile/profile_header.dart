@@ -4,6 +4,7 @@ import 'package:studyfuel/core/components/components.dart';
 import 'package:studyfuel/core/theme/sf_context_x.dart';
 import 'package:studyfuel/core/tokens/sf_spacing.dart';
 import 'package:studyfuel/features/auth/session_notifier.dart';
+import 'package:studyfuel/features/orders/orders_format.dart';
 import 'package:studyfuel/features/profile/avatar_sheet.dart';
 import 'package:studyfuel/features/profile/data/profile_stats.dart';
 import 'package:studyfuel/features/profile/providers/profile_providers.dart';
@@ -15,7 +16,7 @@ const _months = [
 
 /// "7 orders collected · Member since Nov 2026"
 String statsLine(ProfileStats s) {
-  final since = s.memberSince.toLocal();
+  final since = campusTime(s.memberSince);
   final n = s.ordersCollected;
   return '$n ${n == 1 ? 'order' : 'orders'} collected · '
       'Member since ${_months[since.month - 1]} ${since.year}';
