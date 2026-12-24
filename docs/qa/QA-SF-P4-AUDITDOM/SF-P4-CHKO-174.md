@@ -55,3 +55,5 @@ None: backend only.
 ## History
 
 **Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** Migration `down()` throws a readable RuntimeException while System rows exist, otherwise restores NOT NULL; rows are never deleted. Deploy-order note added to `docs/payments/stripe.md` (sweep paragraph) and `backend/README.md` (Deploying a new version). No automated test: the suite runs on RefreshDatabase and `down()` would alter the schema mid-run; verified by reading.
+
+**Re-audit 2026-12-24 (1653656):** Closed. Migration down() (…100000:19-23) throws a global-namespace RuntimeException (the file has no namespace, so it resolves) before any change when a System row exists; otherwise nullable(false)->change() restores NOT NULL (FK stays, no row touched). README.md:51-53 and stripe.md state migrate-first. Not run on PostgreSQL.

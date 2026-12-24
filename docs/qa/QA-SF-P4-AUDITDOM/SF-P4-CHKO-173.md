@@ -55,3 +55,5 @@ None: not captured (no browser run).
 ## History
 
 **Fix 2026-12-24 (audit-domains-batch follow-up, uncommitted):** Admin filter in `AdminAuditLogResource.php` now offers "System" (`whereNull('admin_id')`) plus the admins; Livewire test added in `AuditLogTest.php`.
+
+**Re-audit 2026-12-24 (1653656):** Closed. AdminAuditLogResource.php:61-67: option key `system` cannot collide with a numeric admin id; empty or null value returns the unfiltered query; `system` gives whereNull(admin_id); other values give where(admin_id). AuditLogTest.php:139 selects System, resets, then selects one admin and asserts both directions. Not run (shared DB, lead ran it). Note: options list only Role::Admin users.

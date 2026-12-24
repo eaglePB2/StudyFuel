@@ -56,3 +56,5 @@ None: configuration.
 ## History
 
 **Closed 2026-12-24 (accepted):** Risk accepted by the PO (decision 2026-12-24, relayed by the manager): `.env.example` keeps the list; no change.
+
+**Re-audit 2026-12-24 (1653656):** Closed (accepted). Record checked: decision of 2026-12-24 by the PO, relayed by the manager; `.env.example` unchanged in the diff. Not tested: None.
